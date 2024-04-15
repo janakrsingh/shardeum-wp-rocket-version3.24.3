@@ -1,0 +1,85 @@
+'use strict';
+jQuery(document).ready(function ($) {
+	let shahdev_page = '';
+	$(document).on('mouseover', function(e) {
+		if (!$(e.target).closest('.filter-set.rt.search').length || $('#search_auto_fill ul').children().length === 0 || $('#search-form input').val().length <= 1) {
+			$('#search_auto_fill').hide();
+		} else {
+			$('#search_auto_fill').show();
+		}
+	});
+	$('#search_auto_fill').hide();
+	$('#search-form input').keyup(function () {
+		var searchText = $(this).val().trim();
+		$('#search_auto_fill').show();
+		if (searchText.length <= 1) {
+			$('#search_auto_fill').hide();
+			return;
+		}
+		if ($('body').attr('id') === 'page-blog') {
+			shahdev_page = 'blog_page';
+		}
+		if ($('body').attr('id') === 'page-developers-ecosystem') {
+			shahdev_page = 'page-ecosystem';
+		}
+		var data = {
+			action: 'shahdev_auto_fill_ajax_call',
+			searchtext: searchText,
+			shahdev_page : shahdev_page
+		};
+		$.post(wp_Ajax.ajaxurl, data, function (response) {
+			if (response.result) {
+				let htmlContent = '';
+				var htmlAnchor = '';
+				if ($('body').attr('id') === 'page-blog') {
+					for (var i = 0; i < response.data.length; i++) {
+						htmlAnchor = response.data[i];
+
+						htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search">' + response.data[i].name + '</a>';
+						htmlContent += '<li>' + htmlAnchor + '</li>';
+					}
+				}
+				else
+				{
+					for (var i = 0; i < response.data.length; i++) {
+						htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
+						htmlContent += '<li>' + htmlAnchor + '</li>';
+					}
+				}
+				$('#search_auto_fill ul').html(htmlContent);
+			}
+			else {
+				$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
+			}
+		});
+	});
+
+});
+
+
+jQuery(document).ready(function ($) {
+	
+	$(document).on('click', '.shahdev_listing_wrapper' , function () {
+
+		let searchCategory = $(this).attr('data-id');
+		let  data = {
+			action: 'shahdev_event_ajax_call',
+			searchcategory: searchCategory
+		};
+		$.post(wp_Ajax.ajaxurl, data, function (response) {
+			if (response) {
+				if(response.response){
+					$('.mod-grid.has-br').html(response.data);
+					$('.mod-grid.has-br').after(response.pagination);
+				}
+				else
+				{
+					$('.mod-grid.has-br').html('There are no matches for your search.');
+				}
+			}	
+			else {
+			}
+		});
+
+	});
+});

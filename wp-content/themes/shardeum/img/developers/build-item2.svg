@@ -1,0 +1,20 @@
+<svg width="106" height="69" viewBox="0 0 106 69" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M1.82846 67.5736L34.1352 1.69238L44.4102 2.02558L12.2816 67.9979C8.79696 67.8567 5.31313 67.7148 1.82846 67.5736Z" fill="black" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+<path d="M12.1616 67.9982L44.442 2.02588L56.7031 19.7341L33.91 66.3204C27.5695 66.8098 21.229 67.2984 14.8884 67.7877C13.9798 67.8576 13.0703 67.9283 12.1616 67.9982Z" fill="#A4FF00"/>
+<mask id="mask0_1377_5110" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="11" y="1" width="47" height="68">
+<path d="M12.1616 67.9977L44.442 2.02539L56.7031 19.7336L33.91 66.3199C27.5695 66.8093 21.229 67.2979 14.8884 67.7872C13.9798 67.8571 13.0703 67.9278 12.1616 67.9977Z" fill="#FF0098" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+</mask>
+<g mask="url(#mask0_1377_5110)">
+<rect width="13.3959" height="71.0294" transform="matrix(-0.92134 -0.388758 -0.434624 0.900612 68.6211 13.3311)" fill="#A4FF00"/>
+</g>
+<path d="M12.1616 67.9982L44.442 2.02588L56.7031 19.7341L33.91 66.3204C27.5695 66.8098 21.229 67.2984 14.8884 67.7877C13.9798 67.8576 13.0703 67.9283 12.1616 67.9982Z" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+<path d="M49.7894 67.5736L82.0961 1.69238L92.3711 2.02558L60.2426 67.9979C56.7579 67.8567 53.2741 67.7148 49.7894 67.5736Z" fill="black" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+<path d="M60.1225 67.9982L92.4029 2.02588L104.664 19.7341L81.8709 66.3204C75.5304 66.8098 69.1899 67.2984 62.8494 67.7877C61.9407 67.8576 61.0312 67.9283 60.1225 67.9982Z" fill="#A4FF00"/>
+<mask id="mask1_1377_5110" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="59" y="1" width="47" height="68">
+<path d="M60.1225 67.9977L92.4029 2.02539L104.664 19.7336L81.8709 66.3199C75.5304 66.8093 69.1899 67.2979 62.8494 67.7872C61.9407 67.8571 61.0312 67.9278 60.1225 67.9977Z" fill="#FF0098" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+</mask>
+<g mask="url(#mask1_1377_5110)">
+<rect width="13.3959" height="71.0294" transform="matrix(-0.92134 -0.388758 -0.434624 0.900612 116.582 13.3311)" fill="#A4FF00"/>
+</g>
+<path d="M60.1225 67.9982L92.4029 2.02588L104.664 19.7341L81.8709 66.3204C75.5304 66.8098 69.1899 67.2984 62.8494 67.7877C61.9407 67.8576 61.0312 67.9283 60.1225 67.9982Z" stroke="black" stroke-width="2" stroke-miterlimit="10" stroke-linejoin="round"/>
+</svg>

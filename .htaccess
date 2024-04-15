@@ -1,0 +1,44 @@
+# BEGIN Custom React app rules
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Redirect React app routes to index.html
+RewriteCond %{REQUEST_URI} ^/shm-tokenomics/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^shm-tokenomics/(.*) /shm-tokenomics/index.html [L]
+RewriteRule ^assets/(.*)$ /shardeum-hub/assets/$1 [L,NC]
+</IfModule>
+# END Custom React app rules
+# Custom Redirects
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+  # Custom redirection rules
+RewriteRule ^developer/?$ /developers/ [R=301,L]
+RewriteRule ^explore/events/?$ /events/ [R=301,L]
+RewriteRule ^explore/faqs/general/?$ /faq/general/ [R=301,L]
+RewriteRule ^faq/?$ /faq/general/ [R=301,L]
+RewriteRule ^explore/faqs/shardeum-sphinx-betanet/?$ /faq/shardeum-sphinx-betanet/ [R=301,L]
+RewriteRule ^explore/faqs/technology/?$ /faq/technology/ [R=301,L]
+RewriteRule ^explore/faqs/security/?$ /faq/security/ [R=301,L]
+RewriteRule ^explore/faqs/shm-coin-tokenomics/?$ /faq/shm-coin-tokenomics/ [R=301,L]
+RewriteRule ^explore/faqs/validator/?$ /faq/validator/ [R=301,L]
+RewriteRule ^explore/faqs/community-contributors/?$ /faq/community-contributors/ [R=301,L]
+RewriteRule ^explore/faqs/people-operations-career/?$ /faq/people-operations-career/ [R=301,L]
+RewriteRule ^explore/blockchain-grandmaster-quiz/?$ /blockchain-grandmaster-quiz/ [R=301,L]
+RewriteRule ^occ/?$ /occ-open-collaborative-community-driven/ [R=301,L]
+RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
+RewriteRule ^terms/?$ /terms-conditions/ [R=301,L]
+</IfModule>
+# BEGIN WordPress
+
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+
+# END WordPress

@@ -1,0 +1,5 @@
+@charset "UTF-8";
+
+.acf-editor-wrap iframe {
+  width: 100%; !important;
+}

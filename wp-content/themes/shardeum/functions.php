@@ -1,0 +1,1083 @@
+<?php
+
+/**
+ * @package WordPress
+ * @subpackage shardeum
+ */
+define("RECAPTCHA_SITE_KEY", "6LdX33QpAAAAAHmVS7_t1KhSX3YPGdPSs0aw5pJ-");
+define("RECAPTCHA_SECRET_KEY", "6LdX33QpAAAAAKHogQHZ3e9J31zefPaUM_m6fKw5");
+
+/**
+ * Sets up theme defaults and registers support for various WordPress features.
+ *
+ * Note that this function is hooked into the after_setup_theme hook, which
+ * runs before the init hook. The init hook is too late for some features, such
+ * as indicating support for post thumbnails.
+ */
+function init_theme()
+{
+
+	// Add default posts and comments RSS feed links to head.
+	add_theme_support('automatic-feed-links');
+
+	// This theme styles the visual editor to resemble the theme style.
+	add_editor_style(array('css/editor-style.css', init_font_url()));
+
+	/*
+	 * Enable support for Post Thumbnails on posts and pages.
+	 *
+	 * @link https://developer.wordpress.org/themes/functionality/featured-images-post-thumbnails/
+	 */
+	add_theme_support('post-thumbnails');
+
+	register_nav_menus(
+		array(
+			'primary-menu' => __('Primary Menu'),
+			'secondary-menu' => __('Secondary Menu')
+		)
+	);
+
+	/*
+	 * Switch default core markup for search form, comment form, and comments
+	 * to output valid HTML5.
+	 */
+	add_theme_support('html5', array(
+		'comment-form',
+		'comment-list',
+		'gallery',
+		'caption',
+	));
+
+	/*
+	 * Enable support for Post Formats.
+	 *
+	 * See: https://codex.wordpress.org/Post_Formats
+	 */
+	add_theme_support('post-formats', array(
+		'aside',
+		'image',
+		'video',
+		'quote',
+		'link',
+		'gallery',
+		'audio',
+	));
+}
+add_action('after_setup_theme', 'init_theme');
+
+function init_font_url()
+{
+	$font_url = '';
+	/*
+	 * Translators: If there are characters in your language that are not supported
+	 * by Lato, translate this to 'off'. Do not translate into your own language.
+	 */
+
+	$font_url = add_query_arg('family', urlencode('Lato:300,400,700,900,300italic,400italic,700italic'), "//fonts.googleapis.com/css");
+	return $font_url;
+}
+function init_wp_title($title, $sep)
+{
+	global $paged, $page;
+
+	if (is_feed()) {
+		return $title;
+	}
+
+	// Add the site name.
+	$title .= get_bloginfo('name', 'display');
+
+	// Add the site description for the home/front page.
+	$site_description = get_bloginfo('description', 'display');
+	if ($site_description && (is_home() || is_front_page())) {
+		$title = "$title $sep $site_description";
+	}
+
+	// Add a page number if necessary.
+	if ($paged >= 2 || $page >= 2) {
+		$title = "$title $sep " . sprintf(__('Page %s', 'twentyfourteen'), max($paged, $page));
+	}
+
+	return $title;
+}
+add_filter('wp_title', 'init_wp_title', 10, 2);
+
+
+if (!function_exists('theme_the_password_form')) {
+	function theme_the_password_form($form)
+	{
+		if (isset($_COOKIE['wp-postpass_' . COOKIEHASH]) && get_permalink() == wp_get_referer()) {
+			$form = '<p class="error">Invalid Password. Please try again.</p>' . $form;
+		}
+		return $form;
+	}
+}
+add_filter('the_password_form', 'theme_the_password_form');
+add_filter('show_admin_bar', '__return_false');
+
+// clean up wp header 
+
+add_filter('meta_content', 'wptexturize');
+add_filter('meta_content', 'convert_smilies');
+add_filter('meta_content', 'convert_chars');
+add_filter('meta_content', 'wpautop');
+add_filter('meta_content', 'shortcode_unautop');
+add_filter('meta_content', 'prepend_attachment');
+
+// REMOVE WP EMOJI
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+
+remove_action('admin_print_scripts', 'print_emoji_detection_script');
+remove_action('admin_print_styles', 'print_emoji_styles');
+
+// Move Yoast to bottom
+
+function yoasttobottom()
+{
+	return 'low';
+}
+add_filter('wpseo_metabox_prio', 'yoasttobottom');
+
+// force shorter wysiwyg editor
+
+add_action('admin_head', 'admin_styles');
+function admin_styles()
+{
+?>
+	<style>
+		.acf-field-wysiwyg iframe {
+			width: 100% !important;
+			min-height: 100px;
+		}
+
+		.acf-field-wysiwyg.short iframe {
+			height: 100px !important;
+			min-height: 100px !important;
+		}
+
+		.acf-field-wysiwyg.tall iframe {
+			min-height: 300px;
+		}
+
+		[data-preview_size="small_icon"] .image-wrap img[src$=".svg"] {
+			min-width: 0px !important;
+			min-height: 0px !important;
+		}
+
+		.acf-image-uploader .image-wrap img[src$=".svg"] {
+			min-width: 0px !important;
+			min-height: 0px !important;
+			width: 100% !important;
+		}
+	</style>
+<?php
+}
+
+// add extra editor options
+
+add_filter('mce_buttons_2', 'my_mce_buttons_2');
+
+function my_mce_buttons_2($buttons)
+{
+	$buttons[] = 'superscript';
+	$buttons[] = 'subscript';
+	array_unshift($buttons, 'styleselect');
+	return $buttons;
+}
+
+add_filter('ACFFA_always_enqueue_fa', '__return_true');
+
+function my_acf_input_admin_footer()
+{ ?>
+	<script type="text/javascript">
+		(function($) {
+			acf.add_action('wysiwyg_tinymce_init', function(ed, id, mceInit, $field) {
+				$(".acf-field .acf-editor-wrap iframe").removeAttr("style");
+			});
+		})(jQuery);
+	</script>
+	<?php }
+add_action('acf/input/admin_footer', 'my_acf_input_admin_footer');
+
+remove_action('shutdown', 'wp_ob_end_flush_all', 1);
+
+// special non-page global content areas
+if (function_exists('acf_add_options_page')) {
+
+	acf_add_options_page(array('page_title' => 'Global Parts', 'position' => 24.2,  'icon_url' => 'dashicons-admin-site-alt3'));
+}
+
+// adjust wysiwyg editor
+function my_format_TinyMCE($in)
+{
+	$in['block_formats'] = "Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4";
+	return $in;
+}
+add_filter('tiny_mce_before_init', 'my_format_TinyMCE');
+
+// remove unnecessary menu items
+function remove_menus()
+{
+	remove_menu_page('edit-comments.php'); //Comments
+	remove_menu_page('wp-mail-smtp'); // wp mail plugin
+	remove_menu_page('wpforms-overview'); // wp forms plugin
+}
+add_action('admin_menu', 'remove_menus', 999);
+
+// hide custom fields
+
+add_image_size('small_icon', 60, 60, true);
+add_image_size('svg_icon', 80, 80, true);
+add_image_size('menu_image', 640);
+add_image_size('small_image', 150, false);
+
+// add size requirement for post featured image
+function featured_image_dimensions($content, $post_id, $thumbnail_id)
+{
+	$help_text = '<p>' . __('Sized to 1560px X 1044px') . '</p>';
+	return $help_text . $content;
+}
+add_filter('admin_post_thumbnail_html', 'featured_image_dimensions', 10, 3);
+
+// custom admin css adjustments
+add_action('admin_head', 'my_sharebox');
+
+function my_sharebox()
+{
+	echo '<style>#sharethis_share_buttons.postbox{display: none !important;}</style>';
+}
+
+// REUSABLE COMPONENTS
+
+// load special choice set for cms
+
+//cta buttons
+function acf_load_globalcta_field_choices($field)
+{
+
+	// Reset choices
+	$field['choices'] = array();
+	$field['choices'][0] = '';
+
+	// Get the Text Area values from the options page without any formatting
+	$choices = get_field('global_cta', 'option');
+	foreach ($choices as $key => $row) {
+		$field['choices'][$row['cta_btn']['title']] = $row['cta_btn']['title'];
+	}
+
+	// return the field
+	return $field;
+}
+
+add_filter('acf/load_field/name=global_button', 'acf_load_globalcta_field_choices');
+
+// callouts
+function acf_load_globalcallout_field_choices($field)
+{
+
+	// Reset choices
+	$field['choices'] = array();
+	$field['choices'][0] = '';
+
+	// Get the Text Area values from the options page without any formatting
+	$choices = get_field('global_callouts', 'option');
+	foreach ($choices as $key => $row) {
+		$field['choices'][$row['name']] = $row['name'];
+	}
+
+	// return the field
+	return $field;
+}
+
+add_filter('acf/load_field/name=global_callout', 'acf_load_globalcallout_field_choices');
+
+// event types
+function acf_load_eventtypes_field_choices($field)
+{
+
+	// Reset choices
+	$field['choices'] = array();
+	$field['choices'][0] = '';
+
+	// Get the Text Area values from the options page without any formatting
+	$post = get_post('14862');
+	setup_postdata($post);
+	$choices = get_field('event_types');
+	foreach ($choices as $key => $row) {
+		$field['choices'][$row['name']] = $row['name'];
+	}
+	wp_reset_postdata();
+
+	// return the field
+	return $field;
+}
+
+add_filter('acf/load_field/name=event_type', 'acf_load_eventtypes_field_choices');
+
+// redirect parent pages to first child
+
+// pull data for ajax use
+function get_eco()
+{
+	print json_encode(fetch_projects_from_airtable());
+	die();
+}
+add_action('wp_ajax_get_eco', 'get_eco');
+add_action('wp_ajax_nopriv_get_eco', 'get_eco');
+
+function get_events()
+{
+	$events = get_field('events', 16091);
+
+	// sort by date
+	foreach ($events as $i => $row) {
+		$dateTime = new DateTime($row['date']);
+		$post_date = $dateTime->format('U');
+		$order[$i] = $post_date;
+	}
+	array_multisort($order, SORT_DESC, $events);
+
+	print json_encode($events);
+	die();
+}
+add_action('wp_ajax_get_events', 'get_events');
+add_action('wp_ajax_nopriv_get_events', 'get_events');
+
+// allow for large image uploads
+
+add_filter('big_image_size_threshold', '__return_false');
+
+function custom_image_size()
+{
+	// Set default values for the upload media box
+	update_option('image_default_size', 'full');
+}
+add_action('after_setup_theme', 'custom_image_size');
+
+function download_and_save_image($image_url, $project_id, $type)
+{
+	if (empty($image_url)) return false;
+
+	// Get the WordPress upload directory.
+	$upload_dir = wp_upload_dir();
+	$base_dir = trailingslashit($upload_dir['basedir']) . 'ecosystem/' . $project_id;
+	if (!file_exists($base_dir)) {
+		wp_mkdir_p($base_dir);
+	}
+
+	// Generate a unique filename based on the image URL to avoid conflicts.
+	$filename = basename($image_url);
+	$path = $base_dir . '/' . $type . '_' . md5($filename) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
+
+	// Check if the file already exists to avoid re-downloading.
+	if (!file_exists($path)) {
+		// Download the image
+		$image_data = file_get_contents($image_url);
+		if ($image_data !== false) {
+			file_put_contents($path, $image_data);
+		} else {
+			// If download failed, return false.
+			return false;
+		}
+	}
+
+	// Return the URL to access the image.
+	return trailingslashit($upload_dir['baseurl']) . 'ecosystem/' . $project_id . '/' . $type . '_' . md5($filename) . '.' . pathinfo($filename, PATHINFO_EXTENSION);
+}
+function fetch_projects_from_airtable($for_ajax = false)
+{
+	// Check if the data is in the cache
+	$cached_projects = get_transient('cached_projects_data_v4');
+	// $cached_projects = '';
+	if (!empty($cached_projects)) {
+		// If data is found in the cache, return it
+		return $cached_projects;
+	} else {
+		$api_key = 'patFmobECz0ZCWyhN.3d555a264ee71636c9abd3f428322c8df3abeb93c52396a263b4f4a6ad37eda4'; // Replace with your actual API key
+		$base_id = 'appYSqEEnRwWor3V9'; // Replace with your actual Base ID
+		$table_name = 'projects'; // Replace with your actual Table Name
+		$encoded_table_name = rawurlencode($table_name);
+		$url = "https://api.airtable.com/v0/{$base_id}/{$encoded_table_name}";
+
+		$headers = array(
+			'Authorization' => 'Bearer ' . $api_key
+		);
+
+		$all_records = [];
+		$offset = null;
+		do {
+			$api_url = $url;
+			if ($offset) {
+				$api_url .= '?offset=' . $offset;
+			}
+
+			$response = wp_remote_get($api_url, array('headers' => $headers));
+
+			if (is_wp_error($response)) {
+				return false; // Handle the error accordingly
+			}
+
+			$body = wp_remote_retrieve_body($response);
+			$data = json_decode($body, true);
+			$records = $data['records'];
+
+			$all_records = array_merge($all_records, $records);
+			$offset = isset($data['offset']) ? $data['offset'] : null;
+		} while ($offset);
+		// Define the API request
+
+		// Decode the response body
+		$body = wp_remote_retrieve_body($response);
+		$data = json_decode($body, true);
+		$formatted_projects = [];
+		$categoryCount = ['All' => 0]; // Initialize the counter
+		foreach ($all_records as $record) {
+			$fields = $record['fields'];
+			$status = $fields['Status'] ?? 'pending';
+			$projectCategory = $fields['Product Category'] ?? 'Others';
+			$projectStatus = $fields['Live on Shardeum'] ?? '';
+			$shardeumNetwork = $fields['Shardeum Network'] ?? '';
+			$projectLogoPath = $fields['Organization Logo'][0]['url'] ?? '';
+			$projectLogo = $projectLogoPath ?: '/Shardeum.png';
+
+			$projectScreenshots = array_map(function ($screenshot) {
+				$screenshotPath = $screenshot['url'];
+				return ['url' => $screenshotPath];
+			}, $fields['Product Screenshots'] ?? []);
+
+			$formatted_projects[] = [
+				'id' => $record['id'],
+				'name' => $fields['Organization'] ?? '',
+				'description' => $fields['About Organization'] ?? '',
+				'category' => $fields['Product Category'] ?? 'Others',
+				'shardeumNetwork' => $fields['Shardeum Network'] ?? '',
+				'projectStatus' => $fields['Live on Shardeum'] ?? '',
+				'logo' => $projectLogo,
+				'screenShots' => $projectScreenshots,
+				'website' => $fields['Product Website URL'] ?? '',
+				'dateCreated' => $fields['Created'] ?? '',
+				'numUpvotes' => count($fields['Upvote Users'] ?? []),
+				'twitterUrl' => $fields['Product Twitter URL'] ?? '',
+				'githubUrl' => '', // Since it's not provided in the data
+				'status' => $fields['Status'] ?? 'pending',
+			];
+			if (empty($projectCategory)) {
+				$projectCategory = 'Other'; // Default category for missing or undefined categories
+			}
+			if ($status === 'accepted') {
+				$categoryCount[$projectCategory] = isset($categoryCount[$projectCategory]) ? $categoryCount[$projectCategory] + 1 : 1;
+				$categoryCount[$projectStatus] = isset($categoryCount[$projectStatus]) ? $categoryCount[$projectStatus] + 1 : 1;
+				$categoryCount['All'] += 1;
+			}
+		}
+		$cache_data = ['projects' => $formatted_projects, 'categories' => $categoryCount];
+		if (function_exists('rocket_clean_domain')) {
+			rocket_clean_domain();
+		}
+		set_transient('cached_projects_data_v4', $cache_data);
+		return $cache_data;
+	}
+}
+
+// custom query var
+function add_custom_query_var($vars)
+{
+	$vars[] = "qyear";
+	return $vars;
+}
+add_filter('query_vars', 'add_custom_query_var');
+
+function custom_rewrite_basic()
+{
+	add_rewrite_rule('^news/year/(.+)/?', 'index.php?pagename=news&qyear=$matches[1]', 'top');
+}
+add_action('init', 'custom_rewrite_basic');
+
+function mRova_custom_script_in_head()
+{
+	global $post;
+	// Check if we're on the specific page by slug
+	if (is_page('blockchain-grandmaster-quiz')) {
+		echo '<script type="module" src="https://sdk.bandit.network/quest/index.js"></script>';
+	}
+	if ($post) {
+		// Get the parent page object using the slug of the parent page
+		$parent_page = get_page_by_path('blockchain-grandmaster-quiz');
+
+		// Check if the current page is a child of the parent page
+		if ($parent_page && $post->post_parent === $parent_page->ID) {
+			// Your script inclusion here
+			echo '<script src="https://www.google.com/recaptcha/api.js?render=' . RECAPTCHA_SITE_KEY . '"></script>';
+		}
+	}
+}
+add_action('wp_head', 'mRova_custom_script_in_head', 0);
+
+function add_root_div()
+{
+	// Again, check if we're on the specific page
+	if (is_page('blockchain-grandmaster-quiz')) {
+		echo '<div id="root"></div>';
+	?>
+		<script>
+			jQuery(document).ready(function($) {
+				$('#claimNFT').click(function() {
+					var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
+					banditQuest.showQuestModal(159025);
+				});
+			});
+		</script>
+		<?php
+	}
+}
+add_action('wp_body_open', 'add_root_div');
+
+function acf_load_select_popular_searches_template_field_choices($field)
+{
+
+	// Reset choices
+	$field['choices'] = array();
+	$field['choices']["none"] = "Select Search Template";
+	// Check to see if Repeater has rows of data to loop over
+	if (have_rows('popular_searches_template', 'option')) {
+
+		// Execute repeatedly as long as the below statement is true
+		while (have_rows('popular_searches_template', 'option')) {
+
+			// Return an array with all values after the loop is complete
+			the_row();
+
+			// Variables
+			$value = get_sub_field('template_name');
+
+			// Append to choices
+			$field['choices'][$value] = $value;
+		}
+	}
+
+
+	// Return the field
+	return $field;
+}
+
+add_filter('acf/load_field/name=select_popular_searches_template', 'acf_load_select_popular_searches_template_field_choices');
+
+function show_popular_search_template_single_post($post_id)
+{
+	$template_name = get_field('select_popular_searches_template', $post_id);
+	if ($template_name === 'none') {
+		return;
+	}
+	if (have_rows('popular_searches_template', 'option')) {
+
+		// Execute repeatedly as long as the below statement is true
+		while (have_rows('popular_searches_template', 'option')) {
+
+			// Return an array with all values after the loop is complete
+			the_row();
+
+			// Variables
+			$value = get_sub_field('template_name');
+
+			if ($value == $template_name) {
+				$links = get_sub_field('popular_search_links');
+				if (have_rows('popular_search_links')) {
+					while (have_rows('popular_search_links')) {
+						the_row();
+						$link = get_sub_field('popular_search_link');
+						if ($link) {
+							$link_url = $link['url'];
+							$link_title = $link['title'];
+							$link_target = $link['target'] ? $link['target'] : '_self';
+		?>
+							<a class="button" href="<?php echo esc_url($link_url); ?>" target="<?php echo esc_attr($link_target); ?>"><?php echo esc_html($link_title); ?></a>
+	<?php }
+					}
+				}
+				break;
+			}
+		}
+	}
+}
+
+function sh_roadmap_shortcode()
+{
+	// Get the ID of the home page
+	$GLOBALS['path'] = esc_url($GLOBALS['path']);
+	$home_page_id = get_option('page_on_front');
+
+	// Fetch roadmap data using ACF get_field function
+	$rm_data = get_field('roadmap_data', $home_page_id);
+	$tot = count($rm_data);
+
+	// Start output buffering to capture the HTML output
+	ob_start();
+	?>
+	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?php echo $tot; ?>">
+
+		<div class="max-wrap pad-wrap max-14 mt-70">
+			<div class="rm-module module bdr">
+				<div class="background dsk-only">
+					<div class="base" data-num="1"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
+					<div class="base" data-num="2"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
+				</div>
+
+				<div class="mod-slide">
+					<div class="header-year">
+						<div class="slide-wrap">
+
+							<?php foreach ($rm_data as $key => $row) :
+								$key         = esc_attr($key);
+								$row['year'] = esc_html($row['year']);
+							?>
+								<div class="rm-year<?php if ($key == 0) {
+														print ' on';
+													} ?>" data-num="<?= $key ?>">
+									<h2><?= $row['year'] ?></h2>
+								</div>
+							<?php endforeach; ?>
+
+						</div>
+
+						<div class="background mob">
+							<div class="base" data-num="1"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
+							<div class="base" data-num="2"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
+						</div>
+					</div>
+					<div class="module-contents">
+						<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
+
+							<?php foreach ($rm_data as $key => $row) :
+								$key = esc_attr($key);
+							?>
+								<div class="rm-slide inner module<?php if ($key == 0) {
+																		print ' on';
+																	} ?>" data-num="<?= $key ?>">
+									<div class="rm-contents has-check p-sm">
+										<?= $row['bullets'] ?>
+									</div>
+								</div>
+							<?php endforeach; ?>
+
+						</div>
+
+						<div class="slide-arrows">
+							<div>
+								<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+								<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+<?php
+	$output = ob_get_clean();
+	return $output;
+}
+
+// Register the shortcode with WordPress
+add_shortcode('sh_roadmap', 'sh_roadmap_shortcode');
+
+// search url
+
+function wpb_change_search_url()
+{
+	if (is_search() && !empty($_GET['s'])) {
+		wp_redirect(home_url("/search/") . urlencode(get_query_var('s')));
+		exit();
+	}
+}
+add_action('template_redirect', 'wpb_change_search_url');
+
+function add_custom_message_to_quiz_pages($content)
+{
+	// First, get the ID of the parent page by slug
+	$parent_page = get_page_by_path('blockchain-grandmaster-quiz');
+	if ($parent_page) {
+		$parent_id = $parent_page->ID;
+
+		// Check if the current page is a child of the parent page
+		global $post;
+		if ($post->post_parent == $parent_id) {
+			// Append custom message to the content
+
+			$custom_message = '<p style="text-align:center"><strong>' . esc_html('Unable to take quiz?') . '</strong> <a href="' . esc_url('https://shm.gg/QuizSupport') . '">' . esc_html('Submit Quiz Page Bug Report') . '</a></p>';
+
+			$content .= $custom_message;
+		}
+	}
+
+	return $content;
+}
+
+add_filter('the_content', 'add_custom_message_to_quiz_pages');
+
+
+function sh_get_newsletter_form($which)
+{
+
+	$places = array(
+		'footer' => 10636,
+		'single' => 17528,
+		'betanet' => 17530,
+		'community' => 17531,
+		'events' => 17533,
+		'developers' => 17535,
+		'home-middle' => 17590
+	);
+	$shortcode = '[cp_popup display="inline" style_id="' . $places[$which] . '" step_id = "1"][/cp_popup]';
+
+	echo do_shortcode($shortcode);
+}
+
+function get_first_post_id_by_author($author_id)
+{
+	$args = array(
+		'author'         => $author_id,
+		'posts_per_page' => 1,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+	);
+	$author_posts = get_posts($args);
+	if ($author_posts) {
+		$first_post_id = $author_posts[0]->ID;
+		return $first_post_id;
+	} else {
+		return false;
+	}
+}
+
+add_action('pre_get_posts', 'shahdev_wp_search_filter');
+function shahdev_wp_search_filter($query)
+{
+	if ($query->is_main_query() && $query->is_search()) {
+		if (!is_admin()) {
+			if (is_author()) {
+				$author_id = get_queried_object_id();
+				$query->set('post_type', 'post');
+				$query->set('author', $author_id);
+			} else {
+				$query->set('post_type', 'post');
+			}
+		}
+	}
+}
+
+add_filter('wpseo_breadcrumb_links', 'shahdev_wp_change_breadcrumb');
+function shahdev_wp_change_breadcrumb($links)
+{
+
+	global $post;
+	if (is_singular('post')) {
+		$breadcrumb[] = array(
+			'url'  => get_permalink(16083),
+			'text' => get_the_title(16083),
+		);
+		array_splice($links, 1, -2, $breadcrumb);
+	}
+	return $links;
+}
+
+add_action('init', 'shahdev_wp_admin_bar');
+function shahdev_wp_admin_bar()
+{
+	if (is_user_logged_in()) {
+		add_filter('show_admin_bar', '__return_true', 1000);
+	}
+}
+
+add_filter('cron_schedules', 'shahdev_wp_cron_intervals');
+function shahdev_wp_cron_intervals($schedules)
+{
+	$schedules['every_thirty_minutes'] = array(
+		'interval' => 1800,
+		'display'  => __('Every 30 minute')
+	);
+	return $schedules;
+}
+
+add_action('wp', 'shahdev_wp_schedule_api_data_cron_job');
+function shahdev_wp_schedule_api_data_cron_job()
+{
+	if (!wp_next_scheduled('shahdev_wp_cron_event')) {
+		wp_schedule_event(time(), 'every_thirty_minutes', 'shahdev_wp_cron_event');
+	}
+}
+
+add_action('shahdev_wp_cron_event', 'shahdev_wp_cron_function');
+function shahdev_wp_cron_function()
+{
+	if (get_transient('cached_projects_data_v4')) {
+		delete_transient('cached_projects_data_v4');
+	}
+}
+
+add_action('wp_enqueue_scripts', 'shahdev_enqueue_scripts');
+function shahdev_enqueue_scripts()
+{
+	// header in andar hati 
+	if (is_page('blockchain-grandmaster-quiz')) {
+		wp_enqueue_style('quest-style.css', get_template_directory_uri() . '/css/quest-style.css', array(), null);
+	}
+	wp_enqueue_style('normalize.min.css', get_template_directory_uri() . '/css/normalize.min.css', array(), null);
+	wp_enqueue_style('fonts.css', get_template_directory_uri() . '/css/fonts/fonts.css', array(), null);
+	wp_enqueue_style('icons.css', get_template_directory_uri() . '/css/icons.css', array(), null);
+	wp_enqueue_style('style.css', get_template_directory_uri() . '/style.css', array(), null);
+	wp_enqueue_style('mq.css', get_template_directory_uri() . '/css/mq.css', null);
+
+	// footer 
+
+	wp_enqueue_script('gsap.min.js', get_template_directory_uri() . '/js/gsap.min.js', [], '', true);
+	wp_enqueue_script('ScrollTrigger.min.js', get_template_directory_uri() . '/js/ScrollTrigger.min.js', [], '', true);
+	wp_enqueue_script('ScrollToPlugin.min.js', get_template_directory_uri() . '/js/ScrollToPlugin.min.js', [], '', true);
+	wp_enqueue_script('DrawSVGPlugin.min.js', get_template_directory_uri() . '/js/DrawSVGPlugin.min.js', [], '', true);
+
+	// draggable for mobile swipe
+	wp_enqueue_script('Draggable.min.js', get_template_directory_uri() . '/js/Draggable.min.js', [], '', true);
+	wp_enqueue_script('InertiaPlugin.min.js', get_template_directory_uri() . '/js/InertiaPlugin.min.js', [], '', true);
+
+	// helpers
+	wp_enqueue_script('jquery.scrollstop.min.js', get_template_directory_uri() . '/js/jquery.scrollstop.min.js', [], '', true);
+	wp_enqueue_script('splitting.min.js', get_template_directory_uri() . '/js/splitting.min.js', [], '', true);
+
+	// main
+	wp_enqueue_script('shardeum.js', get_template_directory_uri() . '/js/shardeum.js', [], '', true);
+	$shardeum_vars = "
+		var path = '" . get_template_directory_uri() . "/';
+		var baseurl = '" . get_home_url() . "/';
+		var fullurl = '" . get_permalink() . "';
+		var paged = '" . get_query_var('paged') . "';
+	";
+	wp_add_inline_script('shardeum.js', $shardeum_vars);
+
+	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), '', true);
+	wp_enqueue_script('shahdev-ajax-script');
+	wp_localize_script('shahdev-ajax-script', 'wp_Ajax', array('ajaxurl' => admin_url('admin-ajax.php', (is_ssl() ? 'https' : 'htp'))));
+}
+
+add_action('wp_ajax_shahdev_auto_fill_ajax_call', 'shahdev_auto_fill_ajax_call');
+add_action('wp_ajax_nopriv_shahdev_auto_fill_ajax_call', 'shahdev_auto_fill_ajax_call');
+
+function shahdev_auto_fill_ajax_call()
+{
+
+	if ($_POST['action'] == 'shahdev_auto_fill_ajax_call') {
+		$serach = isset($_POST['searchtext']) ? sanitize_text_field($_POST['searchtext']) : '';
+		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'blog_page') {
+
+			$args = array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+			);
+
+			$posts = get_posts($args);
+
+			$titles = array();
+
+			foreach ($posts as $post) {
+				if (stripos($post->post_title, $serach) !== false) {
+					$title = $post->post_title;
+					$permalink = esc_url(get_permalink($post->ID));
+					$titles[] = array(
+						'name' => $title,
+						'id'   => $permalink
+					);
+				}
+			}
+			if (!empty($titles)) {
+				wp_send_json(array(
+					'result' => true,
+					'data' => $titles
+				));
+			} else {
+				wp_send_json(array(
+					'result' => false,
+				));
+			}
+			die();
+		}
+
+		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'page-ecosystem') {
+			$obj = fetch_projects_from_airtable();
+
+			$search_results = array();
+			foreach ($obj['projects'] as  $key => $project) {
+				if (stripos($project['name'], $serach) !== false) {
+					if ($project['status'] !== 'pending') {
+						$search_results[] = array(
+							'name' => $project['name'],
+							'id' => $project['id']
+						);
+					}
+				}
+			}
+			if (!empty($search_results)) {
+				wp_send_json(array(
+					'result' => true,
+					'data' => $search_results
+				));
+			} else {
+				wp_send_json(array(
+					'result' => false,
+				));
+			}
+		}
+	}
+	die;
+}
+
+add_action('wp_ajax_shahdev_event_ajax_call', 'shahdev_event_ajax_call');
+add_action('wp_ajax_nopriv_shahdev_event_ajax_call', 'shahdev_event_ajax_call');
+
+function shahdev_event_ajax_call()
+{
+
+	global $event_query, $wp_rewrite;
+	$term_id = isset($_POST['searchcategory']) ? $_POST['searchcategory'] : '';
+
+	$category_slug = get_term($term_id)->slug;
+	if (get_query_var('paged')) {
+		$paged = get_query_var('paged');
+	} elseif (get_query_var('page')) {
+		$paged = get_query_var('page');
+	} else {
+		$paged = 1;
+	}
+
+	$args = array(
+		'posts_per_page' => 15,
+		'post_type' => 'event_listing',
+		'post_status' => 'publish',
+		'paged' => $paged,
+		'meta_query'     => array(
+			array(
+				'key'     => 'event_meta',
+				'compare' => 'EXISTS',
+			),
+		),
+		'meta_key' => 'event_start_date_time',
+		'orderby' => 'meta_value',
+		'order' => 'DESC',
+	);
+
+	if ($term_id != 'all') {
+		$args['tax_query'] =  array(
+			array(
+				'taxonomy' => 'event_listing_category',
+				'field'    => 'term_id',
+				'terms'    => $term_id,
+			),
+		);
+	}
+
+	$posts_query = new WP_Query($args);
+
+	$post_data = array();
+
+	if ($posts_query->have_posts()) {
+		$html = '';
+		while ($posts_query->have_posts()) {
+			$posts_query->the_post();
+
+			$post_id = get_the_ID();
+			$country = esc_html(get_post_meta($post_id, 'country')[0]);
+			$location_event = esc_html(get_post_meta($post_id, 'location')[0]);
+			$outside_event = esc_url(get_post_meta($post_id, 'outside_event')[0]);
+
+			$sahdev_is_set_date_event = '';
+			$event_xml = esc_html(get_post_meta($post_id, 'event_meta', TRUE));
+			if (!empty($event_xml)) {
+				$sahdev_is_set_date_event = sep_get_the_event_start_date();
+			}
+
+			$tags = get_the_terms($post_id, 'event_listing_category')[0]->name;
+
+			$link = get_permalink($post_id);
+			if (!empty($outside_event) && isset($outside_event)) {
+				$link = $outside_event;
+			}
+
+			$theme_directory = get_template_directory_uri();
+
+			$country_flag_image = esc_url($theme_directory . '/img/community/flags/' . esc_attr(ucfirst(strtolower(trim($country)))) . '.svg');
+			$html .= '<div class="module event-mod bdr">
+        <div class="botlines">
+            <img src="' . $theme_directory . '/img/community/botlines@2x.png">
+        </div>
+        <div class="mod-flag">
+            <img src="' . $country_flag_image . '" alt="' . esc_attr($country) . '">
+        </div>
+        <div class="tag">' .  $tags . '</div>
+
+        <p>' . $sahdev_is_set_date_event . '</p>
+        <h3>' . get_the_title() . '</h3>
+        <div class="loc">
+            <div class="col left">
+                <p class="xsm">Location</p>
+                <p>' . $location_event . '</p>
+            </div>
+            <div class="col right">
+                <p class="xsm">Country</p>
+                <p>' .  $country . '</p>
+            </div>
+        </div>
+        	<a href="' . $link . '" target="_blank" class="full"></a>
+    	</div>';
+		}
+		$pagintaion_html = '';
+		$pagintaion_html .= '<div class="news-pagination">';
+
+		$posts_query->query_vars['paged'] > 1 ?  $current = $posts_query->query_vars['paged'] : $current = 1;
+
+		$pagination_args = array(
+			'format' => 'events/page/%#%/?cat=' . $category_slug,
+			'base' => home_url('/%_%'),
+			'total' => $posts_query->max_num_pages,
+			'current' => 1,
+			'show_all' => FALSE,
+			'next_text' => 'Next',
+			'prev_text' => 'Previous',
+			'type' => 'array',
+		);
+
+		if (!(isset($_GET['search_keyword']))) {
+			if ($wp_rewrite->using_permalinks())
+				$pagination['base'] = user_trailingslashit(trailingslashit(remove_query_arg('page', get_pagenum_link(1))) . '?page=%#%/', 'paged');
+			if (!empty($event_query->query_vars['s']))
+				$pagination['add_args'] = array('s' => get_query_var('s'));
+		}
+
+		$pagination_base = get_permalink();
+
+		$pagination = apply_filters('sep_pagination_links_default_args', $pagination_args);
+
+		$pages = paginate_links($pagination);
+
+		if (is_array($pages)) {
+			$paged = (get_query_var('paged') == 0) ? 1 : get_query_var('paged');
+			$pagintaion_html .= "<nav aria-label=Page navigation>";
+			$pagintaion_html .= "<ul class=pagination>";
+
+			foreach ($pages as $page) {
+				$pagintaion_html .= '<li>' . $page . '</li>';
+			}
+
+			$pagintaion_html .= "</ul>";
+			$pagintaion_html .= '<div class="clearfix"></div>';
+			$pagintaion_html .= "</nav>";
+		}
+
+		wp_reset_postdata();
+	}
+	if (!empty($html)) {
+		wp_send_json(array('response' => true, 'data' => $html, 'pagination' => $pagintaion_html));
+	} else {
+		wp_send_json(array('response' => false));
+	}
+	die;
+}
+?>
