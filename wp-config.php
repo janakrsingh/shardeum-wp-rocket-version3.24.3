@@ -86,6 +86,11 @@ define( 'WP_DEBUG', false );
 
 /* Add any custom values between this line and the "stop editing" line. */
 define( 'WP_MEMORY_LIMIT', '1024M' );
+set_time_limit(600);
+
+@ini_set('upload_max_filesize', '256M' );
+@ini_set( 'post_max_size', '256M');
+@ini_set( 'max_input_time', '600');
 
 /* That's all, stop editing! Happy publishing. */
 
