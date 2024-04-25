@@ -42,3 +42,8 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule . /index.php [L]
 
 # END WordPress
+<Files xmlrpc.php>
+order deny,allow
+deny from all
+allow from 127.0.0.1
+</Files>
