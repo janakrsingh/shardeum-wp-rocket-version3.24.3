@@ -1080,4 +1080,7 @@ function shahdev_event_ajax_call()
 	}
 	die;
 }
+
+/* Disable xmlrpc API */
+add_filter( 'xmlrpc_enabled', '__return_false' );
 ?>
