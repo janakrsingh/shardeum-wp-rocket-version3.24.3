@@ -43,7 +43,7 @@
 
 	</head>
 
-	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> <?php echo esc_attr(strtolower($GLOBALS['parentName']));  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
+	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) { echo ' dark'; } ?> <?php echo esc_attr(strtolower($GLOBALS['parentName']));  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
 
 		<?php do_action('wp_body_open') ?>
 
@@ -60,9 +60,7 @@
 		$bgcolors = ['#A4FF00', '#FF0098', '#1EFFFA', '#FF4C0F', '#FBFF1E'];
 		$rand = rand(0, count($bgcolors) - 1);
 		?>
-		<div id="loader" <?php if (!$GLOBALS['isHome']) {
-								echo ' style="background-color:' . $bgcolors[$rand] . '"';
-							} ?>></div>
+		<div id="loader" <?php if (!$GLOBALS['isHome']) { echo ' style="background-color:' . $bgcolors[$rand] . '"'; } ?>></div>
 
 		<!-- GLOBAL: HEADER -->
 
@@ -164,8 +162,7 @@
 								<?php
 
 								$cta_group = get_field('sidemenu_cta', 'option');
-								if(!empty($cta_group))
-								{	
+								if (!empty($cta_group)) {
 									include('inc/cta-group.php');
 								}
 								?>
@@ -176,16 +173,18 @@
 			</div>
 		</div>
 		<!-- END MENU -->
-		<div class="news-callout dsk-only">
-			<div class="inner">
-				<p>
-					<?php
-					echo get_field('news_callout', 2)['text'];
-					$btn = get_field('news_callout', 2)['link'];
-					if ($btn != '') {
+
+		<?php $btn = get_field('news_callout', 2)['link'];
+		if ($btn != '') :
+		?>
+			<div class="news-callout dsk-only">
+				<div class="inner">
+					<p>
+						<?php
+						echo get_field('news_callout', 2)['text'];
 						echo ' <a href="' . esc_url($btn['url']) . '" target="' . esc_attr($btn['target']) . '" class="ul-btn">' . esc_html($btn['title']) . '</a>';
-					}
-					?>
-				</p>
+						?>
+					</p>
+				</div>
 			</div>
-		</div>
+		<?php endif; ?>
