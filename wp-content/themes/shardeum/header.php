@@ -3,15 +3,12 @@
 	 * @package WordPress
 	 * @subpackage shardeum
 	 */
-
-	include('inc/header-setup.php');
-
-	?>
-
+	include('inc/header-setup.php');  ?>
+	
 	<!DOCTYPE HTML>
 	<html lang="en">
-
 	<head>
+
 		<title><?php wp_title('|', true, 'right'); ?></title>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
@@ -20,9 +17,26 @@
 		<link rel="icon" type="image/png" sizes="16x16" href="<?php echo get_template_directory_uri(); ?> /img/favicons/favicon-16x16.png" />
 		<link rel="manifest" href="<?php echo get_template_directory_uri(); ?> /img/favicons/site.webmanifest" />
 		<link rel="mask-icon" href="<?php echo get_template_directory_uri(); ?> /img/favicons/safari-pinned-tab.svg" color="#000000" />
-		<?php wp_head(); ?>
-
+		
 		<!-- Google Tag Manager -->
+		<script>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() {
+				dataLayer.push(arguments);
+			}
+			gtag("consent", "default", {
+				ad_storage: "denied",
+				ad_user_data: "denied", 
+				ad_personalization: "denied",
+				analytics_storage: "denied",
+				functionality_storage: "denied",
+				personalization_storage: "denied",
+				security_storage: "granted",
+				wait_for_update: 2000,
+			});
+			gtag("set", "ads_data_redaction", true);
+			gtag("set", "url_passthrough", true);
+		</script>
 		<script>
 			(function(w, d, s, l, i) {
 				w[l] = w[l] || [];
@@ -39,11 +53,12 @@
 				f.parentNode.insertBefore(j, f);
 			})(window, document, 'script', 'dataLayer', 'GTM-N6NTB5C');
 		</script>
+		<?php wp_head(); ?>
 		<!-- End Google Tag Manager -->
 
 	</head>
 
-	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) { echo ' dark'; } ?> <?php echo esc_attr(strtolower($GLOBALS['parentName']));  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
+	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> <?php echo esc_attr(strtolower($GLOBALS['parentName']));  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
 
 		<?php do_action('wp_body_open') ?>
 
@@ -162,7 +177,8 @@
 								<?php
 
 								$cta_group = get_field('sidemenu_cta', 'option');
-								if (!empty($cta_group)) {
+								if(!empty($cta_group))
+								{	
 									include('inc/cta-group.php');
 								}
 								?>
@@ -173,18 +189,18 @@
 			</div>
 		</div>
 		<!-- END MENU -->
-
-		<?php $btn = get_field('news_callout', 2)['link'];
-		if ($btn != '') :
+		<?php 		
+			$btn = get_field('news_callout', 2)['link'];
+			if ($btn != '') :
 		?>
-			<div class="news-callout dsk-only">
-				<div class="inner">
-					<p>
-						<?php
+		<div class="news-callout dsk-only">
+			<div class="inner">
+				<p>
+					<?php 
 						echo get_field('news_callout', 2)['text'];
 						echo ' <a href="' . esc_url($btn['url']) . '" target="' . esc_attr($btn['target']) . '" class="ul-btn">' . esc_html($btn['title']) . '</a>';
-						?>
-					</p>
-				</div>
+					?>
+				</p>
 			</div>
+		</div>
 		<?php endif; ?>
