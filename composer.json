@@ -2,7 +2,13 @@
     "require": {
         "php": "^8.3",
         "ext-bcmath": "*",
-        "ext-mcrypt": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-exif": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "ext-exif": "*",
+        "ext-imagick": "*",
+        "ext-fileinfo": "*"
     }
 }
