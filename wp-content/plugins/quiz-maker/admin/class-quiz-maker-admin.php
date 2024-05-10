@@ -2923,6 +2923,18 @@ class Quiz_Maker_Admin
         //                 r.status = 'finished'
         //             ORDER BY r.id DESC";
         // }else{
+
+            // commnent by code_code 
+            // $sql = "SELECT *
+            //         FROM {$wpdb->prefix}aysquiz_reports
+            //         WHERE
+            //             quiz_id IN ($quiz_id) AND
+            //             start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
+            //             `status` = 'finished'
+            //         ORDER BY id DESC";
+            // commnent by code_code
+        // }
+        if (!empty($quiz_id)) {
             $sql = "SELECT *
                     FROM {$wpdb->prefix}aysquiz_reports
                     WHERE
@@ -2930,60 +2942,46 @@ class Quiz_Maker_Admin
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
                         `status` = 'finished'
                     ORDER BY id DESC";
-        // }
-
-
-         // Open CSV file
-    $upload_dir = wp_upload_dir(); // Get WordPress upload directory
-    $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') . '-' . wp_generate_password(12, false) . '.csv'; 
-    $file_path = $upload_dir['path'] . '/' . $file_name;
-    $file_handle = fopen($file_path, 'w');
-    $header = ['user', 'user_ip', 'user_role', 'quiz_name', 'start_date', 'end_date', 'score', 'points', 'duration', 'rate', 'review', 'name', 'email', 'phone'];
-    fputcsv($file_handle, $header);
-
-      //  $results = $wpdb->get_results($sql);
-        $attrSql = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
-        $attributes = $wpdb->get_results($attrSql);
-        $batchSize = 100000; // Adjust based on your server's memory limit and average row size
-    $offset = 0;
-
-    do {
-        $pagedSql = $sql . " LIMIT $batchSize OFFSET $offset"; // Adjust your base $sql query accordingly
-        $batchResults = $wpdb->get_results($pagedSql);
-        foreach ($batchResults as $result) {
-            // Process each result
-            $export_data = $this->format_result_for_csv($result,$attributes);
-            // Write to CSV
-            fputcsv($file_handle, $export_data);
+        } else {
+            // If $quiz_id is empty, set a default SQL query or handle the case as needed
+            $sql = "SELECT *
+                    FROM {$wpdb->prefix}aysquiz_reports
+                    WHERE
+                        start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
+                        `status` = 'finished'
+                    ORDER BY id DESC";
         }
-        $offset += $batchSize;
-    } while (count($batchResults) == $batchSize); // If less than $batchSize, it was the last batch
+        // $sql.= " LIMIT 100";
+        // echo $sql;
+        // die;
+        $results = $wpdb->get_results($sql);
+        // echo "<pre>";
+        // print_r($results);
+        // die('hell');
 
-    fclose($file_handle);
+        // query code_code 
+        // SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = 9;
 
-    // Generate URL for accessing the file
-    $file_url = $upload_dir['url'] . '/' . $file_name;
 
-    // Output or return the result
-    echo json_encode(['status' => true, 'type' => 'csv', 'url' => $file_url]);
-    wp_die();
+        $sql = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
+        $attributes = $wpdb->get_results($sql);
         // $export_data = [];
-        // switch($type){
-        //     case 'csv':
-        //         $export_data = $this->ays_results_export_csv($results, $attributes);
-        //     break;
-        //     case 'xlsx':
-        //         $export_data = $this->ays_results_export_xlsx($results, $attributes);
-        //     break;
-        //     case 'json':
-        //         $export_data = $this->ays_results_export_json($results, $attributes);
-        //     break;
-        // }
+        switch($type){
+            case 'csv':
+                $export_data = $this->ays_results_export_csv($results, $attributes);
+            break;
+            case 'xlsx':
+                $export_data = $this->ays_results_export_xlsx($results, $attributes);
+            break;
+            case 'json':
+                $export_data = $this->ays_results_export_json($results, $attributes);
+            break;
+        }
         
-        // ob_end_clean();
-        // $ob_get_clean = ob_get_clean();
-        // echo json_encode($export_data);
-        // wp_die();
+        ob_end_clean();
+        $ob_get_clean = ob_get_clean();
+        echo json_encode($export_data);
+        wp_die();
     }
     /**
  * Formats a single result row for CSV output.
@@ -3019,10 +3017,32 @@ protected function format_result_for_csv($result, $attributes) {
     $user_roles = __('Guest'); // Simplified user role handling
 
     // Base row with common fields
+
+    global $wpdb;
+    $rate_query = "SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = ".$result['quiz_id']."";
+
+    $rate_results = $wpdb->get_results($rate_query);
+    $shardiuem_quiz_rate = '-';
+    
+    // $checking_data = serialize($rate_results);
+
+    if(!empty($rate_results))
+    {
+        foreach($rate_results as $rate_data){
+            if(!empty($rate_data->score)){
+                $rate_data->score = (int)$rate_data->score;
+                $shardiuem_quiz_rate = $rate_data->score;
+            }
+            else{
+                $shardiuem_quiz_rate = '-';
+            }
+        }
+    }
+
     $csv_row = [
         $user_name,
         $result['user_ip'],
-        $user_roles,
+        $user_roles ." ". $result['quiz_id'] ,
         $quiz_name,
         $result['start_date'],
         $result['end_date'],
@@ -3047,8 +3067,9 @@ protected function format_result_for_csv($result, $attributes) {
 }
 
     public function ays_results_export_csv($results, $attributes) {
+
+
         global $wpdb;
-    
         // Define the path and filename for the CSV file
         $upload_dir = wp_upload_dir(); // Get WordPress upload directory
         $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv'; // Ensure unique filename
@@ -3059,15 +3080,17 @@ protected function format_result_for_csv($result, $attributes) {
         if (!$file_handle) {
             return ['status' => false, 'message' => 'File creation failed.'];
         }
-    
         // Write the CSV header
         $header = array('user', 'user_ip', 'user_role', 'quiz_name', 'start_date', 'end_date', 'score', 'points', 'duration', 'rate', 'review', 'name', 'email', 'phone');
         foreach ($attributes as $attribute) {
             $header[] = $attribute->name;
         }
         fputcsv($file_handle, $header);
-    
-        // Write the data rows
+
+        // echo "<pre>";
+        // print_r($results);
+        // die('inside csv changer function');
+
         foreach ($results as $result) {
             $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
             fputcsv($file_handle, $row);

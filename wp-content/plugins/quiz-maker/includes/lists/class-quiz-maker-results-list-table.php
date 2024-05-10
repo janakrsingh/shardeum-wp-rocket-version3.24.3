@@ -343,9 +343,9 @@ class Results_List_Table extends WP_List_Table{
             case 'quiz_title':
             case 'quiz_category_id':
             case 'quiz_rate':
-            case 'score':
-            case 'user_count':
-            case 'unreads':
+            // case 'score':
+            // case 'user_count':
+            // case 'unreads':
             case 'google_sheet':
             case 'id':
                 return $item[ $column_name ];
@@ -450,44 +450,41 @@ class Results_List_Table extends WP_List_Table{
         return $res;
     }
     
-    function column_score($item){
-        global $wpdb;
+    // function column_score($item){
+    //     global $wpdb;
+    //     $sql = "SELECT AVG(`score`) AS avg_score FROM {$wpdb->prefix}aysquiz_reports WHERE quiz_id=".$item['id'];
+    //     $result = $wpdb->get_var($sql);
+    //     if($result == null){
+    //         return;
+    //     }
+    //     $res = round($result,2)."%";
+    //     return $res = '';
+    // }
 
-        $sql = "SELECT AVG(`score`) AS avg_score FROM {$wpdb->prefix}aysquiz_reports WHERE quiz_id=".$item['id'];
-        $result = $wpdb->get_var($sql);
-        
-        if($result == null){
-            return;
-        }
-        $res = round($result,2)."%";
-        
-        return $res;
-    }
+    // function column_user_count($item) {
+    //     global $wpdb;
 
-    function column_user_count($item) {
-        global $wpdb;
+    //     $sql = "SELECT COUNT(*) AS res_count
+    //             FROM {$wpdb->prefix}aysquiz_reports
+    //             WHERE `status` = 'finished' AND quiz_id=" . $item['id'];
 
-        $sql = "SELECT COUNT(*) AS res_count
-                FROM {$wpdb->prefix}aysquiz_reports
-                WHERE `status` = 'finished' AND quiz_id=" . $item['id'];
+    //     $quiz = $wpdb->get_row($sql, 'ARRAY_A');
 
-        $quiz = $wpdb->get_row($sql, 'ARRAY_A');
+    //     return $quiz['res_count'];
+    // }
 
-        return $quiz['res_count'];
-    }
-
-    function column_unreads($item) {
-        global $wpdb;
-        $sql = "SELECT COUNT(*)
-                FROM `{$wpdb->prefix}aysquiz_reports`
-                WHERE `status` = 'finished' AND `read` = 0 AND `quiz_id` = ".$item['id'];
-        $q = intval($wpdb->get_var($sql));
-        if($q != 0){
-            $q = "<p style='font-size:16px;font-weight:900;color:blue'>$q</p>
-            <input type='hidden' class='ays_quiz_results_unreads' value='0'>";
-        }
-        return $q;
-    }
+    // function column_unreads($item) {
+    //     global $wpdb;
+    //     $sql = "SELECT COUNT(*)
+    //             FROM `{$wpdb->prefix}aysquiz_reports`
+    //             WHERE `status` = 'finished' AND `read` = 0 AND `quiz_id` = ".$item['id'];
+    //     $q = intval($wpdb->get_var($sql));
+    //     if($q != 0){
+    //         $q = "<p style='font-size:16px;font-weight:900;color:blue'>$q</p>
+    //         <input type='hidden' class='ays_quiz_results_unreads' value='0'>";
+    //     }
+    //     return $q;
+    // }
 
     function column_google_sheet($item) {
         global $wpdb;
@@ -513,10 +510,15 @@ class Results_List_Table extends WP_List_Table{
             'cb'            => '<input type="checkbox" />',
             'quiz_title'    => __( 'Quiz', $this->plugin_name ),
             'quiz_category_id'  => __( 'Category', $this->plugin_name ),
+
+            // code_code remove column
             'quiz_rate'     => __( 'Average Rate', $this->plugin_name ),
-            'score'         => __( 'Average Score', $this->plugin_name ),
-            'user_count'    => __( 'Passed Users Count', $this->plugin_name ),
-            'unreads'       => __( 'Unread results', $this->plugin_name ),
+
+            // 'score'         => __( 'Average Score', $this->plugin_name ),   
+            // 'user_count'    => __( 'Passed Users Count', $this->plugin_name ),
+            // 'unreads'       => __( 'Unread results', $this->plugin_name ),
+
+            
             'google_sheet'  => __( 'Google Sheet', $this->plugin_name ),
             'id'            => __( 'ID', $this->plugin_name ),
         );
