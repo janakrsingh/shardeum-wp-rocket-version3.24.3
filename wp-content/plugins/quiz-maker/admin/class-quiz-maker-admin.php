@@ -2850,7 +2850,7 @@ class Quiz_Maker_Admin
     
     public function ays_results_export_file($path){
         global $wpdb;
-        // error_reporting(0);
+        error_reporting(0);
         $this->current_user_can_edit = Quiz_Maker_Data::quiz_maker_capabilities_for_editing();
 
         $gusets_in_sql1 = '';
@@ -2940,7 +2940,7 @@ class Quiz_Maker_Admin
                     WHERE
                         quiz_id IN ($quiz_id) AND
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished'
+                        `status` = 'finished' AND `score` = 100
                     ORDER BY id DESC";
         } else {
             // If $quiz_id is empty, set a default SQL query or handle the case as needed
@@ -2948,24 +2948,15 @@ class Quiz_Maker_Admin
                     FROM {$wpdb->prefix}aysquiz_reports
                     WHERE
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished'
+                        `status` = 'finished' AND `score` = 100
                     ORDER BY id DESC";
         }
-        // $sql.= " LIMIT 100";
-        // echo $sql;
-        // die;
+       
         $results = $wpdb->get_results($sql);
-        // echo "<pre>";
-        // print_r($results);
-        // die('hell');
-
-        // query code_code 
-        // SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = 9;
-
 
         $sql = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
         $attributes = $wpdb->get_results($sql);
-        // $export_data = [];
+       
         switch($type){
             case 'csv':
                 $export_data = $this->ays_results_export_csv($results, $attributes);
@@ -3042,7 +3033,7 @@ protected function format_result_for_csv($result, $attributes) {
     $csv_row = [
         $user_name,
         $result['user_ip'],
-        $user_roles ." ". $result['quiz_id'] ,
+        $user_roles,
         $quiz_name,
         $result['start_date'],
         $result['end_date'],
@@ -3067,8 +3058,7 @@ protected function format_result_for_csv($result, $attributes) {
 }
 
     public function ays_results_export_csv($results, $attributes) {
-
-
+        
         global $wpdb;
         // Define the path and filename for the CSV file
         $upload_dir = wp_upload_dir(); // Get WordPress upload directory
@@ -3087,13 +3077,11 @@ protected function format_result_for_csv($result, $attributes) {
         }
         fputcsv($file_handle, $header);
 
-        // echo "<pre>";
-        // print_r($results);
-        // die('inside csv changer function');
-
         foreach ($results as $result) {
             $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
-            fputcsv($file_handle, $row);
+            if($result->score == 100){
+                fputcsv($file_handle, $row);
+            }
         }
     
         // Close the file
@@ -3110,7 +3098,7 @@ protected function format_result_for_csv($result, $attributes) {
     public function ays_results_export_xlsx($results, $attributes){
         
 		global $wpdb;
-		error_reporting(0);
+		// error_reporting(0);
         
         $results_array = array();
 		$results_headers = array(
@@ -3145,7 +3133,7 @@ protected function format_result_for_csv($result, $attributes) {
             // }
             $quiz_id = intval($result['quiz_id']);
             // $quiz = $this->ays_get_quiz_by_id($quiz_id);
-            $quiz_name = quiz_id;//stripslashes($quiz['title']);
+            $quiz_name = $quiz_id;//stripslashes($quiz['title']);
             $result_attributes = isset($result_option['attributes_information'])?(array)$result_option['attributes_information']:array();
             $points = (isset($result['points']) && $result['points'] != null) ? $result['points'] : '';
             $max_points = (isset($result['max_points']) && $result['max_points'] != null) ? $result['max_points'] : '';

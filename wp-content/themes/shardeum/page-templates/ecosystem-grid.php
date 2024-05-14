@@ -1,5 +1,4 @@
 <?php
-
  if($shahdev_search_result_empty): ?>
     <p> <?php esc_html('There are no matches for your search.');  ?></p>
 <?php else: 
@@ -29,7 +28,7 @@
         <?php endif; ?>
                 
     </div>
-    <div class="arrow overlay-btn"><img src="<?php echo esc_url('/wp-content/themes/shardeum/img/global/arrow.svg'); ?>" alt="arrow"></div>
+    <div class="arrow overlay-btn" data-id="<?= esc_attr($proj_id[$i]);?>"><img src="<?php echo esc_url('/wp-content/themes/shardeum/img/global/arrow.svg'); ?>" alt="arrow"></div>
 </div>
 
 <?php endfor; 
