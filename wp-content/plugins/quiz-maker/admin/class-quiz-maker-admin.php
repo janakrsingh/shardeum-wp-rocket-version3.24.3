@@ -3060,6 +3060,9 @@ protected function format_result_for_csv($result, $attributes) {
     public function ays_results_export_csv($results, $attributes) {
         
         global $wpdb;
+        error_reporting(E_ALL);
+        ini_set('display_errors', 1);
+
         // Define the path and filename for the CSV file
         $upload_dir = wp_upload_dir(); // Get WordPress upload directory
         $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv'; // Ensure unique filename
@@ -3076,14 +3079,28 @@ protected function format_result_for_csv($result, $attributes) {
             $header[] = $attribute->name;
         }
         fputcsv($file_handle, $header);
+        $index = 1;
+        $chunkSize = 1000;
+        $chunks = array_chunk($results, $chunkSize);
 
-        foreach ($results as $result) {
-            $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
-            if($result->score == 100){
-                fputcsv($file_handle, $row);
-            }
-        }
-    
+        foreach ($chunks as $chunk) {
+            foreach ($chunk as $result) {
+                $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
+                if($result->score == 100){
+                    fputcsv($file_handle, $row);
+                }
+                file_put_contents(WP_CONTENT_DIR . '/checker.php', $index . " - ", FILE_APPEND);
+                $index++;
+            }  
+            // echo "<br> first 1k is over <br>";
+        }   
+
+        // foreach ($results as $result) {
+        //     $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
+        //     if($result->score == 100){
+        //         fputcsv($file_handle, $row);
+        //     }
+        // }
         // Close the file
         fclose($file_handle);
     
@@ -3093,7 +3110,6 @@ protected function format_result_for_csv($result, $attributes) {
         // Return success status and file URL
         return ['status' => true, 'type' => 'csv', 'url' => $file_url];
     }
-    
     
     public function ays_results_export_xlsx($results, $attributes){
         
