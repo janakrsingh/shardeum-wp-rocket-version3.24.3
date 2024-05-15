@@ -16,7 +16,6 @@ define("RECAPTCHA_SECRET_KEY", "6LdX33QpAAAAAKHogQHZ3e9J31zefPaUM_m6fKw5");
  */
 function init_theme()
 {
-
 	// Add default posts and comments RSS feed links to head.
 	add_theme_support('automatic-feed-links');
 
@@ -821,8 +820,11 @@ function shahdev_enqueue_scripts()
 	// header in andar hati 
 	if (is_page('blockchain-grandmaster-quiz')) {
 		wp_enqueue_style('quest-style.css', get_template_directory_uri() . '/css/quest-style.css', array(), null);
+		// wp_style_add_data('normalize.min.css', 'preload', 'true');
 	}
 	wp_enqueue_style('normalize.min.css', get_template_directory_uri() . '/css/normalize.min.css', array(), null);
+	// die('hello world');
+
 	wp_enqueue_style('fonts.css', get_template_directory_uri() . '/css/fonts/fonts.css', array(), null);
 	wp_enqueue_style('icons.css', get_template_directory_uri() . '/css/icons.css', array(), null);
 	wp_enqueue_style('style.css', get_template_directory_uri() . '/style.css', array(), null);
@@ -845,6 +847,10 @@ function shahdev_enqueue_scripts()
 
 	// main
 	wp_enqueue_script('shardeum.js', get_template_directory_uri() . '/js/shardeum.js', [], '', true);
+	wp_localize_script('shardeum.js', 'wp_Ajax', array('ajaxurl' => admin_url('admin-ajax.php' )));
+	
+	
+
 	$shardeum_vars = "
 		var path = '" . get_template_directory_uri() . "/';
 		var baseurl = '" . get_home_url() . "/';
@@ -1065,12 +1071,10 @@ function shahdev_event_ajax_call()
 			foreach ($pages as $page) {
 				$pagintaion_html .= '<li>' . $page . '</li>';
 			}
-
 			$pagintaion_html .= "</ul>";
 			$pagintaion_html .= '<div class="clearfix"></div>';
 			$pagintaion_html .= "</nav>";
 		}
-
 		wp_reset_postdata();
 	}
 	if (!empty($html)) {
@@ -1081,6 +1085,12 @@ function shahdev_event_ajax_call()
 	die;
 }
 
-/* Disable xmlrpc API */
-add_filter( 'xmlrpc_enabled', '__return_false' );
+function custom_php_settings() {
+    set_time_limit(3000);
+    ini_set('max_input_time', 3000);
+}
+// Hook the function to run at an appropriate action
+add_action('init', 'custom_php_settings');
+
+
 ?>
