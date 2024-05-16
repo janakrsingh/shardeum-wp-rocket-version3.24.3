@@ -2827,7 +2827,7 @@ class Quiz_Maker_Admin
                         r.user_id IN ($user_id) AND
                         r.quiz_id IN ($quiz_id) AND
                         r.start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        r.status = 'finished'
+                        r.status = 'finished' AND `score` = 100
                     ORDER BY r.id DESC";
         }else{
             $sql = "SELECT COUNT(*) AS qanak
@@ -2836,7 +2836,7 @@ class Quiz_Maker_Admin
                         user_id IN ($user_id) AND
                         quiz_id IN ($quiz_id) AND
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished'
+                        `status` = 'finished' AND `score` = 100
                     ORDER BY id DESC";
         }
         
@@ -2871,69 +2871,14 @@ class Quiz_Maker_Admin
         
         $user_id_sql = "SELECT user_id FROM {$wpdb->prefix}aysquiz_reports" . $gusets_in_sql1;
         $quiz_id_sql = "SELECT quiz_id FROM {$wpdb->prefix}aysquiz_reports";
-        // $current_user = get_current_user_id();
-        // if( ! $this->current_user_can_edit ){
-        //     $user_id_sql = "SELECT r.user_id 
-        //                     FROM {$wpdb->prefix}aysquiz_reports AS rp
-        //                     LEFT JOIN {$wpdb->prefix}aysquiz_quizes AS q
-        //                         ON rp.quiz_id = q.id
-        //                     WHERE rp.status = 'finished' AND q.author_id = ".$current_user . $gusets_in_sql2;
-        //     $quiz_id_sql = "SELECT r.quiz_id 
-        //                     FROM {$wpdb->prefix}aysquiz_reports AS r
-        //                     LEFT JOIN {$wpdb->prefix}aysquiz_quizes AS q
-        //                         ON r.quiz_id = q.id
-        //                     WHERE r.status = 'finished' AND q.author_id = ".$current_user;
-        // }
         
         $user_id = (isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != null) ? implode(',', $_REQUEST['user_id']) : $user_id_sql;
-        // $quiz_id = (isset($_REQUEST['quiz_id']) && $_REQUEST['quiz_id'] != null) ? implode(',', $_REQUEST['quiz_id']) : $quiz_id_sql;
+
         $quiz_id = (isset($_REQUEST['quiz_id']) && $_REQUEST['quiz_id'] != null) ? implode(',', $_REQUEST['quiz_id']) : "";
         $date_from = isset($_REQUEST['date_from']) && $_REQUEST['date_from'] != '' ? $_REQUEST['date_from'] : '2000-01-01';
         $date_to = isset($_REQUEST['date_to']) && $_REQUEST['date_to'] != '' ? $_REQUEST['date_to'] : current_time('Y-m-d');
         $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : '';
         
-
-        // if( isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != null ){
-        //     if( $flag === true ){
-        //         $_REQUEST['user_id'][] = '0';
-        //     }
-        //     $user_id = implode(',', $_REQUEST['user_id']);
-
-        //     if( $only_guests === true ){
-        //         $user_id = 0;
-        //     }
-        // }else{
-        //     $user_id = $user_id_sql;
-        // }
-
-        // if( $only_guests === true ){
-            $user_id = 0;
-        // }
-
-        // if( ! $this->current_user_can_edit ){
-        //     $sql = "SELECT r.*
-        //             FROM {$wpdb->prefix}aysquiz_reports AS r
-        //             LEFT JOIN {$wpdb->prefix}aysquiz_quizes AS q
-        //                 ON r.quiz_id = q.id
-        //             WHERE
-        //                 q.author_id = {$current_user} AND
-        //                 r.user_id IN ($user_id) AND
-        //                 r.quiz_id IN ($quiz_id) AND
-        //                 r.start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-        //                 r.status = 'finished'
-        //             ORDER BY r.id DESC";
-        // }else{
-
-            // commnent by code_code 
-            // $sql = "SELECT *
-            //         FROM {$wpdb->prefix}aysquiz_reports
-            //         WHERE
-            //             quiz_id IN ($quiz_id) AND
-            //             start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-            //             `status` = 'finished'
-            //         ORDER BY id DESC";
-            // commnent by code_code
-        // }
         if (!empty($quiz_id)) {
             $sql = "SELECT *
                     FROM {$wpdb->prefix}aysquiz_reports
@@ -2951,20 +2896,47 @@ class Quiz_Maker_Admin
                         `status` = 'finished' AND `score` = 100
                     ORDER BY id DESC";
         }
-       
-        $results = $wpdb->get_results($sql);
 
-        $sql = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
-        $attributes = $wpdb->get_results($sql);
+        if (!empty($quiz_id)) {
+            $sql1 = "SELECT COUNT(id)
+                    FROM {$wpdb->prefix}aysquiz_reports
+                    WHERE
+                        quiz_id IN ($quiz_id) AND
+                        start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
+                        `status` = 'finished' AND `score` = 100
+                    ORDER BY id DESC";
+        } else {
+            // If $quiz_id is empty, set a default SQL query or handle the case as needed
+            $sql1 = "SELECT COUNT(id)
+                    FROM {$wpdb->prefix}aysquiz_reports
+                    WHERE
+                        start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
+                        `status` = 'finished' AND `score` = 100
+                    ORDER BY id DESC";
+        }
+
+        $sql_attr = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
+        $attributes = $wpdb->get_results($sql_attr);
        
         switch($type){
             case 'csv':
-                $export_data = $this->ays_results_export_csv($results, $attributes);
+                $offset = 0;
+                $limit = 1000; 
+                $total_records = $wpdb->get_var($sql1);
+                $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv';
+                do{
+                    $results = $wpdb->get_results($sql . " LIMIT $offset, $limit");
+                    $export_data = $this->ays_results_export_csv($results, $attributes , $offset , $file_name);
+                    $offset += $limit;
+                } while ( $offset < $total_records );
+
             break;
             case 'xlsx':
+                $results = $wpdb->get_results($sql);
                 $export_data = $this->ays_results_export_xlsx($results, $attributes);
             break;
             case 'json':
+                $results = $wpdb->get_results($sql);
                 $export_data = $this->ays_results_export_json($results, $attributes);
             break;
         }
@@ -3055,60 +3027,47 @@ protected function format_result_for_csv($result, $attributes) {
     }
 
     return $csv_row;
-}
+}                   
 
-    public function ays_results_export_csv($results, $attributes) {
-        
-        global $wpdb;
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
+    public function ays_results_export_csv($results, $attributes , $is_last_records_csv , $file_name) {
 
+        global $wpdb;   
+             
         // Define the path and filename for the CSV file
         $upload_dir = wp_upload_dir(); // Get WordPress upload directory
-        $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv'; // Ensure unique filename
+        // $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv'; // Ensure unique filename'
+
+        // $file_name = 'static.csv';
+
         $file_path = $upload_dir['path'] . '/' . $file_name;
-    
-        // Open file handle for writing
-        $file_handle = fopen($file_path, 'w');
+
+        // Open file handle for writing 
+        $file_handle = fopen($file_path, 'a');
         if (!$file_handle) {
             return ['status' => false, 'message' => 'File creation failed.'];
         }
+        
         // Write the CSV header
         $header = array('user', 'user_ip', 'user_role', 'quiz_name', 'start_date', 'end_date', 'score', 'points', 'duration', 'rate', 'review', 'name', 'email', 'phone');
         foreach ($attributes as $attribute) {
             $header[] = $attribute->name;
         }
-        fputcsv($file_handle, $header);
-        $index = 1;
-        $chunkSize = 1000;
-        $chunks = array_chunk($results, $chunkSize);
-
-        foreach ($chunks as $chunk) {
-            foreach ($chunk as $result) {
-                $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
-                if($result->score == 100){
-                    fputcsv($file_handle, $row);
-                }
-                file_put_contents(WP_CONTENT_DIR . '/checker.php', $index . " - ", FILE_APPEND);
-                $index++;
-            }  
-            // echo "<br> first 1k is over <br>";
-        }   
-
-        // foreach ($results as $result) {
-        //     $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
-        //     if($result->score == 100){
-        //         fputcsv($file_handle, $row);
-        //     }
-        // }
-        // Close the file
-        fclose($file_handle);
-    
+        if($is_last_records_csv == 0){
+        	fputcsv($file_handle, $header);
+    	}
+       
+        foreach ($results as $result) {
+            
+            $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
+            fputcsv($file_handle, $row, ",", '"', FILE_APPEND);
+        }
+        
         // Generate URL for accessing the file
+        
         $file_url = $upload_dir['url'] . '/' . $file_name;
-    
-        // Return success status and file URL
-        return ['status' => true, 'type' => 'csv', 'url' => $file_url];
+
+        fclose($file_handle);
+        return ['status' => true, 'type' => 'csv', 'url' => $file_url , 'total' => $is_last_records_csv];        
     }
     
     public function ays_results_export_xlsx($results, $attributes){
@@ -5725,7 +5684,6 @@ protected function format_result_for_csv($result, $attributes) {
         $keyword_arr = $this->ays_quiz_create_columns_array( $max_alpha_val );
 
         return $keyword_arr;
-
     }
 
     public function ays_quiz_create_columns_array($end_column, $first_letters = '') {
@@ -5909,7 +5867,7 @@ protected function format_result_for_csv($result, $attributes) {
             return;
         }
 
-        /*
+        /* 
         ==========================================
             General information Tab | Start
         ==========================================
@@ -6026,7 +5984,6 @@ protected function format_result_for_csv($result, $attributes) {
         
         $screen->add_help_tab($general_tab_content);
         $screen->add_help_tab($premium_tab_content);
-
         $screen->set_help_sidebar($sidebar_content);
     }
 }
