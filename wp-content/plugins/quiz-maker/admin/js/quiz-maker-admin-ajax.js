@@ -504,7 +504,7 @@
     $(document).find('.export-action').on('click', function(e) {
         e.preventDefault();
         var offset = 0;
-        var chunk_size = 1000;
+        var chunk_size = 5000;
         var type = $(this).data('type');;
 
         csv_push_records_chunks( offset , chunk_size, type );
