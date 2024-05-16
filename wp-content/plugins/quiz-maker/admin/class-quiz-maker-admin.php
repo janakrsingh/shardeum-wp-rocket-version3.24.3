@@ -2851,6 +2851,10 @@ class Quiz_Maker_Admin
     public function ays_results_export_file($path){
         global $wpdb;
         error_reporting(0);
+
+        $offset = $_POST['offset'];
+        $chunk_size = $_POST['chunk_size'];
+        
         $this->current_user_can_edit = Quiz_Maker_Data::quiz_maker_capabilities_for_editing();
 
         $gusets_in_sql1 = '';
@@ -2917,19 +2921,25 @@ class Quiz_Maker_Admin
 
         $sql_attr = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
         $attributes = $wpdb->get_results($sql_attr);
-       
+        
+        //$results = $wpdb->get_results($sql . " LIMIT $offset, $chunk_size");
+        
+        if($offset == 0){
+            $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv';
+            update_option( 'shardeum_quiz_page_csv' , $file_name );
+        }
+        else{
+            $file_name = get_option('shardeum_quiz_page_csv');
+        }
+        
+        $total_records = $wpdb->get_var($sql1);
+        
+        $offsetA  =  $offset +  $chunk_size;
         switch($type){
             case 'csv':
-                $offset = 0;
-                $limit = 1000; 
-                $total_records = $wpdb->get_var($sql1);
-                $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv';
-                do{
-                    $results = $wpdb->get_results($sql . " LIMIT $offset, $limit");
-                    $export_data = $this->ays_results_export_csv($results, $attributes , $offset , $file_name);
-                    $offset += $limit;
-                } while ( $offset < $total_records );
-
+                    $total_records = $wpdb->get_var($sql1);
+                    $results = $wpdb->get_results($sql . " LIMIT $offset, $chunk_size");
+                    $export_data = $this->ays_results_export_csv($results, $attributes , $offset , $file_name , $total_records , $offsetA);
             break;
             case 'xlsx':
                 $results = $wpdb->get_results($sql);
@@ -3029,15 +3039,12 @@ protected function format_result_for_csv($result, $attributes) {
     return $csv_row;
 }                   
 
-    public function ays_results_export_csv($results, $attributes , $is_last_records_csv , $file_name) {
+    public function ays_results_export_csv($results, $attributes , $is_last_records_csv , $file_name , $total_records , $offsetA) {
 
         global $wpdb;   
              
         // Define the path and filename for the CSV file
         $upload_dir = wp_upload_dir(); // Get WordPress upload directory
-        // $file_name = 'quiz_results_export_' . date('Y-m-d_H-i-s') .'-'. wp_generate_password(12, false) . '.csv'; // Ensure unique filename'
-
-        // $file_name = 'static.csv';
 
         $file_path = $upload_dir['path'] . '/' . $file_name;
 
@@ -3062,12 +3069,10 @@ protected function format_result_for_csv($result, $attributes) {
             fputcsv($file_handle, $row, ",", '"', FILE_APPEND);
         }
         
-        // Generate URL for accessing the file
-        
         $file_url = $upload_dir['url'] . '/' . $file_name;
-
-        fclose($file_handle);
-        return ['status' => true, 'type' => 'csv', 'url' => $file_url , 'total' => $is_last_records_csv];        
+        // $is_last_records_csv  =  $is_last_records_csv + s
+        fclose($file_handle);       
+        return ['status' => true, 'type' => 'csv', 'url' => $file_url , 'offset' => $offsetA , 'total_records' => $total_records];
     }
     
     public function ays_results_export_xlsx($results, $attributes){

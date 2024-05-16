@@ -503,12 +503,22 @@
 
     $(document).find('.export-action').on('click', function(e) {
         e.preventDefault();
+        var offset = 0;
+        var chunk_size = 10000;
+        var type = $(this).data('type');;
+
+        csv_push_records_chunks( offset , chunk_size, type );
+    });
+
+    function csv_push_records_chunks( offset, chunk_size, type ){
+
+        // alert('functionis called');
         var $this = $('#export-filters');
         $this.find('div.ays-quiz-preloader').css('display', 'flex');
         var action = 'ays_results_export_file';
         var user_id = $('#user_id-filter').val();
         var quiz_id = $('#quiz_id-filter').val();
-        var type = $(this).data('type');
+        // var type = this_var.data('type');
         var date_from = $('#start-date-filter').val() || $('#start-date-filter').attr('min');
         var date_to = $('#end-date-filter').val() || $('#end-date-filter').attr('max');
         var export_guests = $('#export_results_guests').prop('checked');
@@ -524,7 +534,9 @@
                 date_from: date_from, 
                 date_to: date_to,
                 with_guests: ! export_guests,
-                only_guests: export_answers_only_guests
+                only_guests: export_answers_only_guests,
+                offset: offset, 
+                chunk_size: chunk_size
             },
             success: function(response) {
                 if (response.status) {
@@ -542,7 +554,17 @@
                             break;
                         case 'csv':
                             if (response.status && response.type === 'csv') {
+                                let total_records = parseInt(response.total_records);
+                                if(response.offset >= total_records){
+                                    $this.find('div.ays-quiz-preloader').css('display', 'none');
+                                    window.location.href = response.url;
+                                }
+                                else{
+                                    csv_push_records_chunks(response.offset, chunk_size, response.type );    
+                                }                                
                                 // Directly navigate to the URL provided by the server
+                            }
+                            if(!response.status){
                                 window.location.href = response.url;
                             }
                             break;
@@ -560,10 +582,11 @@
                             break;
                     }
                 }
-                $this.find('div.ays-quiz-preloader').css('display', 'none');
+                // $this.find('div.ays-quiz-preloader').css('display', 'none');
             }
         });
-    });
+    }
+
     
     $(document).find('.ays-export-questions-statistics').on('click', function (e) {
         $(this).addClass('disabled');
