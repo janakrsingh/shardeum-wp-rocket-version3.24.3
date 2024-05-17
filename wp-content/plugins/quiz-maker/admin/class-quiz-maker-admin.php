@@ -2932,12 +2932,13 @@ class Quiz_Maker_Admin
             $file_name = get_option('shardeum_quiz_page_csv');
         }
         
+        // echo "with sql1 ".$total_records = $wpdb->get_var($sql1) ."<br>";
+        // echo "with out sql".$total_records = $wpdb->get_var("SELECT FOUND_ROWS()");
+        // die;
         $total_records = $wpdb->get_var($sql1);
-        
         $offsetA  =  $offset +  $chunk_size;
         switch($type){
             case 'csv':
-                    $total_records = $wpdb->get_var($sql1);
                     $results = $wpdb->get_results($sql . " LIMIT $offset, $chunk_size");
                     $export_data = $this->ays_results_export_csv($results, $attributes , $offset , $file_name , $total_records , $offsetA);
             break;
@@ -2964,13 +2965,21 @@ class Quiz_Maker_Admin
  * @return array An array representing a formatted CSV row.
  */
 protected function format_result_for_csv($result, $attributes) {
+
+    // echo "inside procted function <pre>";
+
+    // print_r($result);
+    // print_r($attributes);
+    // die;
+    
+     
     // Convert result object to array if it's not already an array
     $result = (array) $result;
     $result_option = (array) json_decode($result['options'], true);
     
     // Process rate if available
-    $rate_id = isset($result_option['rate_id']) ? $result_option['rate_id'] : null;
-    $rate_result = []; // Assuming rate results are fetched elsewhere if needed
+    // $rate_id = isset($result_option['rate_id']) ? $result_option['rate_id'] : null;
+    // $rate_result = []; // Assuming rate results are fetched elsewhere if needed
 
     $quiz_id = intval($result['quiz_id']);
     // Assume quiz name is directly stored in $quiz_id for simplification
@@ -2992,25 +3001,25 @@ protected function format_result_for_csv($result, $attributes) {
     // Base row with common fields
 
     global $wpdb;
-    $rate_query = "SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = ".$result['quiz_id']."";
+    // $rate_query = "SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = ".$result['quiz_id']."";
 
-    $rate_results = $wpdb->get_results($rate_query);
-    $shardiuem_quiz_rate = '-';
+    // $rate_results = $wpdb->get_results($rate_query);
+    // $shardiuem_quiz_rate = '-';
     
-    // $checking_data = serialize($rate_results);
+    // // $checking_data = serialize($rate_results);
 
-    if(!empty($rate_results))
-    {
-        foreach($rate_results as $rate_data){
-            if(!empty($rate_data->score)){
-                $rate_data->score = (int)$rate_data->score;
-                $shardiuem_quiz_rate = $rate_data->score;
-            }
-            else{
-                $shardiuem_quiz_rate = '-';
-            }
-        }
-    }
+    // if(!empty($rate_results))
+    // {
+    //     foreach($rate_results as $rate_data){
+    //         if(!empty($rate_data->score)){
+    //             $rate_data->score = (int)$rate_data->score;
+    //             $shardiuem_quiz_rate = $rate_data->score;
+    //         }
+    //         else{
+    //             $shardiuem_quiz_rate = '-';
+    //         }
+    //     }
+    // }
 
     $csv_row = [
         $user_name,
@@ -3065,7 +3074,30 @@ protected function format_result_for_csv($result, $attributes) {
        
         foreach ($results as $result) {
             
-            $row = $this->format_result_for_csv($result, $attributes); // You need to implement this method
+            $row = $this->format_result_for_csv($result, $attributes); 
+            // $row = array(
+            //     "Petr",
+            //     "95.79.65.122",
+            //     "Guest",
+            //     "7",
+            //     "2024-04-11 14:10:10",
+            //     "2024-04-11 14:11:48",
+            //     "100",
+            //     "10 of 10",
+            //     "98s",
+            //     "",
+            //     "",
+            //     "Petr",
+            //     "omrtbm@gmail.com",
+            //     "",
+            //     "0xc5B881e39035614e1786D7d79Ed7543FAB0B13e3",
+            //     "Russia",
+            //     "",
+            //     ""
+            // );
+            // print_r($row);
+            // die();
+            // $row = 'hello'
             fputcsv($file_handle, $row, ",", '"', FILE_APPEND);
         }
         
