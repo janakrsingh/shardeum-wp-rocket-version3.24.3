@@ -3092,7 +3092,7 @@ You can now join me by taking the quiz";
          * Generating HTML code
          */
         
-        $quiz_content_script = "<script>";
+        $quiz_content_script = "<script id='quiz_content_script'>";
         
         if(isset($options['submit_redirect_delay'])){
             if($options['submit_redirect_delay'] == ''){
