@@ -8,6 +8,7 @@
     </taxonomies>
     <custom-term-fields>
         <custom-term-field action="copy">doc_category_order</custom-term-field>
+        <custom-term-field action="copy">doc_category_image-id</custom-term-field>
     </custom-term-fields>
     <admin-texts>
         <key name="theme_mods_*">

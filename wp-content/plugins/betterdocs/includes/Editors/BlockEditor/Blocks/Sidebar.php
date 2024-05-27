@@ -13,7 +13,8 @@ class Sidebar extends Block {
     ];
 
     protected $frontend_styles = [
-        'betterdocs-sidebar'
+        'betterdocs-sidebar',
+        'betterdocs-fontawesome'
     ];
 
     protected $frontend_scripts = [
@@ -42,7 +43,9 @@ class Sidebar extends Block {
             'docs_per_subcategory'    => 10,
             'titleTag'                => 'h1',
             'show_count'              => false,
-            'enableStickyTOC'         => false
+            'enableStickyTOC'         => false,
+            'listIcon'                => '',
+            'listIconImageUrl'       => ''
         ];
     }
 
@@ -99,10 +102,13 @@ class Sidebar extends Block {
                 'multiple_knowledge_base'  => $default_multiple_kb,
                 'kb_slug'                  => $kb_slug,
                 'sidebar_list'             => true,
+                'list_icon_url'            =>  '',
+                'list_icon_name'           => $settings['sidebar_layout'] == 'layout-4' ? '' : ( ! empty( $this->attributes['listIconImageUrl'] ) ? $this->attributes['listIconImageUrl'] : ( ! empty( $this->attributes['listIcon'] ) ? $this->attributes['listIcon'] : ( ! empty( betterdocs()->settings->get( 'docs_list_icon' ) ) ? betterdocs()->settings->get( 'docs_list_icon' )['url']: 'list' ) ) ),
+                'layout_type'              => 'block',
                 'disable_customizer_style' => true,
                 'posts_per_page'           => -1,
                 'title_tag'                => $settings['titleTag'],
-                'show_count'               => $settings['show_count']
+                'show_count'               => $settings['show_count'],
             ]
         ];
     }

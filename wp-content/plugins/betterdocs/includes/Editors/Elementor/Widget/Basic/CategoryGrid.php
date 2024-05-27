@@ -47,7 +47,7 @@ class CategoryGrid extends BaseWidget {
     }
 
     public function get_style_depends() {
-        return ['betterdocs-category-grid', 'betterdocs-el-category-grid'];
+        return ['betterdocs-category-grid', 'betterdocs-el-category-grid', 'betterdocs-fontawesome'];
     }
 
     public function get_script_depends() {
@@ -123,7 +123,7 @@ class CategoryGrid extends BaseWidget {
                 'render_type'        => 'template',
                 'frontend_available' => true,
                 'label_block'        => true,
-                'selectors'   => [
+                'selectors'          => [
                     '{{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper' => "--column: {{VALUE}};"
                 ]
             ]
@@ -144,7 +144,7 @@ class CategoryGrid extends BaseWidget {
                 'render_type' => 'template',
                 'selectors'   => [
                     '{{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper>.betterdocs-single-category-wrapper' => 'margin-bottom: {{VALUE}}px;',
-                    '{{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper' => "--gap: {{VALUE}};"
+                    '{{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper'                                     => "--gap: {{VALUE}};"
                 ]
             ]
         );
@@ -262,7 +262,7 @@ class CategoryGrid extends BaseWidget {
                 'label_on'     => __( 'On', 'betterdocs' ),
                 'label_off'    => __( 'Off', 'betterdocs' ),
                 'return_value' => 'true',
-                'default'      =>  false
+                'default'      => false
             ]
         );
 
@@ -282,6 +282,54 @@ class CategoryGrid extends BaseWidget {
         );
 
         $this->end_controls_section(); #end of section 'Layout Options'
+
+        /**
+         * ----------------------------------------------------------
+         * Section: Container Section Settings
+         * ----------------------------------------------------------
+         */
+        $this->start_controls_section(
+            'section_grid_container_section',
+            [
+                'label' => __( 'Container Section', 'betterdocs' ),
+                'tab'   => Controls_Manager::TAB_STYLE
+            ]
+        );
+
+        $this->add_responsive_control(
+            'section_grid_container_section_padding',
+            [
+                'label'      => __( 'Padding', 'betterdocs' ),
+                'type'       => Controls_Manager::DIMENSIONS,
+                'size_units' => ['px', 'em', '%'],
+                'selectors'  => [
+                    '{{WRAPPER}} .betterdocs-category-grid-inner-wrapper' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+                ]
+            ]
+        );
+
+        $this->add_responsive_control(
+            'section_grid_container_section_margin', // Legacy control id but new control
+            [
+                'label'      => __( 'Margin', 'betterdocs' ),
+                'type'       => Controls_Manager::DIMENSIONS,
+                'size_units' => ['px', '%', 'em'],
+                'selectors'  => [
+                    '{{WRAPPER}} .betterdocs-category-grid-inner-wrapper' => 'margin: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};'
+                ]
+            ]
+        );
+
+        $this->add_group_control(
+            Group_Control_Background::get_type(),
+            [
+                'name'     => 'section_card_container_background',
+                'types'    => ['classic', 'gradient'],
+                'selector' => '{{WRAPPER}} .betterdocs-category-grid-inner-wrapper'
+            ]
+        );
+
+        $this->end_controls_section();
 
         /**
          * ----------------------------------------------------------
@@ -874,26 +922,26 @@ class CategoryGrid extends BaseWidget {
         );
 
         $this->add_control(
-			'second_color_seperator',
-			[
-				'label' => esc_html__( 'Second Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::HEADING,
-				'separator' => 'before',
+            'second_color_seperator',
+            [
+                'label'     => esc_html__( 'Second Color', 'textdomain' ),
+                'type'      => \Elementor\Controls_Manager::HEADING,
+                'separator' => 'before',
                 'condition' => [
                     'layout_template' => 'default'
                 ]
-			]
-		);
+            ]
+        );
 
         $this->add_group_control(
             Group_Control_Background::get_type(),
             [
-                'name'     => 'count_bg_second',
-                'types'    => ['classic', 'gradient'],
-                'selector' => '
+                'name'      => 'count_bg_second',
+                'types'     => ['classic', 'gradient'],
+                'selector'  => '
                     {{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper .betterdocs-category-items-counts span
                 ',
-                'exclude'  => [
+                'exclude'   => [
                     'image'
                 ],
                 'condition' => [
@@ -1000,26 +1048,26 @@ class CategoryGrid extends BaseWidget {
         );
 
         $this->add_control(
-			'hover_second_color_seperator',
-			[
-				'label' => esc_html__( 'Second Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::HEADING,
-				'separator' => 'before',
+            'hover_second_color_seperator',
+            [
+                'label'     => esc_html__( 'Second Color', 'textdomain' ),
+                'type'      => \Elementor\Controls_Manager::HEADING,
+                'separator' => 'before',
                 'condition' => [
                     'layout_template' => 'default'
                 ]
-			]
-		);
+            ]
+        );
 
         $this->add_group_control(
             Group_Control_Background::get_type(),
             [
-                'name'     => 'count_bg_second_hover',
-                'types'    => ['classic', 'gradient'],
-                'selector' => '
+                'name'      => 'count_bg_second_hover',
+                'types'     => ['classic', 'gradient'],
+                'selector'  => '
                     {{WRAPPER}} .betterdocs-elementor .betterdocs-category-grid-inner-wrapper .betterdocs-category-items-counts:hover span
                 ',
-                'exclude'  => [
+                'exclude'   => [
                     'image'
                 ],
                 'condition' => [
@@ -1625,7 +1673,7 @@ class CategoryGrid extends BaseWidget {
     }
 
     public function view_params() {
-        $settings =  &$this->attributes;
+        $settings = &$this->attributes;
 
         $this->add_render_attribute(
             'bd_category_grid_wrapper',
@@ -1645,12 +1693,12 @@ class CategoryGrid extends BaseWidget {
                 ],
                 'data-layout-mode'          => $settings['layout_mode'],
                 'data-column_space_desktop' => $settings['grid_space'],
-                'data-column_space_tab'     => isset($settings['grid_space_tablet']) ? $settings['grid_space_tablet'] : $settings['grid_space'],
-                'data-column_space_mobile'  => isset($settings['grid_space_mobile']) ? $settings['grid_space_mobile'] : $settings['grid_space'],
+                'data-column_space_tab'     => isset( $settings['grid_space_tablet'] ) ? $settings['grid_space_tablet'] : $settings['grid_space'],
+                'data-column_space_mobile'  => isset( $settings['grid_space_mobile'] ) ? $settings['grid_space_mobile'] : $settings['grid_space'],
                 'data-column'               => $settings['grid_column'],
                 'data-column_desktop'       => $settings['grid_column'],
-                'data-column_tab'           => isset($settings['grid_column_tablet']) ? $settings['grid_column_tablet'] : $settings['grid_column'],
-                'data-column_mobile'        => isset($settings['grid_column_mobile']) ? $settings['grid_column_mobile'] : $settings['grid_column']
+                'data-column_tab'           => isset( $settings['grid_column_tablet'] ) ? $settings['grid_column_tablet'] : $settings['grid_column'],
+                'data-column_mobile'        => isset( $settings['grid_column_mobile'] ) ? $settings['grid_column_mobile'] : $settings['grid_column']
             ]
         );
 
@@ -1702,23 +1750,21 @@ class CategoryGrid extends BaseWidget {
             ];
         }
 
-
         $kb_slug = isset( $settings['selected_knowledge_base'] ) ? $settings['selected_knowledge_base'] : '';
 
         $params = wp_parse_args( [
-            'wrapper_attr'           => $this->get_render_attributes( 'bd_category_grid_wrapper' ),
-            'inner_wrapper_attr'     => $this->get_render_attributes( 'bd_category_grid_inner' ),
-            'widget_type'            => 'category-grid',
-            'layout'                 => $settings['layout_template'],
-
-            'is_edit_mode'           => $is_edit_mode,
-            'terms_query_args'       => $this->betterdocs( 'query' )->terms_query( $terms_query ),
-            'list_icon_name'         => empty( $settings['list_icon']['value'] ) ? 'list' : $settings['list_icon'],
-            'button_icon_position'   => $settings['icon_position'],
-            'term_icon_meta_key'     => 'doc_category_image-id',
-            'multiple_knowledge_base'=> $default_multiple_kb,
-            'kb_slug'                => $kb_slug,
-            'docs_query_args'        => [
+            'wrapper_attr'            => $this->get_render_attributes( 'bd_category_grid_wrapper' ),
+            'inner_wrapper_attr'      => $this->get_render_attributes( 'bd_category_grid_inner' ),
+            'widget_type'             => 'category-grid',
+            'layout'                  => $settings['layout_template'],
+            'is_edit_mode'            => $is_edit_mode,
+            'terms_query_args'        => $this->betterdocs( 'query' )->terms_query( $terms_query ),
+            'list_icon_name'          => $settings['list_icon'],
+            'button_icon_position'    => $settings['icon_position'],
+            'term_icon_meta_key'      => 'doc_category_image-id',
+            'multiple_knowledge_base' => $default_multiple_kb,
+            'kb_slug'                 => $kb_slug,
+            'docs_query_args'         => [
                 'posts_per_page'     => $settings['post_per_page'],
                 'orderby'            => $settings['post_orderby'],
                 'order'              => $settings['post_order'],
@@ -1727,12 +1773,14 @@ class CategoryGrid extends BaseWidget {
             'nested_terms_query'      => [
                 'number' => $settings['subcategory_per_grid']
             ],
-            'nested_docs_query_args' => [
+            'nested_docs_query_args'  => [
                 'orderby'        => $settings['post_orderby'],
                 'order'          => $settings['post_order'],
                 'posts_per_page' => $settings['post_per_subcat']
             ],
-            'category_title_link' => $settings['category_link']
+            'category_title_link'     => $settings['category_link'],
+            'layout_type'             => 'widget',
+            'list_icon_url'           => ''
         ], $settings );
 
         return $params;

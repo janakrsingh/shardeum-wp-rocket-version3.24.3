@@ -1587,6 +1587,25 @@ class DocsPage extends Section {
         );
     }
 
+    public function doc_page_article_list_icon() {
+        $this->customizer->add_setting( 'betterdocs_doc_page_article_list_icon', [
+            'default'    => $this->defaults['betterdocs_doc_page_article_list_icon'],
+            'capability' => 'edit_theme_options',
+
+        ] );
+
+        $this->customizer->add_control(
+            new WP_Customize_Image_Control(
+                $this->customizer, 'betterdocs_doc_page_article_list_icon', [
+                    'section'  => 'betterdocs_doc_page_settings',
+                    'settings' => 'betterdocs_doc_page_article_list_icon',
+                    'label'    => __( 'List Icon', 'betterdocs' ),
+                    'priority' => 34
+                ]
+            )
+        );
+    }
+
     public function doc_page_article_list_padding_2() {
         $this->customizer->add_setting( 'betterdocs_doc_page_article_list_padding_2', [
             'default'           => $this->defaults['betterdocs_doc_page_article_list_padding_2'],

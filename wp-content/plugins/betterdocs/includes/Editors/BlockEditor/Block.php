@@ -66,7 +66,7 @@ abstract class Block extends Base {
     public function register_block_type( $name, ...$args ) {
         return register_block_type(
             apply_filters_ref_array( 'betterdocs.blocks.path', [ $this->path( $name ), $name, &$this ] ),
-            ...$args,
+            ...$args
         );
     }
 

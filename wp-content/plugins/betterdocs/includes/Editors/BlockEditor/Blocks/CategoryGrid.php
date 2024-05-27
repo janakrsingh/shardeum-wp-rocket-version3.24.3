@@ -77,7 +77,8 @@ class CategoryGrid extends Block {
             'MOBgridSpaceRange'       => 10,
             'buttonText'              => __( 'Explore More', 'betterdocs' ),
             'categoryTitleLink'       => false,
-            'selectKB'                => ''
+            'selectKB'                => '',
+            'listIconImageUrl'        => ''
         ];
     }
 
@@ -190,18 +191,18 @@ class CategoryGrid extends Block {
             'nested_terms_query'      => [
                 'number' => $attributes['subCategoryPerGrid']
             ],
+            'list_icon_url'           => '', // not needed for blocks, provided the prop for formality
+            'layout_type'             => 'block',
             'nested_docs_query_args'  => [
                 'orderby'        => $attributes['postsOrderBy'],
                 'order'          => $attributes['postsOrder'],
                 'posts_per_page' => $attributes['postPerSubcategory']
             ],
-            'list_icon_name'          => [
-                'value' => $attributes['listIcon']
-            ],
+            'list_icon_name'          => ! empty( $attributes['listIconImageUrl'] ) ? ['value' => ['url' => str_replace( 'blob:', '', $attributes['listIconImageUrl'] )]] : ( ! empty( $attributes['listIcon'] ) ? ['value' => ['url' => $attributes['listIcon']]] : ( ! empty( betterdocs()->settings->get( 'docs_list_icon' ) ) ? ['value' => ['url' => betterdocs()->settings->get( 'docs_list_icon' )['url']]] : [] ) ),
             'button_icon'             => [
                 'value' => $attributes['buttonIcon']
             ],
-            'category_title_link'     => $attributes['categoryTitleLink']
+            'category_title_link'     => $attributes['categoryTitleLink'],
         ];
     }
 }

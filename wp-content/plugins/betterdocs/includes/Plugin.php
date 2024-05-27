@@ -116,7 +116,7 @@ final class Plugin {
      * Plugin Version
      * @var string
      */
-    public $version = '3.5.6';
+    public $version = '3.5.7';
 
     /**
      * WriteWithAI Class

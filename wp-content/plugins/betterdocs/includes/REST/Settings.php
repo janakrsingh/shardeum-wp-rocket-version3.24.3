@@ -52,13 +52,13 @@ class Settings extends BaseAPI {
     }
 
     public function export_docs( WP_REST_Request $request ) {
+        $data = $request->get_params();
         $args = [
             'include_post_featured_image_as_attachment' => true,
             'status'                                    => 'publish',
-            'content'                                   => 'docs'
+            'content'                                   => 'docs',
+            'selected_docs'                             => $data['export_docs']
         ];
-
-        $data = $request->get_params();
 
         if ( $data['export_type'] == 'docs' && $data['export_docs'][0] != 'all' ) {
             $args['post__in'] = $data['export_docs'];

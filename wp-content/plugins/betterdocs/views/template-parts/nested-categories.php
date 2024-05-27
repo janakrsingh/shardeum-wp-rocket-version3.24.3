@@ -25,7 +25,14 @@ if ( empty( $_nested_categories ) ) {
     return;
 }
 
-
+// if there have list icon url from customizer or shortcodes attribites format it to $list_icon_name
+if ( $layout_type == 'template' && isset ( $list_icon_url ) && $list_icon_url) {
+    $list_icon_name = array(
+        'value' => array(
+            'url' => $list_icon_url
+        )
+    );
+}
 
 $_page_id      = null;
 $_category_ids = [];

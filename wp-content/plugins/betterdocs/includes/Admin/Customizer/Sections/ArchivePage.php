@@ -1002,6 +1002,24 @@ class ArchivePage extends Section {
         );
     }
 
+    public function list_icon() {
+        $this->customizer->add_setting( 'betterdocs_archive_list_icon', [
+            'default'    => $this->defaults['betterdocs_archive_list_icon'],
+            'capability' => 'edit_theme_options',
+
+        ] );
+
+        $this->customizer->add_control(
+            new WP_Customize_Image_Control(
+                $this->customizer, 'betterdocs_archive_list_icon', [
+                    'section'  => 'betterdocs_archive_page_settings',
+                    'settings' => 'betterdocs_archive_list_icon',
+                    'label'    => __( 'List Icon', 'betterdocs' )
+                ]
+            )
+        );
+    }
+
     public function list_icon_color() {
         $this->customizer->add_setting( 'betterdocs_archive_list_icon_color', [
             'default'           => $this->defaults['betterdocs_archive_list_icon_color'],

@@ -44,13 +44,13 @@ class CSV_Parser {
 
     public function parse( $file ) {
         $data = [
-            'terms' => [] // Initialize 'terms' as an empty array
+            'terms' => []
         ];
 
         $csv_data = [];
         if (($handle = fopen($file, "r")) !== false) {
-            while (($data = fgetcsv($handle, 1000, ",")) !== false) {
-                $csv_data[] = $data;
+            while (($row = fgetcsv($handle, 1000, ",")) !== false) {
+                $csv_data[] = $row;
             }
             fclose($handle);
         }
@@ -60,7 +60,6 @@ class CSV_Parser {
 
         // return data from sample csv file
         if ( $headers['0'] == 'Docs Title' ) {
-
             // update Docs Slug to post_name to check if post exists
             $replacementMap = array(
                 'Docs Slug' => 'post_name'

@@ -372,8 +372,7 @@ class Admin extends Base {
                     FROM {$wpdb->prefix}betterdocs_analytics
                     $where"
                 );
-                //echo '<span>'. ($analytics[0]->totalHappy != NULL ? $analytics[0]->totalHappy : 0) .'</span>';
-                // var_dump($analytics);
+
                 echo '<ul class="reactions-count">
                     <li>
                         <a title="happy" class="betterdocs-feelings happy" data-feelings="happy" href="#">
@@ -752,7 +751,7 @@ class Admin extends Base {
      */
     public function ui_slug() {
         $last_visited = get_user_meta( get_current_user_id(), 'last_visited_docs_admin_page', true);
-        $docs = get_posts( ['post_type'  => 'docs', 'post_status'  => 'any', 'numberposts' => -1] );
+        $docs = get_posts( ['post_type'  => 'docs', 'post_status'  => 'any', 'numberposts' => 2] );
 
         if ($last_visited === 'modern_ui' || count($docs) == 0 ) {
             $slug = 'betterdocs-admin';

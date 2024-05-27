@@ -19,8 +19,6 @@ class TemplateLoader extends Base {
         $this->database  = $this->container->get( Database::class );
         $this->views     = $this->container->get( Views::class );
 
-        add_filter('template_include', [$this, 'glossaries_template']);
-
     }
 
     public function init() {
@@ -63,6 +61,23 @@ class TemplateLoader extends Base {
      * @return string The archive template.
      */
     public function archive_template( $template ) {
+
+        if (is_tax('glossaries')) {
+            // Use a custom taxonomy template for your custom taxonomy
+
+            $_default_template = 'templates/single/layout-1';
+            $layout            = 'templates/single/layout-7'; 
+    
+            $eligible_template = $this->views->path( $layout, $_default_template );
+    
+            if ( file_exists( $eligible_template ) ) {
+                $template = &$eligible_template;
+            }
+
+            return apply_filters( 'betterdocs_archives_template', $template, $layout, $_default_template, $this->views );
+
+        }
+
         if ( get_post_type() !== 'docs' ) {
             return $template;
         }
@@ -171,25 +186,6 @@ class TemplateLoader extends Base {
         }
 
         return apply_filters( 'betterdocs_single_template', $template, $layout, $_default_template, $this->views );
-    }
-
-    public function glossaries_template( $template ) {
-        if ( is_tax( 'glossaries' ) ) {
-            // Use a custom taxonomy template for your custom taxonomy
-            $_default_template = 'templates/single/layout-1';
-            $layout            = $this->database->get_theme_mod( 'betterdocs_single_layout_select', 'layout-1' );
-            $layout            = 'templates/single/layout-7';
-
-            $eligible_template = $this->views->path( $layout, $_default_template );
-
-            if ( file_exists( $eligible_template ) ) {
-                $template = &$eligible_template;
-            }
-
-        }
-
-        // For other cases, return the original template
-        return $template;
     }
 
     /**

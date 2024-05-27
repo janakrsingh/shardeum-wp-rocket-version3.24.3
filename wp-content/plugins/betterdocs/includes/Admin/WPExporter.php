@@ -480,8 +480,14 @@ class WPExporter {
         // Get the object taxonomies
         $taxonomies = get_object_taxonomies( $this->args['content'] );
 
-        // // Get the object terms with parent terms coming before their child terms
-        $terms = wp_get_object_terms( $post_ids, $taxonomies);
+        if ( $this->args['selected_docs'][0] == 'all' ) {
+            $terms = get_terms( [
+                'taxonomy'   => $taxonomies,
+                'hide_empty' => false,
+            ] );
+        } else {
+            $terms = wp_get_object_terms( $post_ids, $taxonomies);
+        }
 
         usort( $terms, array( $this, 'compare_terms_by_meta' ) );
 

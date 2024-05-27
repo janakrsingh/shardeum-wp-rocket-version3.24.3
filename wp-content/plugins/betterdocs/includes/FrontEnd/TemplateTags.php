@@ -352,7 +352,7 @@ class TemplateTags extends Base {
         return '';
     }
 
-    public function sidebar( $layout ) {
+    public function sidebar( $layout, $layout_type = '' ) {
         if ( ! $this->settings->get( 'enable_archive_sidebar' ) ) {
             return;
         }
@@ -373,7 +373,8 @@ class TemplateTags extends Base {
         $_template_path = apply_filters( 'betterdocs_archive_sidebar_template', $_template_path, $layout );
 
         betterdocs()->views->get( $_template_path, [
-            'force' => true
+            'force' => true,
+            'layout_type' => $layout_type
         ] );
     }
 

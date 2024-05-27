@@ -200,7 +200,7 @@ class Helper extends Base {
         // if($enable_glossaries && $encyclopeia_suorce === 'glossaries'){
         if($enable_glossaries && $encyclopeia_suorce === 'glossaries'){
             $query = "
-                SELECT t.term_id, t.name AS post_title, '' AS post_excerpt, CONCAT('" . get_home_url() . "/glossaries/', t.slug) AS permalink, tt.description AS post_content
+                SELECT t.term_id, t.name AS post_title, t.slug as slug, '' AS post_excerpt, CONCAT('" . get_home_url() . "/glossaries/', t.slug) AS permalink, tt.description AS post_content
                 FROM {$wpdb->terms} t
                 INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
                 WHERE tt.taxonomy = 'glossaries'
@@ -248,7 +248,7 @@ class Helper extends Base {
                     );
 
                     if($enable_glossaries && $encyclopeia_suorce === 'glossaries'){
-                        $post_data['permalink'] = isset($post['permalink']) ? $post['permalink'] : '';
+                        $post_data['permalink'] = isset($post['slug']) ? get_term_link($post['slug'], 'glossaries') : '';
                     }
                     else{
                         $post_data['permalink'] = isset($post['ID']) ? get_the_permalink($post['ID']) : '';

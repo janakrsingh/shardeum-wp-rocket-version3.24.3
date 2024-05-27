@@ -17,6 +17,7 @@ class PostType extends Base {
     public $docs_archive;
     public $docs_slug;
     public $cat_slug;
+    public $glossaries_slug;
     /**
      * Database
      * @var Database
@@ -49,6 +50,8 @@ class PostType extends Base {
         $this->docs_archive = $this->docs_slug();
         $this->docs_slug    = $this->docs_slug();
         $this->cat_slug     = $this->category_slug();
+        $this->glossaries_slug     = $this->glossaries_slug();
+
     }
 
     public static function permalink_structure() {
@@ -523,7 +526,7 @@ class PostType extends Base {
 
         //save estimated reading text in post
         $est_reading_text = isset( $_POST['estimated_reading_text'] ) ? $_POST['estimated_reading_text'] : '';
-        
+
         update_post_meta( $post_id, '_betterdocs_est_reading_text', $est_reading_text );
 
         if ( ! empty( $term_list ) ) {
@@ -696,6 +699,10 @@ class PostType extends Base {
             'query_var'         => true,
             'show_in_rest'      => true,
             'has_archive'       => true,
+            'rewrite'           => array(
+                'slug'       => $this->glossaries,
+                'with_front' => false,
+            ),
             'capabilities'      => [
                 'manage_terms' => 'manage_doc_terms',
                 'edit_terms'   => 'edit_doc_terms',
@@ -705,8 +712,12 @@ class PostType extends Base {
         ];
 
         register_taxonomy( $this->glossaries, [$this->post_type], $args );
+
+        // Change the rewrite rules for the custom taxonomy
+        global $wp_rewrite;
+        $wp_rewrite->extra_permastructs[$this->glossaries]['struct'] = '/'.$this->glossaries.'/%glossaries%';
     }
-    
+
 
     /**
      * Register the taxonomy for Tags.
@@ -777,6 +788,9 @@ class PostType extends Base {
      */
     private function category_slug() {
         return $this->settings->get( 'category_slug', 'docs-category' );
+    }
+    private function glossaries_slug() {
+        return 'glossaries';
     }
 
     public function highlight_admin_menu( $parent_file ) {
@@ -849,4 +863,5 @@ class PostType extends Base {
             $wpdb->query($wpdb->prepare("DELETE FROM $analytics_table WHERE post_id = %d", $post_id));
         }
     }
+
 }

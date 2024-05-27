@@ -5,7 +5,7 @@ Tags:  docs, documentation, knowledge base, faq, chatgpt ai writer
 Requires at least: 5.0
 Tested up to: 6.5
 Requires PHP: 7.0
-Stable tag: 3.5.6
+Stable tag: 3.5.7
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -219,6 +219,12 @@ Yes, it will work with any standard WordPress theme.
 
 == Changelog ==
 
+= 3.5.7 - 27/05/2024 =
+- Added: Option to change the feedback icon for the Elementor widget.
+- Added: Docs list icon change option.
+- Fixed: Category hierarchy malfunctioning during import/export.
+- Few minor bug fixes and improvements
+
 = 3.5.6 - 13/05/2024 =
 - Improvement: Added an option to select the number of sub-categories to display in the Gutenberg Category Grid block.
 - Improvement: Enhanced customizable estimated reading time feature.
@@ -233,15 +239,6 @@ Yes, it will work with any standard WordPress theme.
 - Fixed: Removed the Ascending/Descending order option for BetterDocs Order.
 - Few minor bug fixes and improvements
 
-= 3.5.5 - 28/04/2024 =
-- Fixed: Removed error logs
-- Few minor bug fixes and improvements
-
-= 3.5.4 - 24/04/2024 =
-- Few minor bug fixes and improvements
-
-= 3.5.3 - 21/04/2024 =
-- Few minor bug fixes and improvements
 
 = 3.5.2 - 18/04/2024 =
 - Added: Customizer options for Single Docs reaction sections.

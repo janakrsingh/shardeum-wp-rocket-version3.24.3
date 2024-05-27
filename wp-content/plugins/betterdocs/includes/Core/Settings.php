@@ -80,7 +80,7 @@ class Settings extends Base {
         if ( $hook !== 'betterdocs_page_betterdocs-settings' ) {
             return;
         }
-
+        wp_enqueue_media();
         wp_enqueue_script( 'betterdocs-admin' );
         betterdocs()->assets->enqueue( 'betterdocs-settings', 'admin/css/settings.css' );
         betterdocs()->assets->enqueue( 'betterdocs-icons', 'admin/btd-icon/style.css' );
@@ -176,6 +176,7 @@ class Settings extends Base {
             'search_not_found_text'      => __( 'Sorry, no docs were found.', 'betterdocs' ),
             'search_result_image'        => true,
             'masonry_layout'             => true,
+            'docs_list_icon'             => [],
             'category_title_link'        => false,
             'terms_orderby'              => 'betterdocs_order',
             'alphabetically_order_term'  => false,
@@ -741,6 +742,14 @@ class Settings extends Base {
                                                             'label'    => __( 'General', 'betterdocs' ),
                                                             'priority' => 1,
                                                             'fields'   => [
+                                                                'docs_list_icon'  => [
+                                                                    'name'                       => 'docs_list_icon',
+                                                                    'type'                       => 'media',
+                                                                    'value'                      => '',
+                                                                    'label'                      => __( 'Docs List Icon', 'betterdocs' ),
+                                                                    'label_subtitle'             => __( 'Upload your own preferred document list icon', 'betterdocs' ),
+                                                                    'priority'                   => 0
+                                                                ],
                                                                 'category_title_link'            => [
                                                                     'name'                       => 'category_title_link',
                                                                     'type'                       => 'toggle',
@@ -834,7 +843,7 @@ class Settings extends Base {
                                                                     'default'  => 10,
                                                                     'priority' => 11,
                                                                     "is_pro"   => true
-                                                                ]
+                                                                ],
                                                             ]
                                                         ],
                                                         'layout_documentation_page_search'   => [
