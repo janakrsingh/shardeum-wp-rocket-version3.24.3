@@ -30,7 +30,6 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-
 /**
  * Currently plugin version.
  * Start at version 1.0.0 and use SemVer - https://semver.org
@@ -234,5 +233,6 @@ function ays_quiz_rate_message($count){
     </div>
     <?php
 }
+
 
 run_quiz_maker();

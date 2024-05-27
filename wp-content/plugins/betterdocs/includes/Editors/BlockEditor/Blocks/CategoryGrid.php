@@ -47,6 +47,7 @@ class CategoryGrid extends Block {
             'includeCategories'       => '',
             'excludeCategories'       => '',
             'gridPerPage'             => 9,
+            'subCategoryPerGrid'      => 2,
             'orderBy'                 => 'name',
             'order'                   => 'asc',
             'layout'                  => 'default',
@@ -75,7 +76,8 @@ class CategoryGrid extends Block {
             'TABgridSpaceRange'       => 10,
             'MOBgridSpaceRange'       => 10,
             'buttonText'              => __( 'Explore More', 'betterdocs' ),
-            'categoryTitleLink'       => false
+            'categoryTitleLink'       => false,
+            'selectKB'                => ''
         ];
     }
 
@@ -84,7 +86,7 @@ class CategoryGrid extends Block {
     }
 
     public function view_params() {
-        $attributes =  &$this->attributes;
+        $attributes = &$this->attributes;
 
         $terms_object = [
             'taxonomy'   => 'doc_category',
@@ -119,7 +121,7 @@ class CategoryGrid extends Block {
             'betterdocs-blocks-grid'
         ];
 
-        $layout_class = ($attributes['layout'] === 'default') ? 'layout-1' : $attributes['layout'];
+        $layout_class = ( $attributes['layout'] === 'default' ) ? 'layout-1' : $attributes['layout'];
 
         $_inner_wrapper_classes = [
             'betterdocs-category-grid-inner-wrapper',
@@ -146,16 +148,17 @@ class CategoryGrid extends Block {
         ];
 
         $docs_query = [
-            'orderby'        => $attributes['postsOrderBy'],
-            'order'          => $attributes['postsOrder'],
-            'posts_per_page' => $attributes['postsPerPage'],
+            'orderby'            => $attributes['postsOrderBy'],
+            'order'              => $attributes['postsOrder'],
+            'posts_per_page'     => $attributes['postsPerPage'],
             'nested_subcategory' => $attributes['enableNestedSubcategory']
         ];
 
         $default_multiple_kb = betterdocs()->settings->get( 'multiple_kb' );
+        $kb_slug             = ! empty( $attributes['selectKB'] ) && isset( $attributes['selectKB'] ) ? json_decode( $attributes['selectKB'] )->value : '';
 
         if ( is_tax( 'knowledge_base' ) && $default_multiple_kb == 1 ) {
-            $object = get_queried_object();
+            $object                     = get_queried_object();
             $terms_object['meta_query'] = [
                 'relation' => 'OR',
                 [
@@ -166,14 +169,27 @@ class CategoryGrid extends Block {
             ];
         }
 
+        if ( ! empty( $kb_slug ) ) {
+            $terms_object['meta_query'] = [
+                'relation' => 'OR',
+                [
+                    'key'     => 'doc_category_knowledge_base',
+                    'value'   => $kb_slug,
+                    'compare' => 'LIKE'
+                ]
+            ];
+        }
+
         return [
             'wrapper_attr'            => $wrapper_attr,
             'inner_wrapper_attr'      => $inner_wrapper_attr,
-            'terms_query_args'        => $terms_object,
+            'terms_query_args'        => betterdocs()->query->terms_query( $terms_object ),
             'docs_query_args'         => $docs_query,
             'widget_type'             => 'category-grid',
             'multiple_knowledge_base' => $default_multiple_kb,
-            'kb_slug'                 => '',
+            'nested_terms_query'      => [
+                'number' => $attributes['subCategoryPerGrid']
+            ],
             'nested_docs_query_args'  => [
                 'orderby'        => $attributes['postsOrderBy'],
                 'order'          => $attributes['postsOrder'],
@@ -185,7 +201,7 @@ class CategoryGrid extends Block {
             'button_icon'             => [
                 'value' => $attributes['buttonIcon']
             ],
-            'category_title_link' => $attributes['categoryTitleLink']
+            'category_title_link'     => $attributes['categoryTitleLink']
         ];
     }
 }

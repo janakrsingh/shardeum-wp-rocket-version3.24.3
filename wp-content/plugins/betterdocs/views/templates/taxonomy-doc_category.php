@@ -28,7 +28,7 @@
 <div class="betterdocs-wrapper betterdocs-taxonomy-wrapper betterdocs-category-archive-wrapper betterdocs-wraper">
     <?php betterdocs()->template_helper->search();?>
 
-    <div class="<?php esc_attr_e( implode( ' ', $content_area_classes ) );?>">
+    <div class="<?php echo esc_attr( implode( ' ', $content_area_classes ) );?>">
         <?php betterdocs()->template_helper->sidebar( $layout );?>
 
         <div id="main" class="betterdocs-content-area">

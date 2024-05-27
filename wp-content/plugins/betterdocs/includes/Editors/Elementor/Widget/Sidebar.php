@@ -28,7 +28,7 @@ class Sidebar extends BaseWidget {
     }
 
     public function get_categories() {
-        return ['betterdocs-elements', 'docs-archive'];
+        return ['betterdocs-elements', 'docs-archive', 'betterdocs-elements-single'];
     }
 
     public function get_keywords() {

@@ -12,7 +12,6 @@
                 changeCurrentUrl('mcount');
             }, 500);
         }
-
         function changeCurrentUrl(key){
             var linkModified = location.href.split('?')[1].split('&');
             for(var i = 0; i < linkModified.length; i++){

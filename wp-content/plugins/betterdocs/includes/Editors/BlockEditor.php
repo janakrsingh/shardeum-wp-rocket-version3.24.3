@@ -10,6 +10,8 @@ use WPDeveloper\BetterDocs\Editors\BlockEditor\Patterns\BasePattern;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\StyleHandler;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\FontLoader;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\TemplatesController;
+use WPDeveloper\BetterDocs\Utils\Helper;
+
 
 class BlockEditor extends BaseEditor {
 
@@ -104,7 +106,8 @@ class BlockEditor extends BaseEditor {
         $this->assets->localize( 'betterdocs-blocks-editor', 'betterDocsBlocksHelper', [
             'is_pro_active' => betterdocs()->is_pro_active(),
             'resturl'       => get_rest_url(),
-            'editorType'    => $editor
+            'editorType'    => $editor,
+            'betterdocs_glossaries' => Helper::get_glossaries(),
         ] );
 
         if ( $hook == 'post-new.php' || $hook == 'post.php' || $hook == 'site-editor.php' ) {

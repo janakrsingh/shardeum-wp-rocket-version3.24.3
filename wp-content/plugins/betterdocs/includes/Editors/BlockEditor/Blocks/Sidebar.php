@@ -6,12 +6,19 @@ use WPDeveloper\BetterDocs\Editors\BlockEditor\Block;
 
 class Sidebar extends Block {
 
+    public $view_wrapper = 'betterdocs-toc-block';
+
     protected $editor_styles = [
         'betterdocs-sidebar'
     ];
 
     protected $frontend_styles = [
         'betterdocs-sidebar'
+    ];
+
+    protected $frontend_scripts = [
+        'betterdocs',
+        'betterdocs-category-grid'
     ];
 
     public function get_name() {
@@ -22,6 +29,7 @@ class Sidebar extends Block {
         return [
             'blockId'                 => '',
             'sidebar_layout'          => 'layout-1',
+            'selectKB'                => '',
             'includeCategories'       => '',
             'excludeCategories'       => '',
             'terms_per_page'          => -1,
@@ -33,6 +41,7 @@ class Sidebar extends Block {
             'enableNestedSubcategory' => false,
             'docs_per_subcategory'    => 10,
             'titleTag'                => 'h1',
+            'show_count'              => false,
             'enableStickyTOC'         => false
         ];
     }
@@ -40,10 +49,17 @@ class Sidebar extends Block {
     public function render( $attributes, $content ) {
         $layout = isset( $this->attributes['sidebar_layout'] ) ? $this->attributes['sidebar_layout'] : 'layout-1';
         $layout = str_replace( 'layout-', '', $layout );
+        $layout_mapper = [
+            1 => 1,
+            2 => 4,
+            3 => 5,
+            4 => 2,
+            5 => 3,
+            6 => 6
+        ];
+        $sidebar_layout = $layout_mapper[$layout];
 
-        $sidebar_layout = $layout;
-
-        if ( ! betterdocs()->is_pro_active() && ( $sidebar_layout == 2 || $sidebar_layout == 3 ) ) {
+        if ( ! betterdocs()->is_pro_active() ) {
             $sidebar_layout = 1;
         }
 
@@ -67,11 +83,16 @@ class Sidebar extends Block {
         $settings = &$this->attributes;
 
         $default_multiple_kb = betterdocs()->settings->get( 'multiple_kb' );
-        $kb_slug             = isset( $settings['selected_knowledge_base'] ) ? $settings['selected_knowledge_base'] : '';
+        $kb_slug             = ! empty( $settings['selectKB'] ) && isset( $settings['selectKB'] ) ? json_decode( $settings['selectKB'] )->value : '';
+
+        if( $settings['sidebar_layout'] == 'layout-1' || $settings['sidebar_layout'] == 'layout-6' ) {
+            $settings['show_count'] = true;
+        }
+
         return [
             'shortcode_attr' => [
                 'terms_order'              => $settings['terms_order'],
-                'terms_orderby'            => $settings['terms_orderby'],
+                'terms_orderby'            => $settings['terms_orderby'] == 'doc_category_order' ? 'betterdocs_order' : $settings['terms_orderby'],
                 'terms_include'            => array_diff( $this->string_to_array( $settings['includeCategories'] ), $this->string_to_array( $settings['excludeCategories'] ) ),
                 'terms_exclude'            => isset( $settings['excludeCategories'] ) ? $this->string_to_array( $settings['excludeCategories'] ) : '',
                 'nested_subcategory'       => $settings['enableNestedSubcategory'],
@@ -80,7 +101,8 @@ class Sidebar extends Block {
                 'sidebar_list'             => true,
                 'disable_customizer_style' => true,
                 'posts_per_page'           => -1,
-                'title_tag'                => $settings['titleTag']
+                'title_tag'                => $settings['titleTag'],
+                'show_count'               => $settings['show_count']
             ]
         ];
     }

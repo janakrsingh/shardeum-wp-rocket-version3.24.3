@@ -264,6 +264,9 @@ $user_id = get_current_user_id();
 
           <!-- Modal footer -->
             <div class="ays-modal-footer">
+
+                <!-- code_code  -->
+
                 <div class="export_results_count">
                     <p><?php echo __( "Matched", $this->plugin_name ); ?> <span></span> <?php echo __( "results", $this->plugin_name ); ?></p>
                 </div>

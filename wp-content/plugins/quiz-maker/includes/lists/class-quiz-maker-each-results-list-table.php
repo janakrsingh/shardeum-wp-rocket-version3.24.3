@@ -533,7 +533,19 @@ class Quiz_Each_Results_List_Table extends WP_List_Table{
         global $wpdb;
 
         $delete_nonce = wp_create_nonce( $this->plugin_name . '-delete-result' );
+        // $item['id'] = 502;
+        // echo "item id ".$item['id']."<br>";
         $sql = "SELECT * FROM {$wpdb->prefix}aysquiz_rates WHERE report_id=".$item['id'];
+
+        // echo $sql;
+
+        // 1458426
+        // die;
+
+        // SELECT * FROM wp_aysquiz_rates WHERE report_id=1459071
+
+
+
         $results = $wpdb->get_row($sql, "ARRAY_A");
 
         if($results !== null){
@@ -674,6 +686,7 @@ class Quiz_Each_Results_List_Table extends WP_List_Table{
      *
      * @return array
      */
+    // code code 
     public function get_columns() {
         $columns = array(
             'cb'            => '<input type="checkbox" />',

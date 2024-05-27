@@ -328,7 +328,7 @@ async function trinityAudioOnSettingsFormSubmit(form, isInitialSave) {
         themeId: theme,
         voice,
         poweredBy: Number(form.elements.trinity_audio_poweredby.checked),
-        fab: Number(fab),
+        fab,
         showSettings: Number(showSettings),
         shareEnabled: Number(shareEnabled)
       },

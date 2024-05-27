@@ -1724,6 +1724,9 @@ class CategoryGrid extends BaseWidget {
                 'order'              => $settings['post_order'],
                 'nested_subcategory' => $settings['nested_subcategory']
             ],
+            'nested_terms_query'      => [
+                'number' => $settings['subcategory_per_grid']
+            ],
             'nested_docs_query_args' => [
                 'orderby'        => $settings['post_orderby'],
                 'order'          => $settings['post_order'],

@@ -63,6 +63,20 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	protected $snippet;
 
 	/**
+	 * Whether the snippet is currently edited by someone else.
+	 *
+	 * @var bool
+	 */
+	protected $is_locked = false;
+
+	/**
+	 * The name of user who locked the snippet.
+	 *
+	 * @var string
+	 */
+	protected $locked_by;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -70,6 +84,33 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$this->page_title = sprintf( __( 'Add %s Snippet', 'insert-headers-and-footers' ), 'WPCode' );
 		$this->menu_title = sprintf( '+ %s', __( 'Add Snippet', 'insert-headers-and-footers' ) );
 		parent::__construct();
+	}
+
+	/**
+	 * Load the snippet if we're editing one.
+	 *
+	 * @return void
+	 */
+	public function load_snippet() {
+		if ( isset( $_GET['snippet_id'] ) ) {
+			$snippet_post = get_post( absint( $_GET['snippet_id'] ) );
+			if ( ! is_null( $snippet_post ) && $this->get_post_type() === $snippet_post->post_type ) {
+				$this->snippet_id = $snippet_post->ID;
+				$this->snippet    = wpcode_get_snippet( $snippet_post );
+
+				// Let's check if it's not already being edited by someone else.
+				$snippet_locked = wp_check_post_lock( $this->snippet_id );
+				if ( $snippet_locked ) {
+					$locked_by = get_user_by( 'id', $snippet_locked );
+					if ( $locked_by ) {
+						$this->locked_by = $locked_by->display_name;
+						$this->is_locked = true;
+					}
+				} else {
+					wp_set_post_lock( $this->snippet_id );
+				}
+			}
+		}
 	}
 
 	/**
@@ -81,11 +122,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$this->can_edit = current_user_can( 'wpcode_edit_snippets' );
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['snippet_id'] ) ) {
-			$snippet_post = get_post( absint( $_GET['snippet_id'] ) );
-			if ( ! is_null( $snippet_post ) && 'wpcode' === $snippet_post->post_type ) {
-				$this->snippet_id = $snippet_post->ID;
-				$this->snippet    = new WPCode_Snippet( $snippet_post );
-			}
+			$this->load_snippet();
 			// If the post type does not match the page will act as an add new snippet page, the id will be ignored.
 		} elseif ( ! isset( $_GET['custom'] ) ) {
 			$this->show_library = apply_filters( 'wpcode_add_snippet_show_library', true );
@@ -155,6 +192,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			2 => __( 'Snippet created & Saved.', 'insert-headers-and-footers' ),
 			3 => __( 'We encountered an error activating your snippet, please check the syntax and try again.', 'insert-headers-and-footers' ),
 			4 => __( 'Sorry, you are not allowed to change the status of the snippet.', 'insert-headers-and-footers' ),
+			5 => __( 'Snippet updated & executed.', 'insert-headers-and-footers' ),
 		);
 		$message  = absint( $_GET['message'] );
 		// phpcs:enable WordPress.Security.NonceVerification
@@ -173,7 +211,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			$messages[ $message ] .= ' ' . $error_message;
 		}
 
-		if ( $message > 2 ) {
+		if ( $message > 2 && $message < 5 ) {
 			$this->set_error_message( $messages[ $message ] );
 		} else {
 			$this->set_success_message( $messages[ $message ] );
@@ -425,6 +463,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		</div>
 		<?php $this->get_input_auto_insert_options(); ?>
 		<div class="wpcode-metabox-form">
+			<?php $this->get_input_row_as_file(); ?>
 			<?php $this->get_input_row_schedule(); ?>
 		</div>
 		<?php
@@ -920,6 +959,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$active = isset( $this->snippet ) && $this->snippet->is_active();
 		$this->save_to_library_button();
 		?>
+		<span class="wpcode-status-toggle" data-show-if-id="[name='wpcode_auto_insert_location']" data-hide-if-value="on_demand">
 		<label class="wpcode-status-text" for="wpcode_active">
 			<span class="screen-reader-text">
 				<?php esc_html_e( 'Snippet Status:', 'insert-headers-and-footers' ); ?>
@@ -931,7 +971,19 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 				<?php esc_html_e( 'Inactive', 'insert-headers-and-footers' ); ?>
 			</span>
 		</label>
-		<?php echo $this->get_checkbox_toggle( $active, 'wpcode_active' );
+		<?php echo $this->get_checkbox_toggle( $active, 'wpcode_active' ); ?>
+		</span>
+		<button
+				class="wpcode-button wpcode-button-secondary wpcode-button-execute-now"
+				id="wpcode_execute_now"
+				data-show-if-id="[name='wpcode_auto_insert_location']"
+				data-show-if-value="on_demand"
+				type="submit"
+				name="execute_now"
+				value="execute_now" style="display:none;">
+			<?php esc_html_e( 'Execute Snippet Now', 'wpcode-premium' ); ?>
+		</button>
+		<?php
 		$this->update_button();
 	}
 
@@ -981,6 +1033,21 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 
 		$code_type    = isset( $_POST['wpcode_snippet_type'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_snippet_type'] ) ) : 'html';
 		$snippet_code = isset( $_POST['wpcode_snippet_code'] ) ? $_POST['wpcode_snippet_code'] : '';
+
+		if ( WPCode_Snippet_Execute::is_code_not_allowed( $snippet_code ) ) {
+			$title = esc_html__( 'Restricted Code Detected', 'insert-headers-and-footers' );
+			wp_die(
+				'<h2>' . $title . '</h2>' .
+				sprintf(
+				// Translators: %1$s is the opening link tag, %2$s is the closing link tag.
+					esc_html__( 'For your protection, we blocked the addition of certain types of code that could compromise your website\'s security. If you believe this is in error or need assistance, please %1$scontact our support team%2$s.', 'insert-headers-and-footer' ),
+					'<a href="' . wpcode_utm_url( 'https://wpcode.com/contact', 'error', 'restricted-code' ) . '" target="_blank" rel="noopener noreferrer">',
+					'</a>'
+				),
+				$title
+			);
+		}
+
 		if ( 'text' === $code_type ) {
 			$snippet_code = wpautop( $snippet_code );
 		}
@@ -1012,16 +1079,23 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		} else {
 			$attributes = array();
 		}
+		$active      = isset( $_REQUEST['wpcode_active'] );
+		$location    = isset( $_POST['wpcode_auto_insert_location'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_auto_insert_location'] ) ) : '';
+		$execute_now = isset( $_POST['execute_now'] ) && 'execute_now' === $_POST['execute_now'] && 'on_demand' === $location;
 
+		if ( $execute_now ) {
+			// If we are executing now we should never save the snippet as active.
+			$active = false;
+		}
 
-		$snippet = new WPCode_Snippet(
+		$snippet = wpcode_get_snippet(
 			array(
 				'id'                   => empty( $_REQUEST['id'] ) ? 0 : absint( $_REQUEST['id'] ),
 				'title'                => isset( $_POST['wpcode_snippet_title'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_snippet_title'] ) ) : '',
 				'code'                 => $snippet_code,
-				'active'               => isset( $_REQUEST['wpcode_active'] ),
+				'active'               => $active,
 				'code_type'            => $code_type,
-				'location'             => isset( $_POST['wpcode_auto_insert_location'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_auto_insert_location'] ) ) : '',
+				'location'             => $location,
 				'insert_number'        => isset( $_POST['wpcode_auto_insert_number'] ) ? absint( $_POST['wpcode_auto_insert_number'] ) : 0,
 				'auto_insert'          => isset( $_POST['wpcode_auto_insert'] ) ? absint( $_POST['wpcode_auto_insert'] ) : 0,
 				'tags'                 => $tags,
@@ -1057,6 +1131,13 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			if ( ! current_user_can( 'wpcode_activate_snippets' ) ) {
 				$message_number = 4;
 			}
+		}
+
+		// Now that we saved the data, let's execute the snippet if needed.
+		if ( $execute_now ) {
+			wpcode()->execute->doing_activation(); // Mark this to unslash the code.
+			$snippet->execute( apply_filters( 'wpcode_on_demand_ignore_conditional_logic', false ) );
+			$message_number = 5;
 		}
 
 		if ( $id ) {
@@ -1371,9 +1452,10 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 */
 	public function add_conditional_rules_to_script( $data ) {
 		if ( ! isset( $data['conditions'] ) ) {
-			$data['conditions'] = wpcode()->conditional_logic->get_all_admin_options();
+			$data['conditions'] = wpcode()->conditional_logic->get_all_admin_options( true );
 		}
 
+		$data['snippet_id']             = isset( $this->snippet_id ) ? $this->snippet_id : 0;
 		$data['save_to_library_url']    = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'save-to-library', 'upgrade-to-pro' );
 		$data['save_to_library_title']  = __( 'Save to Library is a Pro Feature', 'insert-headers-and-footers' );
 		$data['save_to_library_text']   = __( 'Upgrade to PRO today and save your private snippets to the WPCode library for easy access. You can also share your snippets with other users or load them on other sites.', 'insert-headers-and-footers' );
@@ -1392,6 +1474,9 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$data['blocks_url']             = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'blocks', 'modal' );
 		$data['blocks_button']          = $data['save_to_library_button'];
 		$data['shortcode_attributes']   = __( 'Shortcode Attributes', 'insert-headers-and-footers' );
+		$data['laf_title']              = __( 'Load as file is a Pro Feature', 'insert-headers-and-footers' );
+		$data['laf_text']               = __( 'Upgrade to PRO today and unlock loading your CSS and JS snippets as files for better performance and improved compatibility with caching plugins.', 'insert-headers-and-footers' );
+		$data['laf_url']                = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'laf', 'modal' );
 		$data['php_cl_location_notice'] = sprintf(
 		// Translators: %1$s Opening anchor tag. %2$s Closing anchor tag.
 			__( 'For better results using conditional logic with PHP snippets we automatically switched the auto-insert location to "Frontend Conditional Logic" that runs later. If you want to run the snippet earlier please switch back to "Run Everywhere" but note not all conditional logic options will be available. %1$sRead more%2$s', 'insert-headers-and-footers' ),
@@ -1411,6 +1496,10 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$data['cl_labels_custom']   = $this->get_conditional_logic_operators_custom_labels();
 		$data['error_line']         = $error_line;
 		$data['error_line_message'] = esc_html__( 'The snippet has been recently deactivated due to an error on this line', 'insert-headers-and-footers' );
+		$data['is_locked']          = $this->is_locked;
+		$data['locked_by']          = $this->locked_by;
+		// Translators: The name of the user that is currently editing the snippet is appended at the end.
+		$data['edited'] = esc_html__( 'This snippet is currently being edited by ', 'insert-headers-and-footers' );
 
 		return $data;
 	}
@@ -1608,10 +1697,46 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	}
 
 	/**
+	 * Get the description of the load as file option.
+	 *
+	 * @return string
+	 */
+	public function get_input_row_as_file_description() {
+		return sprintf(
+		// Translators: Link to the documentation article for files as snippets. %1$s is the opening anchor tag, %2$s is the closing anchor tag.
+			esc_html__( 'If enabled, this snippet will be loaded as a physical file instead of being inserted in the source of the page. %1$sLearn more%2$s.', 'insert-headers-and-footers' ),
+			'<a target="_blank" rel="noreferrer noopener" href="' . esc_url( wpcode_utm_url( 'https://wpcode.com/docs/snippet-files', 'snippet-manager', 'load-as-file', 'learn-more' ) ) . '">',
+			'</a>'
+		);
+	}
+
+	/**
+	 * Get the markup for displaying an option to load the snippet as a file if the code type is CSS or JS.
+	 *
+	 * @return void
+	 */
+	public function get_input_row_as_file() {
+		$this->metabox_row(
+			esc_html__( 'Load as file', 'insert-headers-and-footers' ),
+			$this->get_checkbox_toggle(
+				false,
+				'wpcode_snippet_as_file'
+			),
+			'wpcode_snippet_as_file',
+			'#wpcode_snippet_type',
+			'js,css',
+			$this->get_input_row_as_file_description(),
+			true,
+			'wpcode_snippet_as_file_option'
+		);
+	}
+
+	/**
 	 * Get the markup of the schedule inputs.
 	 *
 	 * @param string $start Start date.
 	 * @param string $end End date.
+	 * @param bool   $read_only If the inputs should be read-only.
 	 *
 	 * @return string
 	 */
@@ -1827,6 +1952,18 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	public function maybe_show_error_notice() {
 		if ( ! isset( $this->snippet ) ) {
 			return;
+		}
+		if ( $this->is_locked ) {
+			?>
+			<div class="notice-warning fade notice is-dismissible">
+				<p>
+					<?php
+					// Translators: The placeholder gets replaced with the display name of the user currently editing the snippet.
+					printf( esc_html__( 'Notice: %1$s is also editing this snippet. Please be aware that your changes could be overwritten.', 'insert-headers-and-footers' ), esc_html( $this->locked_by ) );
+					?>
+				</p>
+			</div>
+			<?php
 		}
 		$last_error = $this->snippet->get_last_error();
 		if ( empty( $last_error ) ) {

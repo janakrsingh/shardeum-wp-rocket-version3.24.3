@@ -43,7 +43,9 @@ class CSV_Parser {
     }
 
     public function parse( $file ) {
-        $data = [];
+        $data = [
+            'terms' => [] // Initialize 'terms' as an empty array
+        ];
 
         $csv_data = [];
         if (($handle = fopen($file, "r")) !== false) {
@@ -97,8 +99,6 @@ class CSV_Parser {
                 }
 
                 $term_data = array_combine($term_headers, $term_row);
-
-
                 $taxonomy = $term_data['Taxonomy'];
                 $term_id = $term_data['Term ID'];
                 $name = $term_data['Term name'];
@@ -120,7 +120,7 @@ class CSV_Parser {
                     'term_id' => $term_id,
                     'term_taxonomy' => $taxonomy,
                     'slug' => $slug,
-                    'parent' => $parent,
+                    'term_parent' => $parent,
                     'term_name' => $name,
                     'description' => $description,
                     'term_group' => $term_group,
@@ -232,20 +232,26 @@ class CSV_Parser {
                 // Check if 'Doc Categories' is set and has data
                 if (isset($post_data['Doc Categories']) && $data['terms']) {
                     $termsDocCategories = $this->searchTermsByIds($data['terms'], $post_data['Doc Categories']);
+                } else {
+                    $termsDocCategories = [];
                 }
 
                 // Check if 'Doc Tags' is set and has data
                 if (isset($post_data['Doc Tags']) && $data['terms']) {
                     $termsDocTags = $this->searchTermsByIds($data['terms'], $post_data['Doc Tags']);
+                } else {
+                    $termsDocTags = [];
                 }
 
                 // Check if 'Knowledge Bases' is set and has data
                 if (isset($post_data['Knowledge Bases']) && $data['terms']) {
                     $termsKnowledgeBases = $this->searchTermsByIds($data['terms'], $post_data['Knowledge Bases']);
+                } else {
+                    $termsKnowledgeBases = [];
                 }
 
                 // Combine the results if needed
-                $combinedTerms = array_merge($termsDocCategories ?? [], $termsDocTags ?? [], $termsKnowledgeBases ?? []);
+                $combinedTerms = array_merge($termsDocCategories, $termsDocTags, $termsKnowledgeBases);
 
                 $post_args['terms'] = $combinedTerms;
 
@@ -268,7 +274,7 @@ class CSV_Parser {
                 }
             }
         }
-        error_log(print_r($data, 1));
+
         return $data;
     }
 

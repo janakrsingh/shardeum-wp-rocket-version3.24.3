@@ -2827,19 +2827,18 @@ class Quiz_Maker_Admin
                         r.user_id IN ($user_id) AND
                         r.quiz_id IN ($quiz_id) AND
                         r.start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        r.status = 'finished' AND `score` = 100
+                        r.status = 'finished' 
                     ORDER BY r.id DESC";
         }else{
             $sql = "SELECT COUNT(*) AS qanak
                     FROM {$wpdb->prefix}aysquiz_reports
                     WHERE
-                        user_id IN ($user_id) AND
                         quiz_id IN ($quiz_id) AND
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished' AND `score` = 100
+                        `status` = 'finished' 
                     ORDER BY id DESC";
         }
-        
+
         $results = $wpdb->get_row($sql);
 
         ob_end_clean();
@@ -2889,7 +2888,7 @@ class Quiz_Maker_Admin
                     WHERE
                         quiz_id IN ($quiz_id) AND
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished' AND `score` = 100
+                        `status` = 'finished' 
                     ORDER BY id DESC";
         } else {
             // If $quiz_id is empty, set a default SQL query or handle the case as needed
@@ -2897,7 +2896,7 @@ class Quiz_Maker_Admin
                     FROM {$wpdb->prefix}aysquiz_reports
                     WHERE
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished' AND `score` = 100
+                        `status` = 'finished' 
                     ORDER BY id DESC";
         }
 
@@ -2907,7 +2906,7 @@ class Quiz_Maker_Admin
                     WHERE
                         quiz_id IN ($quiz_id) AND
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished' AND `score` = 100
+                        `status` = 'finished'
                     ORDER BY id DESC";
         } else {
             // If $quiz_id is empty, set a default SQL query or handle the case as needed
@@ -2915,9 +2914,14 @@ class Quiz_Maker_Admin
                     FROM {$wpdb->prefix}aysquiz_reports
                     WHERE
                         start_date BETWEEN '$date_from' AND '$date_to 23:59:59' AND
-                        `status` = 'finished' AND `score` = 100
+                        `status` = 'finished'
                     ORDER BY id DESC";
         }
+
+
+        
+        
+
 
         $sql_attr = "SELECT `name` FROM {$wpdb->prefix}aysquiz_attributes";
         $attributes = $wpdb->get_results($sql_attr);
@@ -2932,9 +2936,6 @@ class Quiz_Maker_Admin
             $file_name = get_option('shardeum_quiz_page_csv');
         }
         
-        // echo "with sql1 ".$total_records = $wpdb->get_var($sql1) ."<br>";
-        // echo "with out sql".$total_records = $wpdb->get_var("SELECT FOUND_ROWS()");
-        // die;
         $total_records = $wpdb->get_var($sql1);
         $offsetA  =  $offset +  $chunk_size;
         switch($type){
@@ -2965,14 +2966,7 @@ class Quiz_Maker_Admin
  * @return array An array representing a formatted CSV row.
  */
 protected function format_result_for_csv($result, $attributes) {
-
-    // echo "inside procted function <pre>";
-
-    // print_r($result);
-    // print_r($attributes);
-    // die;
-    
-     
+       
     // Convert result object to array if it's not already an array
     $result = (array) $result;
     $result_option = (array) json_decode($result['options'], true);
@@ -2997,29 +2991,6 @@ protected function format_result_for_csv($result, $attributes) {
     // Handle user details - assuming guest if no user info
     $user_name = isset($result['user_name']) ? $result['user_name'] : __('Guest');
     $user_roles = __('Guest'); // Simplified user role handling
-
-    // Base row with common fields
-
-    global $wpdb;
-    // $rate_query = "SELECT `score` FROM `wp_aysquiz_rates` WHERE `quiz_id` = ".$result['quiz_id']."";
-
-    // $rate_results = $wpdb->get_results($rate_query);
-    // $shardiuem_quiz_rate = '-';
-    
-    // // $checking_data = serialize($rate_results);
-
-    // if(!empty($rate_results))
-    // {
-    //     foreach($rate_results as $rate_data){
-    //         if(!empty($rate_data->score)){
-    //             $rate_data->score = (int)$rate_data->score;
-    //             $shardiuem_quiz_rate = $rate_data->score;
-    //         }
-    //         else{
-    //             $shardiuem_quiz_rate = '-';
-    //         }
-    //     }
-    // }
 
     $csv_row = [
         $user_name,
@@ -3071,33 +3042,10 @@ protected function format_result_for_csv($result, $attributes) {
         if($is_last_records_csv == 0){
         	fputcsv($file_handle, $header);
     	}
-       
         foreach ($results as $result) {
             
             $row = $this->format_result_for_csv($result, $attributes); 
-            // $row = array(
-            //     "Petr",
-            //     "95.79.65.122",
-            //     "Guest",
-            //     "7",
-            //     "2024-04-11 14:10:10",
-            //     "2024-04-11 14:11:48",
-            //     "100",
-            //     "10 of 10",
-            //     "98s",
-            //     "",
-            //     "",
-            //     "Petr",
-            //     "omrtbm@gmail.com",
-            //     "",
-            //     "0xc5B881e39035614e1786D7d79Ed7543FAB0B13e3",
-            //     "Russia",
-            //     "",
-            //     ""
-            // );
-            // print_r($row);
-            // die();
-            // $row = 'hello'
+
             fputcsv($file_handle, $row, ",", '"', FILE_APPEND);
         }
         

@@ -194,9 +194,11 @@ class HFE_Admin {
 	public function column_display_location_rules( $locations ) {
 
 		$location_label = [];
-		$index          = array_search( 'specifics', $locations['rule'] );
-		if ( false !== $index && ! empty( $index ) ) {
-			unset( $locations['rule'][ $index ] );
+		if ( is_array( $locations ) && is_array( $locations['rule'] ) && isset( $locations['rule'] ) ) { 
+			$index = array_search( 'specifics', $locations['rule'] );
+			if ( false !== $index && ! empty( $index ) ) {
+				unset( $locations['rule'][ $index ] );
+			}
 		}
 
 		if ( isset( $locations['rule'] ) && is_array( $locations['rule'] ) ) {
@@ -218,21 +220,24 @@ class HFE_Admin {
 	 * Register Post type for Elementor Header & Footer Builder templates
 	 */
 	public function header_footer_posttype() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		$labels = [
-			'name'               => __( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
-			'singular_name'      => __( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
-			'menu_name'          => __( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
-			'name_admin_bar'     => __( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
-			'add_new'            => __( 'Add New', 'header-footer-elementor' ),
-			'add_new_item'       => __( 'Add New Header or Footer', 'header-footer-elementor' ),
-			'new_item'           => __( 'New Template', 'header-footer-elementor' ),
-			'edit_item'          => __( 'Edit Template', 'header-footer-elementor' ),
-			'view_item'          => __( 'View Template', 'header-footer-elementor' ),
-			'all_items'          => __( 'All Templates', 'header-footer-elementor' ),
-			'search_items'       => __( 'Search Templates', 'header-footer-elementor' ),
-			'parent_item_colon'  => __( 'Parent Templates:', 'header-footer-elementor' ),
-			'not_found'          => __( 'No Templates found.', 'header-footer-elementor' ),
-			'not_found_in_trash' => __( 'No Templates found in Trash.', 'header-footer-elementor' ),
+			'name'               => esc_html__( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
+			'singular_name'      => esc_html__( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
+			'menu_name'          => esc_html__( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
+			'name_admin_bar'     => esc_html__( 'Elementor Header & Footer Builder', 'header-footer-elementor' ),
+			'add_new'            => esc_html__( 'Add New', 'header-footer-elementor' ),
+			'add_new_item'       => esc_html__( 'Add New Header or Footer', 'header-footer-elementor' ),
+			'new_item'           => esc_html__( 'New Template', 'header-footer-elementor' ),
+			'edit_item'          => esc_html__( 'Edit Template', 'header-footer-elementor' ),
+			'view_item'          => esc_html__( 'View Template', 'header-footer-elementor' ),
+			'all_items'          => esc_html__( 'All Templates', 'header-footer-elementor' ),
+			'search_items'       => esc_html__( 'Search Templates', 'header-footer-elementor' ),
+			'parent_item_colon'  => esc_html__( 'Parent Templates:', 'header-footer-elementor' ),
+			'not_found'          => esc_html__( 'No Templates found.', 'header-footer-elementor' ),
+			'not_found_in_trash' => esc_html__( 'No Templates found in Trash.', 'header-footer-elementor' ),
 		];
 
 		$args = [
@@ -292,7 +297,7 @@ class HFE_Admin {
 	 */
 	function efh_metabox_render( $post ) {
 		$values            = get_post_custom( $post->ID );
-		$template_type     = isset( $values['ehf_template_type'] ) ? esc_attr( $values['ehf_template_type'][0] ) : '';
+		$template_type     = isset( $values['ehf_template_type'] ) ? esc_attr( sanitize_text_field( $values['ehf_template_type'][0] ) ) : '';
 		$display_on_canvas = isset( $values['display-on-canvas-template'] ) ? true : false;
 
 		// We'll use this nonce field later on when saving.
@@ -302,15 +307,15 @@ class HFE_Admin {
 			<tbody>
 				<tr class="hfe-options-row type-of-template">
 					<td class="hfe-options-row-heading">
-						<label for="ehf_template_type"><?php _e( 'Type of Template', 'header-footer-elementor' ); ?></label>
+						<label for="ehf_template_type"><?php esc_html_e( 'Type of Template', 'header-footer-elementor' ); ?></label>
 					</td>
 					<td class="hfe-options-row-content">
 						<select name="ehf_template_type" id="ehf_template_type">
-							<option value="" <?php selected( $template_type, '' ); ?>><?php _e( 'Select Option', 'header-footer-elementor' ); ?></option>
-							<option value="type_header" <?php selected( $template_type, 'type_header' ); ?>><?php _e( 'Header', 'header-footer-elementor' ); ?></option>
-							<option value="type_before_footer" <?php selected( $template_type, 'type_before_footer' ); ?>><?php _e( 'Before Footer', 'header-footer-elementor' ); ?></option>
-							<option value="type_footer" <?php selected( $template_type, 'type_footer' ); ?>><?php _e( 'Footer', 'header-footer-elementor' ); ?></option>
-							<option value="custom" <?php selected( $template_type, 'custom' ); ?>><?php _e( 'Custom Block', 'header-footer-elementor' ); ?></option>
+							<option value="" <?php selected( $template_type, '' ); ?>><?php esc_html_e( 'Select Option', 'header-footer-elementor' ); ?></option>
+							<option value="type_header" <?php selected( $template_type, 'type_header' ); ?>><?php esc_html_e( 'Header', 'header-footer-elementor' ); ?></option>
+							<option value="type_before_footer" <?php selected( $template_type, 'type_before_footer' ); ?>><?php esc_html_e( 'Before Footer', 'header-footer-elementor' ); ?></option>
+							<option value="type_footer" <?php selected( $template_type, 'type_footer' ); ?>><?php esc_html_e( 'Footer', 'header-footer-elementor' ); ?></option>
+							<option value="custom" <?php selected( $template_type, 'custom' ); ?>><?php esc_html_e( 'Custom Block', 'header-footer-elementor' ); ?></option>
 						</select>
 					</td>
 				</tr>
@@ -318,8 +323,8 @@ class HFE_Admin {
 				<?php $this->display_rules_tab(); ?>
 				<tr class="hfe-options-row hfe-shortcode">
 					<td class="hfe-options-row-heading">
-						<label for="ehf_template_type"><?php _e( 'Shortcode', 'header-footer-elementor' ); ?></label>
-						<i class="hfe-options-row-heading-help dashicons dashicons-editor-help" title="<?php _e( 'Copy this shortcode and paste it into your post, page, or text widget content.', 'header-footer-elementor' ); ?>">
+						<label for="ehf_template_type"><?php esc_html_e( 'Shortcode', 'header-footer-elementor' ); ?></label>
+						<i class="hfe-options-row-heading-help dashicons dashicons-editor-help" title="<?php esc_attr_e( 'Copy this shortcode and paste it into your post, page, or text widget content.', 'header-footer-elementor' ); ?>">
 						</i>
 					</td>
 					<td class="hfe-options-row-content">
@@ -331,9 +336,9 @@ class HFE_Admin {
 				<tr class="hfe-options-row enable-for-canvas">
 					<td class="hfe-options-row-heading">
 						<label for="display-on-canvas-template">
-							<?php _e( 'Enable Layout for Elementor Canvas Template?', 'header-footer-elementor' ); ?>
+							<?php esc_html_e( 'Enable Layout for Elementor Canvas Template?', 'header-footer-elementor' ); ?>
 						</label>
-						<i class="hfe-options-row-heading-help dashicons dashicons-editor-help" title="<?php _e( 'Enabling this option will display this layout on pages using Elementor Canvas Template.', 'header-footer-elementor' ); ?>"></i>
+						<i class="hfe-options-row-heading-help dashicons dashicons-editor-help" title="<?php esc_attr_e( 'Enabling this option will display this layout on pages using Elementor Canvas Template.', 'header-footer-elementor' ); ?>"></i>
 					</td>
 					<td class="hfe-options-row-content">
 						<input type="checkbox" id="display-on-canvas-template" name="display-on-canvas-template" value="1" <?php checked( $display_on_canvas, true ); ?> />
@@ -491,8 +496,8 @@ class HFE_Admin {
 
 			// Check if more than one template is selected for current template type.
 			if ( is_array( $templates ) && isset( $templates[1] ) && $post->ID != $templates[0] ) {
-				$post_title        = '<strong>' . get_the_title( $templates[0] ) . '</strong>';
-				$template_location = '<strong>' . $this->template_location( $template_type ) . '</strong>';
+				$post_title        = '<strong>' . esc_html( get_the_title( $templates[0] ) ) . '</strong>';
+				$template_location = '<strong>' . esc_html( $this->template_location( $template_type ) ) . '</strong>';
 				/* Translators: Post title, Template Location */
 				$message = sprintf( __( 'Template %1$s is already assigned to the location %2$s', 'header-footer-elementor' ), $post_title, $template_location );
 

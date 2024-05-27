@@ -1,11 +1,11 @@
 === Elementor Header & Footer Builder ===
 Contributors: brainstormforce, Nikschavan
-Tags: elementor, header footer builder, header template, footer template, elementor widget, WordPress header, WordPress footer, elementor menu, website header design, footer design, blocks
+Tags: elementor, header footer builder, header template, footer template, elementor widget
 Donate link: https://www.paypal.me/BrainstormForce
 Requires at least: 4.4
 Requires PHP: 5.4
-Tested up to: 6.4.1
-Stable tag: 1.6.25
+Tested up to: 6.5
+Stable tag: 1.6.34
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,39 @@ This same applies when you are creating your Header/Footer using this plugin.
 5. Default widgets available with Elementor Header & Footer Builder.
 
 == Changelog ==
+
+= 1.6.34 = 
+- Navigation Menu - Submenus show up for few seconds during the page load
+- Navigation Menu - Huge icon show up for few seconds during the page load
+- Navigation Menu - Unable to click on submenu when top distance is added for dropdown
+
+= 1.6.33 =
+- Fix: Unable to edit the Header/Footer with Elementor in few cases.
+
+= 1.6.32 =
+- Fix: Improved plugin security.
+
+= 1.6.31 =
+- Fix: Conflict with WP SVG Images plugin.
+
+= 1.6.30 =
+- Fix: Improved error messages during plugin activation.
+
+= 1.6.29 =
+- Fix: Navigation Menu – The submenu container opens without hovering over the parent menu item.
+- Fix: This update addressed a security bug. Props to Wordfence.
+
+= 1.6.28 =
+- Fix: Error messages appearing for Display rules.
+
+= 1.6.27 =
+- Improvement: Compatibility with latest Elementor and Elementor Pro 3.21 version.
+- Improvement: Compatibility with PHP 8.3 version.
+- Fix: This update addressed a security bug. Props to Wordfence.
+
+= 1.6.26 =
+- Improvement: Compatibility with latest Elementor and Elementor Pro 3.20 version.
+- Improvement: Compatibility with PHP 8.2 version.
 
 = 1.6.25 =
 - Security Fix: Hardened the security of the plugin. Props: Wordfence.

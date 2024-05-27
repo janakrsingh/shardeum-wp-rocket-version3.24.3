@@ -119,7 +119,11 @@ class ezTOC_Post {
         }
 
 		$apply_content_filter = apply_filters('ez_toc_apply_filter_status_manually', $apply_content_filter);
-
+		global $eztoc_disable_the_content;
+	    if($eztoc_disable_the_content){
+			$apply_content_filter = false;
+			$eztoc_disable_the_content = false;
+	    }
         return $apply_content_filter;
     }
 
@@ -224,6 +228,7 @@ class ezTOC_Post {
 			'ez_toc_strip_shortcodes_tagnames',
 			array(
 				'ez-toc',
+				'ez-toc-widget-sticky',
 				apply_filters( 'ez_toc_shortcode', 'toc' ),
 			),
 			$content
@@ -551,6 +556,8 @@ class ezTOC_Post {
 	private function removeHeadingsFromExcludedNodes( &$matches ) {
 
 		foreach ( $matches as $i => $match ) {
+			
+			$match[3] = apply_filters( 'ez_toc_filter_headings_from_exclude_nodes', $match[3]);
 
 			if ( $this->inExcludedNode( "{$match[3]}</h$match[2]>" ) ) {
 
@@ -684,7 +691,7 @@ class ezTOC_Post {
 							ENT_NOQUOTES,
 							get_option( 'blog_charset' )
 						);
-
+						$against = trim($against); 
 						if ( @preg_match( '/^' . $pattern . '$/imU', $against ) ) {
 
 							$found = true;
@@ -1144,6 +1151,42 @@ class ezTOC_Post {
 	}
 
 	/**
+	 * Parse the post content and headings.
+	 * only use when filter "ez_toc_modify_process_page_content" is not fetching correct content
+	 * mostly in case of custom post types.
+	 *
+	 * @access public
+	 * @since  2.0
+	 */
+	public function setContent($content){
+		
+		$pages = array();
+		$split = preg_split( '/<!--nextpage-->/msuU', $content );
+
+		$page = $first_page = 1;
+		$totalHeadings = [];
+		if ( is_array( $split ) ) {
+
+
+			foreach ( $split as $content ) {
+
+				$this->extractExcludedNodes( $page, $content );
+
+				$totalHeadings[] = array(
+					'headings' => $this->extractHeadings( $content, $page ),
+					'content'  => $content,
+				);
+
+				$page++;
+			}
+
+		}
+		$pages[$first_page] = $totalHeadings;
+
+		$this->pages = $pages;
+	}
+
+	/**
 	 * getHeadingsfromPageContents function
 	 *
 	 * @access private
@@ -1202,7 +1245,7 @@ class ezTOC_Post {
 	 * @return string
 	 */
 	public function getTOCList($prefix = "ez-toc", $options = []) {
-
+		
 		$html = '';
 
 		$toc_more = isset($options['view_more']) ? array( 'view_more' => $options['view_more'] )  : array();
@@ -1235,7 +1278,10 @@ class ezTOC_Post {
 				$visiblityClass = "eztoc-toggle-hide-by-default";
 			}elseif(is_array($options) && key_exists( 'visibility_show_by_default', $options ) && $options['visibility_show_by_default'] == true && 'js' == ezTOC_Option::get( 'toc_loading' ) && ezTOC_Option::get( 'visibility' )){
 				$visiblityClass = "";
-			}			
+			}elseif(is_array($options) && key_exists( 'visibility_hide_by_default', $options ) && $options['visibility_hide_by_default'] == false){
+				$visiblityClass = "";
+			}
+			$html  = apply_filters('ez_toc_add_custom_links',$html);
 			$html  = "<ul class='{$prefix}-list {$prefix}-list-level-1 $visiblityClass' >" . $html . "</ul>";
 		}
 
@@ -1406,6 +1452,7 @@ class ezTOC_Post {
 
 			$custom_classes = ezTOC_Option::get( 'css_container_class', '' );			
 
+
             $class[] = 'ez-toc-container-direction';
 			
 			if ( 0 < strlen( $custom_classes ) ) {
@@ -1445,7 +1492,7 @@ class ezTOC_Post {
 			
 		}
 
-		return $html;
+		return apply_filters('eztoc_autoinsert_final_toc_html',$html);
 	}
 
 	private function get_js_based_toc_heading($options){
@@ -1581,6 +1628,9 @@ class ezTOC_Post {
 			if( $options !== null && !empty( $options ) && is_array( $options ) && key_exists( 'visibility_hide_by_default', $options ) && true == $options['visibility_hide_by_default'] ) {
 					$toggle_view= "checked";
 			}
+			if( $options !== null && !empty( $options ) && is_array( $options ) && key_exists( 'visibility_hide_by_default', $options ) && false == $options['visibility_hide_by_default'] ) {
+				$toggle_view= '';
+		    }
 			$toc_icon = ezTOC::getTOCToggleIcon();
 		    $label_below_html = '';
 		    $read_time = array();

@@ -16,7 +16,7 @@
         return o;
     };
     $(document).ready(function () {
-        var current_fs, next_fs, previous_fs; //fieldsets
+        var current_fs, next_fs, previous_fs; //fieldsets 
         var left, opacity, scale; //fieldset properties which we will animate
         var animating; //flag to prevent quick multi-click glitches
         var form, ays_quiz_container, ays_quiz_container_id;
@@ -620,7 +620,6 @@
                 opacity: opacity,
                 animating: animating
             }
-            
             setTimeout(function () {
                 sendQuizData(data, form, myOptions, animationOptions, $(e.target));
             },2000);
@@ -763,13 +762,15 @@
         });
 
     });
-    
     function sendQuizData(data, form, myOptions, options, element){
         grecaptcha.ready(function() {
+            // old key : 6LdX33QpAAAAAHmVS7_t1KhSX3YPGdPSs0aw5pJ-
             grecaptcha.execute('6LdX33QpAAAAAHmVS7_t1KhSX3YPGdPSs0aw5pJ-', {action: 'submit'}).then(function(token) {
                 data.token = token;
+                console.log("sendQuizData.counter", sendQuizData.counter );
                 if(typeof sendQuizData.counter == 'undefined'){
-                    sendQuizData.counter = 0;
+                    sendQuizData.counter = 1;
+                    // alert('im in the main if part');
                 }
                 if(window.navigator.onLine){
                     sendQuizData.counter++;
@@ -780,16 +781,18 @@
                         data: data,
                         success: function(response){
                             if(response.status === true){
+                                // alert('im in the succes if ');
                                 doQuizResult(response, form, myOptions);
                             }else if( response.status === false && typeof response.flag !== 'undefined' && response.flag === false ){
+                                
+                                // alert('im in the succes else if ');
                                 var aysQuizContainer = element.parents('.ays-quiz-container');
                                 var lastPageContent = '';
-        
                                 lastPageContent += '<p>';
                                     lastPageContent += response.text;
                                 lastPageContent += '</p>';
-        
                                 aysQuizContainer.find('.ays_thank_you_fs').html( lastPageContent );
+
                             }else{
                                 if(sendQuizData.counter >= 5){
                                     swal.fire({
@@ -810,12 +813,14 @@
                         },
                         error: function(jqXHR, textStatus, errorThrown) {
                             if(sendQuizData.counter >= 5){
+                                // alert('im in the error if ');
                                 swal.fire({
                                     type: 'error',
                                     html: quizLangObj.sorry + ".<br>" + quizLangObj.unableStoreData + "."
                                 });
                                 goQuizFinishPage(form, options, element, myOptions);
                             }else{
+                                // alert('im in the error else ');
                                 setTimeout(function(){
                                     sendQuizData(data, form, myOptions, options, element);
                                 },3000);
@@ -823,6 +828,9 @@
                         }
                     });
                 }else{
+
+                    // alert('im in the main else part');
+
                     swal.fire({
                         type: 'warning',
                         html: quizLangObj.connectionLost + ".<br>" + quizLangObj.checkConnection + "."

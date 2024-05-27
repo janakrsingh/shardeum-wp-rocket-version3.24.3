@@ -221,22 +221,30 @@ add_action('shutdown', function() {
  
 }, 10);
 
-    add_filter('eztoc_wordpress_final_output', function($content){
-        if(!is_singular('post') && !is_page()) { return $content;}
-        if(ezTOC_Option::get('show_title_in_toc') == 1 && !is_admin()){ 
+add_filter('eztoc_wordpress_final_output', function($content){
+    if(!is_singular('post') && !is_page()) { return $content;}
+    if(ezTOC_Option::get('show_title_in_toc') == 1 && !is_admin()){ 
         return preg_replace_callback(
-            '/<h1(.*?)>(.*?)<\/h1>/i',
+            '/<body.*?>(.*?)<\/body>/is',
             function ($matches) {
-                $title = $matches[2];
-                $added_link ='<h1'.$matches[1].'><span class="ez-toc-section" id="'.esc_attr(ezTOCGenerateHeadingIDFromTitle($title)).'" ez-toc-data-id="#'.esc_attr(ezTOCGenerateHeadingIDFromTitle($title)).'"></span>';
-                $added_link .= esc_attr($title);
-                $added_link .= '<span class="ez-toc-section-end"></span></h1>';
-                return $added_link;
+                $body_content = $matches[1];
+                return preg_replace_callback(
+                    '/<h1(.*?)>(.*?)<\/h1>/i',
+                    function ($h1_matches) {
+                        $title = $h1_matches[2];
+                        $added_link = '<h1'.$h1_matches[1].'><span class="ez-toc-section" id="'.esc_attr(ezTOCGenerateHeadingIDFromTitle($title)).'" ez-toc-data-id="#'.esc_attr(ezTOCGenerateHeadingIDFromTitle($title)).'"></span>';
+                        $added_link .= esc_attr($title);
+                        $added_link .= '<span class="ez-toc-section-end"></span></h1>';
+                        return $added_link;
+                    },
+                    $body_content
+                );
             },
             $content
         );
     }
-    }, 10, 1);
+}, 10, 1);
+
     
     add_filter( 'ez_toc_modify_process_page_content', 'ez_toc_page_content_include_page_title', 10, 1 );
     function ez_toc_page_content_include_page_title( $content ) {
@@ -400,6 +408,20 @@ function ez_toc_stikcy_enable_support_status(){
             $status = true;
         }
     }
+
+    if( ezTOC_Option::get( 'sticky_restrict_url_text' ) && ezTOC_Option::get( 'sticky_restrict_url_text' ) != '' ){
+        $all_urls = nl2br(ezTOC_Option::get( 'sticky_restrict_url_text' ));
+        $all_urls = str_replace('<br />', '', $all_urls);
+        $urls_arr = explode(PHP_EOL, $all_urls);
+        if(is_array($urls_arr)){
+            foreach ($urls_arr as $url_arr) {
+                if ( isset($_SERVER['REQUEST_URI']) && false !== strpos( $_SERVER['REQUEST_URI'], trim($url_arr) ) ) {
+                    $status = false;
+                    break;
+                }
+            }
+        }
+    }
     
     return apply_filters('ez_toc_sticky_enable_support', $status);
 
@@ -499,4 +521,22 @@ function ez_toc_shortcode_enable_support_status($atts){
     }
     
     return $status;    
+}
+
+/**
+ * Display No heading found text when there are no heading present in the content 
+ * @since 2.0.66
+ */
+add_filter('eztoc_shortcode_final_toc_html','eztoc_shortcode_html_no_heading_text');
+add_filter('eztoc_autoinsert_final_toc_html','eztoc_shortcode_html_no_heading_text');
+
+function eztoc_shortcode_html_no_heading_text($html){
+
+    if(empty($html)){
+        if( ezTOC_Option::get( 'no_heading_text' ) == 1 && ezTOC_Option::get( 'no_heading_text_value' )){
+			$no_heading_text_value = !empty(ezTOC_Option::get( 'no_heading_text_value' ))?esc_html(ezTOC_Option::get( 'no_heading_text_value' )):'No heading found';
+			$html = '<div class="eztoc_no_heading_found">' . $no_heading_text_value . '</div>';
+		}
+    }
+    return $html;
 }

@@ -650,6 +650,7 @@ class All_Results_List_Table extends WP_List_Table{
      *
      * @return array
      */
+    // code_code 
     function get_columns() {
         $columns = array(
             'cb'                    => '<input type="checkbox" />',

@@ -797,6 +797,12 @@ $css->add_rule( '.betterdocs-single-wrapper.betterdocs-single-layout-1 .betterdo
     'color' => 'betterdocs_single_content_font_color'
 ] ) );
 
+
+//Single Doc All Layouts Background color
+$css->add_rule( '.betterdocs-shortcode.betterdocs-article-reactions', $css->properties( [
+    'background-color' => 'reactions_background_color'
+] ) );
+
 //Single Doc Layout 1 Reactions Text Color
 $css->add_rule( '.betterdocs-single-wrapper.betterdocs-single-layout-1 .betterdocs-article-reactions .betterdocs-article-reactions-heading h5', $css->properties( [
     'color' => 'betterdocs_post_reactions_text_color'
@@ -3514,17 +3520,17 @@ $css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-con
 ], 'px' ) );
 
 //Archive Description Color
-$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p', $css->properties( [
+$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p:not(.betterdocs-entry-heading)', $css->properties( [
     'color' => 'betterdocs_archive_description_color'
 ] ) );
 
 //Archive Description Font Size
-$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p', $css->properties( [
+$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p:not(.betterdocs-entry-heading)', $css->properties( [
     'font-size' => 'betterdocs_archive_description_font_size'
 ], 'px' ) );
 
 //Archive Description Margin Top | Right | Bottom | Left
-$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p', $css->properties( [
+$css->add_rule( '.betterdocs-wrapper.betterdocs-taxonomy-wrapper .betterdocs-content-wrapper .betterdocs-content-area .betterdocs-content-inner-area .betterdocs-entry-title p:not(.betterdocs-entry-heading)', $css->properties( [
     'margin-top'    => 'betterdocs_archive_description_margin_top',
     'margin-right'  => 'betterdocs_archive_description_margin_right',
     'margin-bottom' => 'betterdocs_archive_description_margin_bottom',
@@ -3880,12 +3886,12 @@ if ( $mods['betterdocs_live_search_custom_background_switch'] ) {
     ] ) );
 }
 
-$css->add_rule( '.betterdocs-search-heading h2.heading, .betterdocs-search-heading h1.heading, .betterdocs-search-heading h3.heading, .betterdocs-search-heading h4.heading, .betterdocs-search-heading h5.heading, .betterdocs-search-heading h6.heading', $css->properties( [
+$css->add_rule( '.betterdocs-search-heading h2.heading, .betterdocs-search-heading h1.heading, .betterdocs-search-heading h3.heading, .betterdocs-search-heading h4.heading, .betterdocs-search-heading h5.heading, .betterdocs-search-heading h6.heading, .betterdocs-search-heading p.heading', $css->properties( [
     'line-height' => '1.2',
     'color'       => 'betterdocs_live_search_heading_font_color'
 ] ) );
 
-$css->add_rule( '.betterdocs-search-heading h2.heading, .betterdocs-search-heading h1.heading, .betterdocs-search-heading h3.heading, .betterdocs-search-heading h4.heading, .betterdocs-search-heading h5.heading, .betterdocs-search-heading h6.heading', $css->properties( [
+$css->add_rule( '.betterdocs-search-heading h2.heading, .betterdocs-search-heading h1.heading, .betterdocs-search-heading h3.heading, .betterdocs-search-heading h4.heading, .betterdocs-search-heading h5.heading, .betterdocs-search-heading h6.heading, .betterdocs-search-heading p.heading', $css->properties( [
     'font-size'     => 'betterdocs_live_search_heading_font_size',
     'margin-top'    => 'betterdocs_search_heading_margin_top',
     'margin-right'  => 'betterdocs_search_heading_margin_right',
@@ -3893,12 +3899,12 @@ $css->add_rule( '.betterdocs-search-heading h2.heading, .betterdocs-search-headi
     'margin-left'   => 'betterdocs_search_heading_margin_left'
 ], 'px' ) );
 
-$css->add_rule( '.betterdocs-search-heading h3.subheading, .betterdocs-search-heading h2.subheading, .betterdocs-search-heading h1.subheading, .betterdocs-search-heading h4.subheading, .betterdocs-search-heading h5.subheading, .betterdocs-search-heading h6.subheading', $css->properties( [
+$css->add_rule( '.betterdocs-search-heading h3.subheading, .betterdocs-search-heading h2.subheading, .betterdocs-search-heading h1.subheading, .betterdocs-search-heading h4.subheading, .betterdocs-search-heading h5.subheading, .betterdocs-search-heading h6.subheading, .betterdocs-search-heading p.subheading', $css->properties( [
     'line-height' => '1.2',
     'color'       => 'betterdocs_live_search_subheading_font_color'
 ] ) );
 
-$css->add_rule( '.betterdocs-search-heading h3.subheading, .betterdocs-search-heading h2.subheading, .betterdocs-search-heading h1.subheading, .betterdocs-search-heading h4.subheading, .betterdocs-search-heading h5.subheading, .betterdocs-search-heading h6.subheading', $css->properties( [
+$css->add_rule( '.betterdocs-search-heading h3.subheading, .betterdocs-search-heading h2.subheading, .betterdocs-search-heading h1.subheading, .betterdocs-search-heading h4.subheading, .betterdocs-search-heading h5.subheading, .betterdocs-search-heading h6.subheading, .betterdocs-search-heading p.subheading', $css->properties( [
     'font-size'     => 'betterdocs_live_search_subheading_font_size',
     'margin-top'    => 'betterdocs_search_subheading_margin_top',
     'margin-right'  => 'betterdocs_search_subheading_margin_right',
@@ -4110,4 +4116,45 @@ $css->add_rule( '.betterdocs-docs-archive-wrapper .betterdocs-faq-wrapper.better
 
 $css->add_rule( '.betterdocs-docs-archive-wrapper .betterdocs-faq-wrapper.betterdocs-faq-layout-2 .betterdocs-faq-inner-wrapper .betterdocs-faq-list > li .betterdocs-faq-group.active .betterdocs-faq-post', $css->properties( [
     'padding' => 'betterdocs_faq_list_padding_layout_2'
+], 'px' ) );
+
+//est reading time bg color
+$css->add_rule( '.betterdocs.reading-time', $css->properties( [
+    'background-color' => 'betterdocs_doc_single_content_est_reading_bg_color'
+] ) );
+
+//est reading time color
+$css->add_rule( '.betterdocs.reading-time p', $css->properties( [
+    'color' => 'betterdocs_doc_single_content_est_reading_color'
+] ) );
+
+//est reading font-size
+$css->add_rule( '.betterdocs.reading-time p', $css->properties( [
+    'font-size' => 'betterdocs_doc_single_content_est_reading_font_size'
+], 'px' ) );
+
+//est reading border-radius
+$css->add_rule( '.betterdocs.reading-time', $css->properties( [
+    'border-radius' => 'betterdocs_doc_single_content_est_reading_border_radius'
+], 'px' ) );
+
+//est reading time font-weight
+$css->add_rule( '.betterdocs.reading-time p', $css->properties( [
+    'font-weight' => 'betterdocs_doc_single_content_est_reading_font_weight'
+] ) );
+
+//est reading time margin top, right, bottom, left
+$css->add_rule( '.betterdocs.reading-time', $css->properties( [
+    'margin-top'    => 'betterdocs_doc_single_content_est_reading_margin_top',
+    'margin-right'  => 'betterdocs_doc_single_content_est_reading_margin_right',
+    'margin-bottom' => 'betterdocs_doc_single_content_est_reading_margin_bottom',
+    'margin-left'   => 'betterdocs_doc_single_content_est_reading_margin_left'
+], 'px' ) );
+
+//est reading time padding top, right, bottom, left
+$css->add_rule( '.betterdocs.reading-time', $css->properties( [
+    'padding-top'    => 'betterdocs_doc_single_content_est_reading_padding_top',
+    'padding-right'  => 'betterdocs_doc_single_content_est_reading_padding_right',
+    'padding-bottom' => 'betterdocs_doc_single_content_est_reading_padding_bottom',
+    'padding-left'   => 'betterdocs_doc_single_content_est_reading_padding_left'
 ], 'px' ) );

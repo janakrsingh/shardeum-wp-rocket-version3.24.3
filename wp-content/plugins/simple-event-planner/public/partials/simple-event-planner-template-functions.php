@@ -144,7 +144,9 @@ function sep_get_the_event_start_date($post = NULL) {
     }
     $event_start_date_time = get_post_meta(get_the_ID(), 'event_start_date_time', TRUE);
     $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
+
     $xml_object = new SimpleXMLElement($event_xml);
+    
     $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
     $event_date = isset($xml_object->event_date) ? $xml_object->event_date : '';
     if (isset($start_date) && '' != $start_date && 'checked' != $event_date) {
