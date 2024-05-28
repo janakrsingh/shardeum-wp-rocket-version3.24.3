@@ -83,3 +83,34 @@ jQuery(document).ready(function ($) {
 
 	});
 });
+
+
+
+jQuery(document).ready(function($) {
+    // Initially hide all elements with the class 'accordion-post-hide'
+    $('.accordion-post-hide').hide();
+
+    $('.category-toggle').click(function(e) {
+        e.preventDefault();	
+        var $this = $(this);
+        var $accordionPost = $this.closest('.sub-category-single-wrapper').find('.accordion-post-hide');
+
+        if ($accordionPost.hasClass('show')) {
+            $accordionPost.removeClass('show').slideUp();
+            $this.removeClass('active');
+        } else {
+            $('.accordion-post-hide.show').removeClass('show').slideUp(); // Hide all others
+            $accordionPost.addClass('show').slideDown();
+            $this.addClass('active');
+        }
+    });
+});
+
+ 
+
+jQuery(document).ready(function($) {
+    $('.post-accordion  li:not([class])').each(function() {
+            $(this).remove();
+    });
+});
+

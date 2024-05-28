@@ -847,7 +847,6 @@ img.mob {
   background-size: cover;
 }
 
-.retina img,
 .svg-sized img {
   width: auto;
 }
@@ -6889,7 +6888,6 @@ section#projects-landing {
 }
 
 
-
 /* blockeditor css  */
 
 #article-body .wp-block-quote:not(.has-text-align-right):not(.has-text-align-center) {
@@ -6933,3 +6931,140 @@ section#projects-landing {
 .nav-tab.back , .nav-tab.next {
   display: none;
 }
+
+/*.accordion-post-hide{
+  display: none;
+}*/
+
+/*24-05-24*/
+@font-face {
+    font-family: 'Encode Sans Condensed';
+    src: url('css/fonts/EncodeSansCondensed-SemiBold.woff2') format('woff2'),
+        url('css/fonts/EncodeSansCondensed-SemiBold.woff') format('woff');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* .sub-category-single-wrapper .post-accordion li:nth-last-child(2) {
+  border-bottom: 0;
+} */
+
+.sub-category-single-wrapper {
+    border: 1px solid #000000;
+    background: #FFFFFF;
+    margin-bottom: 60px;
+}
+.accordion .sub-category-single-wrapper:last-child {
+  margin-bottom:0px !important;   
+}
+
+.sub-category-single-wrapper .scsw-title {
+    font-family: 'Encode Sans Condensed';
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 48px;
+    text-align: left;
+    border-bottom: 1px solid #00000080;
+    padding: 25px 50px;
+}
+
+.sub-category-single-wrapper ul {
+    list-style: none;
+}
+
+.sub-category-single-wrapper .post-accordion {
+    padding: 0px 30px 0;
+}
+
+.sub-category-single-wrapper .post-accordion li.pa-wrapper {
+    padding: 10px 20px 12px;
+}
+
+.sub-category-single-wrapper .toggle-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    padding: 30px 0;
+}
+
+.sub-category-single-wrapper .category-toggle {
+    font-size: 0;
+    background: url('img/downarrow-link.svg');
+    background-repeat: no-repeat;
+    background-size: 100%;
+    display: block;
+    width: 37px;
+    height: 20px;
+    cursor: pointer;
+    transition: 0.5s all;
+}
+.sub-category-single-wrapper .category-toggle.active {
+    transform: rotate(180deg);
+    transition: 0.5s all;
+}
+.sub-category-single-wrapper ul li a {
+    font-family: 'Encode Sans Condensed';
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 44px;
+    color: #000000;
+    position: relative;
+    padding-right: 70px;
+    display: inline-block;
+}
+
+.sub-category-single-wrapper ul li a::after {
+    content: '';
+    background: url(img/hyperlink-arrow.svg);
+    background-repeat: no-repeat;
+    background-size: 100%;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+}
+.blog-landling-listing{
+  padding-bottom: 50px !important;
+}
+
+
+.sub-category-single-wrapper .post-accordion li.pa-wrapper:not(:last-child) {
+  border-bottom: 1px solid;
+  padding: 10px 20px 12px;
+}
+@media(max-width: 1199px) {
+  
+  .sub-category-single-wrapper .scsw-title { font-size: 38px; line-height: 48px; padding: 20px 30px; }
+  .sub-category-single-wrapper ul li a { font-size: 30px; line-height: normal; padding-right: 50px; }
+  .sub-category-single-wrapper ul li a::after { width: 40px; height: 40px; }
+  .sub-category-single-wrapper .post-accordion { padding: 0 20px 0; }
+  .sub-category-single-wrapper .post-accordion li.pa-wrapper { padding: 10px 10px 12px; }
+  .sub-category-single-wrapper .category-toggle { width: 30px; }
+
+}
+@media(max-width: 991px) {
+
+  .sub-category-single-wrapper ul li a { font-size: 24px; }
+  .sub-category-single-wrapper .scsw-title { font-size: 34px; line-height: normal; padding: 10px 20px; }
+  .sub-category-single-wrapper .post-accordion li.pa-wrapper { padding: 10px 0 12px; }
+  .sub-category-single-wrapper ul li a::after { width: 35px; height: 35px; top: 3px; right: -8px; }
+  .sub-category-single-wrapper .category-toggle { width: 25px; }
+
+}
+
+@media(max-width: 767px) {
+  .sub-category-single-wrapper .scsw-title { font-size: 28px; word-wrap: break-word; }
+  .sub-category-single-wrapper ul li a { font-size: 20px; }
+  .sub-category-single-wrapper ul li a::after { width: 35px; height: 35px; top: -5px; right: 0; }
+}
+
+
+@media screen and (max-width: 1200px) {
+  .blog-category-header{
+      padding-bottom:30px !important;
+  }
+}
+
