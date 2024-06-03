@@ -814,6 +814,16 @@ function shahdev_wp_cron_function()
 	}
 }
 
+
+add_action('admin_enqueue_scripts', 'category_posts_multi_select');
+function category_posts_multi_select($args)
+{
+	if($args == 'term.php')
+	{
+		wp_enqueue_script('category-admin-js', get_template_directory_uri() . '/js/admin.js', ['jquery','select2-js'], '', true);
+	}
+}
+
 add_action('wp_enqueue_scripts', 'shahdev_enqueue_scripts');
 function shahdev_enqueue_scripts()
 {
@@ -859,8 +869,10 @@ function shahdev_enqueue_scripts()
 	";
 	wp_add_inline_script('shardeum.js', $shardeum_vars);
 
-	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), '', true);
+	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), null, true);
 	wp_enqueue_script('shahdev-ajax-script');
+
+
 	wp_localize_script('shahdev-ajax-script', 'wp_Ajax', array('ajaxurl' => admin_url('admin-ajax.php', (is_ssl() ? 'https' : 'htp'))));
 }
 
@@ -1090,7 +1102,107 @@ function custom_php_settings() {
     ini_set('max_input_time', 3000);
 }
 // Hook the function to run at an appropriate action
-add_action('init', 'custom_php_settings');
+// add_action('init', 'custom_php_settings');
+
+
+function increase_max_input_time( $time ) {
+    return 30000;
+}
+
+// add_filter( 'max_input_time', 'increase_max_input_time' );
+// Add categories to pages
+// $html  = apply_filters('ez_toc_add_custom_links',$html);
+require 'temp_faqs.php';
+add_filter( 'eztoc_autoinsert_final_toc_html' , 'add_for_preticullar_post' );
+function add_for_preticullar_post($html){
+	global $post;
+
+	$parent_id = wp_get_post_parent_id( get_the_ID($post->ID) );
+	$is_parent_page_faqs = get_the_title( $parent_id );			
+	$post_type = get_post_type($post->ID);
+
+	if($post_type === 'page')
+	{
+		if (!($parent_id == 16090 || $is_parent_page_faqs === 'FAQs')) {
+			$html = '';
+		}
+		if((get_the_ID($post->ID) == 16090 || get_the_title( $post->ID ) === 'FAQs'))
+		{
+			$html = '';
+		}
+	}
+	
+	
+	return $html;
+}
+// Function to create the FAQ custom post type
+function create_faq_post_type() {
+    $labels = array(
+        'name'               => _x('FAQs', 'post type general name'),
+        'singular_name'      => _x('FAQ', 'post type singular name'),
+        'menu_name'          => _x('FAQs', 'admin menu'),
+        'name_admin_bar'     => _x('FAQ', 'add new on admin bar'),
+        'add_new'            => _x('Add New', 'FAQ'),
+        'add_new_item'       => __('Add New FAQ'),
+        'new_item'           => __('New FAQ'),
+        'edit_item'          => __('Edit FAQ'),
+        'view_item'          => __('View FAQ'),
+        'all_items'          => __('All FAQs'),
+        'search_items'       => __('Search FAQs'),
+        'parent_item_colon'  => __('Parent FAQs:'),
+        'not_found'          => __('No FAQs found.'),
+        'not_found_in_trash' => __('No FAQs found in Trash.')
+    );
+
+    $args = array(
+        'labels'             => $labels,
+        'public'             => true,
+        'publicly_queryable' => true,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'query_var'          => true,
+        'rewrite'            => array('slug' => 'faq'),
+        'capability_type'    => 'post',
+        'has_archive'        => true,
+        'hierarchical'       => false,
+        'menu_position'      => null,
+        'supports'           => array('title', 'editor', 'author', 'thumbnail', 'excerpt', 'comments')
+    );
+
+    register_post_type('faq', $args);
+}
+add_action('init', 'create_faq_post_type');
+
+// Function to create the FAQ Category custom taxonomy
+function create_faq_taxonomy() {
+    $labels = array(
+        'name'              => _x('FAQ Categories', 'taxonomy general name'),
+        'singular_name'     => _x('FAQ Category', 'taxonomy singular name'),
+        'search_items'      => __('Search FAQ Categories'),
+        'all_items'         => __('All FAQ Categories'),
+        'parent_item'       => __('Parent FAQ Category'),
+        'parent_item_colon' => __('Parent FAQ Category:'),
+        'edit_item'         => __('Edit FAQ Category'),
+        'update_item'       => __('Update FAQ Category'),
+        'add_new_item'      => __('Add New FAQ Category'),
+        'new_item_name'     => __('New FAQ Category Name'),
+        'menu_name'         => __('FAQ Categories'),
+    );
+
+    $args = array(
+        'hierarchical'      => true,
+        'labels'            => $labels,
+        'show_ui'           => true,
+        'show_admin_column' => true,
+        'query_var'         => true,
+       // 'rewrite'           => array('slug' => 'faq'),
+    );
+
+    register_taxonomy('faq_category', array('faq'), $args);
+
+
+}
+add_action('init', 'create_faq_taxonomy');
 
 
 ?>
