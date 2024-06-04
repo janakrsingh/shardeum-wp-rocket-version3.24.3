@@ -29,7 +29,7 @@ function shardeum_faqs_question(){
            }
 
            if( !empty($category_slug)){
-                $link =site_url('/blog/faq-category/'.$category_slug."#post-id-" . $post_id);
+                $link =site_url('/blog/faq/'.$category_slug."#post-id-" . $post_id);
 
            }else{
                 $link ="#post-id-" . $post_id;

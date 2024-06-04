@@ -1161,7 +1161,7 @@ function create_faq_post_type() {
         'show_ui'            => true,
         'show_in_menu'       => true,
         'query_var'          => true,
-        'rewrite'            => array('slug' => 'faq'),
+        'rewrite'             => array( 'slug' => 'shardeum-faq', 'with_front' => false ),
         'capability_type'    => 'post',
         'has_archive'        => true,
         'hierarchical'       => false,
@@ -1195,7 +1195,7 @@ function create_faq_taxonomy() {
         'show_ui'           => true,
         'show_admin_column' => true,
         'query_var'         => true,
-       // 'rewrite'           => array('slug' => 'faq'),
+        'rewrite'           => array( 'slug' => 'faq', 'with_front' => false ),
     );
 
     register_taxonomy('faq_category', array('faq'), $args);
@@ -1203,6 +1203,25 @@ function create_faq_taxonomy() {
 
 }
 add_action('init', 'create_faq_taxonomy');
+
+// Function to modify the faq_category taxonomy slug
+function modify_faq_category_taxonomy() {
+    // Check if the taxonomy exists
+    if (taxonomy_exists('faq_category')) {
+        // Modify the rewrite rules for the taxonomy
+        register_taxonomy(
+            'faq_category', // Taxonomy name
+            'faq', // Post type
+            array(
+                'label' => __('FAQ Categories'),
+                'rewrite'           => array( 'slug' => 'faq', 'with_front' => false ),
+                'hierarchical' => true,
+            )
+        );
+		flush_rewrite_rules();
+    }
+}
+add_action('init', 'modify_faq_category_taxonomy', 11);
 
 
 ?>

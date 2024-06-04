@@ -7067,4 +7067,67 @@ section#projects-landing {
       padding-bottom:30px !important;
   }
 }
+html {
+  scroll-behavior: smooth;
+}
 
+#faq-search_auto_fill ul li a {
+  padding: 5px 10px;
+  display: inline-block;
+}
+
+#faq-search_auto_fill ul {
+  margin-top: 10px;
+}
+.red{
+  color:red;
+}
+
+
+.custom-sidenav {
+  overflow: visible;
+}
+
+
+.custom-table-content {
+  border: 1px solid #aaa;
+  background: #fff;
+  padding: 10px 20px 10px 10px;
+  border-radius: 4px;
+}
+
+.custom-tt-container {
+  display: flex;
+  justify-content: space-between;
+}
+
+.custom-content-block .custom-ez-toc-list a::before {
+  content: counters(item, ".", decimal) ". ";
+  display: inline-block;
+  counter-increment: item;
+  flex-grow: 0;
+  flex-shrink: 0;
+  margin-right: 0.2em;
+      left: 0;
+    position: absolute;
+}
+.custom-content-block .custom-ez-toc-list a {
+    color: #000;
+    text-decoration: none;
+    display: flex;
+    padding-left: 25px;
+    position: relative;
+}
+.custom-taxonomy-pg h1 {
+    margin-bottom: 80px;
+        word-break: break-word;
+}
+.custom-ez-toc-list {
+  margin-top: 10px;
+  padding-left: 0 !important;
+  counter-reset: item;
+}
+
+.custom-content-block .custom-ez-toc-list a:hover {
+  text-decoration: underline !important;
+}

@@ -114,3 +114,43 @@ jQuery(document).ready(function($) {
     });
 });
 
+
+jQuery(document).ready(function($) {
+	$('#faq-search-form input').keyup(function () {
+
+		
+		var searchText = $(this).val().trim();
+		if( searchText.length >= 3 ){
+			$("#search_auto_fill").show();
+			var searchPageId  = $("#faq_page_id").val();
+			var data = {
+				action: 'shardeum_faqs_question',
+				searchtext: searchText,
+				searchPageId: searchPageId,
+			};
+			$.post(wp_Ajax.ajaxurl, data, function (response) {
+				if (response.result) {
+					let htmlContent = '';
+					var htmlAnchor = '';
+						for (var i = 0; i < response.data.length; i++) {
+							htmlAnchor = response.data[i];
+							htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search ez-toc-link">' + response.data[i].name + '</a>';
+							htmlContent += '<li>' + htmlAnchor + '</li>';
+						}
+					
+					$('#search_auto_fill ul').html(htmlContent);
+				}
+				else {
+					$('#search_auto_fill ul').html('<li class="red"> There are no matches for your search. </li>');
+				}
+			});
+	  }else{
+		$("#search_auto_fill").hide();
+		$('#fsearch_auto_fill ul').html('');
+	  }
+	});
+
+});
+
+
+
