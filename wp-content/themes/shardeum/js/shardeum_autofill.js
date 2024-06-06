@@ -154,3 +154,71 @@ jQuery(document).ready(function($) {
 
 
 
+jQuery(document).ready(function($) {
+    // Initially hide all elements with the class 'accordion-post-hide'
+    // $('.accordion-post-hide').hide();
+
+    $('.toggle-sub-headings').click(function(e) {
+        e.preventDefault();	
+        var $this = $(this);
+        var $accordionPost = $this.closest('.bcbf-sub-headings-container').find('.bcbf-hidden');
+
+        if ($accordionPost.hasClass('show')) {
+            $accordionPost.removeClass('show').slideUp();
+            $this.removeClass('active');
+        } else {
+            $('.bcbf-hidden.show').removeClass('show').slideUp(); // Hide all others
+            $accordionPost.addClass('show').slideDown();
+            $this.addClass('active');
+        }
+    });
+
+	$('.li-table-contents').click(function() {
+		var target = $(this).data('href');
+		$('.li-table-contents').removeClass('selected');
+		$(this).addClass('selected');
+		// alert('target' + target)
+		if (target) { 
+			$('html, body').scrollTop($(target).offset().top);
+        }
+	});
+	
+	$(".dropdown-open").click(function(){
+	  $(".bcbf-table-contents ul").slideToggle();
+	  $(this).toggleClass("main");
+	});
+
+});
+
+
+jQuery( document ).ready( function( $ ) {
+    console.log( "document ready!" );
+	if ($(window).width() <= 768) {
+
+    var $sticky = $( '.bcbf-table-contents.bcbf-sidebar' );
+    var $stickyrStopper = $( '#globalFooter' );
+    if ( !!$sticky.offset() ) { // make sure ".sticky" element exists
+		
+        var generalSidebarHeight = $sticky.innerHeight();
+        var stickyTop = $sticky.offset().top;
+        var stickOffset = 0;
+        var stickyStopperPosition = $stickyrStopper.offset().top;
+        var stopPoint = stickyStopperPosition - generalSidebarHeight - stickOffset;
+        var diff = stopPoint + stickOffset;
+
+        $( window ).scroll( function() { // scroll event
+            var windowTop = $( window ).scrollTop(); // returns number
+
+            if ( stopPoint < windowTop ) {
+                $sticky.css( { position: 'absolute', top: diff } );
+            } else if ( stickyTop < windowTop + stickOffset ) {
+                $sticky.css( { position: 'fixed', top: stickOffset } );
+            } else {
+                $sticky.css( { position: 'absolute', top: 'initial' } );
+            }
+        } );
+
+    }
+}
+} );
+
