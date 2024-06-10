@@ -156,7 +156,7 @@ jQuery(document).ready(function($) {
 
 jQuery(document).ready(function($) {
     // Initially hide all elements with the class 'accordion-post-hide'
-    // $('.accordion-post-hide').hide();
+    $('.bcbf-hidden').hide();
 
     $('.toggle-sub-headings').click(function(e) {
         e.preventDefault();	
@@ -174,7 +174,9 @@ jQuery(document).ready(function($) {
     });
 
 	$('.li-table-contents').click(function() {
-		var target = $(this).data('href');
+		var target = $(this).data('href');	
+		// $('.li-table-contents-container').hide();
+		
 		$('.li-table-contents').removeClass('selected');
 		$(this).addClass('selected');
 		// alert('target' + target)
@@ -193,32 +195,76 @@ jQuery(document).ready(function($) {
 
 jQuery( document ).ready( function( $ ) {
     console.log( "document ready!" );
-	if ($(window).width() <= 768) {
+	function handleContainerVisibility() {
+	if ($(window).width() <= 992) {
 
-    var $sticky = $( '.bcbf-table-contents.bcbf-sidebar' );
-    var $stickyrStopper = $( '#globalFooter' );
-    if ( !!$sticky.offset() ) { // make sure ".sticky" element exists
-		
-        var generalSidebarHeight = $sticky.innerHeight();
-        var stickyTop = $sticky.offset().top;
-        var stickOffset = 0;
-        var stickyStopperPosition = $stickyrStopper.offset().top;
-        var stopPoint = stickyStopperPosition - generalSidebarHeight - stickOffset;
-        var diff = stopPoint + stickOffset;
+		$('.li-table-contents').click(function() {
+			$('.li-table-contents-container').hide();
+		});
 
-        $( window ).scroll( function() { // scroll event
-            var windowTop = $( window ).scrollTop(); // returns number
+			var $sticky = $( '.bcbf-table-contents.bcbf-sidebar' );
+			var $stickyrStopper = $( '#globalFooter' );
+			if ( !!$sticky.offset() ) { // make sure ".sticky" element exists
+				
+				var generalSidebarHeight = $sticky.innerHeight();
+				var stickyTop = $sticky.offset().top;
+				var stickOffset = 0;
+				var stickyStopperPosition = $stickyrStopper.offset().top;
+				var stopPoint = stickyStopperPosition - generalSidebarHeight - stickOffset;
+				var diff = stopPoint + stickOffset;
 
-            if ( stopPoint < windowTop ) {
-                $sticky.css( { position: 'absolute', top: diff } );
-            } else if ( stickyTop < windowTop + stickOffset ) {
-                $sticky.css( { position: 'fixed', top: stickOffset } );
-            } else {
-                $sticky.css( { position: 'absolute', top: 'initial' } );
-            }
-        } );
+				$( window ).scroll( function() { // scroll event
+					var windowTop = $( window ).scrollTop(); // returns number
 
-    }
-}
+					if ( stopPoint < windowTop ) {
+						$sticky.css( { position: 'absolute', top: diff } );
+					} else if ( stickyTop < windowTop + stickOffset ) {
+						$sticky.css( { position: 'fixed', top: stickOffset } );
+					} else {
+						$sticky.css( { position: 'absolute', top: 'initial' } );
+					}
+				} );
+
+			}
+		}
+		else
+		{
+			// $('.li-table-contents-container').show();
+			// var $sticky = $( '.bcbf-table-contents.bcbf-sidebar' );
+			// var $stickyrStopper = $( '#globalFooter' );
+			// if ( !!$sticky.offset() ) { // make sure ".sticky" element exists
+				
+			// 	var generalSidebarHeight = $sticky.innerHeight();
+			// 	var stickyTop = $sticky.offset().top;
+			// 	var stickOffset = 0;
+			// 	var stickyStopperPosition = $stickyrStopper.offset().top;
+			// 	var stopPoint = stickyStopperPosition - generalSidebarHeight - stickOffset;
+			// 	var diff = stopPoint + stickOffset;
+
+			// 	$( window ).scroll( function() { // scroll event
+			// 		var windowTop = $( window ).scrollTop(); // returns number
+
+			// 		if ( stopPoint < windowTop ) {
+			// 			$sticky.css( { position: 'unset', top: diff } );
+			// 		} else if ( stickyTop < windowTop + stickOffset ) {
+			// 			$sticky.css( { position: 'unset', top: stickOffset } );
+			// 		} else {
+			// 			$sticky.css( { position: 'unset', top: 'initial' } );
+			// 		}
+			// 	} );
+
+			// }
+
+		}
+	}
+
+	handleContainerVisibility();
+
+    // Adjust container visibility and sticky behavior on window resize
+    $(window).resize(function() {
+		console.log('window resizxed');
+        handleContainerVisibility();
+	});
+
 } );
 

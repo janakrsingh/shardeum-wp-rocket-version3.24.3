@@ -6,10 +6,10 @@
     <div class="max-wrap max-16 pad-wrap">
         <header>
             <h1 data-splitting="words" class="h-open bcfb-main-header">
-                <?php echo esc_html(get_field('hero_title'));  ?>
+                <?php echo esc_html(get_field('hero_title')); ?>
             </h1>
             <p>
-                <?php echo esc_html(get_field('hero_intro'));  ?>
+                <?php echo esc_html(get_field('hero_intro')); ?>
             </p>
         </header>
     </div>
@@ -100,7 +100,7 @@
                         $module_index++;
                     endwhile;
                 } else {
-                    echo "outside the if";
+
                 }
 
                 ?>
@@ -112,7 +112,7 @@
                         <h4>Table of content <span></span></h4>
                     </div>
                     <?php 
-                    echo '<ul>';
+                    echo '<ul class="li-table-contents-container">';
                     $hyperlink_arrow = get_template_directory_uri() . "/img/global/arrow-blue.svg";
                     foreach ($total_headings as $key => $headings) {
 
