@@ -7214,10 +7214,21 @@ ul.bcbf-hour_topic li:last-child:after { content: none; }
   .bcbf-span-achort-conaitner p { font-size: 18px; line-height: normal; width: calc(100% - 50px); padding-left: 16px; }
   .dropdown-open span { border: solid black; border-width: 0 2px 2px 0; display: inline-block; padding: 4px; transform: rotate(45deg); -webkit-transform: rotate(45deg); position: absolute; right: 4px; top: 4px; }
   .dropdown-open.main span { top: 10px; transform: rotate(-135deg); -webkit-transform: rotate(-135deg); }
+  .bcbf-table-contents.bcbf-sidebar ul.li-table-contents-container {
+    width: 90%;
+    margin: 10px auto;
+  }
 }
 
 @media (max-width:767px) {
-  .bcbf-table-contents { left: 0; right: 0;  width: 94%; z-index: 99;} 
+  .bcbf-table-contents {
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: #fff;
+    z-index: 99;
+    margin: 0 auto;
+}
   .bcbf-main-container { padding-right: 20px; padding-left: 20px; }
   #bcfb-tier-hero {     padding-top: 120px;}
   .bcbf-module-wrapper .bcbf-module-container + .bcbf-module-container {
