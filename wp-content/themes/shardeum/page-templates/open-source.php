@@ -8,9 +8,8 @@ if (have_rows('content_blocks')) :
     // If so, loop through the rows of data
     while (have_rows('content_blocks')) : the_row();
 
-
-        if (get_row_layout() == 'open_source_basic_header') {
-?>
+        $btn_arrow = get_stylesheet_directory_uri().'/img/global/chevron-blue.svg';
+        if (get_row_layout() == 'open_source_basic_header') { ?>
             <section id="tier-hero" class="events nopad pb-20 has-open common-banner pb-100">
                 <div class="max-wrap max-16 pad-wrap ">
                     <header>
@@ -35,7 +34,7 @@ if (have_rows('content_blocks')) :
         
             <section class="<?php echo $section_class; ?>">
                 <div class="project-management-section max-wrap max-14 ">
-                    <div class="content-row big-rt pt-100">
+                    <div class="content-row big-rt pt-20">
                         <div class="col left pad-wrap">
                             <div class="inner mt-20">
                                 <?php
@@ -88,7 +87,7 @@ if (have_rows('content_blocks')) :
 
         ?>
             <section class="contribute-section">
-                <div class="occ max-wrap max-14 pad-wrap pt-120 pb-120 has-open ctablock">
+                <div class="occ max-wrap max-14 pad-wrap pt-20 pb-80 has-open ctablock">
                     <header>
 
                         <?php $text = get_sub_field('os_headline');
@@ -159,7 +158,7 @@ if (have_rows('content_blocks')) :
         ?>
             <div class="projects-responsibilities">
                 <section>
-                    <div class="  pb-120 has-open played max-wrap max-14">
+                    <div class="  pb-80 has-open played max-wrap max-14">
                         <header>
                             <?php $header_data = get_sub_field('Projects_header');
 
@@ -205,7 +204,7 @@ if (have_rows('content_blocks')) :
                                     <?php foreach ($row['features'] as $key2 => $row2) : ?>
                                         <div class="text-box">
                                             <div class="inner">
-                                                <p><?= esc_html($row2['text']); ?></p>
+                                                <p><?= wp_kses_post($row2['text']); ?></p>
                                             </div>
                                         </div>
                                     <?php endforeach; ?>

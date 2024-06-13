@@ -1,6 +1,5 @@
 <?php if ($hasImg) : ?>
 
-
     <div class="content-row big-rt pt-100">
         <div class="col left pad-wrap">
             <div class="inner mt-20">
