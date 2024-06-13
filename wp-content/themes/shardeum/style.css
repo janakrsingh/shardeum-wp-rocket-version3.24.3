@@ -7371,12 +7371,12 @@ a.title:after {
     .projects-responsibilities { margin-top: -40px; padding-top: 90px; }
     .our-principles-section { padding-bottom: 10px; }
   }
-
-  /* date_jun_10 */
-
   .col-right-container{
     display: flex;
   }
   section#bcfb-tier-hero h1+p {
     margin-top: 55px;
   }
+  .open-source-link-color{
+    color:#3042fb;
+    }

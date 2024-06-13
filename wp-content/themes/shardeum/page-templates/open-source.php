@@ -204,7 +204,7 @@ if (have_rows('content_blocks')) :
                                     <?php foreach ($row['features'] as $key2 => $row2) : ?>
                                         <div class="text-box">
                                             <div class="inner">
-                                                <p><?= wp_kses_post($row2['text']); ?></p>
+                                                <?= wp_kses_post($row2['text']); ?>
                                             </div>
                                         </div>
                                     <?php endforeach; ?>
