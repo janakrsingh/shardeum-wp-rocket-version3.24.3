@@ -33,11 +33,7 @@ RewriteRule ^terms/?$ /terms-conditions/ [R=301,L]
 </IfModule>
 # BEGIN WordPress
 
-AuthType Basic
-AuthName "Protected by AskApache"
-AuthUserFile /workspace/.htpasswd
-Satisfy all
-Require valid-user
+
 
 RewriteEngine On
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
