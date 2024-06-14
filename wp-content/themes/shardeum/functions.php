@@ -826,33 +826,39 @@ function category_posts_multi_select($args)
 
 function shardeum_remove_scripts(){
 
+	if( is_page( '16083' ) ){
+		$scripts = array(
+	        'the_content-hook-script-js',
+			'ez-toc-js-js',
+			'jquery.sticky-kit.min.js',
+			'smooth_scroll.min.js',
+			'asl-wrapper',
+			'wd-asl-ajaxsearchlite-wrapper',
+			'InertiaPlugin.min.js',
+			'wd-asl-ajaxsearchlite-load',
+	    );
+	    $styles = array(
+	        'uael-frontend',
+			'elementor-frontend-css',
+			'elementor-post-23-css',
+			'fonts.css-css',
+			'pld-frontend-css',
+	    );
 
-	$scripts = array(
-        'the_content-hook-script-js',
-    );
-    $styles = array(
-        'uael-frontend',
-		'elementor-frontend-css',
-		'elementor-post-23-css',
-		'fonts.css-css',
-		'pld-frontend-css',
-    );
 
+	    foreach ($scripts as $script) {
+	        wp_dequeue_script($script);
+	        wp_deregister_script($script);
+	    }
 
-    foreach ($scripts as $script) {
-		// echo $script."sfjklsdfjklsdfj <br>";
-        wp_dequeue_script($script);
-        wp_deregister_script($script);
-    }
-
-    foreach ($styles as $style) {
-		// echo $style."sfjklsdfjklsdfj <br>";
-        wp_dequeue_style($style);
-        wp_deregister_style($style);
-    }
+	    foreach ($styles as $style) {
+	        wp_dequeue_style($style);
+	        wp_deregister_style($style);
+	    }
+	}
 }
 // wp_print_scripts
-add_action('wp_footer', 'shardeum_remove_scripts', 100);
+add_action('wp_print_scripts', 'shardeum_remove_scripts');
 
 add_action('wp_enqueue_scripts', 'shahdev_enqueue_scripts');
 function shahdev_enqueue_scripts()
@@ -1138,19 +1144,7 @@ function shahdev_event_ajax_call()
 	die;
 }
 
-function custom_php_settings() {
-    set_time_limit(3000);
-    ini_set('max_input_time', 3000);
-}
-// Hook the function to run at an appropriate action
-// add_action('init', 'custom_php_settings');
 
-
-function increase_max_input_time( $time ) {
-    return 30000;
-}
-
-// add_filter( 'max_input_time', 'increase_max_input_time' );
 // Add categories to pages
 // $html  = apply_filters('ez_toc_add_custom_links',$html);
 require 'temp_faqs.php';
@@ -1263,4 +1257,5 @@ function modify_faq_category_taxonomy() {
     }
 }
 add_action('init', 'modify_faq_category_taxonomy', 11);
+
 ?>
