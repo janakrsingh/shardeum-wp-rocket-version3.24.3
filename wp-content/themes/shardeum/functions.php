@@ -843,6 +843,34 @@ function shardeum_remove_scripts(){
 			'elementor-post-23-css',
 			'fonts.css-css',
 			'pld-frontend-css',
+			'hfe-widgets-style-css',
+	    );
+
+
+	    foreach ($scripts as $script) {
+	        wp_dequeue_script($script);
+	        wp_deregister_script($script);
+	    }
+
+	    foreach ($styles as $style) {
+	        wp_dequeue_style($style);
+	        wp_deregister_style($style);
+	    }
+	}
+	if(is_singular('post')){
+		$scripts = array(
+			'asl-wrapper',
+			'wd-asl-ajaxsearchlite-wrapper',
+			'InertiaPlugin.min.js',
+			'wd-asl-ajaxsearchlite-load',
+	    );
+
+		// 'elementor-frontend-css',
+		// 'elementor-post-23-css',
+		// 'fonts.css-css',
+		// 'uael-frontend',
+	    $styles = array(
+			'hfe-widgets-style-css', // header footer
 	    );
 
 
