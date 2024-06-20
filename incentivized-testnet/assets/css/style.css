@@ -1557,7 +1557,7 @@ ul.has-check ul li:before,
 }
 
 .bgtexture {
-  background-image: url(img/global/texture@2x.png);
+  background-image: url("https://shardeum.org/wp-content/themes/shardeum/img/global/texture@2x.png");
   background-size: 262px 262px;
 }
 
@@ -7059,7 +7059,7 @@ section#projects-landing {
 }
 
 .bgtexture {
-  background-image: url("/texture@2x.png");
+  background-image: url("https://shardeum.org/wp-content/themes/shardeum/img/global/texture@2x.png");
   background-size: 262px 262px;
 }
 
@@ -7082,4 +7082,18 @@ section#projects-landing {
 }
 [data-rk] h2{
   letter-spacing: normal;
+}
+
+
+
+::selection {
+  background: #FF0098 !important;
+  color: black !important;
+  text-shadow: none !important;
+}
+
+::-moz-selection {
+  background: #FF0098 !important;
+  color: #EEE !important;
+  text-shadow: none !important;
 }
