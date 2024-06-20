@@ -9,6 +9,16 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^shm-tokenomics/(.*) /shm-tokenomics/index.html [L]
 RewriteRule ^assets/(.*)$ /shardeum-hub/assets/$1 [L,NC]
 </IfModule>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Redirect React app routes to index.html
+RewriteCond %{REQUEST_URI} ^/incentivized-testnet/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^incentivized-testnet/(.*) /incentivized-testnet/index.html [L]
+#RewriteRule ^assets/(.*)$ /incentivized-testnet/assets/$1 [L,NC]
+</IfModule>
 # END Custom React app rules
 # Custom Redirects
 <IfModule mod_rewrite.c>
