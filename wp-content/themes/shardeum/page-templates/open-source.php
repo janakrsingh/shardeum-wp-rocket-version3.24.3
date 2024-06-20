@@ -13,14 +13,14 @@ if (have_rows('content_blocks')) :
             <section id="tier-hero" class="events nopad pb-20 has-open common-banner pb-100">
                 <div class="max-wrap max-16 pad-wrap ">
                     <header>
-                        <h3 class="h-open blk fast"><?php echo esc_html(get_sub_field('hero_title'));  ?></h3>
                         <h1 data-splitting="words" class="h-open bcfb-main-header">
                             <?php echo esc_html(get_sub_field('hero_headline'));  ?>
                         </h1>
+                        <h3 class="h-open blk fast os-heading"><?php echo esc_html(get_sub_field('hero_title'));  ?></h3>
                         <p>
                             <?php echo esc_html(get_sub_field('hero_intro'));  ?>
                         </p>
-                        <a href="<?= $GLOBALS['url'] ?>/" class="cta-btn split has-arr" data-text="Join GitHub"></a>
+                        <a href="https://github.com/shardeum/shardeum/discussions/" class="cta-btn split has-arr" data-text="Join GitHub"></a>
                     </header>
                 </div>
             </section>
@@ -280,18 +280,12 @@ if (have_rows('content_blocks')) :
             echo '</section></div>';
         }
 
-        if (get_row_layout() == 'callout_section_block') {
-
-      
-
-        ?>
+        if (get_row_layout() == 'callout_section_block') { ?>
             <section class="callout-section callout-main-wrap">
                 <div class="max-wrap">
                     <div class="callout-description">
                         <?php
                         $description =  get_sub_field('description');
-
-            
 
                         if (!empty($description)) {
                             echo wp_kses_post($description);

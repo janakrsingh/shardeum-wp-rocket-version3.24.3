@@ -7218,7 +7218,6 @@ a.title:after {
   .projects-responsibilities .col .text-box { font-size: 20px; font-style: italic; font-weight: 400; line-height: 28px; text-align: left; }
   .projects-responsibilities .col .text-box { padding: 64px 36px; }
   .projects-responsibilities .col .text-box + .text-box { border-top: 2px solid #0000001F; }
-  .projects-responsibilities .col .text-box + .text-box p { font-style: italic; }
   .our-principles-section { padding-bottom: 130px; }
   .callout-main-wrap { margin-top: -100px; padding-top: 230px; }
   .callout-main-wrap .callout-description { font-size: 20px; font-weight: 400; line-height: 28px; text-align: center; max-width: 780px; margin: 0 auto 42px; }
@@ -7273,6 +7272,114 @@ a.title:after {
   .slick-vertical .slick-slide { display: block; height: auto; border: 1px solid transparent; }
   .slick-arrow.slick-hidden { display: none; }
 
+  /*=========================== 13/06/2024 ====================*/
+
+  .events-section.aquabglt {
+      background: #CAFFEF !important;
+  }
+
+  .events-section.projects-responsibilities .col .text-box {
+      padding: 45px 30px;
+  }
+
+  .events-section.projects-responsibilities h3 {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 40px;
+      text-align: left;
+  }
+
+  .events-section.projects-responsibilities .col .text-box + .text-box p {
+    font-style: normal;
+  }
+
+  #dev-highlights .event-stats-list .bucket:nth-child(3n+2) {
+      top: 00px;
+  }
+
+  #dev-highlights .bucket.aquabg {
+      background-color: #1EFFFA;
+  }
+
+  #dev-highlights .bucket.pinkbg {
+      background-color: #FF0098;
+  }
+
+  .buckets.mod-grid.event-stats-list {
+      display: flex;
+      flex-wrap: wrap;
+  }
+
+  .buckets.mod-grid.event-stats-list .bucket {
+      width: 33.33%;
+  }
+
+  .buckets.mod-grid.event-stats-list .bucket:nth-last-child(1), .buckets.mod-grid.event-stats-list .bucket:nth-last-child(2) {
+      width: calc(50% - 20px) !important;
+      max-width: calc(50% - 20px) !important;
+  }
+
+  .meetups-main-section {
+      background: linear-gradient(180deg, #FFFACE 35.83%, #FFDFCD 99.46%);
+      border-radius: 0 0 70px 70px;
+  }
+
+  .our-partners {
+      background: #FCFAEF;
+      padding: 140px 0 100px;
+  }
+
+  .our-partners h2 {
+      margin-bottom: 80px;
+  }
+
+  .our-partners 
+   .partners-tag {
+      text-align: center;
+      display: block;
+      margin: 0 auto 40px;
+  }
+
+  .our-partners .partners-tag span {
+      padding: 9px 15px;
+      border-radius: 60px;
+      border: 1px solid #000; 
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 19.2px;
+      text-transform: uppercase;
+  }
+
+  .our-partners .logo-item {
+      display: inline-flex !important;
+      padding: 10px 0px 0px 0px;
+      border-radius: 20px;
+      border: 2px solid #000;
+      height: 140px;
+      width: 260px !important;
+      background: #fff;
+      align-items: center;
+      justify-content: center;
+      margin: 0 10px;
+  }
+
+  .our-partners .logo-item img {
+      width: auto;
+      filter: grayscale(100%);
+  }
+
+  .logo-slider {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 65px;
+  }
+
+  .os-heading{
+    margin-top: 25px;
+  }
 
   @media screen and (min-device-width: 1201px) and (max-device-width: 1500px) {
       .get-started-section .content-row.big-rt .col.left { padding-left: 50px; }
@@ -7380,3 +7487,7 @@ a.title:after {
   .open-source-link-color{
     color:#3042fb;
     }
+
+
+
+    /**/
