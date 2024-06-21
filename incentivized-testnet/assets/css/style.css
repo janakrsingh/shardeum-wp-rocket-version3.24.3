@@ -99,13 +99,13 @@ Author URI: http://www.jlern.com
 
 @font-face {
   font-family: icomoon;
-  src: url("/assets/font/icomoon.eot?2nqui0");
+  src: url("incentivized-testnet/assets/font/icomoon.eot?2nqui0");
   src:
-    url("/assets/font/icomoon.eot?2nqui0#iefix") format("embedded-opentype"),
-    url("/assets/font/icomoon.woff2?2nqui0") format("woff2"),
-    url("/assets/font/icomoon.ttf?2nqui0") format("truetype"),
-    url("/assets/font/icomoon.woff?2nqui0") format("woff"),
-    url("/assets/font/icomoon.svg?2nqui0#icomoon") format("svg");
+    url("incentivized-testnet/assets/font/icomoon.eot?2nqui0#iefix") format("embedded-opentype"),
+    url("incentivized-testnet/assets/font/icomoon.woff2?2nqui0") format("woff2"),
+    url("incentivized-testnet/assets/font/icomoon.ttf?2nqui0") format("truetype"),
+    url("incentivized-testnet/assets/font/icomoon.woff?2nqui0") format("woff"),
+    url("incentivized-testnet/assets/font/icomoon.svg?2nqui0#icomoon") format("svg");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
