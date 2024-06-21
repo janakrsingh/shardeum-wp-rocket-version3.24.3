@@ -7488,7 +7488,17 @@ a.title:after {
     color:#3042fb;
   }
   .shardeum-maintenance{
-    margin-top: 45px;
+    margin-top: 85px;
   }
+  .sd-maintenance{
+    padding-bottom: 250px !important;
+  }
+  @media( min-width:768px ){
+    .sd-maintenance h1 {
+      font: 400 80px / .96 "Helvetica Neue LT Pro Bold Cd", sans-serif;
+      letter-spacing: -3px;
+    }
+  }
+
 
 /**/

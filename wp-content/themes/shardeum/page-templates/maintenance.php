@@ -4,7 +4,7 @@
 ?>
 <?php get_header(); ?>
 
-        <section id="tier-hero" class="events nopad pb-20 has-open common-banner pb-100 gradbg5">
+        <section id="tier-hero" class="events nopad pb-20 has-open sd-maintenance common-banner pb-100 gradbg5">
             <div class="max-wrap max-16 pad-wrap ">
                 <header>
                     <h1 data-splitting="words" class="h-open bcfb-main-header">
