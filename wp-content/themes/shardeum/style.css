@@ -7484,10 +7484,11 @@ a.title:after {
   section#bcfb-tier-hero h1+p {
     margin-top: 55px;
   }
-  .open-source-link-color{
+ .open-source-link-color{
     color:#3042fb;
-    }
+  }
+  .shardeum-maintenance{
+    margin-top: 45px;
+  }
 
-
-
-    /**/
+/**/
