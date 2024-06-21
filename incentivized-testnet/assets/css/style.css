@@ -99,13 +99,13 @@ Author URI: http://www.jlern.com
 
 @font-face {
   font-family: icomoon;
-  src: url("incentivized-testnet/assets/font/icomoon.eot?2nqui0");
+  src: url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.eot?2nqui0");
   src:
-    url("incentivized-testnet/assets/font/icomoon.eot?2nqui0#iefix") format("embedded-opentype"),
-    url("incentivized-testnet/assets/font/icomoon.woff2?2nqui0") format("woff2"),
-    url("incentivized-testnet/assets/font/icomoon.ttf?2nqui0") format("truetype"),
-    url("incentivized-testnet/assets/font/icomoon.woff?2nqui0") format("woff"),
-    url("incentivized-testnet/assets/font/icomoon.svg?2nqui0#icomoon") format("svg");
+    url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.eot?2nqui0#iefix") format("embedded-opentype"),
+    url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.woff2?2nqui0") format("woff2"),
+    url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.ttf?2nqui0") format("truetype"),
+    url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.woff?2nqui0") format("woff"),
+    url("https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.svg?2nqui0#icomoon") format("svg");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -416,12 +416,12 @@ body {
 
 body ::selection {
   background: #a4ff00;
-  color: #3042fb;
+  color:  #FF0098;
 }
 
 body ::-moz-selection {
   background: #a4ff00;
-  color: #3042fb;
+  color:  #FF0098;
 }
 
 section,
@@ -6997,7 +6997,8 @@ section#projects-landing {
   cursor: pointer;
 }
 .faq-question {
-  display: none;
+  display: block;
+  transition: 0.2s ease;
 }
 .faq-question:nth-child(1),
 .faq-question:nth-child(2),
@@ -7084,16 +7085,3 @@ section#projects-landing {
   letter-spacing: normal;
 }
 
-
-
-::selection {
-  background: #FF0098 !important;
-  color: black !important;
-  text-shadow: none !important;
-}
-
-::-moz-selection {
-  background: #FF0098 !important;
-  color: #EEE !important;
-  text-shadow: none !important;
-}
