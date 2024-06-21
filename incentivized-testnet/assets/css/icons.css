@@ -1,11 +1,11 @@
 @font-face {
     font-family: 'icomoon';
-    src:  url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.eot?2nqui0');
-    src:  url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.eot?2nqui0#iefix') format('embedded-opentype'),
-    url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.woff2?2nqui0') format('woff2'),
-    url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.ttf?2nqui0') format('truetype'),
-    url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.woff?2nqui0') format('woff'),
-    url('https://shardeum.org/wp-content/themes/shardeum/css/fonts/icomoon.svg?2nqui0#icomoon') format('svg');
+    src:  url('/incentivized-testnet/assets/font/icomoon.eot');
+    src:  url('/incentivized-testnet/assets/font/icomoon.eot#iefix') format('embedded-opentype'),
+    url('/incentivized-testnet/assets/font/icomoon.woff2') format('woff2'),
+    url('/incentivized-testnet/assets/font/icomoon.ttf') format('truetype'),
+    url('/incentivized-testnet/assets/font/icomoon.woff') format('woff'),
+    url('/incentivized-testnet/assets/font/icomoon.svg#icomoon') format('svg');
     font-weight: normal;
     font-style: normal;
     font-display: block;
