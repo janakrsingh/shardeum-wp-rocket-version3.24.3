@@ -826,7 +826,7 @@ function category_posts_multi_select($args)
 
 function shardeum_remove_scripts(){
 
-	if( is_page( '16083' ) ){
+	if( is_page( '16083' ) ){  // Blog page dequeue
 		$scripts = array(
 	        'the_content-hook-script-js',
 			'ez-toc-js-js',
@@ -857,7 +857,7 @@ function shardeum_remove_scripts(){
 	        wp_deregister_style($style);
 	    }
 	}
-	if(is_singular('post')){
+	if(is_singular('post')){ // Singular post js dequeue
 		$scripts = array(
 			'asl-wrapper',
 			'wd-asl-ajaxsearchlite-wrapper',
@@ -865,14 +865,9 @@ function shardeum_remove_scripts(){
 			'wd-asl-ajaxsearchlite-load',
 	    );
 
-		// 'elementor-frontend-css',
-		// 'elementor-post-23-css',
-		// 'fonts.css-css',
-		// 'uael-frontend',
 	    $styles = array(
-			'hfe-widgets-style-css', // header footer
+			'hfe-widgets-style-css', 
 	    );
-
 
 	    foreach ($scripts as $script) {
 	        wp_dequeue_script($script);
@@ -884,8 +879,35 @@ function shardeum_remove_scripts(){
 	        wp_deregister_style($style);
 	    }
 	}
+
+
+	if(is_front_page()) { // Home page dequeue
+		$scripts = array(
+			'asl-wrapper',
+			'wd-asl-ajaxsearchlite-wrapper',
+			'InertiaPlugin.min.js',
+			'wd-asl-ajaxsearchlite-load',
+			'pld-frontend.js',
+			'asl-results-vertical.js',
+			'cp-popup.min.js',
+			'asl-core.js',
+		
+	    );
+
+	    foreach ($scripts as $script) {
+	        wp_dequeue_script($script);
+	        wp_deregister_script($script);
+	    }
+
+	    foreach ($styles as $style) {
+	        wp_dequeue_style($style);
+	        wp_deregister_style($style);
+	    }
+	}
+	
+
 }
-// wp_print_scripts
+
 add_action('wp_print_scripts', 'shardeum_remove_scripts');
 
 add_action('wp_enqueue_scripts', 'shahdev_enqueue_scripts');
@@ -940,7 +962,6 @@ function shahdev_enqueue_scripts()
 		wp_enqueue_script('slick-js', get_template_directory_uri() . '/js/slick.js', [], '', true);
 		wp_enqueue_script('shardeum_slider-js', get_template_directory_uri() . '/js/shardeum_slider.js', [], '', true);
 
-		
 	endif;
 
 	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), null, true);
