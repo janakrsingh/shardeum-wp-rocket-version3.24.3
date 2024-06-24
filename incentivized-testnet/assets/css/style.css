@@ -7084,3 +7084,6 @@ section#projects-landing {
   letter-spacing: normal;
 }
 
+.cky-consent-container{
+ z-index: 999;
+}
