@@ -1425,9 +1425,9 @@ a.full {
   background-size: 180px 180px;
 }
 
-.social-links li + li {
-  border-left: 2px solid #000;
-}
+/*.social-links li + li {*/
+/*  border-left: 2px solid #000;*/
+/*}*/
 
 .social-links li .icon {
   font-size: 26px;
@@ -7085,5 +7085,5 @@ section#projects-landing {
 }
 
 .cky-consent-container{
- z-index: 999;
+ z-index: 999 !important;
 }
