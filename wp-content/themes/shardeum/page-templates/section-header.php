@@ -4,6 +4,8 @@
 <p class="h-open blk"><?php echo wp_kses_post($header_data['subheader']); ?></p>
 <?php endif; ?>
 
-<?php if($header_data['cta'] != ''): $btn_data = $header_data['cta']; ?>
+<?php if(isset($header_data['cta']) && $header_data['cta'] != ''): 
+    $btn_data = $header_data['cta']; 
+?>
 <a href="<?= esc_url($btn_data['url'])?>" target="<?= esc_attr($btn_data['target']);?>" class="cta-btn split has-arr h-open blk fast" data-text="<?= esc_attr($btn_data['title'])?>"></a>
 <?php endif; ?>

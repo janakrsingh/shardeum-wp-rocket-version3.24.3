@@ -94,7 +94,8 @@ foreach($projects_data as $key=>$row){
 
         // for overlay footer
         $proj_website[] = $row['website'];
-        $proj_twitter[] = $row['twiterUrl'];
+        $proj_twitter[] = isset($row['twiterUrl']) ? $row['twiterUrl'] : '';
+        
     }
     $totProjects = count($proj_id);
 }
