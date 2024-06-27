@@ -92,7 +92,15 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 
 	<?php
 	$ticker_data = get_field('ticker_stats');
-	if (!empty($ticker_data)) {
+	$ticker_text_link = get_field('ticker_text_link');
+	if(!empty($ticker_text_link) && !empty($ticker_data)){
+		?>
+			<a href="<?php echo $ticker_text_link; ?>">
+				<?php include('ticker.php'); ?>
+			</a>
+		<?php 
+	}
+	elseif(!empty($ticker_data)) {
 		include('ticker.php');
 	}
 	?>

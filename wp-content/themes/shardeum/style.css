@@ -6030,12 +6030,12 @@ a.title:after {
   }
 
   .post-sharing .likes .heart {
-    width: 34px;
+    width: 49px;
     position: absolute;
     left: 50%;
     top: 0;
     transform: translateX(-50%);
-    top: -14px;
+    top: -26px;
   }
 
   .post-sharing .pld-like-dislike-wrap {
@@ -7500,5 +7500,21 @@ a.title:after {
     }
   }
 
+  .faq-question.incentivized-testnet-atomium {
+    display: block !important;
+  }
+  
+  #sharing-module .pld-like-count-wrap.pld-count-wrap {
+    position: relative;
+    top: -33px;
+    font-size: 15px !important;
+  }
 
-/**/
+  @media screen and (max-width:1024px){
+    .post-sharing .pld-like-dislike-wrap .pld-count-wrap {
+      margin: 0px 0 0;
+      position: relative;
+      top: -34px;
+      font-size: 14px;
+    }
+  }
