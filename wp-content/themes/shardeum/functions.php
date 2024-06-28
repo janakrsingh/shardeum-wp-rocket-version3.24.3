@@ -945,23 +945,19 @@ function shahdev_enqueue_scripts()
 	wp_enqueue_script('splitting.min.js', get_template_directory_uri() . '/js/splitting.min.js', [], '', true);
 
 	// main
-	if ( !(is_singular('post')) ) {
-		wp_enqueue_script('shardeum.js', get_template_directory_uri() . '/js/shardeum.js', [], false, true);
-		wp_localize_script('shardeum.js', 'wp_Ajax', array(		
-			 'ajaxurl' => admin_url('admin-ajax.php') ,		 
-		));
+	wp_enqueue_script('shardeum.js', get_template_directory_uri() . '/js/shardeum.js', [], false, true);
+	wp_localize_script('shardeum.js', 'wp_Ajax', array(		
+		 'ajaxurl' => admin_url('admin-ajax.php') ,		 
+	));
 
-		$shardeum_vars = "
-			var path = '" . get_template_directory_uri() . "/';
-			var baseurl = '" . get_home_url() . "/';
-			var fullurl = '" . get_permalink() . "';
-			var paged = '" . get_query_var('paged') . "';
-		";
-		wp_add_inline_script('shardeum.js', $shardeum_vars);
-		// wp_enqueue_script( $handle:string, $src:string, $deps:array, $ver:string|boolean|null, $in_footer:boolean )
-	}else{
-		wp_enqueue_script('shardeum_blog_post.js', get_template_directory_uri() . '/js/shardeum_blog_post.js', [], false, true);
-	}
+	$shardeum_vars = "
+		var path = '" . get_template_directory_uri() . "/';
+		var baseurl = '" . get_home_url() . "/';
+		var fullurl = '" . get_permalink() . "';
+		var paged = '" . get_query_var('paged') . "';
+	";
+	wp_add_inline_script('shardeum.js', $shardeum_vars);
+	// wp_enqueue_script( $handle:string, $src:string, $deps:array, $ver:string|boolean|null, $in_footer:boolean )
 	
 	if (!(get_the_ID() === 16083 || $post->post_name == 'blog' || is_singular('post'))) : 
 		wp_enqueue_script('slick-js', get_template_directory_uri() . '/js/slick.js', [], '', true);

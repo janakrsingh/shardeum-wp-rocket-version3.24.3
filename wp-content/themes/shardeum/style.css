@@ -5231,7 +5231,7 @@ a.title:after {
   }
 
   #tier-hero.post .news-item a {
-    pointer-events: none;
+    pointer-events: visible;
   }
 
   #tier-hero.post .tags a {

@@ -2640,14 +2640,6 @@ if (isPost) {
     })
 }
 
-// init like button if no likes yet
-
-$('.pld-like-trigger').each(function () {
-    if ($(this).data('already-liked') == 0) {
-        $(this).siblings('.pld-count-wrap').text('0');
-    }
-})
-
 // set pagination on page load
 
 function setPag() {
