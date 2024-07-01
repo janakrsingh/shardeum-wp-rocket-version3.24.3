@@ -21,7 +21,7 @@ if (get_field('post_image') == 'logo' || get_field('post_image') == 'illus') {
 		if (isset($isFeature)) {
 			$post_img_file = $GLOBALS['path'] . 'img/blog/illus-devs-big@2x.png';
 		} else {
-			$post_img_file = $upload_url . '/2024/06/illus-devs@2x.png';
+			$post_img_file = $upload_url . '/2024/07/illus-devs@2x.png';
 		}
 	}
 }
@@ -42,13 +42,13 @@ if (isset($isFeature)) {
 
 <?php if ($img_type == 'default') : ?>
 	<div class="news-img has-follow" style="background-image: url(<?php echo get_the_post_thumbnail_url($post->ID, 'large'); ?>);">
-		<img src="<?php echo $upload_url; ?>/2024/06/news-thumb-spacer.png" width="407" height="268">
+		<img src="<?php echo $upload_url; ?>/2024/07/news-thumb-spacer.png" width="407" height="268">
 	<?php endif; ?>
 
 	<?php if ($img_type == 'partner') : 
 		?>
 		<div class="news-img has-follow has-scale" data-width="<?= $minW ?>" data-min="0" data-limit="2600">
-			<img src="<?php echo $upload_url; ?>/2024/06/news-thumb-spacer.png" class="sizer">
+			<img src="<?php echo $upload_url; ?>/2024/07/news-thumb-spacer.png" class="sizer">
 			<div class="news-img-float retina scale-container mult
 				<?php if (get_field('post_image') == 'logo' && !$isFeature) {
 					print esc_attr(' half');
@@ -58,7 +58,7 @@ if (isset($isFeature)) {
 
 		<?php if ($img_type == 'float') : ?>
 			<div class="news-img has-follow has-scale" data-width="<?= $minW ?>" data-min="0" data-limit="2600">
-				<img src="<?php echo $upload_url; ?>/2024/06/news-thumb-spacer.png" width="407" height="268" class="sizer">
+				<img src="<?php echo $upload_url; ?>/2024/07/news-thumb-spacer.png" width="407" height="268" class="sizer">
 				<div class="news-img-float retina scale-container mult<?php 
 						if (get_field('post_image') == 'logo' && !$isFeature) {
 							print esc_attr(' half');
@@ -67,7 +67,7 @@ if (isset($isFeature)) {
 
 			<?php if ($img_type == 'text') : ?>
 				<div class="news-img has-follow has-scale" data-width="<?= $minW ?>" data-min="0" data-limit="2600" data-type="<?= $bgpattern ?>">
-					<img src="<?php echo $upload_url; ?>/2024/06/news-thumb-spacer.png" class="sizer">
+					<img src="<?php echo $upload_url; ?>/2024/07/news-thumb-spacer.png" class="sizer">
 					<div class="news-img-float scale-container">
 						<div class="img-title"><?php echo esc_html(get_field('post_bgpattern')['text']); ?></div>
 					</div>
