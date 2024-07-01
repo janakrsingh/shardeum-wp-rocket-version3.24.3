@@ -5,6 +5,8 @@ $img_type = esc_html('default');
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $upload_dir = wp_upload_dir();
 $upload_url = $upload_dir['baseurl'];
+$upload_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum';
+
 // partners
 if (get_field('post_image') == 'partner') {
 	$img_type = esc_html('partner');
