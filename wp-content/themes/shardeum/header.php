@@ -1,4 +1,4 @@
-	<?php
+<?php
 	/**
 	 * @package WordPress
 	 * @subpackage shardeum
@@ -18,8 +18,8 @@
 		<link rel="manifest" href="<?php echo get_template_directory_uri(); ?> /img/favicons/site.webmanifest" />
 		<link rel="mask-icon" href="<?php echo get_template_directory_uri(); ?> /img/favicons/safari-pinned-tab.svg" color="#000000" />
 		
-		<!-- Cookie consent v2 for Google tag manager --> 
-		<script>
+		<!-- Cookie consent v2 for Google --> 
+		<!-- <script>
 			window.dataLayer = window.dataLayer || [];
 			function gtag() {
 				dataLayer.push(arguments);
@@ -28,7 +28,7 @@
 				ad_storage: "denied",
 				ad_user_data: "denied", 
 				ad_personalization: "denied",
-				analytics_storage: "denied",
+				analytics_storage: "granted",
 				functionality_storage: "denied",
 				personalization_storage: "denied",
 				security_storage: "granted",
@@ -36,7 +36,7 @@
 			});
 			gtag("set", "ads_data_redaction", true);
 			gtag("set", "url_passthrough", true);
-		</script>
+		</script> -->
 
 		<!-- Google Tag Manager -->
 		<script>
@@ -59,8 +59,14 @@
 		<!-- End Google Tag Manager -->
 
 	</head>
+	<?php 
+		$shardeum_class_event_posts = '';
+		if (is_singular('event_listing')){
+			$shardeum_class_event_posts = esc_attr(' shardeum-event-posts');
+		}
+	?>
 
-	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> <?php echo esc_attr(strtolower($GLOBALS['parentName']));  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
+	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> <?php echo esc_attr(strtolower($GLOBALS['parentName'])); echo $shardeum_class_event_posts;  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
 
 		<?php do_action('wp_body_open') ?>
 

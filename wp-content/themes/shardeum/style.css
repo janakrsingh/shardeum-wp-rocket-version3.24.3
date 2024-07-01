@@ -7518,3 +7518,20 @@ a.title:after {
       font-size: 14px;
     }
   }
+
+body.shardeum-event-posts {
+    padding-top: 95px;
+}
+
+@media screen and (max-width: 1400px){
+  body.shardeum-event-posts {
+    padding-top: 35px;
+  }
+}
+
+@media screen and (max-width:1024px){
+  body.shardeum-event-posts {
+    padding-top: 30px;
+  }
+}
+
