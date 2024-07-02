@@ -6,6 +6,7 @@ Template Name: Home
 get_header();
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
+$base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 ?>
 
 <!-- SECTION: HERO -->
@@ -117,7 +118,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 		<div class="intro-content">
 			<div class="intro-img auto-sc tc">
 				<div class="shad"><img src="<?= $GLOBALS['path'] ?>img/home/hero-tri-shad.svg"></div>
-				<img data-src="<?= $GLOBALS['path'] ?>img/home/hero-tri@2x.png" class="lazy-load">
+				<img data-src="<?php echo $base_url ?>2024/07/hero-tri%402x.webp" class="lazy-load">
 			</div>
 			<p class="big">
 				<?php echo esc_html(get_field('hero_intro')); ?></p>
