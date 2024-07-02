@@ -1,5 +1,5 @@
 /* SETUP */
-$ = 'Jquery';
+$ = 'jQuery';
 
 let mobile = false;
 let mobileBreak = 768;
