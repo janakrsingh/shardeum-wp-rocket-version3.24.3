@@ -1,7 +1,7 @@
 /* SETUP */
 $ = 'Jquery';
-jQuery(document).ready(function ($) {
 
+jQuery(document).ready(function ($) {
 
 let mobile = false;
 let mobileBreak = 768;
@@ -20,11 +20,13 @@ let rmType = 'dsk';
 if (jQuery(window).width() <= mobileBreak) {
     mobile = true;
 }
-//var path;
+
 let isHome = false;
 let isPost = false;
 if (jQuery('body').attr('id') == 'page-home') { isHome = true; }
 if (jQuery('body').attr('id') == 'page-article') { isPost = true; }
+
+
 
 // disable interval while tab is open
 let pageInactive = false;
@@ -55,6 +57,7 @@ let bounceInOut = 'elastic.inOut(2,2)';
 let winW = jQuery(window).width();
 let winH = window.innerHeight;
 jQuery(window).resize(function () {
+
     winW = jQuery(window).width();
     winH = window.innerHeight;
 
@@ -317,11 +320,9 @@ function chooseRandNew() {
 function initComponents() {
 
     // cta button
-
     jQuery('.cta-btn.split').each(function () {
         let ctaData = '<span class="cta-txt">';
 
-        
         // add icon if any
         if (jQuery(this).data('icon')) {
             ctaData += '<img src="' + path + 'img/' + jQuery(this).data('icon') + '" class="cta-icon">';
@@ -333,9 +334,10 @@ function initComponents() {
         if (jQuery(this).data('arrow')) {
             arrow = '<div class="icon icon-' + jQuery(this).data('arrow') + '"></div>';
         }
-
         ctaData += jQuery(this).data('text');
         ctaData += '</span>';
+        
+        console.log(arrow);
         ctaData += '<span class="cta-arr"><span class="arr"><div class="arr-img">' + arrow + '</div></span></span>';
         jQuery(this).html(ctaData);
     })
@@ -444,8 +446,8 @@ function addBinders() {
     initDropMenu();
     initFilters();
     initHovers();
-    initComponents();
-    //initExtLinks();
+    initComponents(); 
+    // initExtLinks();
     initScrollTo();
 }
 
@@ -459,7 +461,6 @@ function markActive() {
             setTimeout(function () { dropMenuDot(el); }, 500);
         }
     })
-
     // mobile menu
     let page = jQuery('body').data('page');
     if (jQuery('body').hasClass('article')) { page = 'blog'; }
@@ -476,7 +477,9 @@ function lazyLoad() {
     let preloadedImages = [];
     jQuery('.lazy-load').each(function (i) {
         let img = new Image();
-        if( img ){
+        let dataSrc = $(this).attr('data-src');
+
+        if( img && dataSrc !== undefined  ) {
             img.src = jQuery(this).attr('data-src');
             img.tname = jQuery(this).attr('data-src');
             img.obj = jQuery(this);
@@ -546,6 +549,7 @@ function initDropMenu() {
 
 // open/close animation
 function openSubmenu(trg) {
+
     if (jQuery(trg).find('.subnav').hasClass('closing')) {
         jQuery(trg).removeClass('open');
         jQuery(trg).find('.subnav').hide();
@@ -1773,6 +1777,7 @@ function setSticky() {
 }
 
 function addSticky() {
+
     let cta = jQuery('#globalHeader').find('.cta-header').find('.cta-btn');
     let tot = jQuery('#globalHeader').find('.main-menu ul.top').children('li').length;
     jQuery('#globalHeader').addClass('off');
@@ -1802,6 +1807,7 @@ function addSticky() {
 }
 
 function removeSticky() {
+
     let cta = jQuery('#globalHeader').find('.cta-header').find('.cta-btn');
     let tot = jQuery('#globalHeader').find('.main-menu ul.top').children('li').length;
     jQuery('#globalHeader').removeClass('off');
@@ -1997,8 +2003,8 @@ function initScrollEvents() {
 // prep for intro
 
 let home_intro = gsap.timeline().pause();
-
 if (isHome && false ) {
+// if (isHome ) {
     // setup lines
     gsap.set(jQuery('#home-hero').find('.path-draw'), { drawSVG: '0% 0%' })
 
@@ -2127,7 +2133,6 @@ function resetfaqs(obj) {
 }
 
 // - PAGE: ECOSYSTEM
-
 // pull in data
 
 function getEcoData() {
@@ -2636,7 +2641,6 @@ jQuery('.search-btn.mob').click(function () {
         jQuery(this).removeClass('open');
         jQuery('#blog-landing').removeClass('search-open');
         gsap.to(jQuery('.search-wrap'), { duration: .3, opacity: 0, 'display': 'none' })
-
     }
     return false;
 })
@@ -2678,7 +2682,7 @@ function openAnim(el) {
         if (jQuery(el).attr('id') == 'home-solve') { openHomeBuckets(el); }
         if (jQuery(el).hasClass('ctablock')) { openCtaBlocks(el); }
     }
-    // cta blocks
+
 
     // drop mods
     if (jQuery(el).hasClass('dropmod')) { openDropMods(el); }
@@ -2693,18 +2697,20 @@ function openAnim(el) {
 Splitting();
 
 // reuse
-if(!isHome){ 
-    gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
-    gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
-    gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
+if(!isHome){
+gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
+gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
+gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
 }
 
 function openHeader(el) {
     let sDel = .5;
     let hDel = .25;
     let lastDel = 0;
+
     if(!isHome){
         jQuery(el).find('.h-open').each(function (i) {
+
             if (jQuery(this).data('splitting')) {
                 gsap.to(jQuery(this).find('.word'), { duration: 1, delay: (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .5 }, ease: baseOut })
             }
@@ -2730,19 +2736,24 @@ function openHeader(el) {
 
 // prep for open
 jQuery('.has-open.ctablock').each(function () {
-    let el = jQuery(this).find('.anim');
-    gsap.set(el.find('.bucket-img'), { y: -200, opacity: 0 })
-    gsap.set(el.find('.head-anim, .bot'), { opacity: 0 })
 
-    // special animation for testnet
-    if (jQuery(this).attr('id') == 'dev-testnet') {
-        gsap.set(jQuery(this).find('.connect-line'), { clipPath: 'inset(0% 100% 0% 0%)' })
+    if(!isHome){
+
+        let el = jQuery(this).find('.anim');
+        gsap.set(el.find('.bucket-img'), { y: -200, opacity: 0 })
+        gsap.set(el.find('.head-anim, .bot'), { opacity: 0 })
+
+        // special animation for testnet
+        if (jQuery(this).attr('id') == 'dev-testnet') {
+            gsap.set(jQuery(this).find('.connect-line'), { clipPath: 'inset(0% 100% 0% 0%)' })
+        }
+
     }
 })
 
 function openCtaBlocks(el) {
-    let stag = .5;
 
+    let stag = .5;
     jQuery(el).find('.anim').each(function (i) {
         gsap.fromTo(jQuery(this).find('.head-anim'), { y: -200 }, { delay: (i * stag), duration: 1, opacity: 1, y: 0, ease: bounceOutLt })
         gsap.to(jQuery(this).find('.bucket-img'), {
@@ -2829,7 +2840,7 @@ let curEl;
 // HOME: intro buckets
 
 // prep for open
-if (winW > 768) {
+if (winW > 768 ) {
     jQuery('#home-buckets').find('.bucket').each(function (i) {
         let totW = jQuery(this).parents('.buckets').outerWidth()
         let bW = Number(jQuery(this).outerWidth() * jQuery(this).parents('.buckets').find('.bucket').length)
@@ -2858,22 +2869,23 @@ if (winW > 768) {
     let bYpos = [20, 0, 20];
 
     var bucket_tl = gsap.timeline().pause();
-    jQuery('#home-buckets').find('.bucket').each(function (i) {
+        jQuery('#home-buckets').find('.bucket').each(function (i) {
 
-        // fan into place
-        bucket_tl.to(jQuery(this), { duration: 1, startAt: { y: 100 }, opacity: 1, x: '+=' + bXpos[i], y: bYpos[i], rotation: bRots[i], ease: bounceOut }, (i) * bDel)
-
-        // spread out
-        bucket_tl.to(jQuery(this), { duration: 1.25, x: 0, y: 0, rotation: 0, ease: 'elastic.inOut(1.5,2)' }, sprDel)
-
-        // remove card bg
-        bucket_tl.to(jQuery(this).find('.card-wrap'), { duration: .75, 'backgroundColor': 'transparent', ease: 'none' }, sprDel + 1)
-
-    })
+            // fan into place
+            bucket_tl.to(jQuery(this), { duration: 1, startAt: { y: 100 }, opacity: 1, x: '+=' + bXpos[i], y: bYpos[i], rotation: bRots[i], ease: bounceOut }, (i) * bDel)
+    
+            // spread out
+            bucket_tl.to(jQuery(this), { duration: 1.25, x: 0, y: 0, rotation: 0, ease: 'elastic.inOut(1.5,2)' }, sprDel)
+    
+            // remove card bg
+            bucket_tl.to(jQuery(this).find('.card-wrap'), { duration: .75, 'backgroundColor': 'transparent', ease: 'none' }, sprDel + 1)
+    
+        })
 }
 
 function openHomeBuckets(el) {
     if (winW > 768) {
+
         setTimeout(function () {
             gsap.to(bucket_tl, { duration: 2, progress: 1, ease: 'none' })
         }, 200)
@@ -2892,7 +2904,7 @@ jQuery(window).on('load', function () {
     // init after load events
     initPage();
 
-    // start scroll events
+    // // start scroll events
     initScrollEvents();
 
     // ready for page open
@@ -2910,4 +2922,37 @@ jQuery(window).on('load', function () {
     }
 });
 
+
+function shardeum_delay_function(){
+    jQuery(window).resize(); 
+    loaded = true;
+
+    // size retina images
+    if (jQuery('.retina, .svg-sized').length > 0) {
+        sizeRetina();
+    }
+
+    // init after load events
+    initPage();
+
+    initScrollEvents( );
+
+    // ready for page open
+    gsap.to('#loader', {
+        delay: 0.05, duration: .4, yPercent: 100, ease: 'expo.out',
+        onComplete: function () {
+            unfreezePage();
+            jQuery('#loader').hide();
+        },
+    });
+
+    // open animation if home
+    if (isHome) {
+        homeIntro();
+    }
+}
+
+    if(isHome){
+        // shardeum_delay_function();
+    }
 });
