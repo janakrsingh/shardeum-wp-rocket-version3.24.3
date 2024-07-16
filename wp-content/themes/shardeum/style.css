@@ -4043,6 +4043,8 @@ a.title:after {
     width: 32%;
     max-width: 420px;
     text-align: center;
+    transform: unset !important;
+    opacity: 1 !important;
   }
 
   #home-buckets .bucket .num {
@@ -7535,3 +7537,6 @@ body.shardeum-event-posts {
   }
 }
 
+#page-home .bucket .card-wrap{
+  background-color: transparent !important;
+}

@@ -548,7 +548,16 @@ include('ecosystem-setup.php'); ?>
 				</svg>
 			</div>
 
-			<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem"></a>
+			<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem" data-wpel-link="internal">
+				<span class="cta-txt"><?php echo esc_html('Explore the Ecosystem'); ?></span>
+				<span class="cta-arr">
+					<span class="arr">
+						<div class="arr-img">
+							<img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg">
+						</div>
+					</span>
+				</span>
+			</a>
 
 			<div class="globe dsk-only"><img src="<?= $GLOBALS['path'] ?>img/global/icon-globe.svg" alt="globe"></div>
 		</div>
@@ -839,7 +848,18 @@ if ($tot >= 1) : ?>
 				<div class="slide-arrows cn">
 					<div>
 						<a href="#" class="back slide-arrow off"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-						<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News"></a>
+
+						<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News">
+							<span class="cta-txt">More News</span>
+							<span class="cta-arr">
+								<span class="arr">
+									<div class="arr-img">
+									<img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg">
+									</div>
+								</span>
+							</span>
+						</a>
+
 						<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
 					</div>
 				</div>

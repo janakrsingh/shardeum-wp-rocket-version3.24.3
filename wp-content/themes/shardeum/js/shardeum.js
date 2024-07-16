@@ -1998,7 +1998,7 @@ function initScrollEvents() {
 
 let home_intro = gsap.timeline().pause();
 
-if (isHome) {
+if (isHome && false ) {
     // setup lines
     gsap.set(jQuery('#home-hero').find('.path-draw'), { drawSVG: '0% 0%' })
 
@@ -2674,10 +2674,11 @@ if (jQuery('.news-pagination').length > 0) {
 
 function openAnim(el) {
     // home buckets
-    if (jQuery(el).attr('id') == 'home-solve') { openHomeBuckets(el); }
-
+    if(!isHome){
+        if (jQuery(el).attr('id') == 'home-solve') { openHomeBuckets(el); }
+        if (jQuery(el).hasClass('ctablock')) { openCtaBlocks(el); }
+    }
     // cta blocks
-    if (jQuery(el).hasClass('ctablock')) { openCtaBlocks(el); }
 
     // drop mods
     if (jQuery(el).hasClass('dropmod')) { openDropMods(el); }
@@ -2692,29 +2693,31 @@ function openAnim(el) {
 Splitting();
 
 // reuse
-
-gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
-gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
-gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
+if(!isHome){ 
+    gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
+    gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
+    gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
+}
 
 function openHeader(el) {
     let sDel = .5;
     let hDel = .25;
     let lastDel = 0;
-
-    jQuery(el).find('.h-open').each(function (i) {
-        if (jQuery(this).data('splitting')) {
-            gsap.to(jQuery(this).find('.word'), { duration: 1, delay: (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .5 }, ease: baseOut })
-        }
-        if (jQuery(this).hasClass('drop')) {
-            gsap.to(jQuery(this).find('.word'), { duration: 1, delay: .4 + (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .3 }, ease: baseOut })
-        }
-        if (jQuery(this).hasClass('blk')) {
-            if (jQuery(this).hasClass('fast')) { sDel = 0; }
-            gsap.to(jQuery(this), { duration: .3, delay: sDel + (i * hDel), opacity: 1, ease: 'none' })
-        }
-        lastDel = (i * hDel);
-    })
+    if(!isHome){
+        jQuery(el).find('.h-open').each(function (i) {
+            if (jQuery(this).data('splitting')) {
+                gsap.to(jQuery(this).find('.word'), { duration: 1, delay: (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .5 }, ease: baseOut })
+            }
+            if (jQuery(this).hasClass('drop')) {
+                gsap.to(jQuery(this).find('.word'), { duration: 1, delay: .4 + (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .3 }, ease: baseOut })
+            }
+            if (jQuery(this).hasClass('blk')) {
+                if (jQuery(this).hasClass('fast')) { sDel = 0; }
+                gsap.to(jQuery(this), { duration: .3, delay: sDel + (i * hDel), opacity: 1, ease: 'none' })
+            }
+            lastDel = (i * hDel);
+        })
+    }
 
     // hero image slide in
     if (jQuery(el).hasClass('has-shape')) {
