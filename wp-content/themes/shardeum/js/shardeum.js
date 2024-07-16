@@ -20,7 +20,7 @@ let rmType = 'dsk';
 if (jQuery(window).width() <= mobileBreak) {
     mobile = true;
 }
-var path;
+//var path;
 let isHome = false;
 let isPost = false;
 if (jQuery('body').attr('id') == 'page-home') { isHome = true; }
