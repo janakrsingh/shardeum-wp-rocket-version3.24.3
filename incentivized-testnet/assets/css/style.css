@@ -7087,3 +7087,12 @@ section#projects-landing {
 .cky-consent-container{
  z-index: 999 !important;
 }
+
+
+.bad-powered-by{
+  display: none !important;
+}
+
+body{
+  pointer-events: unset !important;
+}
