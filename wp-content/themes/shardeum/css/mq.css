@@ -329,7 +329,7 @@
     letter-spacing: -2px;
   }
   h1.big,
-  h2.big, footer h4.big {
+  h2.big, footer p.big {
     font-size: 111px;
     letter-spacing: -2px;
   }
@@ -561,7 +561,7 @@
     margin-top: 25px;
   }
   h1.big,
-  h2.big, footer h4.big {
+  h2.big, footer p.big {
     font-size: 90px;
     letter-spacing: 0;
   }
@@ -1317,7 +1317,7 @@
     font-size: 65px;
   }
   h1.big,
-  h2.big, footer h4.big {
+  h2.big, footer p.big {
     font-size: 70px;
     letter-spacing: 0;
   }
@@ -1801,7 +1801,7 @@
     font-size: 45px;
   }
   h1.big,
-  h2.big, footer h4.big {
+  h2.big, footer p.big {
     font-size: 48px;
     line-height: 0.91;
   }
