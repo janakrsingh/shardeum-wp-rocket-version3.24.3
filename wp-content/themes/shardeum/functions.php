@@ -1308,4 +1308,5 @@ function modify_faq_category_taxonomy() {
 }
 add_action('init', 'modify_faq_category_taxonomy', 11);
 
+require 'inc/schema-events.php';
 ?>
