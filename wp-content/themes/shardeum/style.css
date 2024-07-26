@@ -165,7 +165,7 @@ Author URI: http://www.jlern.com
 
 
 
-footer h4.big {
+footer p.big {
   font-size: 148px;
   font-weight: 600;
   line-height: 130px;
@@ -7539,4 +7539,73 @@ body.shardeum-event-posts {
 
 #page-home .bucket .card-wrap{
   background-color: transparent !important;
+}
+
+/* date 23_jul_24  */
+
+.sdm-category-title{
+  text-align: center;
+}
+
+.article-feature h1{
+  font: 400 85px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif !important;
+  letter-spacing: -2px !important;
+  margin-top: 10px !important;
+}
+
+.sdm-category-title{
+  padding-bottom: 30px;
+}
+
+@media screen and (max-width: 1024px) {
+  .article-feature h1  , .sdm-category-title h1{
+      font-size: 36px !important;
+      letter-spacing: -0.5px !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .article-feature h1 , .sdm-category-title h1 {
+      font-size: 30px !important;
+      margin-top: 0 !important;
+  }
+  
+}
+
+@media screen and (max-width: 550px) {
+  .article-feature h1 , .sdm-category-title h1 {
+      font-size: 25px !important;
+      margin-top: 6px !important;
+  }
+}
+
+@media screen and (max-width: 650px) {
+  .share-footer .social-links ul {
+    display: block;
+  }
+}
+
+
+/*Loader css*/
+
+.shardeum_search_loader {
+  display: none;
+}
+
+.shardeum_search_loader img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  left: auto;
+  transform: translate(0, -50%);
+  width: 30px;
+  right: 60px;
+}
+@media (max-width: 768px) {
+  footer#globalFooter p.big {
+      font-size: 36px;
+      margin-bottom: 20px;
+  }
 }
