@@ -1,78 +1,82 @@
 <?php
-
 /**
  * @package WordPress
  * @subpackage shardeum
  */
 
-get_header(); ?>
+get_header(); 
 
-
-
-<?php
+// get active category
 
 include('page-templates/setup-categories.php');
 
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
-$category_title = single_cat_title('', false);
-
-
 $curCat = get_queried_object();
-if (!empty($curCat)) :
+if(!empty($curCat)) :
 
-	$curCatName = $curCat->name;
-	$curCatID = $curCat->term_id;
-	$curCatSlug = $curCat->slug;
+$curCatName = $curCat->name;
+$curCatID = $curCat->term_id;
+$curCatSlug = $curCat->slug;
 
 endif;
 ?>
 
+<!-- WRAPPER: GRADIENT  -->
 <div class="wrapper gradbg3">
-	<section id="tier-hero" class="blog blog-category-header">
-		<div class="max-wrap pad-wrap">
-			<header>
-				<?php if (!empty($category_title)) : ?>
-					<h1><?php echo $category_title ?></h1>
-				<?php endif; ?>
-			</header>
-		</div>
-	</section>
-	
-	<section id="blog-landing" class="category blog-landling-listing">
-		<div class="max-wrap max-16">
+<!-- SECTION: HERO -->
 
-			<!-- begin header -->
+<section id="tier-hero" class="blog">
+	<div class="max-wrap pad-wrap">
+		<header>
+            <img src="<?=$GLOBALS['path']?>img/blog/blog-header@2x.png" alt="The Blog" class="headline">
+		</header>  
+	</div>
+	<div class="sdm-category-title" data-slug="<?php echo esc_html($curCatSlug); ?>">
+			<h1> <?php echo esc_html( $curCatName ); ?> </h1>
+	</div>
+</section>
 
-			<?php include('page-templates/news-header.php'); ?>
 
-			<!-- end header -->
 
-			<!-- begin grid -->
+<!-- END HERO -->
 
-			<?php
+<!-- SECTION: THUMBS GRID -->
 
-			// query posts
-			if (isset($curCatID) && !empty($curCatID)) :
-				$args = array(
-					'posts_per_page'	=> -1,
-					'category'			=> $curCatID,
-					'orderby'			=> 'date',
-				);
+<section id="blog-landing" class="category">
+	<div class="max-wrap max-16">
+		
+		<!-- begin header -->
 
-				$posts = get_posts($args);
+		<?php include('page-templates/news-header.php'); ?>
 
-			?>
+		<!-- end header -->
 
-				<div class="mt-50 max-wrap max-14 category-accordion">
-					<?php include('page-templates/accordtion.php'); ?>
-				</div>
-			<?php endif; ?>
-			<!-- end grid -->
+        <!-- begin grid -->
 
-		</div>
-	</section>
+		<?php	
+		
+		// query posts
+		if(isset($curCatID) && !empty($curCatID)) :
+		$args = array(
+			'posts_per_page'	=> -1,
+			'category'			=> $curCatID,
+			'orderby'			=> 'date',
+		);
+		
+		$posts = get_posts($args);
 
-	<!-- END THUMBS GRID -->
+		?>
+
+        <div class="news-grid mt-50 max-wrap max-14">
+			<?php include('page-templates/news-grid.php'); ?>
+        </div>
+		<?php endif; ?>
+        <!-- end grid -->
+
+	</div>
+</section>
+
+<!-- END THUMBS GRID -->
 
 </div>
 
