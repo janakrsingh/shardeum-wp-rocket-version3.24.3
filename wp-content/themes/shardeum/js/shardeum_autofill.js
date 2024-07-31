@@ -1,37 +1,61 @@
 'use strict';
 jQuery(document).ready(function ($) {
+
 	let shahdev_page = '';
 	$(document).on('mouseover', function(e) {
 		if (!$(e.target).closest('.filter-set.rt.search').length || $('#search_auto_fill ul').children().length === 0 || $('#search-form input').val().length <= 1) {
 			$('#search_auto_fill').hide();
 		} else {
-			$('#search_auto_fill').show();
+			// $('#search_auto_fill').show();
 		}
 	});
 	$('#search_auto_fill').hide();
 	$('#search-form input').keyup(function () {
 		var searchText = $(this).val().trim();
-		$('#search_auto_fill').show();
+		
+		// $('#search_auto_fill').show();
+		var flag = false; 
+		var shahdev_category  = '';
+		var author_id = '';
 		if (searchText.length <= 1) {
 			$('#search_auto_fill').hide();
+			$('.shardeum_search_loader').hide();
 			return;
 		}
+		$('.shardeum_search_loader').show();
 		if ($('body').attr('id') === 'page-blog') {
 			shahdev_page = 'blog_page';
 		}
 		if ($('body').attr('id') === 'page-developers-ecosystem') {
 			shahdev_page = 'page-ecosystem';
 		}
+		if ($('body').find('.sdm-category-title').length) {
+			flag = true;
+			shahdev_page = 'page-category';
+			shahdev_category = $('body').find('.sdm-category-title').data('slug');
+		}
+		if ($('body').find('.author-page').length) {
+			flag = true;
+			shahdev_page = 'author-page';
+			author_id = $('#shardeum-author-id').val();
+		}
+		
+		
+		// sdm-category-title
 		var data = {
 			action: 'shahdev_auto_fill_ajax_call',
 			searchtext: searchText,
-			shahdev_page : shahdev_page
+			shahdev_page : shahdev_page,
+			shahdev_category : shahdev_category, 
+			author_id : author_id
 		};
 		$.post(wp_Ajax.ajaxurl, data, function (response) {
+			$('#search_auto_fill').show();
+			$('.shardeum_search_loader').hide();
 			if (response.result) {
 				let htmlContent = '';
 				var htmlAnchor = '';
-				if ($('body').attr('id') === 'page-blog') {
+				if ($('body').attr('id') === 'page-blog' || flag) {
 					for (var i = 0; i < response.data.length; i++) {
 						htmlAnchor = response.data[i];
 
@@ -53,8 +77,6 @@ jQuery(document).ready(function ($) {
 			}
 		});
 	});
-
-	
 });
 
 
@@ -115,14 +137,17 @@ jQuery(document).ready(function($) {
     });
 });
 
-
 jQuery(document).ready(function($) {
 	$('#faq-search-form input').keyup(function () {
-
 		
 		var searchText = $(this).val().trim();
+		$("#search_auto_fill").hide();
+		if( searchText.length < 3 ){
+			return false;
+		}
+		$('.shardeum_search_loader').show();
 		if( searchText.length >= 3 ){
-			$("#search_auto_fill").show();
+			
 			var searchPageId  = $("#faq_page_id").val();
 			var data = {
 				action: 'shardeum_faqs_question',
@@ -130,6 +155,8 @@ jQuery(document).ready(function($) {
 				searchPageId: searchPageId,
 			};
 			$.post(wp_Ajax.ajaxurl, data, function (response) {
+				$("#search_auto_fill").show();
+				$('.shardeum_search_loader').hide();
 				if (response.result) {
 					let htmlContent = '';
 					var htmlAnchor = '';
@@ -150,9 +177,7 @@ jQuery(document).ready(function($) {
 		$('#fsearch_auto_fill ul').html('');
 	  }
 	});
-
 });
-
 
 
 jQuery(document).ready(function($) {
@@ -253,7 +278,6 @@ jQuery( document ).ready( function( $ ) {
 			// 			$sticky.css( { position: 'unset', top: 'initial' } );
 			// 		}
 			// 	} );
-
 			// }
 
 		}
@@ -265,6 +289,17 @@ jQuery( document ).ready( function( $ ) {
     $(window).resize(function() {
 		console.log('window resizxed');
         handleContainerVisibility();
+	});
+	
+	$('.shardeum-faqs-tabb .wp-block-group__inner-container h2.wp-block-heading').each(function() {
+		if ($(this).text().toLowerCase().includes('faq')) {	
+			$(this).nextAll('h3').next('p').hide();
+			$(this).nextAll('h3').on('click', function() {
+				$(this).toggleClass('shardeum-faqs-active');
+				$(this).nextUntil('h3').filter('p').toggle();
+				$(this).next(selector)
+			});
+		}
 	});
 
 } );

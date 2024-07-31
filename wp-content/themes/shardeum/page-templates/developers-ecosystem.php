@@ -348,6 +348,10 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 				<div class="search-wrap bdr">	
 					<form id="search-form" name="search-form" method="get" action="">
 					<input type="text" value="<?php echo esc_attr( $shahdev_search_value ) ; ?>" name="search" id="s" placeholder="Search" autocomplete="off"/>
+					<div class="loader_button_wrapper shardeum_search_loader">
+						<?php echo '<img src="' . esc_url(get_template_directory_uri()) . '/img/global/wp-ajax-loader.gif" id="wp_ajax_loader"/>'; ?>
+					</div>
+
 						<button type="submit"><img src="<?=$GLOBALS['path']?>img/blog/search-icon.svg"></button>
 					</form>
 				</div>	

@@ -7609,3 +7609,43 @@ body.shardeum-event-posts {
       margin-bottom: 20px;
   }
 }
+
+#article-body .shardeum-faqs-tabb .wp-block-group__inner-container h3.wp-block-heading {
+  cursor: pointer;
+}
+.shardeum-faqs-tabb .wp-block-group__inner-container h3.wp-block-heading{
+  border: 1px solid;
+  border-radius: 20px;
+  padding: 20px;
+  background:white;
+} 
+
+
+.shardeum-faqs-tabb .wp-block-group__inner-container{
+  padding: 20px;
+}
+
+.shardeum-faqs-tabb .wp-block-group__inner-container h3.wp-block-heading::after {
+  content:"+";
+  float:right;
+  font-size:1.2em;
+  color:green;
+}
+
+.shardeum-faqs-tabb .shardeum-faqs-active::after{
+  content:"-" !important;
+  font-size:1.5em;
+}
+ .shardeum-faqs-tabb .wp-block-group__inner-container h3.wp-block-heading + p {
+  background-color: white;
+  padding: 25px;
+}
+
+@media screen and (max-width: 768px) {
+
+  .shardeum-faqs-tabb .wp-block-group__inner-container h3.wp-block-heading::after {
+      position: relative;
+      top: -26px;
+  }
+
+}

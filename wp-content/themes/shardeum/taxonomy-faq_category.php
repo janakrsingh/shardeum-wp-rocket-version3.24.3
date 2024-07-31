@@ -19,6 +19,12 @@
                   <div class="search-wrap bdr">
                      <form id="faq-search-form" name="search-form"  method="post">
                         <input type="text" value="<?php echo get_search_query(); ?>" name="s" id="s" placeholder="Search" autocomplete="off" />
+
+                        <div class="loader_button_wrapper shardeum_search_loader">
+						         <?php echo '<img src="' . esc_url(get_template_directory_uri()) . '/img/global/wp-ajax-loader.gif" id="wp_ajax_loader"/>'; ?>
+					         </div>
+
+
                         <input type="hidden" name="s_page" value="1">
                         <input type="hidden" name="post_type" value="post">
                         <input type="hidden" name="faq_page_id" id="faq_page_id" value="<?php echo $page_id;?>" />

@@ -978,9 +978,89 @@ add_action('wp_ajax_nopriv_shahdev_auto_fill_ajax_call', 'shahdev_auto_fill_ajax
 
 function shahdev_auto_fill_ajax_call()
 {
-
 	if ($_POST['action'] == 'shahdev_auto_fill_ajax_call') {
 		$serach = isset($_POST['searchtext']) ? sanitize_text_field($_POST['searchtext']) : '';
+
+		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'author-page') {
+
+			$author_id = isset($_POST['author_id']) ? sanitize_text_field($_POST['author_id']) : '';
+			$args = array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'author'         => $author_id,
+			);
+
+			$posts = get_posts($args);
+
+			$titles = array();
+
+			foreach ($posts as $post) {
+				if (stripos($post->post_title, $serach) !== false) {
+					$title = $post->post_title;
+					
+					$permalink = esc_url(get_permalink($post->ID));
+					$titles[] = array(
+						'name' => $title,
+						'id'   => $permalink
+					);
+				}
+			}
+
+			if (!empty($titles)) {
+				wp_send_json(array(
+					'result' => true,
+					'data' => $titles
+				));
+			} else {
+				wp_send_json(array(
+					'result' => false,
+				));
+			}
+			die();
+		}
+
+		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'page-category') {
+
+			$category = isset($_POST['shahdev_category']) ? sanitize_text_field($_POST['shahdev_category']) : '';
+
+			$args = array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'category_name'  => $category,
+			);
+
+			$posts = get_posts($args);
+
+			$titles = array();
+
+			foreach ($posts as $post) {
+				if (stripos($post->post_title, $serach) !== false) {
+					$title = $post->post_title;
+					
+					$permalink = esc_url(get_permalink($post->ID));
+					$titles[] = array(
+						'name' => $title,
+						'id'   => $permalink
+					);
+				}
+			}
+
+			if (!empty($titles)) {
+				wp_send_json(array(
+					'result' => true,
+					'data' => $titles
+				));
+			} else {
+				wp_send_json(array(
+					'result' => false,
+				));
+			}
+			die();
+		}
+
+
 		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'blog_page') {
 
 			$args = array(
@@ -1003,6 +1083,7 @@ function shahdev_auto_fill_ajax_call()
 					);
 				}
 			}
+
 			if (!empty($titles)) {
 				wp_send_json(array(
 					'result' => true,
@@ -1015,7 +1096,7 @@ function shahdev_auto_fill_ajax_call()
 			}
 			die();
 		}
-
+	
 		if (!empty($_POST['shahdev_page']) && $_POST['shahdev_page'] == 'page-ecosystem') {
 			$obj = fetch_projects_from_airtable();
 

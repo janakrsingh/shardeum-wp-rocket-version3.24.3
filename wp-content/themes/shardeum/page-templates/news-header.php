@@ -92,6 +92,10 @@
 		<div class="search-wrap bdr">
 			<form id="search-form" name="search-form" action="<?php echo home_url('/'); ?>" method="post">
 				<input type="text" value="<?php echo get_search_query(); ?>" name="s" id="s" placeholder="Search" autocomplete="off" />
+				<div class="loader_button_wrapper shardeum_search_loader">
+					<?php echo '<img src="' . esc_url(get_template_directory_uri()) . '/img/global/wp-ajax-loader.gif" id="wp_ajax_loader"/>'; ?>
+				</div>
+				
 				<input type="hidden" name="s_page" value="1">
 				<?php if (is_author()) : ?>
 					<input type="hidden" name="author" value="<?php echo get_query_var('author'); ?>">
