@@ -11,7 +11,7 @@ get_header();
 
 <!--! - SECTION: 0 HERO -->
 
-<section id="article-hero" class="generic test-file">
+<section id="article-hero" class="generic">
 	<div class="contentContainer">			
 		<header>	
 			<h1><?php the_title(); ?></h1>
