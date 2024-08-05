@@ -1694,46 +1694,6 @@ if (jQuery('.overlay').length > 0) {
 
 // // GLOBAL: YOUTUBE OVERLAY
 
-// var overlayOpen = false;
-// var ytLoaded = false;
-
-// jQuery('.overlay-btn.yt').click(function () {
-//     // load youtube video
-//     ytID = jQuery(this).attr('data-id');
-//     ytLoaded = false;
-//     loadYTVideo(ytID);
-// })
-
-// // YouTube API setup
-
-// if (jQuery('.has-yt').length > 0) {
-//     var tag = document.createElement('script');
-//     tag.src = "https://www.youtube.com/iframe_api";
-//     var firstScriptTag = document.getElementsByTagName('script')[0];
-//     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-//     var player;
-//     function onYouTubeIframeAPIReady() {
-//         player = new YT.Player('player', {
-//             height: '',
-//             width: '',
-//             videoId: '',
-//             events: {
-//                 'onStateChange': onPlayerStateChange
-//             }
-//         });
-//     }
-
-//     var myPlayerState;
-//     function onPlayerStateChange(event) {
-//         myPlayerState = event.data;
-//     }
-
-//     function loadYTVideo(videoID) {
-//         if (player) { player.loadVideoById(videoID); ytLoaded = true; }
-//     }
-// }
-
 /**********Youtube api **************************/
 var overlayOpen = false;
 var ytLoaded = false;
