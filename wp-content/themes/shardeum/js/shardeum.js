@@ -1692,47 +1692,117 @@ if (jQuery('.overlay').length > 0) {
     setupOverlays();
 }
 
-// GLOBAL: YOUTUBE OVERLAY
+// // GLOBAL: YOUTUBE OVERLAY
 
+// var overlayOpen = false;
+// var ytLoaded = false;
+
+// jQuery('.overlay-btn.yt').click(function () {
+//     // load youtube video
+//     ytID = jQuery(this).attr('data-id');
+//     ytLoaded = false;
+//     loadYTVideo(ytID);
+// })
+
+// // YouTube API setup
+
+// if (jQuery('.has-yt').length > 0) {
+//     var tag = document.createElement('script');
+//     tag.src = "https://www.youtube.com/iframe_api";
+//     var firstScriptTag = document.getElementsByTagName('script')[0];
+//     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+//     var player;
+//     function onYouTubeIframeAPIReady() {
+//         player = new YT.Player('player', {
+//             height: '',
+//             width: '',
+//             videoId: '',
+//             events: {
+//                 'onStateChange': onPlayerStateChange
+//             }
+//         });
+//     }
+
+//     var myPlayerState;
+//     function onPlayerStateChange(event) {
+//         myPlayerState = event.data;
+//     }
+
+//     function loadYTVideo(videoID) {
+//         if (player) { player.loadVideoById(videoID); ytLoaded = true; }
+//     }
+// }
+
+/**********Youtube api **************************/
 var overlayOpen = false;
 var ytLoaded = false;
+var ytID = '';
+var player;
+var myPlayerState;
 
-jQuery('.overlay-btn.yt').click(function () {
-    // load youtube video
-    ytID = jQuery(this).attr('data-id');
+// Handle overlay button click
+$('.overlay-btn.yt').click(function () {
+    ytID = $(this).attr('data-id');
     ytLoaded = false;
-    loadYTVideo(ytID);
-})
-
-// YouTube API setup
-
-if (jQuery('.has-yt').length > 0) {
-    var tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    var firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-    var player;
-    function onYouTubeIframeAPIReady() {
-        player = new YT.Player('player', {
-            height: '',
-            width: '',
-            videoId: '',
-            events: {
-                'onStateChange': onPlayerStateChange
-            }
-        });
+    if (player) {
+        loadYTVideo(ytID);
+    } else {
+        loadYouTubeAPI();
     }
+});
 
-    var myPlayerState;
-    function onPlayerStateChange(event) {
-        myPlayerState = event.data;
-    }
+ // Check if YouTube API needs to be loaded
+ if ($('.has-yt').length > 0) {
+    loadYouTubeAPI();
+}
 
-    function loadYTVideo(videoID) {
-        if (player) { player.loadVideoById(videoID); ytLoaded = true; }
+// Load YouTube API script
+function loadYouTubeAPI() {
+    if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
+        console.log('loadYapi if');
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    } else {
+        console.log('loadYapi else');
+        onYouTubeIframeAPIReady();
     }
 }
+
+ // Function to load a YouTube video by ID
+ function loadYTVideo(videoID) {
+    if (player) {
+        console.log('loadYTvideo if');
+        player.loadVideoById(videoID);
+        ytLoaded = true;
+    } else {
+        console.log('loadYTvideo else');
+        console.error("YouTube player is not initialized.");
+    }
+}
+
+// Event handler for YouTube player state change
+function onPlayerStateChange(event) {
+    console.log('onPlayerState');
+    myPlayerState = event.data;
+}
+
+// This function must be globally accessible
+function onYouTubeIframeAPIReady() {
+    console.log('YTIframeReady');
+    player = new YT.Player('player', {
+        height: '',
+        width: '',
+        videoId: '',
+        events: {
+            'onStateChange': onPlayerStateChange
+        }
+    });
+}
+
+/***************Youtube api end *****************/
 
 // - SCROLLING: STICKY ELEMENTS
 
