@@ -2985,4 +2985,18 @@ function shardeum_delay_function(){
     if(isHome){
         // shardeum_delay_function();
     }
+
+    // Function to update the <link> tags
+    function updatePaginationLinks() {
+        var activeLink = jQuery('.news-pagination .active');
+        var prevLink = activeLink.prev('li').find('a').attr('href') || '';
+        var nextLink = activeLink.next('li').find('a').attr('href') || '';
+
+        jQuery('link[rel="prev"]').attr('href', prevLink);
+        jQuery('link[rel="next"]').attr('href', nextLink);
+    }
+
+    // Call the function to set initial values
+    updatePaginationLinks();
+
 });

@@ -55,6 +55,11 @@
 				f.parentNode.insertBefore(j, f);
 			})(window, document, 'script', 'dataLayer', 'GTM-N6NTB5C');
 		</script>
+
+		  <!-- Initial links (will be updated by JS) -->
+		  <link rel="prev" href="">
+    	  <link rel="next" href="">
+
 		<?php wp_head(); ?>
 		<!-- End Google Tag Manager -->
 
