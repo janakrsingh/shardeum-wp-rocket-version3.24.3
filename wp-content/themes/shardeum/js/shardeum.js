@@ -2988,6 +2988,7 @@ function shardeum_delay_function(){
 });
 
 jQuery(document).ready(function(){
+    console.log('test dotsquares');
     updatePaginationLinks();
 });
 
