@@ -39,7 +39,7 @@
 		</script> -->
 
 		<!-- Google Tag Manager -->
-		<!--<script>
+		<script>
 			(function(w, d, s, l, i) {
 				w[l] = w[l] || [];
 				w[l].push({
@@ -54,7 +54,7 @@
 					'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
 				f.parentNode.insertBefore(j, f);
 			})(window, document, 'script', 'dataLayer', 'GTM-N6NTB5C');
-		</script>-->
+		</script>
 
 		  <!-- Initial links (will be updated by JS) -->
 		  <link rel="prev" href="">
@@ -77,7 +77,7 @@
 
 		<!-- Google Tag Manager (noscript) -->
 
-		<!--<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N6NTB5C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>-->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N6NTB5C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 		<!-- End Google Tag Manager (noscript) -->
 

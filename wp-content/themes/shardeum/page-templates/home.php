@@ -7,8 +7,6 @@ get_header();
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
 $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
-
-
 ?>
 
 <!-- SECTION: HERO -->
@@ -186,7 +184,7 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 
 <!-- SECTION: PROJECTS -->
 
-<?php $home = true;
+<?php /* $home = true;
 include('ecosystem-setup.php'); ?>
 
 <section id="home-projects" class="aquabglt rounded pt-80 pb-100 has-open big-hl">
@@ -580,6 +578,7 @@ include('ecosystem-setup.php'); ?>
 	</div>
 </div>
 
+<?php */ ?>
 <!-- SECTION: CALLOUT -->
 
 <section id="home-callout" class="pt-100 pb-100">
