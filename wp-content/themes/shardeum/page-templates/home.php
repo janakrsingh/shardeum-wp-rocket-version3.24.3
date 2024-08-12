@@ -8,7 +8,6 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
 $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 
-wp_die('echo surendra');
 ?>
 
 <!-- SECTION: HERO -->
