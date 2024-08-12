@@ -7,6 +7,10 @@ get_header();
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
 $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
+
+echo '<pre>';
+print_r($base_url);
+echo '</pre>';
 ?>
 
 <!-- SECTION: HERO -->
