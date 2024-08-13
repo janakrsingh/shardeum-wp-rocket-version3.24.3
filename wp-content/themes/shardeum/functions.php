@@ -1390,4 +1390,11 @@ function modify_faq_category_taxonomy() {
 add_action('init', 'modify_faq_category_taxonomy', 11);
 
 require 'inc/schema-events.php';
+
+
+/*******schema pro active on page/post */
+add_filter( 'wp_schema_pro_default_markup', 'schema_function' );
+function schema_function( $bool ) {
+  return true;
+}
 ?>
