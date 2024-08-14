@@ -1434,18 +1434,25 @@ function add_yost_seo_custom_schema_data($data) {
         $post_id = get_the_ID();
         $custom_schema_value = get_post_meta($post_id, 'schema_field', true);
 
+        // Debug line to check the custom field value
+        error_log('Custom Schema Value: ' . print_r($custom_schema_value, true));
+
         if (!empty($custom_schema_value)) {
-            // Assuming you want to add this custom field under the "Article" schema
             foreach ($data as &$graph_piece) {
-                if (isset($graph_piece['@type']) && $graph_piece['@type'] == 'Article') {
-                    $graph_piece['customField'] = json_decode($custom_schema_value, true);
-                }
+                // if (isset($graph_piece['@type']) && $graph_piece['@type'] == 'Article') {
+                //     $graph_piece['customField'] = json_decode($custom_schema_value, true);
+                // }
+				if (isset($graph_piece['@type'])) {
+					// Add to every schema piece for debugging
+					$graph_piece['customField'] = json_decode($custom_schema_value, true);
+				}
             }
         }
     }
 
     return $data;
 }
+
 
 
 ?>
