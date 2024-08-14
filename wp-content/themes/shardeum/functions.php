@@ -1425,17 +1425,21 @@ function add_seo_custom_schema_markup() {
             <?php
         }
     }
-}*/
+}
+	*/
 
 add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
 
 function add_yost_seo_custom_schema_data($data) {
     if (is_single()) {
         $post_id = get_the_ID();
-        $custom_schema_value = get_post_meta($post_id, 'schema_field', true);
+        //$custom_schema_value = get_post_meta($post_id, 'schema_field', true);
+		
+		$custom_schema_value = get_field('schema_field', $post_id);
 
-        // Debug line to check the custom field value
-        error_log('Custom Schema Value: ' . print_r($custom_schema_value, true));
+        echo '<pre>';
+		print_r($custom_schema_value);
+		echo '</pre>';
 
         if (!empty($custom_schema_value)) {
             foreach ($data as &$graph_piece) {
@@ -1452,6 +1456,7 @@ function add_yost_seo_custom_schema_data($data) {
 
     return $data;
 }
+
 
 
 
