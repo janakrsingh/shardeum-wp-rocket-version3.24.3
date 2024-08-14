@@ -1402,6 +1402,7 @@ function add_seo_custom_schema_markup() {
         $custom_field_value = get_post_meta(get_the_ID(), 'schema_field', true);
 
         if ($custom_field_value) {
+			$custom_schema = json_decode($custom_schema_value, true);
             ?>
             <script type="application/ld+json">
             {
@@ -1419,7 +1420,7 @@ function add_seo_custom_schema_markup() {
                 },
                 "datePublished": "<?php echo esc_js(get_the_date('c')); ?>",
                 "dateModified": "<?php echo esc_js(get_the_modified_date('c')); ?>",
-                "customField": "<?php echo esc_js($custom_field_value); ?>"
+                "customField": "<?php echo esc_js($custom_schema); ?>"
             }
             </script>
             <?php
