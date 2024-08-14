@@ -1392,9 +1392,40 @@ add_action('init', 'modify_faq_category_taxonomy', 11);
 require 'inc/schema-events.php';
 
 
-/*******schema pro active on page/post */
-add_filter( 'wp_schema_pro_default_markup', 'schema_function' );
-function schema_function( $bool ) {
-  return true;
+/*******schema tag add on header  ************/
+
+add_action('wp_head', 'add_seo_custom_schema_markup');
+
+function add_seo_custom_schema_markup() {
+    if (is_single()) {
+        // Get custom field value
+        $custom_field_value = get_post_meta(get_the_ID(), 'schema_field', true);
+
+        if ($custom_field_value) {
+            ?>
+            <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": "<?php echo esc_js(get_the_title()); ?>",
+                "description": "<?php echo esc_js(get_the_excerpt()); ?>",
+                "author": {
+                    "@type": "Person",
+                    "name": "<?php echo esc_js(get_bloginfo('name')); ?>"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "<?php echo esc_js(get_bloginfo('name')); ?>"
+                },
+                "datePublished": "<?php echo esc_js(get_the_date('c')); ?>",
+                "dateModified": "<?php echo esc_js(get_the_modified_date('c')); ?>",
+                "customField": "<?php echo esc_js($custom_field_value); ?>"
+            }
+            </script>
+            <?php
+        }
+    }
 }
+
+
 ?>
