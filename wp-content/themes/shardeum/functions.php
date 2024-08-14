@@ -1393,7 +1393,7 @@ require 'inc/schema-events.php';
 
 
 /*******schema tag add on header  ************/
-
+/*
 add_action('wp_head', 'add_seo_custom_schema_markup');
 
 function add_seo_custom_schema_markup() {
@@ -1425,6 +1425,26 @@ function add_seo_custom_schema_markup() {
             <?php
         }
     }
+}*/
+
+add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
+
+function add_custom_schema_data($data) {
+    if (is_single()) {
+        $post_id = get_the_ID();
+        $custom_schema_value = get_post_meta($post_id, 'schema_field', true);
+
+        if (!empty($custom_schema_value)) {
+            // Assuming you want to add this custom field under the "Article" schema
+            foreach ($data as &$graph_piece) {
+                if (isset($graph_piece['@type']) && $graph_piece['@type'] == 'Article') {
+                    $graph_piece['customField'] = json_decode($custom_schema_value, true);
+                }
+            }
+        }
+    }
+
+    return $data;
 }
 
 
