@@ -1426,7 +1426,7 @@ function add_seo_custom_schema_markup() {
         }
     }
 }
-	*/
+	
 
 add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
 
@@ -1450,6 +1450,47 @@ function add_yost_seo_custom_schema_data($data) {
 					// Add to every schema piece for debugging
 					$graph_piece['customField'] = json_decode($custom_schema_value, true);
 				}
+            }
+        }
+    }
+
+    return $data;
+}
+	*/
+
+
+add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
+
+function add_yost_seo_custom_schema_data($data) {
+    if (is_single()) {
+        $post_id = get_the_ID();
+        $custom_schema_value = get_field('schema_field', $post_id);
+
+        // Debugging: Display the raw custom schema value
+        echo '<pre>';
+        print_r($custom_schema_value);
+        echo '</pre>';
+
+        if (!empty($custom_schema_value)) {
+            $custom_schema_array = json_decode($custom_schema_value, true);
+
+            // Check if JSON decoding was successful
+            if (json_last_error() === JSON_ERROR_NONE) {
+                foreach ($data as &$graph_piece) {
+                    if (isset($graph_piece['@type'])) {
+                        // Add the custom field to each schema piece for debugging
+                        $graph_piece['customField'] = $custom_schema_array;
+                    }
+                }
+
+                // Debugging: Display the modified schema data
+                echo '<pre>';
+                print_r($data);
+                echo '</pre>';
+            } else {
+                echo '<pre>';
+                echo 'JSON Error: ' . json_last_error_msg();
+                echo '</pre>';
             }
         }
     }
