@@ -1401,19 +1401,24 @@ function add_seo_custom_schema_markup() {
         // Get custom field value
         $custom_field_value = get_post_meta(get_the_ID(), 'schema_field', true);
 
-        if ($custom_field_value) {
-			$custom_schema = json_decode($custom_field_value, true);
-            ?>
-            <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@type": "Article",
-                "customField": "<?php echo esc_js($custom_schema); ?>"
-            }
-            </script>
-            <?php
-        }
-    }
+        // Decode the custom field value
+   		 $custom_schema = json_decode($custom_field_value, true);
+
+		// Check if the custom schema is an array
+		if (is_array($custom_schema)) {
+			// Encode the array back to a JSON string
+			$custom_schema_json = json_encode($custom_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+			?>
+			<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "Article",
+				"customField": <?php echo $custom_schema_json; ?>
+			}
+			</script>
+		<?php	
+		}
+}
 }
 /*	
 
