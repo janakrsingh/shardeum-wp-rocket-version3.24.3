@@ -1393,7 +1393,7 @@ require 'inc/schema-events.php';
 
 
 /*******schema tag add on header  ************/
-/*
+
 add_action('wp_head', 'add_seo_custom_schema_markup');
 
 function add_seo_custom_schema_markup() {
@@ -1426,7 +1426,7 @@ function add_seo_custom_schema_markup() {
         }
     }
 }
-	
+/*	
 
 add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
 
@@ -1498,23 +1498,23 @@ function add_yost_seo_custom_schema_data($data) {
 //     return $data;
 // }
 
-add_filter('wpseo_schema_graph_pieces', 'add_custom_schema_to_yoast', 10, 2);
+// add_filter('wpseo_schema_graph_pieces', 'add_custom_schema_to_yoast', 10, 2);
 
-function add_custom_schema_to_yoast($graph_pieces, $context) {
-    if (is_single()) {
-        $post_id = get_the_ID();
-        $custom_schema_value = get_field('schema_field', $post_id);
+// function add_custom_schema_to_yoast($graph_pieces, $context) {
+//     if (is_single()) {
+//         $post_id = get_the_ID();
+//         $custom_schema_value = get_field('schema_field', $post_id);
 
-        if (!empty($custom_schema_value)) {
-            $custom_schema = json_decode($custom_schema_value, true);
-            if (is_array($custom_schema)) {
-                $graph_pieces[] = $custom_schema;
-            }
-        }
-    }
+//         if (!empty($custom_schema_value)) {
+//             $custom_schema = json_decode($custom_schema_value, true);
+//             if (is_array($custom_schema)) {
+//                 $graph_pieces[] = $custom_schema;
+//             }
+//         }
+//     }
 
-    return $graph_pieces;
-}
+//     return $graph_pieces;
+// }
 
 
 
