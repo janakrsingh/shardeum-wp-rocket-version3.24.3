@@ -1402,7 +1402,7 @@ function add_seo_custom_schema_markup() {
         $custom_field_value = get_post_meta(get_the_ID(), 'schema_field', true);
 
         if ($custom_field_value) {
-			$custom_schema = json_decode($custom_schema_value, true);
+			$custom_schema = json_decode($custom_field_value, true);
             ?>
             <script type="application/ld+json">
             {
