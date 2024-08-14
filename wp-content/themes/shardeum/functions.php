@@ -1408,18 +1408,6 @@ function add_seo_custom_schema_markup() {
             {
                 "@context": "https://schema.org",
                 "@type": "Article",
-                "headline": "<?php echo esc_js(get_the_title()); ?>",
-                "description": "<?php echo esc_js(get_the_excerpt()); ?>",
-                "author": {
-                    "@type": "Person",
-                    "name": "<?php echo esc_js(get_bloginfo('name')); ?>"
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "<?php echo esc_js(get_bloginfo('name')); ?>"
-                },
-                "datePublished": "<?php echo esc_js(get_the_date('c')); ?>",
-                "dateModified": "<?php echo esc_js(get_the_modified_date('c')); ?>",
                 "customField": "<?php echo esc_js($custom_schema); ?>"
             }
             </script>
