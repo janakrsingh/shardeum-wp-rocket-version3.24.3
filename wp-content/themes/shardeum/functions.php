@@ -1429,7 +1429,7 @@ function add_seo_custom_schema_markup() {
 
 add_filter('wpseo_json_ld_output', 'add_yost_seo_custom_schema_data', 10, 1);
 
-function add_custom_schema_data($data) {
+function add_yost_seo_custom_schema_data($data) {
     if (is_single()) {
         $post_id = get_the_ID();
         $custom_schema_value = get_post_meta($post_id, 'schema_field', true);
