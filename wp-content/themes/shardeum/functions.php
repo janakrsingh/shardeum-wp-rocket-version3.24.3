@@ -1410,11 +1410,7 @@ function add_seo_custom_schema_markup() {
 			$custom_schema_json = json_encode($custom_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 			?>
 			<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "Article",
-				"customField": <?php echo $custom_schema_json; ?>
-			}
+				<?php echo $custom_schema_json; ?>
 			</script>
 		<?php	
 		}
