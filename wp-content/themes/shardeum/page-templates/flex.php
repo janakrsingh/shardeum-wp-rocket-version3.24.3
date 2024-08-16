@@ -3,12 +3,12 @@
 Template Name: Flex
 */
 
-get_header();
+//get_header();
 
-echo 'flex page test';
-wp_die();
+
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
-
+echo 'flex page test'.$GLOBALS['path'];
+wp_die();
 ?>
 <!-- SECTION: HERO -->
 
