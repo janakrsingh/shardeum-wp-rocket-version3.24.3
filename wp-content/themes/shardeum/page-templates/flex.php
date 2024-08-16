@@ -4,6 +4,9 @@ Template Name: Flex
 */
 
 get_header();
+
+echo 'flex page test';
+wp_die();
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 
 ?>
