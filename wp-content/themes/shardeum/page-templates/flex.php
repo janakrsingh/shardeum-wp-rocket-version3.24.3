@@ -3,8 +3,7 @@
 Template Name: Flex
 */
 
-//get_header();
-
+get_header();
 
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 echo 'flex page test'.$GLOBALS['path'];
