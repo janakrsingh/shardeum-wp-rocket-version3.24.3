@@ -712,6 +712,7 @@ function sep_get_the_excerpt($charlength = '255', $readmore = 'true', $readmore_
  * 
  * @since 1.1.0
  */
+/*
 function sep_event_counter_script_localization() {
 
     $plugin_name = new Simple_Event_Planner();
@@ -745,6 +746,53 @@ function sep_event_counter_script_localization() {
 }
 
 add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
+
+*/
+
+function sep_event_counter_script_localization() {
+    $plugin_name = new Simple_Event_Planner();
+    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-jquery-plugin');
+    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-jquery-countdown');
+
+    // Event Start Date & Time 
+    global $post;
+    $event_meta = get_post_meta($post->ID, 'event_meta', TRUE);
+
+    if (empty($event_meta)) {
+        // Handle the case where no event_meta is present
+        $event_date_time = array(
+            'year' => '',
+            'month' => '',
+            'day' => '',
+            'hours' => '',
+            'minutes' => '',
+        );
+    } else {
+        $xml_object = new SimpleXMLElement($event_meta);
+        $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
+        $start_time = isset($xml_object->start_time) ? $xml_object->start_time : '';
+        $year = date("Y", strtotime($start_date));
+        $month = date_i18n("m", strtotime($start_date));
+        $day = date_i18n("d", strtotime($start_date));
+        $hours = date_i18n("H", strtotime($start_time));
+        $minutes = date_i18n("i", strtotime($start_time));
+
+        $event_date_time = array(
+            'year' => esc_js($year),
+            'month' => esc_js($month),
+            'day' => esc_js($day),
+            'hours' => esc_js($hours),
+            'minutes' => esc_js($minutes),
+        );
+    }
+
+    // Enqueued script with localized data.
+    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-frontend');
+    wp_localize_script($plugin_name->get_simple_event_planner() . '-frontend', 'event', $event_date_time);
+}
+
+add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
+
 
 /**
  * Event Start Time 
