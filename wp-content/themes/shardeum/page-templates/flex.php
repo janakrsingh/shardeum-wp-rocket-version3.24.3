@@ -4,9 +4,7 @@ Template Name: Flex
 */
 
 get_header();
-
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
-
 
 ?>
 <!-- SECTION: HERO -->
@@ -114,8 +112,6 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 					<?php
 
 					$buckets = get_sub_field('buckets');
-
-					
 					foreach ($buckets as $key => $row) : ?>
 
 						<div class="bucket-cta anim">
@@ -135,11 +131,11 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 										<a href="<?= esc_url($row['link']['url']); ?>" target="<?= esc_attr($row['link']['target']); ?>" class="full"></a>
 									<?php } else { ?>
 										<a href="javascript:void(0)" class="full"></a>
-								<?php } ?>								
+								<?php } ?>
 							</div>
 						</div>
 
-					<?php endforeach  ?>
+					<?php endforeach; ?>
 
 				</div>
 			</section>
@@ -193,7 +189,8 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 									<div class="inner">
 										<div class="bucket-img svg-sized"><img src="<?= esc_url($row['image']) ?>"></div>
 										<h3 class="head-anim"><?= esc_html($row['title']); ?></h3>
-										<div class="bot"><?= esc_html($row['desc']); ?></div>
+										<!--<div class="bot"><?php /*esc_html($row['desc']); */ ?></div>-->
+										<div class="bot"><?= wp_kses_post($row['desc']); ?></div>
 									</div>
 								</div>
 							<?php endforeach; ?>
