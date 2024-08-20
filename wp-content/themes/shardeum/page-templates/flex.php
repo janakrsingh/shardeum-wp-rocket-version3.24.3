@@ -114,7 +114,11 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 					<?php
 
 					$buckets = get_sub_field('buckets');
-					foreach ($buckets as $key => $row) : ?>
+
+					echo '<pre>';
+					print_r($buckets);
+					echo '</pre>';
+				/*	foreach ($buckets as $key => $row) : ?>
 
 						<div class="bucket-cta anim">
 							<div class="inner orangebg bdr size-box has-arr-xmov">
@@ -132,7 +136,7 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 							</div>
 						</div>
 
-					<?php endforeach ?>
+					<?php endforeach */ ?>
 
 				</div>
 			</section>
