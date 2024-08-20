@@ -786,9 +786,13 @@ function sep_event_counter_script_localization() {
         );
     }
 
+    echo '<pre>';
+    print_r($event_date_time);
+    echo '</pre>';
+
     // Enqueued script with localized data.
-    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-frontend');
-    wp_localize_script($plugin_name->get_simple_event_planner() . '-frontend', 'event', $event_date_time);
+    //wp_enqueue_script($plugin_name->get_simple_event_planner() . '-frontend');
+    //wp_localize_script($plugin_name->get_simple_event_planner() . '-frontend', 'event', $event_date_time);
 }
 
 add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
