@@ -115,10 +115,8 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 
 					$buckets = get_sub_field('buckets');
 
-					echo '<pre>';
-					print_r($buckets);
-					echo '</pre>';
-				/*	foreach ($buckets as $key => $row) : ?>
+					
+					foreach ($buckets as $key => $row) : ?>
 
 						<div class="bucket-cta anim">
 							<div class="inner orangebg bdr size-box has-arr-xmov">
@@ -132,11 +130,16 @@ if (have_rows('flex_content_blocks')) : $i = 0;
 									<p class="big"><?= esc_html($row['desc']); ?></p>
 									<div class="arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow"></div>
 								</div>
-								<a href="<?= esc_url($row['link']['url']); ?>" target="<?= esc_attr($row['link']['target']); ?>" class="full"></a>
+								<?php
+									if (isset($row['link']['url']) && !empty($row['link']['url'])) { ?>
+										<a href="<?= esc_url($row['link']['url']); ?>" target="<?= esc_attr($row['link']['target']); ?>" class="full"></a>
+									<?php } else { ?>
+										<a href="javascript:void(0)" class="full"></a>
+								<?php } ?>								
 							</div>
 						</div>
 
-					<?php endforeach */ ?>
+					<?php endforeach  ?>
 
 				</div>
 			</section>
