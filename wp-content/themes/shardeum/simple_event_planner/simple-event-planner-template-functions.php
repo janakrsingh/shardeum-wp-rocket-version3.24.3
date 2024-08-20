@@ -1245,7 +1245,8 @@ function sep_event_counter_script_localization() {
     try {
         $xml_object = new SimpleXMLElement($event_xml);
     } catch (Exception $e) {
-        // Handle XML parsing errors
+        // Handle XML parsing errors (optional logging)
+        error_log('XML parsing error: ' . $e->getMessage());
         return;
     }
 
