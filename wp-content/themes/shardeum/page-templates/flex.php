@@ -7,6 +7,7 @@ get_header();
 
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 
+
 ?>
 <!-- SECTION: HERO -->
 
