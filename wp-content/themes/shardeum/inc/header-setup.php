@@ -34,8 +34,6 @@ echo '<pre>';
 print_r($GLOBALS);
 echo '</pre>';
 
-wp-die();
-
 // custom page id adjustments
 if(is_front_page()){$GLOBALS['isHome'] = true;}
 if(is_search()){$GLOBALS['templateName'] = 'resources';}

@@ -6,8 +6,7 @@ Template Name: Flex
 get_header();
 
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
-echo 'flex page test'.$GLOBALS['path'];
-wp_die();
+
 ?>
 <!-- SECTION: HERO -->
 
