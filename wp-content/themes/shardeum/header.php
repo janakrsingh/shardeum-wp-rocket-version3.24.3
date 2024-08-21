@@ -59,6 +59,9 @@
 		  <!-- Initial links (will be updated by JS) -->
 		  <link rel="prev" href="">
     	  <link rel="next" href="">
+		  <script>
+   			 var siteUrl = '<?php echo get_site_url(); ?>';
+		  </script>
 
 		<?php wp_head(); ?>
 		<!-- End Google Tag Manager -->

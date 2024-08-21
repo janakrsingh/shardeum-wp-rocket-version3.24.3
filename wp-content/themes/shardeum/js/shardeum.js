@@ -2994,9 +2994,25 @@ jQuery(document).ready(function(){
 // Function to update the <link> tags
 function updatePaginationLinks() {
     var activeLink = jQuery('.news-pagination .active');
-    var prevLink = activeLink.prev('li').find('a').attr('href') || '';
-    var nextLink = activeLink.next('li').find('a').attr('href') || '';
 
-    jQuery('link[rel="prev"]').attr('href', prevLink);
-    jQuery('link[rel="next"]').attr('href', nextLink);
+    if (activeLink.length) { // Check if activeLink exists
+        var prevLink = activeLink.prev('li').find('a').attr('href') || '';
+        var nextLink = activeLink.next('li').find('a').attr('href') || '';
+        var currentLink = activeLink.find('a').attr('href') || '';
+
+        // If prevLink is not found but nextLink exists, set prevLink to currentLink
+        if (!prevLink && nextLink) {
+            prevLink = currentLink;
+        }
+        
+        jQuery('link[rel="prev"]').attr('href', prevLink);
+        jQuery('link[rel="next"]').attr('href', nextLink);
+    } else {
+        // If activeLink doesn't exist, set default values using dynamic site URL
+        var defaultPrevLink = siteUrl + '/blog/page/1/';
+        var defaultNextLink = siteUrl + '/blog/page/2/';
+        
+        jQuery('link[rel="prev"]').attr('href', defaultPrevLink);
+        jQuery('link[rel="next"]').attr('href', defaultNextLink);
+    }
 }
