@@ -7,6 +7,8 @@ let mobile = false;
 let mobileBreak = 768;
 let hoverBreak = 1024;
 
+updatePaginationLinks();
+
 // - COMPONENT: ROADMAP
 
 let rmSp = 1.25;
@@ -2987,15 +2989,17 @@ function shardeum_delay_function(){
     }
 });
 
-jQuery(document).ready(function(){
-    updatePaginationLinks();
-});
+// jQuery(document).ready(function(){
+//     updatePaginationLinks();
+// });
 
 // Function to update the <link> tags
 function updatePaginationLinks() {
+    console.log('test',siteUrl);
     var activeLink = jQuery('.news-pagination .active');
 
     if (activeLink.length) { // Check if activeLink exists
+    console.log('active mila');
         var prevLink = activeLink.prev('li').find('a').attr('href') || '';
         var nextLink = activeLink.next('li').find('a').attr('href') || '';
         var currentLink = activeLink.find('a').attr('href') || '';
@@ -3008,6 +3012,7 @@ function updatePaginationLinks() {
         jQuery('link[rel="prev"]').attr('href', prevLink);
         jQuery('link[rel="next"]').attr('href', nextLink);
     } else {
+    console.log('active nhi mila');
         // If activeLink doesn't exist, set default values using dynamic site URL
         var defaultPrevLink = siteUrl + '/blog/page/1/';
         var defaultNextLink = siteUrl + '/blog/page/2/';
