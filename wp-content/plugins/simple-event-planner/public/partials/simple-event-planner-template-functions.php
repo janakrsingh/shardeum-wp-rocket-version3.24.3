@@ -714,6 +714,7 @@ function sep_get_the_excerpt($charlength = '255', $readmore = 'true', $readmore_
  * 
  * @since 1.1.0
  */
+/*
 function sep_event_counter_script_localization() {
 
     $plugin_name = new Simple_Event_Planner();
@@ -744,6 +745,74 @@ function sep_event_counter_script_localization() {
     // Enqueued script with localized data.
     wp_enqueue_script($plugin_name->get_simple_event_planner() . '-frontend');
     wp_localize_script($plugin_name->get_simple_event_planner() . '-frontend', 'event', $event_date_time);
+}
+
+add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
+
+*/
+
+function sep_event_counter_script_localization() {
+    // Ensure that the global post variable is available
+    global $post;
+
+    // Check if $post is set and is of type 'event_listing'
+    if (empty($post) || $post->post_type !== 'event_listing') {
+        return;
+    }
+
+    $plugin_name = new Simple_Event_Planner();
+    $plugin_prefix = $plugin_name->get_simple_event_planner();
+
+    // Enqueue necessary scripts
+    wp_enqueue_script($plugin_prefix . '-jquery-plugin');
+    wp_enqueue_script($plugin_prefix . '-jquery-countdown');
+    
+    // Retrieve and parse event meta data
+    $event_xml = get_post_meta($post->ID, 'event_meta', TRUE);
+
+    // Check if event_meta is empty or invalid
+    if (empty($event_xml)) {
+        return;
+    }
+
+    try {
+        $xml_object = new SimpleXMLElement($event_xml);
+    } catch (Exception $e) {
+        // Handle XML parsing errors (optional logging)
+        error_log('XML parsing error: ' . $e->getMessage());
+        return;
+    }
+
+    // Extract and format date and time values
+    $start_date = isset($xml_object->start_date) ? (string) $xml_object->start_date : '';
+    $start_time = isset($xml_object->start_time) ? (string) $xml_object->start_time : '';
+
+    // Initialize default values
+    $year = $month = $day = $hours = $minutes = '';
+
+    if ($start_date) {
+        $year = date("Y", strtotime($start_date));
+        $month = date_i18n("m", strtotime($start_date));
+        $day = date_i18n("d", strtotime($start_date));
+    }
+
+    if ($start_time) {
+        $hours = date_i18n("H", strtotime($start_time));
+        $minutes = date_i18n("i", strtotime($start_time));
+    }
+
+    // Localize the script with event date and time data
+    $event_date_time = array(
+        'year' => esc_js($year),
+        'month' => esc_js($month),
+        'day' => esc_js($day),
+        'hours' => esc_js($hours),
+        'minutes' => esc_js($minutes),
+    );
+
+    // Enqueue and localize the frontend script
+    wp_enqueue_script($plugin_prefix . '-frontend');
+    wp_localize_script($plugin_prefix . '-frontend', 'event', $event_date_time);
 }
 
 add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
