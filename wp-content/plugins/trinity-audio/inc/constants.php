@@ -30,6 +30,7 @@
   const TRINITY_AUDIO_LABEL_DEFAULT = 'Default';
 
   const BREAK_MACRO = '⏸';
+  const BLOCK_MACRO = '▇';
 
   abstract class TRINITY_AUDIO_ERROR_TYPES {
     const debug = 'debug';

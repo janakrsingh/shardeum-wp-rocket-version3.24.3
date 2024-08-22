@@ -17,7 +17,6 @@ use WP2FA\Admin\SettingsPages\{
 	Settings_Page_General,
 	Settings_Page_Email
 };
-use WP2FA\Admin\Helpers\WP_Helper;
 use WP2FA\Admin\Controllers\Settings;
 use WP2FA\Utils\Settings_Utils;
 
@@ -37,9 +36,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 		 */
 		public static function create_settings_admin_menu() {
 			// Create admin menu item.
-			add_menu_page(
-				esc_html__( 'WP 2FA', 'wp-2fa' ),
-				esc_html__( 'WP 2FA', 'wp-2fa' ),
+			\add_menu_page(
+				\esc_html__( 'WP 2FA', 'wp-2fa' ),
+				\esc_html__( 'WP 2FA', 'wp-2fa' ),
 				'manage_options',
 				self::TOP_MENU_SLUG,
 				null,
@@ -47,20 +46,20 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 				81
 			);
 
-			add_submenu_page(
+			\add_submenu_page(
 				self::TOP_MENU_SLUG,
-				esc_html__( '2FA Policies', 'wp-2fa' ),
-				esc_html__( '2FA Policies', 'wp-2fa' ),
+				\esc_html__( '2FA Policies', 'wp-2fa' ),
+				\esc_html__( '2FA Policies', 'wp-2fa' ),
 				'manage_options',
 				self::TOP_MENU_SLUG,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Policies::class, 'render' ),
 				1
 			);
 
-			add_submenu_page(
+			\add_submenu_page(
 				self::TOP_MENU_SLUG,
-				esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
-				esc_html__( 'Settings', 'wp-2fa' ),
+				\esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
+				\esc_html__( 'Settings', 'wp-2fa' ),
 				'manage_options',
 				'wp-2fa-settings',
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Render::class, 'render' ),
@@ -68,27 +67,27 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			);
 
 			// Register our policy settings.
-			register_setting(
+			\register_setting(
 				WP_2FA_POLICY_SETTINGS_NAME,
 				WP_2FA_POLICY_SETTINGS_NAME,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Policies::class, 'validate_and_sanitize' )
 			);
 
 			// Register our white label settings.
-			register_setting(
+			\register_setting(
 				WP_2FA_WHITE_LABEL_SETTINGS_NAME,
 				WP_2FA_WHITE_LABEL_SETTINGS_NAME,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_White_Label::class, 'validate_and_sanitize' )
 			);
 
 			// Register our settings page.
-			register_setting(
+			\register_setting(
 				WP_2FA_SETTINGS_NAME,
 				WP_2FA_SETTINGS_NAME,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_General::class, 'validate_and_sanitize' )
 			);
 
-			register_setting(
+			\register_setting(
 				WP_2FA_EMAIL_SETTINGS_NAME,
 				WP_2FA_EMAIL_SETTINGS_NAME,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Email::class, 'validate_and_sanitize' )
@@ -102,9 +101,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			 *
 			 * @since 2.0.0
 			 */
-			do_action( WP_2FA_PREFIX . 'after_admin_menu_created', self::TOP_MENU_SLUG, false );
+			\do_action( WP_2FA_PREFIX . 'after_admin_menu_created', self::TOP_MENU_SLUG, false );
 
-			add_action( WP_2FA_PREFIX . 'before_plugin_settings', array( __CLASS__, 'check_email' ) );
+			\add_action( WP_2FA_PREFIX . 'before_plugin_settings', array( __CLASS__, 'check_email' ) );
 		}
 
 		/**
@@ -112,9 +111,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 		 */
 		public static function create_settings_admin_menu_multisite() {
 			// Create admin menu item.
-			add_menu_page(
-				esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
-				esc_html__( 'WP 2FA', 'wp-2fa' ),
+			\add_menu_page(
+				\esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
+				\esc_html__( 'WP 2FA', 'wp-2fa' ),
 				'manage_options',
 				self::TOP_MENU_SLUG,
 				null,
@@ -122,20 +121,20 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 				81
 			);
 
-			add_submenu_page(
+			\add_submenu_page(
 				self::TOP_MENU_SLUG,
-				esc_html__( '2FA Policies', 'wp-2fa' ),
-				esc_html__( '2FA Policies', 'wp-2fa' ),
+				\esc_html__( '2FA Policies', 'wp-2fa' ),
+				\esc_html__( '2FA Policies', 'wp-2fa' ),
 				'manage_options',
 				self::TOP_MENU_SLUG,
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Policies::class, 'render' ),
 				1
 			);
 
-			add_submenu_page(
+			\add_submenu_page(
 				self::TOP_MENU_SLUG,
-				esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
-				esc_html__( 'Settings', 'wp-2fa' ),
+				\esc_html__( 'WP 2FA Settings', 'wp-2fa' ),
+				\esc_html__( 'Settings', 'wp-2fa' ),
 				'manage_options',
 				'wp-2fa-settings',
 				array( \WP2FA\Admin\SettingsPages\Settings_Page_Render::class, 'render' ),
@@ -150,7 +149,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			 *
 			 * @since 2.0.0
 			 */
-			do_action( WP_2FA_PREFIX . 'after_admin_menu_created', self::TOP_MENU_SLUG, true );
+			\do_action( WP_2FA_PREFIX . 'after_admin_menu_created', self::TOP_MENU_SLUG, true );
 		}
 		/**
 		 * Send account unlocked notification via email.
@@ -207,7 +206,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 		public static function add_plugin_action_links( $links ) {
 			// add link to the external free trial page in free version and also in premium version if license is not active.
 			if ( ! function_exists( 'wp2fa_freemius' ) || ! wp2fa_freemius()->has_active_valid_license() ) {
-				$trial_link = 'https://melapress.com/wordpress-2fa/pricing/?utm_source=plugins&utm_medium=link&utm_campaign=wp2fa';
+				$trial_link = 'https://melapress.com/wordpress-2fa/pricing/?utm_source=plugin&utm_medium=link&utm_campaign=wp2fa';
 				$links      = array_merge(
 					array(
 						'<a style="font-weight:bold" href="' . $trial_link . '" target="_blank">' . __( 'Upgrade to Premium', 'wp-2fa' ) . '</a>',
@@ -220,7 +219,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			$url   = Settings::get_settings_page_link();
 			$links = array_merge(
 				array(
-					'<a href="' . esc_url( $url ) . '">' . esc_html__( 'Configure 2FA Settings', 'wp-2fa' ) . '</a>',
+					'<a href="' . \esc_url( $url ) . '">' . \esc_html__( 'Configure 2FA Settings', 'wp-2fa' ) . '</a>',
 				),
 				$links
 			);
@@ -265,9 +264,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			if ( isset( $_GET['wp_2fa_network_settings_updated'] ) && 'true' === $_GET['wp_2fa_network_settings_updated'] ) {
 				?>
 			<div class="notice notice-success is-dismissible">
-				<p><?php esc_html_e( '2FA Settings Updated', 'wp-2fa' ); ?></p>
+				<p><?php \esc_html_e( '2FA Settings Updated', 'wp-2fa' ); ?></p>
 				<button type="button" class="notice-dismiss">
-					<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+					<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 				</button>
 			</div>
 				<?php
@@ -281,14 +280,14 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 					?>
 					<p><?php echo \esc_attr( \esc_url_raw( \urldecode_deep( $error ) ) ); ?></p>
 					<button type="button" class="notice-dismiss">
-						<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+						<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 					</button>
 					<?php
 				} else {
 					?>
-				<p><?php esc_html_e( 'Please ensure both custom email address and display name are provided.', 'wp-2fa' ); ?></p>
+				<p><?php \esc_html_e( 'Please ensure both custom email address and display name are provided.', 'wp-2fa' ); ?></p>
 				<button type="button" class="notice-dismiss">
-					<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+					<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 				</button>
 					<?php
 				}
@@ -311,7 +310,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 				<p><?php echo \esc_attr( ( $error ) ); ?></p>
 				<?php } ?>
 				<button type="button" class="notice-dismiss">
-					<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+					<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 				</button>
 			</div>
 				<?php
@@ -336,7 +335,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 					<div class="notice notice-<?php echo \esc_attr( $error['type'] ); ?> is-dismissible">
 						<p><?php echo \esc_html( $error['message'] ); ?></p>
 						<button type="button" class="notice-dismiss">
-							<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+							<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 						</button>
 					</div>
 							<?php
@@ -344,9 +343,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 					} else {
 						?>
 					<div class="notice notice-success is-dismissible">
-						<p><?php esc_html_e( '2FA Settings Updated', 'wp-2fa' ); ?></p>
+						<p><?php \esc_html_e( '2FA Settings Updated', 'wp-2fa' ); ?></p>
 						<button type="button" class="notice-dismiss">
-							<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+							<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 						</button>
 					</div>
 						<?php
@@ -355,9 +354,9 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 				if ( isset( $_GET['settings-updated'] ) && 'false' === $_GET['settings-updated'] ) {
 					?>
 				<div class="notice notice-error is-dismissible">
-					<p><?php esc_html_e( 'Please ensure both custom email address and display name are provided.', 'wp-2fa' ); ?></p>
+					<p><?php \esc_html_e( 'Please ensure both custom email address and display name are provided.', 'wp-2fa' ); ?></p>
 					<button type="button" class="notice-dismiss">
-						<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+						<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 					</button>
 				</div>
 					<?php
@@ -367,7 +366,7 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 				<div class="notice notice-error is-dismissible">
 					<p><?php echo \esc_attr( \esc_url_raw( \urldecode_deep( \sanitize_text_field( \wp_unslash( $_GET['settings_error'] ) ) ) ) ); ?></p>
 					<button type="button" class="notice-dismiss">
-						<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
+						<span class="screen-reader-text"><?php \esc_html_e( 'Dismiss this notice.', 'wp-2fa' ); ?></span>
 					</button>
 				</div>
 					<?php
@@ -410,11 +409,35 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 			if ( 'use-custom-email' === WP2FA::get_wp2fa_email_templates( 'email_from_setting' ) ) {
 				$headers .= 'From: ' . WP2FA::get_wp2fa_email_templates( 'custom_from_display_name' ) . ' <' . WP2FA::get_wp2fa_email_templates( 'custom_from_email_address' ) . '>' . "\r\n";
 			} else {
-				$headers .= 'From: ' . get_bloginfo( 'name' ) . ' <' . get_bloginfo( 'admin_email' ) . '>' . "\r\n";
+
+				$headers .= 'From: wp2fa <' . self::get_default_email_address() . '>' . "\r\n";
+				// $headers .= 'From: ' . get_bloginfo( 'name' ) . ' <' . get_bloginfo( 'admin_email' ) . '>' . "\r\n";
 			}
 
 			// Fire our email.
-			return wp_mail( $recipient_email, $subject, $message, $headers );
+			return wp_mail( $recipient_email, stripslashes_deep( html_entity_decode( $subject, ENT_QUOTES, 'UTF-8' ) ), $message, $headers );
+		}
+
+		/**
+		 * Builds and returns the default email address used for the "from" email address when email is send
+		 *
+		 * @return string
+		 *
+		 * @since 2.6.4
+		 */
+		public static function get_default_email_address(): string {
+			$sitename   = wp_parse_url( network_home_url(), PHP_URL_HOST );
+			$from_email = 'wp2fa@';
+
+			if ( null !== $sitename ) {
+				if ( str_starts_with( $sitename, 'www.' ) ) {
+					$sitename = substr( $sitename, 4 );
+				}
+
+				$from_email .= $sitename;
+			}
+
+			return $from_email;
 		}
 
 		/**
@@ -462,18 +485,13 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 		public static function check_email() {
 			$is_dismissed = (bool) Settings_Utils::get_option( 'dismiss_notice_mail_domain', false );
 			if ( ! $is_dismissed ) {
-				$admin_email = \get_option( 'admin_email' );
-
+				$admin_email = null;
 				if ( 'use-custom-email' === WP2FA::get_wp2fa_email_templates( 'email_from_setting' ) ) {
 					$admin_email = WP2FA::get_wp2fa_email_templates( 'custom_from_email_address' );
 				}
-				$site_url    = \get_site_url();
 
-				$email_domain = WP_Helper::extract_domain( $admin_email );
-				$site_domain  = WP_Helper::extract_domain( $site_url );
-
-				if ( $email_domain !== $site_domain ) {
-					$email_settings_url = esc_url(
+				if ( '' === trim( (string) $admin_email ) ) {
+					$email_settings_url = \esc_url(
 						add_query_arg(
 							array(
 								'page' => 'wp-2fa-settings',
@@ -483,17 +501,17 @@ if ( ! class_exists( '\WP2FA\Admin\Settings_Page' ) ) {
 						)
 					);
 					?>
-				<div class="notice notice-error">
-					<p><?php esc_html_e( 'By default, the plugin uses the Administrator\'s email address as configured in WordPress settings as the "from address" when sending emails with the 2FA code for users to log in. This email address is currently configured as: ', 'wp-2fa' ); ?><b><?php echo $admin_email; ?>.</b></p>
-					<p>
-						<a href="<?php echo \esc_url( $email_settings_url ); ?>"><?php esc_html_e( 'Configure email address now', 'wp-2fa' ); ?></a>
-						<a href="#" class="2fa-email-notice" style="margin-left:10px;">
-							<?php esc_html_e( 'Use the Administrator\'s email address.', 'wp-2fa' ); ?>
-						</a>
-					</p>
-					
-					<?php wp_nonce_field( 'wp2fa_dismiss_notice_mail_domain', 'wp2fa_dismiss_notice_mail_domain', false ); ?>
-				</div>
+					<div class="notice notice-error" style="padding-top: 10px; padding-bottom: 10px;">
+						<p class="description" ><?php \esc_html_e( 'By default, the plugin uses ', 'wp-2fa' ); ?> <b><?php echo \sanitize_email( self::get_default_email_address() ); ?></b> <?php \esc_html_e( 'as the "from address" when sending emails with the 2FA code for users to log in. Do you want to keep using this or change it?', 'wp-2fa' ); ?></p>
+						<p>
+							<a class="button button-primary" href="<?php echo \esc_url( $email_settings_url ); ?>"><?php \esc_html_e( 'Change it', 'wp-2fa' ); ?></a>
+							<a class="button button-secondary 2fa-email-notice" style="margin-left:20px" href="#">
+								<?php \esc_html_e( 'Keep using it', 'wp-2fa' ); ?>
+							</a>
+						</p>
+						
+						<?php wp_nonce_field( 'wp2fa_dismiss_notice_mail_domain', 'wp2fa_dismiss_notice_mail_domain', false ); ?>
+					</div>
 					<?php
 				} else {
 					Settings_Utils::update_option( 'dismiss_notice_mail_domain', true );

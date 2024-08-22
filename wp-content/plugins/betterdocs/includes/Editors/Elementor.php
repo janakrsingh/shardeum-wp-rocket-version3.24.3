@@ -198,7 +198,7 @@ class Elementor extends BaseEditor {
             $wb->add_control(
                 'box_per_page',
                 [
-                    'label'   => __( 'Box Per Page', 'betterdocs' ),
+                    'label'   => __( $wb->get_name() == 'betterdocs-tab-view-list' ? 'Tabs Per Page' : 'Box Per Page', 'betterdocs' ),
                     'type'    => Controls_Manager::NUMBER,
                     'default' => '8'
                 ]
@@ -405,6 +405,15 @@ class Elementor extends BaseEditor {
                     'label'     => __( 'Tab List Posts', 'betterdocs' ),
                     'type'      => Controls_Manager::HEADING,
                     'separator' => 'before'
+                ]
+            );
+
+            $wb->add_control(
+                'tab_box_per_tabs',
+                [
+                    'label'     => __( 'Box Per Tabs', 'betterdocs' ),
+                    'type'      => Controls_Manager::NUMBER,
+                    'default' => '10'
                 ]
             );
 
@@ -641,6 +650,13 @@ class Elementor extends BaseEditor {
          * Widget's JS
          */
         $assets->register( 'betterdocs-el-category-grid', 'elementor/js/category-grid.js', ['jquery', 'betterdocs-category-toggler'] );
+
+         /**
+         * Localize This In Order To Know If This Block Is Arriving From Betterdocs Templates Or Not
+         */
+        betterdocs()->assets->localize('betterdocs-el-category-grid', 'betterdocsCategoryGridConfig', [
+            'is_betterdocs_templates' => betterdocs()->helper->is_templates() ? true : false
+        ]);
 
         if ( betterdocs()->helper->is_el_templates() == true ) {
             $assets->enqueue( 'betterdocs-elementor-editor', 'elementor/css/betterdocs-el-edit.css' );

@@ -35,11 +35,12 @@ class Settings extends Base {
 
         add_filter( 'betterdocs_settings_tabs', [$this, 'import_export_settings'] );
 
-        add_action( 'admin_enqueue_scripts', [$this, 'enqueue'] );
+        add_action( 'admin_enqueue_scripts', [$this, 'enqueue_old'], 99 );
+        add_action( 'admin_enqueue_scripts', [$this, 'enqueue'], 99 );
 
-        if ( isset( $_GET['page'] ) && $_GET['page'] === 'betterdocs-settings' && ! has_action( 'betterdocs_settings_header' ) ) {
-            add_action( 'betterdocs_settings_header', [$this, 'header'] );
-        }
+        // if ( isset( $_GET['page'] ) && $_GET['page'] === 'betterdocs-settings' && ! has_action( 'betterdocs_settings_header' ) ) {
+        //     add_action( 'betterdocs_settings_header', [ $this, 'header' ] );
+        // }
 
         add_action( 'wp_ajax_betterdocs_dark_mode', [$this, 'dark_mode'] );
         add_filter( 'betterdocs_settings_tab_advance', [$this, 'hide_roles_management'], 11, 1 );
@@ -77,15 +78,26 @@ class Settings extends Base {
      * @since 2.5.0
      */
     public function enqueue( $hook ) {
-        if ( $hook !== 'betterdocs_page_betterdocs-settings' ) {
+        if ( ! betterdocs()->is_betterdocs_screen( $hook ) ) {
             return;
         }
+
         wp_enqueue_media();
         wp_enqueue_script( 'betterdocs-admin' );
-        betterdocs()->assets->enqueue( 'betterdocs-settings', 'admin/css/settings.css' );
+        betterdocs()->assets->localize( 'betterdocs-admin', 'betterdocsAdminSettings', GlobalFields::normalize( $this->settings_args() ) );
         betterdocs()->assets->enqueue( 'betterdocs-icons', 'admin/btd-icon/style.css' );
-        betterdocs()->assets->enqueue( 'betterdocs-settings', 'admin/js/settings.js' );
-        betterdocs()->assets->localize( 'betterdocs-settings', 'betterdocsAdminSettings', GlobalFields::normalize( $this->settings_args() ) );
+
+        // betterdocs()->assets->enqueue( 'betterdocs-settings', 'admin/css/settings.css' );
+        // betterdocs()->assets->enqueue( 'betterdocs-settings', 'admin/js/settings.js' );
+    }
+
+    public function enqueue_old( $hook ) {
+        // FREE & Pro Version Compatibility Check
+        if ( ! betterdocs()->is_betterdocs_screen( $hook ) ) {
+            return;
+        }
+
+        $this->enqueue( 'betterdocs_page_betterdocs-settings' );
     }
 
     /**
@@ -159,85 +171,85 @@ class Settings extends Base {
      */
     public function get_default() {
         $_default = [
-            'multiple_kb'                => '',
-            'builtin_doc_page'           => true,
-            'breadcrumb_doc_title'       => __( 'Docs', 'betterdocs' ),
-            'docs_slug'                  => 'docs',
-            'docs_page'                  => 0,
-            'category_slug'              => 'docs-category',
-            'tag_slug'                   => 'docs-tag',
-            'permalink_structure'        => 'docs/',
-            'enable_faq_schema'          => false,
-            'live_search'                => true,
-            'advance_search'             => false,
-            'popular_keyword_limit'      => 5,
-            'search_letter_limit'        => 3,
-            'search_placeholder'         => __( 'Search...', 'betterdocs' ),
-            'search_not_found_text'      => __( 'Sorry, no docs were found.', 'betterdocs' ),
-            'search_result_image'        => true,
-            'masonry_layout'             => true,
-            'docs_list_icon'             => [],
-            'category_title_link'        => false,
-            'terms_orderby'              => 'betterdocs_order',
-            'alphabetically_order_term'  => false,
-            'terms_order'                => 'ASC',
-            'alphabetically_order_post'  => 'betterdocs_order',
-            'docs_order'                 => 'ASC',
-            'nested_subcategory'         => false,
-            'column_number'              => 3,
-            'posts_number'               => 10,
-            'post_count'                 => true,
-            'count_text'                 => __( 'docs', 'betterdocs' ),
-            'count_text_singular'        => __( 'doc', 'betterdocs' ),
-            'exploremore_btn'            => true,
-            'exploremore_btn_txt'        => __( 'Explore More', 'betterdocs' ),
-            'doc_single'                 => 1,
-            'enable_toc'                 => true,
-            'toc_title'                  => __( 'Table of Contents', 'betterdocs' ),
-            'toc_hierarchy'              => true,
-            'toc_list_number'            => true,
-            'toc_dynamic_title'          => false,
-            'enable_sticky_toc'          => true,
-            'sticky_toc_offset'          => 100,
-            'collapsible_toc_mobile'     => false,
-            'supported_heading_tag'      => ['1', '2', '3', '4', '5', '6'],
-            'enable_post_title'          => true,
-            'title_link_ctc'             => true,
-            'enable_breadcrumb'          => true,
-            'breadcrumb_home_text'       => __( 'Home', 'betterdocs' ),
-            'breadcrumb_home_url'        => get_home_url(),
-            'enable_breadcrumb_category' => true,
-            'enable_breadcrumb_title'    => true,
-            'enable_sidebar_cat_list'    => true,
-            'enable_print_icon'          => true,
-            'enable_tags'                => true,
-            'email_feedback'             => true,
-            'feedback_link_text'         => __( 'Still stuck? How can we help?', 'betterdocs' ),
-            'reaction_feedback_text'     => __( 'Thanks for your feedback', 'betterdocs'),
-            'feedback_url'               => '',
-            'feedback_form_title'        => __( 'How can we help?', 'betterdocs' ),
-            'email_address'              => get_option( 'admin_email' ),
-            'show_last_update_time'      => true,
-            'enable_navigation'          => true,
-            'enable_comment'             => true,
-            'enable_credit'              => false,
-            'enable_archive_sidebar'     => true,
-            'archive_nested_subcategory' => true,
-            'enable_content_restriction' => false,
-            'enable_reporting'           => false,
-            'enable_sample_data'         => false,
-            'reporting_day'              => 'monday',
-            'reporting_email'            => get_option( 'admin_email' ),
-            'enable_write_with_ai'       => true,
-            'enable_faq_write_with_ai'   => true,
-            'ai_autowrite_api_key'       => '',
-            'ai_autowrite_max_token'     => 1500,
+            'multiple_kb'                   => '',
+            'builtin_doc_page'              => true,
+            'breadcrumb_doc_title'          => __( 'Docs', 'betterdocs' ),
+            'docs_slug'                     => 'docs',
+            'docs_page'                     => 0,
+            'category_slug'                 => 'docs-category',
+            'tag_slug'                      => 'docs-tag',
+            'permalink_structure'           => 'docs/',
+            'enable_faq_schema'             => false,
+            'live_search'                   => true,
+            'advance_search'                => false,
+            'popular_keyword_limit'         => 5,
+            'search_letter_limit'           => 3,
+            'search_placeholder'            => __( 'Search...', 'betterdocs' ),
+            'search_not_found_text'         => __( 'Sorry, no docs were found.', 'betterdocs' ),
+            'search_result_image'           => true,
+            'masonry_layout'                => true,
+            'docs_list_icon'                => [],
+            'category_title_link'           => false,
+            'terms_orderby'                 => 'betterdocs_order',
+            'alphabetically_order_term'     => false,
+            'terms_order'                   => 'ASC',
+            'alphabetically_order_post'     => 'betterdocs_order',
+            'docs_order'                    => 'ASC',
+            'nested_subcategory'            => false,
+            'column_number'                 => 3,
+            'posts_number'                  => 10,
+            'post_count'                    => true,
+            'count_text'                    => __( 'docs', 'betterdocs' ),
+            'count_text_singular'           => __( 'doc', 'betterdocs' ),
+            'exploremore_btn'               => true,
+            'exploremore_btn_txt'           => __( 'Explore More', 'betterdocs' ),
+            'doc_single'                    => 1,
+            'enable_toc'                    => true,
+            'toc_title'                     => __( 'Table of Contents', 'betterdocs' ),
+            'toc_hierarchy'                 => true,
+            'toc_list_number'               => true,
+            'toc_dynamic_title'             => false,
+            'enable_sticky_toc'             => true,
+            'sticky_toc_offset'             => 100,
+            'collapsible_toc_mobile'        => false,
+            'supported_heading_tag'         => ['1', '2', '3', '4', '5', '6'],
+            'enable_post_title'             => true,
+            'title_link_ctc'                => true,
+            'enable_breadcrumb'             => true,
+            'breadcrumb_home_text'          => __( 'Home', 'betterdocs' ),
+            'breadcrumb_home_url'           => get_home_url(),
+            'enable_breadcrumb_category'    => true,
+            'enable_breadcrumb_title'       => true,
+            'enable_sidebar_cat_list'       => true,
+            'enable_print_icon'             => true,
+            'enable_tags'                   => true,
+            'email_feedback'                => true,
+            'feedback_link_text'            => __( 'Still stuck? How can we help?', 'betterdocs' ),
+            'reaction_feedback_text'        => __( 'Thanks for your feedback', 'betterdocs' ),
+            'feedback_url'                  => '',
+            'feedback_form_title'           => __( 'How can we help?', 'betterdocs' ),
+            'email_address'                 => get_option( 'admin_email' ),
+            'show_last_update_time'         => true,
+            'enable_navigation'             => true,
+            'enable_comment'                => true,
+            'enable_credit'                 => false,
+            'enable_archive_sidebar'        => true,
+            'archive_nested_subcategory'    => true,
+            'enable_content_restriction'    => false,
+            'enable_reporting'              => false,
+            'enable_sample_data'            => false,
+            'reporting_day'                 => 'monday',
+            'reporting_email'               => get_option( 'admin_email' ),
+            'enable_write_with_ai'          => true,
+            'enable_faq_write_with_ai'      => true,
+            'ai_autowrite_api_key'          => '',
+            'ai_autowrite_max_token'        => 1500,
             'enable_estimated_reading_time' => false,
-            'enable_encyclopedia'        => false,
-            'enable_glossaries'        => false,
-            'show_glossary_suggestions'        => true,
-            'estimated_reading_time_title' => __('', 'betterdocs'),
-            'estimated_reading_time_text'  => __('min read', 'betterdocs')
+            'enable_encyclopedia'           => false,
+            'enable_glossaries'             => false,
+            'show_glossary_suggestions'     => true,
+            'estimated_reading_time_title'  => __( '', 'betterdocs' ),
+            'estimated_reading_time_text'   => __( 'min read', 'betterdocs' )
         ];
 
         $_default = apply_filters( 'betterdocs_default_settings', $_default );
@@ -259,12 +271,38 @@ class Settings extends Base {
         return [];
     }
 
+    public function is_elementor_pro() {
+        return is_plugin_active( 'elementor-pro/elementor-pro.php' );
+    }
+
     /**
-     * Get customizer links for docs page.
+     * Get full site editor links for docs page.
      *
      * @return string
-     * @since 1.0.0
+     * @since 3.5.8
      */
+    public function gutenberg_link() {
+        if ( betterdocs()->helper->current_theme_is_fse_theme() ) {
+            return admin_url( 'site-editor.php?postType=wp_template&postId=betterdocs/betterdocs//archive-docs' );
+        } else {
+            return 'https://betterdocs.co/docs/betterdocs-provides-full-site-editor-support/';
+        }
+    }
+
+    /**
+     * Get elementor theme builder link for docs page.
+     *
+     * @return string
+     * @since 3.5.8
+     */
+    public function elementor_link() {
+        if ( $this->is_elementor_pro() ) {
+            return admin_url( 'admin.php?page=elementor-app#/site-editor/templates/doc-archive' );
+        } else {
+            return 'https://betterdocs.co/docs/docs-page-with-elementor/';
+        }
+    }
+
     public function customizer_link() {
         $query['autofocus[panel]'] = 'betterdocs_customize_options';
         $query['return']           = admin_url( 'edit.php?post_type=docs' );
@@ -280,6 +318,44 @@ class Settings extends Base {
         }
 
         return add_query_arg( $query, admin_url( 'customize.php' ) );
+    }
+
+    public function design_tab() {
+        $settings = [];
+
+        $settings['gutenberg_link'] = [
+            'name'           => 'gutenberg_link',
+            'type'           => 'action',
+            'action'         => 'betterdocs_settings_gutenberg_link',
+            'button'         => betterdocs()->helper->current_theme_is_fse_theme() ? __( 'Design with Gutenberg', 'betterdocs' ) : __( 'Learn More', 'betterdocs' ),
+            'url'            => $this->gutenberg_link(),
+            'customizer_img' => betterdocs()->assets->icon( 'customizer/gutenberg-preview.png', true ),
+            'priority'       => 1
+        ];
+
+        $settings['elementor_link'] = [
+            'name'           => 'elementor_link',
+            'type'           => 'action',
+            'action'         => 'betterdocs_settings_elementor_link',
+            'button'         => $this->is_elementor_pro() ? __( 'Design with Elementor', 'betterdocs' ) : __( 'Learn More', 'betterdocs' ),
+            'url'            => $this->elementor_link(),
+            'customizer_img' => betterdocs()->assets->icon( 'customizer/elementor-preview.png', true ),
+            'priority'       => 2
+        ];
+
+        if ( ! betterdocs()->helper->current_theme_is_fse_theme() ) {
+            $settings['customizer_link'] = [
+                'name'           => 'customizer_link',
+                'type'           => 'action',
+                'action'         => 'betterdocs_settings_customizer_link',
+                'button'         => __( 'Customize in BetterDocs', 'betterdocs' ),
+                'url'            => $this->customizer_link(),
+                'customizer_img' => betterdocs()->assets->icon( 'customizer/customizer-preview.png', true ),
+                'priority'       => 3
+            ];
+        }
+
+        return $settings;
     }
 
     /**
@@ -527,7 +603,7 @@ class Settings extends Base {
                     'classes'  => 'tab-general',
                     'priority' => 10,
                     'fields'   => [
-                        'title-general' =>  apply_filters( 'betterdocs_encyclopedia_settings', [
+                        'title-general' => apply_filters( 'betterdocs_encyclopedia_settings', [
                             'name'     => 'title-general-tab',
                             'type'     => 'section',
                             'label'    => __( 'General Settings', 'betterdocs' ),
@@ -604,7 +680,7 @@ class Settings extends Base {
                                     ] ),
                                     'label_subtitle' => __( 'Make sure to keep Docs Root Slug in the Single Docs Permalink. You are not able to keep it blank. You can use the available tags from below.', 'betterdocs' )
                                 ],
-                                'enable_glossaries' =>  [
+                                'enable_glossaries'     => [
                                     'name'                       => 'enable_glossaries',
                                     'type'                       => 'toggle',
                                     'label'                      => __( 'Show Glossary', 'betterdocs' ),
@@ -614,7 +690,7 @@ class Settings extends Base {
                                     'priority'                   => 9,
                                     'is_pro'                     => true
                                 ],
-                                'enable_encyclopedia' =>  [
+                                'enable_encyclopedia'   => [
                                     'name'                       => 'enable_encyclopedia',
                                     'type'                       => 'toggle',
                                     'label'                      => __( 'Built-in Encyclopedia Page', 'betterdocs' ),
@@ -644,7 +720,7 @@ class Settings extends Base {
                                     'priority' => 15,
                                     'is_pro'   => true
                                 ],
-                                'unique_visitor_count' => [
+                                'unique_visitor_count'  => [
                                     'name'                       => 'unique_visitor_count',
                                     'type'                       => 'toggle',
                                     'label'                      => __( 'Unique Visitor Count', 'betterdocs' ),
@@ -661,11 +737,10 @@ class Settings extends Base {
                                     'default'                    => true,
                                     'priority'                   => 17,
                                     'is_pro'                     => true
-                                ],
-
+                                ]
 
                             ]
-                        ])
+                        ] )
                     ]
                 ] ),
                 'tab-layout'           => apply_filters( 'betterdocs_settings_tab_layout', [
@@ -742,13 +817,13 @@ class Settings extends Base {
                                                             'label'    => __( 'General', 'betterdocs' ),
                                                             'priority' => 1,
                                                             'fields'   => [
-                                                                'docs_list_icon'  => [
-                                                                    'name'                       => 'docs_list_icon',
-                                                                    'type'                       => 'media',
-                                                                    'value'                      => '',
-                                                                    'label'                      => __( 'Docs List Icon', 'betterdocs' ),
-                                                                    'label_subtitle'             => __( 'Upload your own preferred document list icon', 'betterdocs' ),
-                                                                    'priority'                   => 0
+                                                                'docs_list_icon'                 => [
+                                                                    'name'           => 'docs_list_icon',
+                                                                    'type'           => 'media',
+                                                                    'value'          => '',
+                                                                    'label'          => __( 'Docs List Icon', 'betterdocs' ),
+                                                                    'label_subtitle' => __( 'Upload your own preferred document list icon', 'betterdocs' ),
+                                                                    'priority'       => 0
                                                                 ],
                                                                 'category_title_link'            => [
                                                                     'name'                       => 'category_title_link',
@@ -843,7 +918,7 @@ class Settings extends Base {
                                                                     'default'  => 10,
                                                                     'priority' => 11,
                                                                     "is_pro"   => true
-                                                                ],
+                                                                ]
                                                             ]
                                                         ],
                                                         'layout_documentation_page_search'   => [
@@ -971,7 +1046,7 @@ class Settings extends Base {
                                                                         'DESC' => 'Descending'
                                                                     ] ),
                                                                     'priority' => 3,
-                                                                    'rules'    => Rules::includes( 'terms_orderby', 'betterdocs_order', true ),
+                                                                    'rules'    => Rules::includes( 'terms_orderby', 'betterdocs_order', true )
                                                                 ],
                                                                 'alphabetically_order_post' => [
                                                                     'name'     => 'alphabetically_order_post',
@@ -1003,7 +1078,7 @@ class Settings extends Base {
                                                                         'DESC' => 'Descending'
                                                                     ] ),
                                                                     'priority' => 5,
-                                                                    'rules'    => Rules::includes( 'alphabetically_order_post', 'betterdocs_order', true ),
+                                                                    'rules'    => Rules::includes( 'alphabetically_order_post', 'betterdocs_order', true )
                                                                 ]
                                                             ]
                                                         ]
@@ -1049,7 +1124,7 @@ class Settings extends Base {
                                                             'label'    => __( 'General', 'betterdocs' ),
                                                             'priority' => 5,
                                                             'fields'   => [
-                                                                'enable_post_title'              => [
+                                                                'enable_post_title'             => [
                                                                     'name'                       => 'enable_post_title',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Doc Title', 'betterdocs' ),
@@ -1057,7 +1132,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 1
                                                                 ],
-                                                                'enable_sidebar_cat_list'        => [
+                                                                'enable_sidebar_cat_list'       => [
                                                                     'name'                       => 'enable_sidebar_cat_list',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Sidebar Category List', 'betterdocs' ),
@@ -1065,7 +1140,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 2
                                                                 ],
-                                                                'enable_print_icon'              => [
+                                                                'enable_print_icon'             => [
                                                                     'name'                       => 'enable_print_icon',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Print Icon', 'betterdocs' ),
@@ -1073,7 +1148,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 3
                                                                 ],
-                                                                'enable_tags'                    => [
+                                                                'enable_tags'                   => [
                                                                     'name'                       => 'enable_tags',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Tags', 'betterdocs' ),
@@ -1081,7 +1156,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 4
                                                                 ],
-                                                                'show_last_update_time'          => [
+                                                                'show_last_update_time'         => [
                                                                     'name'                       => 'show_last_update_time',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Last Update Time', 'betterdocs' ),
@@ -1089,7 +1164,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 5
                                                                 ],
-                                                                'enable_navigation'              => [
+                                                                'enable_navigation'             => [
                                                                     'name'                       => 'enable_navigation',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Navigation', 'betterdocs' ),
@@ -1097,7 +1172,7 @@ class Settings extends Base {
                                                                     'default'                    => 1,
                                                                     'priority'                   => 6
                                                                 ],
-                                                                'enable_comment'                 => [
+                                                                'enable_comment'                => [
                                                                     'name'                       => 'enable_comment',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Comment', 'betterdocs' ),
@@ -1105,7 +1180,7 @@ class Settings extends Base {
                                                                     'default'                    => '',
                                                                     'priority'                   => 7
                                                                 ],
-                                                                'enable_credit'                  => [
+                                                                'enable_credit'                 => [
                                                                     'name'                       => 'enable_credit',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Show Powered by BetterDocs', 'betterdocs' ),
@@ -1113,7 +1188,7 @@ class Settings extends Base {
                                                                     'default'                    => '',
                                                                     'priority'                   => 8
                                                                 ],
-                                                                'enable_estimated_reading_time'  => [
+                                                                'enable_estimated_reading_time' => [
                                                                     'name'                       => 'enable_estimated_reading_time',
                                                                     'type'                       => 'toggle',
                                                                     'label'                      => __( 'Estimated Reading Time', 'betterdocs' ),
@@ -1121,14 +1196,14 @@ class Settings extends Base {
                                                                     'default'                    => 0,
                                                                     'priority'                   => 9
                                                                 ],
-                                                                'reaction_feedback_text'  => [
+                                                                'reaction_feedback_text'        => [
                                                                     'name'     => 'reaction_feedback_text',
                                                                     'type'     => 'text',
                                                                     'label'    => __( 'Reaction Feedback Text', 'betterdocs' ),
                                                                     'default'  => __( 'Thanks for your feedback', 'betterdocs' ),
-                                                                    'priority' => 10,
+                                                                    'priority' => 10
                                                                 ],
-                                                                'estimated_reading_time_title'       => [
+                                                                'estimated_reading_time_title'  => [
                                                                     'name'     => 'estimated_reading_time_title',
                                                                     'type'     => 'text',
                                                                     'label'    => __( 'Estimated Reading Time Title', 'betterdocs' ),
@@ -1136,14 +1211,14 @@ class Settings extends Base {
                                                                     'priority' => 11,
                                                                     'rules'    => Rules::is( 'enable_estimated_reading_time', true )
                                                                 ],
-                                                                'estimated_reading_time_text'       => [
+                                                                'estimated_reading_time_text'   => [
                                                                     'name'     => 'estimated_reading_time_text',
                                                                     'type'     => 'text',
                                                                     'label'    => __( 'Estimated Reading Time Text', 'betterdocs' ),
                                                                     'default'  => __( 'min read', 'betterdocs' ),
                                                                     'priority' => 12,
                                                                     'rules'    => Rules::is( 'enable_estimated_reading_time', true )
-                                                                ],
+                                                                ]
                                                             ]
                                                         ],
                                                         'layout_single_doc_TOC'            => [
@@ -1434,17 +1509,7 @@ class Settings extends Base {
                             'type'     => 'section',
                             'label'    => __( 'Design', 'betterdocs' ),
                             'priority' => 30,
-                            'fields'   => [
-                                'customizer_link' => [
-                                    'name'           => 'customizer_link',
-                                    'type'           => 'action',
-                                    'action'         => 'betterdocs_settings_customizer_link',
-                                    'label'          => __( 'Customize BetterDocs', 'betterdocs' ),
-                                    'url'            => $this->customizer_link(),
-                                    'customizer_img' => betterdocs()->assets->icon( 'customizer/betterdocs-customize.png', true ),
-                                    'priority'       => 1
-                                ]
-                            ]
+                            'fields'   => $this->design_tab()
                         ]
                     ]
                 ] ),
@@ -1492,7 +1557,7 @@ class Settings extends Base {
                                     'default'             => '[betterdocs_category_grid]',
                                     'readOnly'            => true,
                                     'priority'            => 3,
-                                    'description'         => __( '[betterdocs_category_grid post_counter="true" show_icon="true" masonry="true" column="3" posts_per_page="5" nested_subcategory="true" terms="term_ID, term_ID" terms_orderby="" terms_order="" multiple_knowledge_base="" kb_slug="" title_tag="h2" orderby="" order="" ]', 'betterdocs' ),
+                                    'description'         => __( '[betterdocs_category_grid show_count="true" show_icon="true" masonry="true" column="3" posts_per_page="5" nested_subcategory="true" terms="term_ID, term_ID" terms_orderby="" terms_order="" multiple_knowledge_base="" kb_slug="" title_tag="h2" orderby="" order="" ]', 'betterdocs' ),
                                     'descriptionLabel'    => __( 'Example with parameters:', 'betterdocs' ),
                                     'descriptionCopyable' => true
                                 ],

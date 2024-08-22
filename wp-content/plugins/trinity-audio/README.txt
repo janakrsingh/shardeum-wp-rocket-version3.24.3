@@ -4,7 +4,7 @@ Contributors : TrinityAudio
 Tags: Text to Speech, Audio Player, player, Content to audio, TTS, Text to Audio, Text to voice, Voiceover, Accessibility, Audio, Turn text into audio, audio narrator
 Requires at least: 5.2
 Requires PHP: 7.2
-Tested up to: 6.5
+Tested up to: 6.6
 Stable tag: trunk
 License: GPLv3 ONLY
 License URI : https://www.gnu.org/licenses/gpl-3.0.html
@@ -152,8 +152,11 @@ Generated audio posts will be available for consumption regardless of package st
 6. Increase your audio content reach with new distribution options.
 7. Trusted by leading media publications and content creators.
 
-
 == Changelog ==
+= 5.9 =
+ *Release Date - May 27, 2024*
+ * Change text output to support new format
+
 = 5.8.3 =
  *Release Date - May 20, 2024*
  * Fixed code for FAB

@@ -40,7 +40,17 @@
     $content = preg_replace('/\x{23F8}(\s*\x{23F8})*/u', BREAK_MACRO, $content);
 
     // remove all pause symbols that are in the beginning of the text
-    return preg_replace('/^\x{23F8}+/u', '', $content);
+    $content = preg_replace('/^\x{23F8}+/u', '', $content);
+
+    // now replace pause with pause + block symbol
+    $content = preg_replace('/\x{23F8}/u', BREAK_MACRO . BLOCK_MACRO, $content);
+
+    // just remove trailing blocks and pauses
+    $content = preg_replace('/\x{23F8}\x{2587}\s*$/u', '', $content);
+    $content = preg_replace('/\x{23F8}\s*$/u', '', $content);
+    $content = preg_replace('/\x{2587}\s*$/u', '', $content);
+
+    return $content;
   }
 
   function trinity_remove_tags($text) {

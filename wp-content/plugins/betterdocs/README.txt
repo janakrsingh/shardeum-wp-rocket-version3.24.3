@@ -3,9 +3,9 @@ Contributors: wpdevteam, re_enter_rupok, asif2bd, emsohel, priyomukul, cu121, fe
 Donate link: https://wpdeveloper.com
 Tags:  docs, documentation, knowledge base, faq, chatgpt ai writer
 Requires at least: 5.0
-Tested up to: 6.5
+Tested up to: 6.6
 Requires PHP: 7.0
-Stable tag: 3.5.7
+Stable tag: 3.6.5
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,7 +36,7 @@ Let the visitors instantly find the answers they are searching for without havin
 - In-built theme customization option, or use Shortcodes & Elementor widgets, or Gutenberg Blocks to design & customize the entire documentation page
 - Table of Contents or Sticky TOC to provide an absolute user experience
 - In-built advanced live search bar to help visitors get the exact docs solution
-- Advanced List View (FREE) & Grid View feature (PRO)
+- Advanced List View & Drag & Drop Grid View feature
 - Create & manage multiple knowledgebases for all products separately (PRO)
 - Manage roles for your knowledgebase users & give access accordingly
 - Integrated with Analytics to track and evaluate the performance
@@ -70,7 +70,7 @@ https://youtu.be/db4FB2NUD-g?si=NCWRUCxdTdFUx2GW
 
 Design FAQ sections for your Knowledge base easily with the help of BetterDocs FAQ Builder.
 
-## 💬 Full Site Editor (FSE) Compatibility ##
+## ✅ FULL SITE EDITOR (FSE) COMPATIBILITY ##
 
 Design your documentation, single docs, archive pages effortlessly in Gutenberg Editor with the help of BetterDocs' Gutenberg Blocks & Patterns.
 
@@ -110,7 +110,7 @@ Design stunning Docs page and Docs Category archive template with Elementor Them
 
 Migrate your valuable content and back up your knowledge base with just a few clicks with easy import and export feature that seamlessly supports CSV and XML formats.
 
-## 🔄  3RD PARTY MIGRATION SUCH AS HELP SCOUT ##
+## ↪️ 3RD PARTY MIGRATION SUCH AS HELP SCOUT ##
 Seamless migration of knowledge base from any 3rd party plugin solution like Help Scout with a single click to improve customer service capabilities.
 
 
@@ -141,10 +141,10 @@ Include attachments within each document to offer supplementary content and extr
 ## 📚 EMBED RELATED DOCS IN SINGLE DOCUMENTATION ##
 Incorporate relevant documentation into each document to promote supporting content and additional information.
 
-##  📙GLOSSARY (PRO) ##
+## 📙 GLOSSARY (PRO) ##
 Create glossaries for frequently used terms or technical jargon and showcase them as tooltips so readers can easily understand them.
 
-## ENCYCLOPEDIA (PRO) ##
+## 📖 ENCYCLOPEDIA (PRO) ##
 Create an Encyclopedia page to display your glossary or documentation in alphabetical order and help readers easily find what they are looking for.
 
 
@@ -218,6 +218,51 @@ Yes, it will work with any standard WordPress theme.
 
 
 == Changelog ==
+
+= 3.6.5 - 13/08/2024 =
+
+- Fixed: "Write with AI" button missing in the Docs editor
+- Fixed: Labels on TOC and Single Docs email feedback forms are not translatable
+- Fixed: Broken styles in the Single Docs print view
+- Fixed: Creating a new FAQ group does not refetch newly created data in the FAQ Dashboard
+- Few minor bug fixes and improvements
+
+= 3.6.4 - 25/07/2024 =
+- Fixed: Throwing Error message related to Single Docs feedback
+- Fixed: "failed to open stream: No such file or directory" error
+- Few minor bug fixes and improvements
+
+= 3.6.3 - 16/07/2024 =
+- Fixed: Unequal height issue in 'Grid' layout mode for BetterDocs Category Grid Elementor widget.
+- Few minor bug fixes and improvements
+
+= 3.6.2 - 09/07/2024 =
+- Improved: Added active and active hover color options for the Elementor widget "Docs Breadcrumb".
+- Improved: BetterDocs Admin Dashboard scripts loading only on BetterDocs admin pages
+- Few minor bug fixes and improvements
+
+= 3.6.1 - 08/07/2024 =
+
+- Few minor bug fixes and improvements
+
+= 3.6.0 - 08/07/2024 =
+
+- Revamped: Dashboard UI/UX for Drag & Drop Builder and Advanced List View
+- Few minor bug fixes and improvements
+
+= 3.5.9 - 01/07/2024 =
+
+- Fixed: Customizations for the docs page from FSE were not working
+- Fixed: Changing the "Encyclopedia Root Slug" not updating the path for single Encyclopedia items
+- Fixed: Single Doc Elementor template was loading customizer CSS
+- Fixed: HelpScout migration not completing
+- Few minor bug fixes and improvements
+
+= 3.5.8 - 11/06/2024 =
+- Fixed: Edited Sample CSV file returning an error
+- Fixed: Drag and drop sorting not working for Docs
+- Fixed: Category Grid block's masonry layout showing an error in the editor
+- Few minor bug fixes and improvements
 
 = 3.5.7 - 27/05/2024 =
 - Added: Option to change the feedback icon for the Elementor widget.
