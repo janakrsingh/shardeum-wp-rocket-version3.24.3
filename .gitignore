@@ -10,8 +10,8 @@
 *.log
 
 # htaccess
-/.htaccess
-/.htpasswd
+#/.htaccess
+#/.htpasswd
 
 
 # All themes
