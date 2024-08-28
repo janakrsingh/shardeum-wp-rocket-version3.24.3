@@ -133,6 +133,7 @@
 <!---Quize script------>
 <script>
     function onClickClaim() {
+		let COLLECTION_ID ='2020';
         var banditQuest = new BanditQuestSdk(
           "c1ce392b1b4749a9ada15a72365b1837",
         );
