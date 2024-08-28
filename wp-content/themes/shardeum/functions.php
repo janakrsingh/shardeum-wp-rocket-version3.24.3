@@ -522,9 +522,14 @@ function add_root_div()
 		<script>
 			jQuery(document).ready(function($) {
 				$('#claimNFT').click(function() {
-					var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
-					banditQuest.showQuestModal(159025);
-				});
+					//var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
+					//banditQuest.showQuestModal(159025);
+					let COLLECTION_ID =2020;
+        			var banditQuest = new BanditQuestSdk(
+          						"c1ce392b1b4749a9ada15a72365b1837",
+        						);
+        						banditQuest.showQuestModal(COLLECTION_ID);
+					});
 			});
 		</script>
 		<?php

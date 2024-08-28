@@ -10,11 +10,7 @@
 <footer id="globalFooter" class="global bluebg nopad pt-120 has-form">
 	
 	<div class="max-wrap pad-wrap max-14">
-		<div class="text-center">
-			<button onclick="onClickClaim()">Claim</button>
-			<div id="root"></div>
-		</div>
-
+		
 		<div class="text-center">
 			<?php $shardeum_footer_logo = $GLOBALS['path'] . 'img/global/logo.svg'; ?>
 			<div class="logo-main"><img src="<?php echo esc_url($shardeum_footer_logo) ?>" alt="Shardeum"></div>
@@ -131,15 +127,6 @@
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
 <!---Quize script------>
-<script>
-    function onClickClaim() {
-		let COLLECTION_ID ='2020';
-        var banditQuest = new BanditQuestSdk(
-          "c1ce392b1b4749a9ada15a72365b1837",
-        );
-        banditQuest.showQuestModal(COLLECTION_ID);
-    }
-</script>
 
 <?php wp_footer(); ?>
 
