@@ -498,7 +498,8 @@ function mRova_custom_script_in_head()
 	global $post;
 	// Check if we're on the specific page by slug
 	if (is_page('blockchain-grandmaster-quiz')) {
-		echo '<script type="module" src="https://sdk.bandit.network/quest/index.js"></script>';
+		//echo '<script type="module" src="https://sdk.bandit.network/quest/index.js"></script>';
+		echo '<script src="https://cdn.bandit.network/sdk/bandit.js"></script>';
 	}
 	if ($post) {
 		// Get the parent page object using the slug of the parent page
