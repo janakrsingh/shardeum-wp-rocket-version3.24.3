@@ -63,6 +63,11 @@
    			 var siteUrl = '<?php echo get_site_url(); ?>';
 		  </script>
 
+		<!---Quize style and script-->
+		<link rel="stylesheet" href="https://sdk.bandit.network/quest/style.css"/>
+		<script type="module" src="https://sdk.bandit.network/quest/index.js" defer></script>
+		<!--<script type="module" src="https://sdk.bandit.network/quest/index.js" ></script>-->
+
 		<?php wp_head(); ?>
 		<!-- End Google Tag Manager -->
 

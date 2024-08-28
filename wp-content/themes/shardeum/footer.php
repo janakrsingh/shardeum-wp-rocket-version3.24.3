@@ -8,6 +8,8 @@
 <!-- GLOBAL: FOOTER -->
 
 <footer id="globalFooter" class="global bluebg nopad pt-120 has-form">
+	<button onclick="onClickClaim()">Claim</button>
+	<div id="root"></div>
 	<div class="max-wrap pad-wrap max-14">
 
 		<div class="text-center">
@@ -125,6 +127,15 @@
 <!-- END FOOTER -->
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+<!---Quize script------>
+<script>
+    function onClickClaim() {
+        var banditQuest = new BanditQuestSdk(
+          "c1ce392b1b4749a9ada15a72365b1837",
+        );
+        banditQuest.showQuestModal(COLLECTION_ID);
+    }
+</script>
 
 <?php wp_footer(); ?>
 
