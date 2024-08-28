@@ -8,9 +8,12 @@
 <!-- GLOBAL: FOOTER -->
 
 <footer id="globalFooter" class="global bluebg nopad pt-120 has-form">
-	<button onclick="onClickClaim()">Claim</button>
-	<div id="root"></div>
+	
 	<div class="max-wrap pad-wrap max-14">
+		<div class="text-center">
+			<button onclick="onClickClaim()">Claim</button>
+			<div id="root"></div>
+		</div>
 
 		<div class="text-center">
 			<?php $shardeum_footer_logo = $GLOBALS['path'] . 'img/global/logo.svg'; ?>
