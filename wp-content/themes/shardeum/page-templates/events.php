@@ -93,12 +93,22 @@ $view_class = ('grid-view' == $list_layout) ? 'grid' : 'listing';
 				while ( $event_query->have_posts() ): $event_query->the_post();
 
 				$get_terms = get_the_terms(get_the_ID(), $taxonomy);
+
+				$event_start_date_time = get_post_meta(get_the_ID(), 'event_start_date_time', TRUE);
+
+				$sep_event_options = get_option('sep_event_options');
+
+				$date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
+
+				$start_date = date_i18n($date_settings, strtotime($event_start_date_time));
+				
 				$event_data = [
 					"ID" => get_the_ID( ),
 					"permalink" => get_permalink( ),
 					"name" => get_the_title( ),
 					"type" => [],
-					"date" => sep_get_the_event_start_date(),
+					//"date" => sep_get_the_event_start_date(),
+					"date" => $start_date,
 					"location" => get_field('location'),
 					"country" => get_field('country'),
 					"outside_event" => get_field('outside_event'),

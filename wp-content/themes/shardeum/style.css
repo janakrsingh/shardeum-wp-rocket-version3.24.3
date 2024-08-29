@@ -7649,3 +7649,7 @@ body.shardeum-event-posts {
   }
 
 }
+
+.radix-themes.rt-BaseDialogOverlay.rt-DialogOverlay {
+	z-index: 999 !important;
+}

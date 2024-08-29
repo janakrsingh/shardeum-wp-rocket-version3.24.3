@@ -622,7 +622,7 @@ function add_root_div()
 							// Initialize the Bandit object
 							const bandit = new window.Bandit.init({
 								apiKey: "78bb571f58854850ba4d42c2a553b0fe", 
-								cluster: "mainnet"
+								cluster: "devnet"
 							});
 
 							// Mount the campaign and open it as a modal
