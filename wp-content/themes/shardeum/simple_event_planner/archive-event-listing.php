@@ -124,7 +124,14 @@ $view_class = ('grid-view' == $list_layout) ? 'grid' : 'listing';
 				while ($event_query->have_posts()) : $event_query->the_post();
 					$event_meta = get_post_meta(get_the_ID(), 'event_meta', true);
 					if (!empty($event_meta)) {
-						$sahdev_is_set_date_event = sep_get_the_event_start_date();
+
+						$event_start_date_time = get_post_meta(get_the_ID(), 'event_start_date_time', TRUE);
+
+						echo 'datecheck'.$event_start_date_time;
+						$date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
+
+						//$sahdev_is_set_date_event = sep_get_the_event_start_date();
+						$sahdev_is_set_date_event = date_i18n($date_settings, strtotime($event_start_date_time));
 					}
 					$get_terms = get_the_terms(get_the_ID(), $taxonomy);
 					echo  get_post_meta(get_the_ID(), 'shahdev_event_start_date', true);
@@ -197,7 +204,7 @@ $view_class = ('grid-view' == $list_layout) ? 'grid' : 'listing';
 									</div>
 									<div class="tag"><?php echo implode(", ", $event['type']); ?></div>
 
-									<p><?php echo esc_html($event['date']); ?></p>
+									<p>date<?php echo esc_html($event['date']); ?></p>
 									<h3><?php echo esc_html($event['name']); ?></h3>
 									<div class="loc">
 										<div class="col left">
