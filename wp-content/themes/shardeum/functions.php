@@ -518,7 +518,7 @@ function add_root_div()
 {
 	// Again, check if we're on the specific page
 	if (is_page('blockchain-grandmaster-quiz')) {
-		//echo '<div id="root"></div>';
+		echo '<div id="root"></div>';
 	?>
 		<script>
 		/*	jQuery(document).ready(function($) {
@@ -560,56 +560,86 @@ function add_root_div()
 				}
 			});*/
 
+			// jQuery(document).ready(function($) {
+  			// 	// Ensure the Bandit.js library has loaded
+			// 		if (window.Bandit) {
+			// 			$('#claimNFT').on('click', function() {
+			// 			let COLLECTION_ID = 2020;
+
+			// 			// Initialize the Bandit object
+			// 			const bandit = new window.Bandit.init({
+			// 				apiKey: "c1ce392b1b4749a9ada15a72365b1837", 
+			// 				cluster: "devnet"
+			// 			});
+
+			// 			// Ensure the root is visible and ready
+			// 			$('#root').removeAttr('aria-hidden').css({
+			// 				'position': 'relative',
+			// 				'z-index': 99999
+			// 			});
+
+			// 			// Mount the campaign and open it as a modal
+			// 			bandit.mountCampaign({
+			// 				campaignId: COLLECTION_ID,
+			// 				displayMode: 'modal',
+			// 				isOpen: true,
+			// 				onClose: function() {
+			// 				console.log('Campaign modal hide.');
+			// 				$('#root').html(''); // Clear the modal content when closed
+			// 				$('#root').hide(); // Optionally hide the root element
+			// 				}
+			// 			}, 'root');
+
+			// 			// Adjust modal styling
+			// 			$('.bandit-modal').css({
+			// 				'z-index': 99999,
+			// 				'position': 'fixed',
+			// 				'top': '50%',
+			// 				'left': '50%',
+			// 				'transform': 'translate(-50%, -50%)'
+			// 			});
+
+						
+			// 			});
+			// 		} else {
+			// 			console.error('Bandit library failed to load.');
+			// 		}
+
+			// 		// Debugging close function
+			// 		$(document).on('click', '.bandit-modal .close-button', function() {
+			// 					console.log('Close button clicked...manually');
+			// 					$('#root').html('').hide(); // Manually clear and hide modal
+			// 				});
+			// });
+
 			jQuery(document).ready(function($) {
   				// Ensure the Bandit.js library has loaded
 					if (window.Bandit) {
+						consolo.log('bandit library load');
 						$('#claimNFT').on('click', function() {
-						let COLLECTION_ID = 2020;
+							let COLLECTION_ID = 2020;
 
-						// Initialize the Bandit object
-						const bandit = new window.Bandit.init({
-							apiKey: "c1ce392b1b4749a9ada15a72365b1837", 
-							cluster: "devnet"
-						});
+							// Initialize the Bandit object
+							const bandit = new window.Bandit.init({
+								apiKey: "c1ce392b1b4749a9ada15a72365b1837", 
+								cluster: "devnet"
+							});
 
-						// Ensure the root is visible and ready
-						$('#root').removeAttr('aria-hidden').css({
-							'position': 'relative',
-							'z-index': 99999
-						});
-
-						// Mount the campaign and open it as a modal
-						bandit.mountCampaign({
-							campaignId: COLLECTION_ID,
-							displayMode: 'modal',
-							isOpen: true,
-							onClose: function() {
-							console.log('Campaign modal hide.');
-							$('#root').html(''); // Clear the modal content when closed
-							$('#root').hide(); // Optionally hide the root element
-							}
-						}, 'root');
-
-						// Adjust modal styling
-						$('.bandit-modal').css({
-							'z-index': 99999,
-							'position': 'fixed',
-							'top': '50%',
-							'left': '50%',
-							'transform': 'translate(-50%, -50%)'
-						});
-
-						
+							// Mount the campaign and open it as a modal
+							bandit.mountCampaign({
+								campaignId: COLLECTION_ID,
+								displayMode: 'modal',
+								isOpen: true,
+								onClose: function() {
+									$('#root').html(''); // Clear the modal content when closed
+									$('#root').hide(); // Optionally hide the root element
+									console.log('Campaign modal hide and close.');
+								}
+							}, 'root');
 						});
 					} else {
 						console.error('Bandit library failed to load.');
 					}
-
-					// Debugging close function
-					$(document).on('click', '.bandit-modal .close-button', function() {
-								console.log('Close button clicked...manually');
-								$('#root').html('').hide(); // Manually clear and hide modal
-							});
 			});
 
 		</script>
