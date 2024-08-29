@@ -522,13 +522,38 @@ function add_root_div()
 	?>
 		<script>
 			jQuery(document).ready(function($) {
-				$('#claimNFT').click(function() {
-					//var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
-					//banditQuest.showQuestModal(159025);
-					let COLLECTION_ID =2020;
-					const bandit = new window.Bandit.init({apiKey: "c1ce392b1b4749a9ada15a72365b1837", cluster: "devnet" });
-					bandit.mountCampaign({campaignId: COLLECTION_ID}, 'root');
-				});
+				// $('#claimNFT').click(function() {
+				// 	//var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
+				// 	//banditQuest.showQuestModal(159025);
+				// 	let COLLECTION_ID =2020;
+				// 	const bandit = new window.Bandit.init({apiKey: "c1ce392b1b4749a9ada15a72365b1837", cluster: "devnet" });
+				// 	bandit.mountCampaign({campaignId: COLLECTION_ID}, 'root');
+				// });
+
+				 // Ensure the Bandit.js library has loaded
+					if (window.Bandit) {
+						$('#claimNFT').click(function() {
+						let COLLECTION_ID = 2020;
+
+						// Initialize the Bandit object
+						const bandit = new window.Bandit.init({
+							apiKey: "c1ce392b1b4749a9ada15a72365b1837", 
+							cluster: "devnet"
+						});
+
+						// Mount the campaign and open it as a modal
+						bandit.mountCampaign({
+							campaignId: COLLECTION_ID,
+							displayMode: 'modal', // Ensure the campaign is displayed as a modal
+							isOpen: true,         // Open the modal immediately
+							onClose: function() {
+							console.log('Campaign modal closed.');
+							}
+						}, 'root');
+						});
+					} else {
+						console.error('Bandit library failed to load.');
+					}
 			});
 		</script>
 		<?php
