@@ -615,7 +615,7 @@ function add_root_div()
 			jQuery(document).ready(function($) {
   				// Ensure the Bandit.js library has loaded
 					if (window.Bandit) {
-						consolo.log('bandit library load');
+						console.log('bandit library load');
 						$('#claimNFT').on('click', function() {
 							let COLLECTION_ID = 2020;
 
