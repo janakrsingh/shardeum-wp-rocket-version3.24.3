@@ -518,7 +518,7 @@ function add_root_div()
 {
 	// Again, check if we're on the specific page
 	if (is_page('blockchain-grandmaster-quiz')) {
-		echo '<div id="root"></div>';
+		//echo '<div id="root"></div>';
 	?>
 		<script>
 		/*	jQuery(document).ready(function($) {
@@ -584,7 +584,7 @@ function add_root_div()
 							displayMode: 'modal',
 							isOpen: true,
 							onClose: function() {
-							console.log('Campaign modal closed.hide');
+							console.log('Campaign modal hide.');
 							$('#root').html(''); // Clear the modal content when closed
 							$('#root').hide(); // Optionally hide the root element
 							}
@@ -599,15 +599,17 @@ function add_root_div()
 							'transform': 'translate(-50%, -50%)'
 						});
 
-						// Debugging close function
-							$(document).on('click', '.bandit-modal .close-button', function() {
-								console.log('Close button clicked...manually');
-								$('#root').html('').hide(); // Manually clear and hide modal
-							});
+						
 						});
 					} else {
 						console.error('Bandit library failed to load.');
 					}
+
+					// Debugging close function
+					$(document).on('click', '.bandit-modal .close-button', function() {
+								console.log('Close button clicked...manually');
+								$('#root').html('').hide(); // Manually clear and hide modal
+							});
 			});
 
 		</script>
