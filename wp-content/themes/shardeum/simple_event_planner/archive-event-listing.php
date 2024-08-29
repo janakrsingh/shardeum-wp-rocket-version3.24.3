@@ -131,7 +131,9 @@ $view_class = ('grid-view' == $list_layout) ? 'grid' : 'listing';
 						$date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
 
 						//$sahdev_is_set_date_event = sep_get_the_event_start_date();
-						$sahdev_is_set_date_event = date_i18n($date_settings, strtotime($event_start_date_time));
+						//$sahdev_is_set_date_event = date_i18n($date_settings, strtotime($event_start_date_time));
+						// Convert the timestamp to the desired date format using date_i18n
+						$sahdev_is_set_date_event = date_i18n($date_settings, $event_start_date_time);
 					}
 					$get_terms = get_the_terms(get_the_ID(), $taxonomy);
 					echo  get_post_meta(get_the_ID(), 'shahdev_event_start_date', true);
