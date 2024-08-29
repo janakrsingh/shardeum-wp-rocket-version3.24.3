@@ -64,7 +64,7 @@
 		  </script>
 
 		<!---Quize style and script-->
-		<link rel="stylesheet" href="https://sdk.bandit.network/quest/style.css"/>
+		<!--<link rel="stylesheet" href="https://sdk.bandit.network/quest/style.css"/>-->
 		<!--<script type="module" src="https://sdk.bandit.network/quest/index.js"></script>-->
 		<!--<script type="module" src="https://sdk.bandit.network/quest/index.js" ></script>-->
 
