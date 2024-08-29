@@ -96,13 +96,11 @@ $view_class = ('grid-view' == $list_layout) ? 'grid' : 'listing';
 
 				$event_start_date_time = get_post_meta(get_the_ID(), 'event_start_date_time', TRUE);
 
-				echo 'datecheck'.$event_start_date_time;
-
 				$sep_event_options = get_option('sep_event_options');
 
 				$date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
 
-				$start_date = date_i18n($date_settings, strtotime($event_start_date_time));
+				$start_date = date_i18n($date_settings,$event_start_date_time);
 
 				$event_data = [
 					"ID" => get_the_ID( ),
