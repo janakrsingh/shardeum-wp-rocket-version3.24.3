@@ -544,16 +544,20 @@ function add_root_div()
 						// Mount the campaign and open it as a modal
 						bandit.mountCampaign({
 							campaignId: COLLECTION_ID,
-							displayMode: 'modal', // Ensure the campaign is displayed as a modal
-							isOpen: true,         // Open the modal immediately
+							displayMode: 'modal',
+							isOpen: true,
 							onClose: function() {
-							console.log('Campaign modal closed.');
+								console.log('Campaign modal closed.');
+								$('#root').html('');
 							}
 						}, 'root');
-						});
-					} else {
+
+							// Increase z-index of the modal manually if needed
+							$('#root').css('z-index', 9999);
+					});
+				} else {
 						console.error('Bandit library failed to load.');
-					}
+				}
 			});
 		</script>
 		<?php
