@@ -521,7 +521,7 @@ function add_root_div()
 		echo '<div id="root"></div>';
 	?>
 		<script>
-			jQuery(document).ready(function($) {
+		/*	jQuery(document).ready(function($) {
 				// $('#claimNFT').click(function() {
 				// 	//var banditQuest = new BanditQuestSdk("55d91a8c797948aa842bf6d1bfe1fc70");
 				// 	//banditQuest.showQuestModal(159025);
@@ -558,7 +558,58 @@ function add_root_div()
 				} else {
 						console.error('Bandit library failed to load.');
 				}
+			});*/
+
+			jQuery(document).ready(function($) {
+  				// Ensure the Bandit.js library has loaded
+					if (window.Bandit) {
+						$('#claimNFT').on('click', function() {
+						let COLLECTION_ID = 2020;
+
+						// Initialize the Bandit object
+						const bandit = new window.Bandit.init({
+							apiKey: "c1ce392b1b4749a9ada15a72365b1837", 
+							cluster: "devnet"
+						});
+
+						// Ensure the root is visible and ready
+						$('#root').removeAttr('aria-hidden').css({
+							'position': 'relative',
+							'z-index': 99999
+						});
+
+						// Mount the campaign and open it as a modal
+						bandit.mountCampaign({
+							campaignId: COLLECTION_ID,
+							displayMode: 'modal',
+							isOpen: true,
+							onClose: function() {
+							console.log('Campaign modal closed.hide');
+							$('#root').html(''); // Clear the modal content when closed
+							$('#root').hide(); // Optionally hide the root element
+							}
+						}, 'root');
+
+						// Adjust modal styling
+						$('.bandit-modal').css({
+							'z-index': 99999,
+							'position': 'fixed',
+							'top': '50%',
+							'left': '50%',
+							'transform': 'translate(-50%, -50%)'
+						});
+
+						// Debugging close function
+							$(document).on('click', '.bandit-modal .close-button', function() {
+								console.log('Close button clicked...manually');
+								$('#root').html('').hide(); // Manually clear and hide modal
+							});
+						});
+					} else {
+						console.error('Bandit library failed to load.');
+					}
 			});
+
 		</script>
 		<?php
 	}
