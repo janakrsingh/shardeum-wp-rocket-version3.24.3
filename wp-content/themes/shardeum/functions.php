@@ -631,7 +631,7 @@ function add_root_div()
 								displayMode: 'modal',
 								isOpen: true,
 								onClose: function() {
-									$('body').removeClass('modal-open');
+									$('body').removeClass('quiz-modal-open');
 									$('.rt-BaseDialogOverlay').attr('data-state', 'closed').hide();
 									$('#root').hide();
 
@@ -643,6 +643,7 @@ function add_root_div()
 									$('#root').html(''); // Clear the modal content when closed
 									$('#root').hide(); // Optionally hide the root element
 									console.log('Campaign modal hide and close.');
+									location.reload();
 								}
 							}, 'root');
 							$('body').addClass('quiz-modal-open');
