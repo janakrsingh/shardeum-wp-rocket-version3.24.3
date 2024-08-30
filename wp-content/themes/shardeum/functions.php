@@ -631,6 +631,7 @@ function add_root_div()
 								displayMode: 'modal',
 								isOpen: true,
 								onClose: function() {
+									$('body').removeClass('modal-open');
 									$('.rt-BaseDialogOverlay').attr('data-state', 'closed').hide();
 									$('#root').hide();
 
@@ -644,21 +645,22 @@ function add_root_div()
 									console.log('Campaign modal hide and close.');
 								}
 							}, 'root');
+							$('body').addClass('quiz-modal-open');
 
 							// Apply custom styles to the modal elements
-							$('.radix-themes').css({
-								'z-index': 9999, // Increase z-index to ensure modal is on top
-								'position': 'fixed', // Ensure the modal stays fixed on the screen
-								'top': '50%', // Vertically center the modal
-								'left': '50%', // Horizontally center the modal
-								'transform': 'translate(-50%, -50%)' // Center alignment fix
-							});
+						// 	$('.radix-themes').css({
+						// 		'z-index': 9999, // Increase z-index to ensure modal is on top
+						// 		'position': 'fixed', // Ensure the modal stays fixed on the screen
+						// 		'top': '50%', // Vertically center the modal
+						// 		'left': '50%', // Horizontally center the modal
+						// 		'transform': 'translate(-50%, -50%)' // Center alignment fix
+						// 	});
 
-							// Optionally, add other custom styles to the overlay or modal
-							$('.rt-BaseDialogOverlay').css({
-								'background-color': 'rgba(0, 0, 0, 0.75)', // Darken the overlay background
-								'z-index': 9998 // Set z-index just below the modal
-							});
+						// // Optionally, add other custom styles to the overlay or modal
+						// $('.rt-BaseDialogOverlay').css({
+						// 	'background-color': 'rgba(0, 0, 0, 0.75)', // Darken the overlay background
+						// 	'z-index': 9998 // Set z-index just below the modal
+						// });
 						});
 					} else {
 						console.error('Bandit library failed to load.');
