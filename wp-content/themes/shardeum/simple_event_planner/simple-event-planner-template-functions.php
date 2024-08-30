@@ -197,7 +197,7 @@ function sep_get_the_event_start_date($post = NULL) {
         $date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
 
         // Safely convert the event_start_date_time to the desired format
-        $start_date = date_i18n($date_settings, strtotime($event_start_date_time));
+        $start_date = date_i18n($date_settings, $event_start_date_time);
     } else {
         $start_date = '';
     }
