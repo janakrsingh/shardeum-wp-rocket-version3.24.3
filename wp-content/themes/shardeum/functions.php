@@ -724,17 +724,22 @@ function show_popular_search_template_single_post($post_id)
 			if ($value == $template_name) {
 				$links = get_sub_field('popular_search_links');
 				if (have_rows('popular_search_links')) {
+
+					echo "<div class='popular-search'>";
+					echo "<div class='inner'>";
+					echo "<h2>Popular Searches</h2>";
 					while (have_rows('popular_search_links')) {
 						the_row();
 						$link = get_sub_field('popular_search_link');
 						if ($link) {
 							$link_url = $link['url'];
 							$link_title = $link['title'];
-							$link_target = $link['target'] ? $link['target'] : '_self';
-		?>
+							$link_target = $link['target'] ? $link['target'] : '_self'; ?>
 							<a class="button" href="<?php echo esc_url($link_url); ?>" target="<?php echo esc_attr($link_target); ?>"><?php echo esc_html($link_title); ?></a>
-	<?php }
+						<?php }
 					}
+					echo '</div></div>';
+
 				}
 				break;
 			}
