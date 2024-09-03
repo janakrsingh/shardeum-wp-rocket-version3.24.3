@@ -728,6 +728,7 @@ function show_popular_search_template_single_post($post_id)
 					echo "<div class='popular-search'>";
 					echo "<div class='inner'>";
 					echo "<h2>Popular Searches</h2><p>";
+					$total_links = count($links);
 					while (have_rows('popular_search_links')) {
 						the_row();
 						$link = get_sub_field('popular_search_link');
@@ -738,9 +739,9 @@ function show_popular_search_template_single_post($post_id)
 							<a class="button" href="<?php echo esc_url($link_url); ?>" target="<?php echo esc_attr($link_target); ?>"><?php echo esc_html($link_title); ?></a>
 							
 						<?php 
-							if(!get_row_index() == count(get_field('popular_search_links'))){
-								echo '|';
-							}
+							if (get_row_index() < $total_links) {
+                                echo ' | ';
+                            }
 						}
 					}
 					echo '</p></div></div>';
