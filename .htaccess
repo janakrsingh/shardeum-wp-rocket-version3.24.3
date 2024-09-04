@@ -37,7 +37,7 @@ RewriteRule ^explore/faqs/validator/?$ /faq/validator/ [R=301,L]
 RewriteRule ^explore/faqs/community-contributors/?$ /faq/community-contributors/ [R=301,L]
 RewriteRule ^explore/faqs/people-operations-career/?$ /faq/people-operations-career/ [R=301,L]
 RewriteRule ^explore/blockchain-grandmaster-quiz/?$ /blockchain-grandmaster-quiz/ [R=301,L]
-RewriteRule ^occ/?$ /occ-open-collaborative-community-driven/ [R=301,L]
+#RewriteRule ^occ/?$ /occ-open-collaborative-community-driven/ [R=301,L]
 RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
 RewriteRule ^terms/?$ /terms-conditions/ [R=301,L]
 </IfModule>
