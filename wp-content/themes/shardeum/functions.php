@@ -1570,6 +1570,33 @@ function add_seo_custom_schema_markup() {
 }
 
 
+function update_canonical_tag_on_404() {
+    if (is_404()) {
+        // Get the preferred canonical URL
+        $preferred_url  = get_site_url();
+
+        // Check if the canonical link tag already exists
+        $canonical_tag_exists = false;
+        ob_start();
+        do_action('wp_head');
+        $head_content = ob_get_clean();
+
+        // Check if the canonical tag is present
+        if (strpos($head_content, '<link rel="canonical"') !== false) {
+            $canonical_tag_exists = true;
+        }
+
+        // If canonical tag exists, update it
+        if ($canonical_tag_exists) {
+            echo '<link rel="canonical" href="' . esc_url($preferred_url) . '" />';
+        } else {
+            // If canonical tag does not exist, you can optionally add it here
+            echo '<link rel="canonical" href="' . esc_url($preferred_url) . '" />';
+        }
+    }
+}
+add_action('wp_head', 'update_canonical_tag_on_404');
+
 
 
 
