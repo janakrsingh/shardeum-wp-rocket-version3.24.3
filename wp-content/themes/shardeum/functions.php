@@ -1569,7 +1569,7 @@ function add_seo_custom_schema_markup() {
 }
 }
 
-
+/*
 function update_canonical_tag_on_404() {
     if (is_404()) {
         // Get the preferred canonical URL
@@ -1581,7 +1581,7 @@ function update_canonical_tag_on_404() {
 }
 add_action('wp_head', 'update_canonical_tag_on_404');
 
-
+*/
 
 
 
