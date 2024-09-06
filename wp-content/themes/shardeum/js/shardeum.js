@@ -1688,8 +1688,9 @@ function setupOverlays() {
         // Check if the current URL contains '/ecosystem'
         if (currentURL.includes('/ecosystem')) {
            // window.history.back(); // Revert to the previous state
-           window.history.replaceState({}, '', currentURL);
-            console.log('btn revert',currentURL);
+           var newURL = getBaseURL(currentURL);
+           window.history.replaceState({}, '', newURL);
+           console.log('btn revert',newURL);
         }
         
 
@@ -1702,6 +1703,13 @@ function setupOverlays() {
 }
 if (jQuery('.overlay').length > 0) {
     setupOverlays();
+}
+
+// Function to get the base URL by removing the last segment
+function getBaseURL(url) {
+    var parts = url.split('/'); // Split the URL by '/'
+    parts.pop(); // Remove the last segment
+    return parts.join('/'); // Join the remaining segments
 }
 
 // // GLOBAL: YOUTUBE OVERLAY
