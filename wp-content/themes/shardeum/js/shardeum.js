@@ -1686,7 +1686,8 @@ function setupOverlays() {
         var currentURL = window.location.pathname;
         // Check if the current URL contains '/ecosystem'
         if (currentURL.includes('/ecosystem')) {
-            window.history.back(); // Revert to the previous state
+           // window.history.back(); // Revert to the previous state
+           window.history.replaceState({}, '', currentURL);
             console.log('btn revert');
         }
         
@@ -2481,9 +2482,7 @@ function openEcoDetail(id, type) {
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
 
-    projname = proj_name["cur"].replace(/\s+/g, '');
-
-    window.history.pushState({}, '', '/ecosystem/'+projname);
+    window.history.pushState({}, '', '/ecosystem/'+$.trim(proj_name["cur"]));
 }
 
 function changeProjectOverlay(id, dir) {
