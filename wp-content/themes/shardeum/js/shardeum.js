@@ -2447,6 +2447,7 @@ function openEcoDetail(id, type) {
     } else {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.next');
     }
+    console.log('modal open 2');
 
     // query project by id
     jQuery(proj_id).each(function (i, val) {
@@ -2458,6 +2459,8 @@ function openEcoDetail(id, type) {
     el.find('.proj-date').html(proj_date[cur]);
     el.find('.proj-logo').attr('src', proj_logo[cur]);
 
+    console.log('modal open 3');
+
     // tags
     let ptags = proj_tags[cur].split(',');
     let tags = '';
@@ -2468,6 +2471,8 @@ function openEcoDetail(id, type) {
         }
     })
     el.find('.tags').html(tags);
+
+    console.log('modal open 4');
 
     // screens
     let pscreens = proj_screens[cur];
@@ -2487,11 +2492,13 @@ function openEcoDetail(id, type) {
     updateSwipe(screens_el.find('.app-slider'));
     if (tot < 2) { screens_el.find('.slide-arrows').hide(); } else { screens_el.find('.slide-arrows').show(); }
 
+    console.log('modal open 5');
+
     // social
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
     
-
+    console.log('modal open 6');
     //ecosystem Browser url update 
     browseUrlUpdate(proj_name[cur]);
    
