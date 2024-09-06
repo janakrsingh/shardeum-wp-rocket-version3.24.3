@@ -55,12 +55,24 @@ jQuery(document).ready(function ($) {
 			if (response.result) {
 				let htmlContent = '';
 				var htmlAnchor = '';
+				if ($('body').attr('id') === 'page-blog' || flag) {
+					for (var i = 0; i < response.data.length; i++) {
+						htmlAnchor = response.data[i];
+
+						htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search">' + response.data[i].name + '</a>';
+						htmlContent += '<li>' + htmlAnchor + '</li>';
+					}
+				}
+				else
+				{
 					for (var i = 0; i < response.data.length; i++) {
 						htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
 						htmlContent += '<li>' + htmlAnchor + '</li>';
 					}
-					$('#search_auto_fill ul').html(htmlContent);
-				}else {
+				}
+				$('#search_auto_fill ul').html(htmlContent);
+			}
+			else {
 				$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
 			}
 		});
@@ -306,13 +318,13 @@ jQuery(document).ready(function($){
 		if (match && match[1]) {
 			var extractedValue = match[1];  // Extract the string after '/ecosystem/'
 			var cleanProjName = $.trim(extractedValue).replace('-',' ').toLowerCase();
-			console.log("Extracted Value:", cleanProjName);  // Check the extracted value
+			console.log("Extracted Value..:", cleanProjName);  // Check the extracted value
 			
 			// sdm-category-title
 		var data = {
 			action: 'shahdev_auto_fill_ajax_call',
 			searchtext: cleanProjName,
-			shahdev_page : 'page-ecosystem',
+			shahdev_page :'page-ecosystem',
 			shahdev_category : '', 
 			author_id : ''
 		};
@@ -322,23 +334,13 @@ jQuery(document).ready(function($){
 			if (response.result) {
 				let htmlContent = '';
 				var htmlAnchor = '';
-				if ($('body').attr('id') === 'page-blog' || flag) {
-					for (var i = 0; i < response.data.length; i++) {
-						htmlAnchor = response.data[i];
-
-						htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search">' + response.data[i].name + '</a>';
-						htmlContent += '<li>' + htmlAnchor + '</li>';
-					}
-				}
-				else
-				{
+				
 					for (var i = 0; i < response.data.length; i++) {
 						htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
 						htmlContent += '<li>' + htmlAnchor + '</li>';
 					}
+					$('#search_auto_fill ul').html(htmlContent);
 				}
-				$('#search_auto_fill ul').html(htmlContent);
-			}
 			else {
 				$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
 			}
