@@ -304,3 +304,41 @@ jQuery( document ).ready( function( $ ) {
 
 } );
 
+
+jQuery(document).ready(function($){
+	ecosystemModelOpen();
+
+	function ecosystemModelOpen(){
+		var currentURL = window.location.pathname;
+	
+		// Check if the URL contains '/ecosystem/' followed by a string
+		var regex = /\/ecosystem\/([a-zA-Z0-9-]+)/; // Matches '/ecosystem/some-string'
+		var match = currentURL.match(regex);
+	
+		if (match && match[1]) {
+			var extractedValue = match[1];  // Extract the string after '/ecosystem/'
+	
+			console.log("Extracted Value:", extractedValue);  // Check the extracted value
+			
+			// Run AJAX call
+			// $.ajax({
+			//     url: '/your-server-endpoint',  // Replace with your actual URL
+			//     method: 'POST',                // Change to 'GET' if needed
+			//     data: { projectName: extractedValue },
+			//     success: function(response) {
+			//         console.log("AJAX Success:", response);
+			//         // Handle success - do something with the response
+			//     },
+			//     error: function(error) {
+			//         console.log("AJAX Error:", error);
+			//         // Handle error
+			//     }
+			// });
+		} else {
+			console.log("No project name found in the URL.");
+		}
+	}
+});
+
+
+
