@@ -1683,17 +1683,7 @@ function setupOverlays() {
         if (ytLoaded) {
             player.pauseVideo();
         }
-
-       
-        // Check if the current URL contains '/ecosystem'
-        if (currentURL.includes('/ecosystem')) {
-           // window.history.back(); // Revert to the previous state
-           var newURL = getBaseURL(currentURL);
-           window.history.replaceState({}, '', newURL);
-           console.log('btn revert',newURL);
-        }
-        
-
+        browseUrlReplace(currentURL);
         return false;
     })
 
@@ -1703,6 +1693,14 @@ function setupOverlays() {
 }
 if (jQuery('.overlay').length > 0) {
     setupOverlays();
+}
+
+function browseUrlReplace(currentURL){
+    // Check if the current URL contains '/ecosystem'
+    if (currentURL.includes('/ecosystem')) {
+        var newURL = getBaseURL(currentURL);
+        window.history.replaceState({}, '', newURL);
+     }
 }
 
 // Function to get the base URL by removing the last segment
@@ -2490,14 +2488,16 @@ function openEcoDetail(id, type) {
     // social
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
+    
 
-    //window.history.pushState({}, '', '/ecosystem/'+$.trim(proj_name["cur"]));
-    var cleanProjName = $.trim(proj_name[cur]).replace(/\s+/g, '-').toLowerCase();  // Remove spaces and trim
+    //ecosystem Browser url update 
+    browseUrlUpdate(proj_name[cur]);
+   
+}
 
-    // Push the new state with the clean project name
+function browseUrlUpdate(proNmae){
+    var cleanProjName = $.trim(proNmae).replace(/\s+/g, '-').toLowerCase();
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
-
-    console.log('addedurl.',window.location.href); 
 }
 
 function changeProjectOverlay(id, dir) {
