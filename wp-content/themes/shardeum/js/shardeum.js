@@ -2436,7 +2436,7 @@ function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
 
-    console.log('modal open');
+    console.log('modal open',id);
 
     // open new overlay
     if (type == 'open') {
