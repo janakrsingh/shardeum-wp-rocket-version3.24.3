@@ -359,10 +359,11 @@ jQuery(document).ready(function($){
 								htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
 								htmlContent += '<li>' + htmlAnchor + '</li>';
 							}
-							$('#search_auto_fill ul').html('proName');
+							$('#search_auto_fill ul').html(htmlContent);
 							 // Clear the stored content from sessionStorage
-							 sessionStorage.removeItem('htmlContent');
+							 sessionStorage.removeItem('proName');
 							$('#search_auto_fill .project-btn').first().trigger('click');
+							console.log('trigger  done');
 						}
 					else {
 						$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
