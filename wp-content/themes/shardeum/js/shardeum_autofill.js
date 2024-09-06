@@ -306,9 +306,15 @@ jQuery( document ).ready( function( $ ) {
 
 
 jQuery(document).ready(function($){
-	ecosytemTrigger();
-	ecosystemModelOpen();
-	
+
+	let storedName = sessionStorage.getItem('proName');
+
+	if(storedName){
+		ecosytemTrigger();
+	}else{
+		ecosystemModelOpen();
+	}
+
 
 	function ecosystemModelOpen(){
 		var currentURL = window.location.pathname;
