@@ -2436,6 +2436,8 @@ function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
 
+    console.log('modal open');
+
     // open new overlay
     if (type == 'open') {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
