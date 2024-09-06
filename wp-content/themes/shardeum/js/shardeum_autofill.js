@@ -325,7 +325,7 @@ jQuery(document).ready(function($){
 	
 		if (match && match[1]) {
 			var extractedValue = match[1];  // Extract the string after '/ecosystem/'
-			var cleanProjName = $.trim(extractedValue).replace('-',' ').toLowerCase();
+			var cleanProjName = $.trim(extractedValue).replace(/-/g,' ').toLowerCase();
 			console.log("Extracted Value..:", cleanProjName);  // Check the extracted value
 			
 			sessionStorage.setItem('proName', cleanProjName);
