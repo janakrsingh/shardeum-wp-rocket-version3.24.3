@@ -2471,6 +2471,8 @@ function openEcoDetail(id, type) {
     // social
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
+
+    window.history.pushState({}, '', '/ecosystem/'+proj_name[cur]);
 }
 
 function changeProjectOverlay(id, dir) {
