@@ -2492,12 +2492,12 @@ function openEcoDetail(id, type) {
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
 
     //window.history.pushState({}, '', '/ecosystem/'+$.trim(proj_name["cur"]));
-    var cleanProjName = $.trim(proj_name[cur]).replace(/\s+/g, '-');  // Remove spaces and trim
+    var cleanProjName = $.trim(proj_name[cur]).replace(/\s+/g, '-').toLowerCase();  // Remove spaces and trim
 
     // Push the new state with the clean project name
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
 
-    console.log('addedurl..',window.location.href); 
+    console.log('addedurl.',window.location.href); 
 }
 
 function changeProjectOverlay(id, dir) {
