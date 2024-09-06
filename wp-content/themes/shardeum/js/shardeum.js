@@ -2496,6 +2496,7 @@ function openEcoDetail(id, type) {
 }
 
 function browseUrlUpdate(proNmae){
+    console.log('test url click');
     var cleanProjName = $.trim(proNmae).replace(/\s+/g, '-').toLowerCase();
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
 }
