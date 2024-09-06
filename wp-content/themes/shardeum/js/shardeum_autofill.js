@@ -306,8 +306,9 @@ jQuery( document ).ready( function( $ ) {
 
 
 jQuery(document).ready(function($){
-	ecosystemModelOpen();
 	ecosytemTrigger();
+	ecosystemModelOpen();
+	
 
 	function ecosystemModelOpen(){
 		var currentURL = window.location.pathname;
