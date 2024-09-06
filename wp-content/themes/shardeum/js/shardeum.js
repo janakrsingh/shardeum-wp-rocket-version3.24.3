@@ -1683,6 +1683,14 @@ function setupOverlays() {
             player.pauseVideo();
         }
 
+        var currentURL = window.location.pathname;
+        // Check if the current URL contains '/ecosystem'
+        if (currentURL.includes('/ecosystem')) {
+            window.history.back(); // Revert to the previous state
+            console.log('btn revert');
+        }
+        
+
         return false;
     })
 
@@ -2456,6 +2464,7 @@ function openEcoDetail(id, type) {
     let screens = '';
     let tot = pscreens.length;
     let screens_el = el.find('.project-screens');
+    let projname ='';
 
     jQuery(pscreens).each(function (i, val) {
         screens += '<div class="module"><img src="' + val.url + '"></div>';
@@ -2472,7 +2481,9 @@ function openEcoDetail(id, type) {
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
 
-    window.history.pushState({}, '', '/ecosystem/'+proj_name[cur]);
+    projname = proj_name["cur"].replace(/\s+/g, '');
+
+    window.history.pushState({}, '', '/ecosystem/'+projname);
 }
 
 function changeProjectOverlay(id, dir) {
