@@ -55,24 +55,12 @@ jQuery(document).ready(function ($) {
 			if (response.result) {
 				let htmlContent = '';
 				var htmlAnchor = '';
-				if ($('body').attr('id') === 'page-blog' || flag) {
-					for (var i = 0; i < response.data.length; i++) {
-						htmlAnchor = response.data[i];
-
-						htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search">' + response.data[i].name + '</a>';
-						htmlContent += '<li>' + htmlAnchor + '</li>';
-					}
-				}
-				else
-				{
 					for (var i = 0; i < response.data.length; i++) {
 						htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
 						htmlContent += '<li>' + htmlAnchor + '</li>';
 					}
-				}
-				$('#search_auto_fill ul').html(htmlContent);
-			}
-			else {
+					$('#search_auto_fill ul').html(htmlContent);
+				}else {
 				$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
 			}
 		});
@@ -317,23 +305,44 @@ jQuery(document).ready(function($){
 	
 		if (match && match[1]) {
 			var extractedValue = match[1];  // Extract the string after '/ecosystem/'
-	
-			console.log("Extracted Value:", extractedValue);  // Check the extracted value
+			var cleanProjName = $.trim(extractedValue).replace('-',' ').toLowerCase();
+			console.log("Extracted Value:", cleanProjName);  // Check the extracted value
 			
-			// Run AJAX call
-			// $.ajax({
-			//     url: '/your-server-endpoint',  // Replace with your actual URL
-			//     method: 'POST',                // Change to 'GET' if needed
-			//     data: { projectName: extractedValue },
-			//     success: function(response) {
-			//         console.log("AJAX Success:", response);
-			//         // Handle success - do something with the response
-			//     },
-			//     error: function(error) {
-			//         console.log("AJAX Error:", error);
-			//         // Handle error
-			//     }
-			// });
+			// sdm-category-title
+		var data = {
+			action: 'shahdev_auto_fill_ajax_call',
+			searchtext: cleanProjName,
+			shahdev_page : 'page-ecosystem',
+			shahdev_category : '', 
+			author_id : ''
+		};
+		$.post(wp_Ajax.ajaxurl, data, function (response) {
+			$('#search_auto_fill').show();
+			$('.shardeum_search_loader').hide();
+			if (response.result) {
+				let htmlContent = '';
+				var htmlAnchor = '';
+				if ($('body').attr('id') === 'page-blog' || flag) {
+					for (var i = 0; i < response.data.length; i++) {
+						htmlAnchor = response.data[i];
+
+						htmlAnchor = '<a href="'+response.data[i].id+'" class="sh_post-listing-search">' + response.data[i].name + '</a>';
+						htmlContent += '<li>' + htmlAnchor + '</li>';
+					}
+				}
+				else
+				{
+					for (var i = 0; i < response.data.length; i++) {
+						htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
+						htmlContent += '<li>' + htmlAnchor + '</li>';
+					}
+				}
+				$('#search_auto_fill ul').html(htmlContent);
+			}
+			else {
+				$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
+			}
+		});
 		} else {
 			console.log("No project name found in the URL.");
 		}
