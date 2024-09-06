@@ -2461,6 +2461,8 @@ function openEcoDetail(id, type) {
 
     console.log('modal open 3');
 
+    browseUrlUpdate(proj_name[cur]);
+
     // tags
     let ptags = proj_tags[cur].split(',');
     let tags = '';
@@ -2500,7 +2502,7 @@ function openEcoDetail(id, type) {
     
     console.log('modal open 6');
     //ecosystem Browser url update 
-    browseUrlUpdate(proj_name[cur]);
+    //browseUrlUpdate(proj_name[cur]);
    
 }
 
