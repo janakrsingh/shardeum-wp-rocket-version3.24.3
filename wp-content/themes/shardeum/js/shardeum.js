@@ -1671,6 +1671,7 @@ function setupOverlays() {
     });
 
     jQuery('.close-btn, .overlay-wrap').click(function () {
+        var currentURL = window.location.pathname;
         gsap.to('.overlay', {
             duration: .5, opacity: 0, 'display': 'none', onComplete: function () {
                 overlayOpen = false;
@@ -1683,12 +1684,12 @@ function setupOverlays() {
             player.pauseVideo();
         }
 
-        var currentURL = window.location.pathname;
+       
         // Check if the current URL contains '/ecosystem'
         if (currentURL.includes('/ecosystem')) {
            // window.history.back(); // Revert to the previous state
            window.history.replaceState({}, '', currentURL);
-            console.log('btn revert');
+            console.log('btn revert',currentURL);
         }
         
 
