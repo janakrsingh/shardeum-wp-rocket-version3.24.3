@@ -304,7 +304,7 @@ jQuery( document ).ready( function( $ ) {
 
 } );
 
-
+/*
 jQuery(document).ready(function($){
 
 	let storedName = sessionStorage.getItem('proName');
@@ -400,6 +400,78 @@ jQuery(document).ready(function($){
 		}
 	}
 });
+
+*/
+
+jQuery(document).ready(function($){
+
+    let storedName = sessionStorage.getItem('proName');
+
+    if(storedName){
+        ecosytemTrigger(storedName);
+    } else {
+        ecosystemModelOpen();
+    }
+
+    function ecosystemModelOpen(){
+        var currentURL = window.location.pathname;
+        var regex = /\/ecosystem\/([a-zA-Z0-9-]+)/; 
+        var match = currentURL.match(regex);
+
+        if (match && match[1]) {
+            var extractedValue = match[1];  
+            var cleanProjName = $.trim(extractedValue).replace(/-/g, ' ').toLowerCase();
+            console.log("Extracted Value..:", cleanProjName);  
+
+            sessionStorage.setItem('proName', cleanProjName);
+            window.location.href = '/ecosystem/';
+        } else {
+            console.log("No project name found in the URL.");
+        }
+    }
+
+    function ecosytemTrigger(storedContent){
+        if (window.location.pathname.includes('/ecosystem')) {
+            console.log('value get', storedContent);
+
+            var data = {
+                action: 'shahdev_auto_fill_ajax_call',
+                searchtext: storedContent,
+                shahdev_page :'page-ecosystem',
+                shahdev_category : '', 
+                author_id : ''
+            };
+
+            $.post(wp_Ajax.ajaxurl, data).done(function (response) {
+                $('#search_auto_fill').show();
+                $('.shardeum_search_loader').hide();
+
+                if (response.result) {
+                    let htmlContent = '';
+                    var htmlAnchor = '';
+
+                    for (var i = 0; i < response.data.length; i++) {
+                        htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
+                        htmlContent += '<li>' + htmlAnchor + '</li>';
+                    }
+                    $('#search_auto_fill ul').html(htmlContent);
+
+                    // Clear the stored content from sessionStorage
+                    sessionStorage.removeItem('proName');
+
+                    // Automatically trigger the first project-btn click event
+                    $('#search_auto_fill .project-btn').first().trigger('click');
+                    console.log('trigger done');
+                } else {
+                    $('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
+                }
+            }).fail(function() {
+                console.error('Failed to fetch data.');
+            });
+        }
+    }
+});
+
 
 
 
