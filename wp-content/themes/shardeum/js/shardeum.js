@@ -2466,13 +2466,17 @@ function openEcoDetail(id, type) {
     //     if (val == id) { cur = i; }
     // });
 
-    jQuery.each(prod_id, function(i, val) {
-        console.log('value loop');
-        if (val == id) {
-            cur = i;
-            console.log('mil go');
-        }
-    });
+    let interval = setInterval(function() {
+        jQuery.each(prod_id, function(i, val) {
+            console.log('value loop');
+            if (val == id) {
+                cur = i;
+                console.log('mil go', cur);
+                clearInterval(interval);  // Stop further intervals after match is found
+            }
+        });
+    }, 1000);  // Repeat every 1000 milliseconds (1 second)
+    
 
     console.log('cur',cur);
 
