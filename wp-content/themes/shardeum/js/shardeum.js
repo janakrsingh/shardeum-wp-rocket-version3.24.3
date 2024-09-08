@@ -2436,23 +2436,28 @@ function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
 
-    console.log('modal open',id);
+    console.log('modal open..',id);
+    console.log('modal open..',proj_desc);
 
     // open new overlay
     if (type == 'open') {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
         jQuery('#project-overlay').data('id', id);
+        console.log('log open',id);
 
         // change overlay while open
     } else {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.next');
+        console.log('log else');
     }
-    console.log('modal open 2');
+    console.log('modal open 2',proj_id);
 
     // query project by id
     jQuery(proj_id).each(function (i, val) {
         if (val == id) { cur = i; }
-    })
+    });
+
+    console.log('cur',cur);
 
     // populate data
     el.find('.proj-desc').html(proj_desc[cur]);
