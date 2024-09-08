@@ -2451,7 +2451,13 @@ function openEcoDetail(id, type) {
         console.log('log else');
     }
     console.log('modal open 2',proj_id);
-
+    // Check if prod_id is already an array
+    if (Array.isArray(prod_id)) {
+        proj_id = prod_id; // No conversion needed
+    } else {
+        // If prod_id is not an array, convert it to an array
+        proj_id = Object.values(prod_id);
+    }
     // query project by id
     jQuery(proj_id).each(function (i, val) {
         if (val == id) { cur = i; }
