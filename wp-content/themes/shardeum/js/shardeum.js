@@ -2546,11 +2546,6 @@ function openEcoDetail(id, type) {
     console.log('modal open..', id);
     console.log('modal open..', proj_desc);
 
-    if (typeof id !== 'string') {
-        console.error('ID is not a string. Converting to string...');
-        id = String(id);  // Convert to string if it's not
-    }
-
     // open new overlay
     if (type === 'open') {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
@@ -2560,22 +2555,15 @@ function openEcoDetail(id, type) {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.next');
         console.log('log else');
     }
-
+    
     console.log('modal open 2', proj_id);
 
     // Check if prod_id is already an array
-    if (Array.isArray(proj_id)) {
-        prod_id = proj_id; // No conversion needed
-        console.log('No conversion needed');
-    } else {
-        // If prod_id is not an array, convert it to an array
-        prod_id = Object.values(proj_id);
-        console.log('conversion needed');
-    }
+    
 
     // Use a timeout to ensure that `prod_id` is properly populated
     setTimeout(function() {
-        jQuery.each(prod_id, function(i, val) {
+        jQuery.each(proj_id, function(i, val) {
             console.log('value loop');
             if (val === id) {
                 cur = i;
@@ -2583,66 +2571,64 @@ function openEcoDetail(id, type) {
             }
         });
 
-        console.log('cur', cur);
+        // After finding the current index, populate the modal content
+        populateModalContent(el, cur);
 
-        // populate data
-        if (cur >= 0) {
-            el.find('.proj-desc').html(proj_desc[cur]);
-            el.find('.proj-date').html(proj_date[cur]);
-            el.find('.proj-logo').attr('src', proj_logo[cur]);
+    }, 1000);  // Adjust the timeout value as needed
 
-            console.log('modal open 3');
+    console.log('cur', cur);
+}
 
-            //browseUrlUpdate(proj_name[cur]);
+function populateModalContent(el, cur) {
+    el.find('.proj-desc').html(proj_desc[cur]);
+    el.find('.proj-date').html(proj_date[cur]);
+    el.find('.proj-logo').attr('src', proj_logo[cur]);
 
-            // tags
-            let ptags = proj_tags[cur].split(',');
-            let tags = '';
+    console.log('modal open 3');
 
-            jQuery(ptags).each(function(i, val) {
-                if (val !== '') {
-                    tags += '<a href="#" class="tag">' + val + '</a>';
-                }
-            });
-            el.find('.tags').html(tags);
+    // Tags
+    let ptags = proj_tags[cur].split(',');
+    let tags = '';
 
-            console.log('modal open 4');
-
-            // screens
-            let pscreens = proj_screens[cur];
-            let screens = '';
-            let tot = pscreens.length;
-            let screens_el = el.find('.project-screens');
-
-            jQuery(pscreens).each(function(i, val) {
-                screens += '<div class="module"><img src="' + val.url + '"></div>';
-            });
-
-            screens_el.data('total', tot).data('cur', 0);
-            screens_el.find('.app-slider').html(screens).attr('style', '');
-            screens_el.find('.app-slider').data('total', tot).data('cur', 0);
-            updateSlideNav(screens_el);
-            updateSwipe(screens_el.find('.app-slider'));
-            if (tot < 2) {
-                screens_el.find('.slide-arrows').hide();
-            } else {
-                screens_el.find('.slide-arrows').show();
-            }
-
-            console.log('modal open 5');
-
-            // social
-            el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
-            el.find('.proj-web').find('a').attr('href', proj_website[cur]);
-
-            console.log('modal open 6');
-            //ecosystem Browser url update 
-            browseUrlUpdate(proj_name[cur]);
-        } else {
-            console.error('No matching project found.');
+    jQuery(ptags).each(function(i, val) {
+        if (val !== '') {
+            tags += '<a href="#" class="tag">' + val + '</a>';
         }
-    }, 500); // Delay to ensure data is loaded
+    });
+    el.find('.tags').html(tags);
 
+    console.log('modal open 4');
+
+    // Screens
+    let pscreens = proj_screens[cur];
+    let screens = '';
+    let tot = pscreens.length;
+    let screens_el = el.find('.project-screens');
+
+    jQuery(pscreens).each(function(i, val) {
+        screens += '<div class="module"><img src="' + val.url + '"></div>';
+    });
+
+    screens_el.data('total', tot).data('cur', 0);
+    screens_el.find('.app-slider').html(screens).attr('style', '');
+    screens_el.find('.app-slider').data('total', tot).data('cur', 0);
+    updateSlideNav(screens_el);
+    updateSwipe(screens_el.find('.app-slider'));
+    if (tot < 2) {
+        screens_el.find('.slide-arrows').hide();
+    } else {
+        screens_el.find('.slide-arrows').show();
+    }
+
+    console.log('modal open 5');
+
+    // Social
+    el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
+    el.find('.proj-web').find('a').attr('href', proj_website[cur]);
+
+    console.log('modal open 6');
+    // Ecosystem Browser URL update 
+    browseUrlUpdate(proj_name[cur]);
 }
 
 
