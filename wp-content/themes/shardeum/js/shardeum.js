@@ -2454,9 +2454,11 @@ function openEcoDetail(id, type) {
     // Check if prod_id is already an array
     if (Array.isArray(prod_id)) {
         proj_id = prod_id; // No conversion needed
+        console.log('No conversion needed');
     } else {
         // If prod_id is not an array, convert it to an array
         proj_id = Object.values(prod_id);
+        console.log('conversion needed');
     }
     // query project by id
     jQuery(proj_id).each(function (i, val) {
