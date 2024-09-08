@@ -2440,6 +2440,11 @@ function openEcoDetail(id, type) {
     console.log('modal open..',id);
     console.log('modal open..',proj_desc);
 
+    if (typeof id !== 'string') {
+        console.error('ID is not a string. Converting to string...');
+        id = String(id);  // Convert to string if it's not
+    }
+
     // open new overlay
     if (type == 'open') {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
