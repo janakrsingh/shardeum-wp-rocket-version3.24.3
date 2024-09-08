@@ -2435,6 +2435,7 @@ function setupProjOverlayNav() {
 function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
+    let  prod_id;
 
     console.log('modal open..',id);
     console.log('modal open..',proj_desc);
@@ -2452,16 +2453,16 @@ function openEcoDetail(id, type) {
     }
     console.log('modal open 2',proj_id);
     // Check if prod_id is already an array
-    if (Array.isArray(prod_id)) {
-        proj_id = prod_id; // No conversion needed
+    if (Array.isArray(proj_id)) {
+        prod_id = proj_id; // No conversion needed
         console.log('No conversion needed');
     } else {
         // If prod_id is not an array, convert it to an array
-        proj_id = Object.values(prod_id);
+        prod_id = Object.values(proj_id);
         console.log('conversion needed');
     }
     // query project by id
-    jQuery(proj_id).each(function (i, val) {
+    jQuery(prod_id).each(function (i, val) {
         if (val == id) { cur = i; }
     });
 
