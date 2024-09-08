@@ -2462,8 +2462,16 @@ function openEcoDetail(id, type) {
         console.log('conversion needed');
     }
     // query project by id
-    jQuery(prod_id).each(function (i, val) {
-        if (val == id) { cur = i; }
+    // jQuery(prod_id).each(function (i, val) {
+    //     if (val == id) { cur = i; }
+    // });
+
+    jQuery.each(prod_id, function(i, val) {
+        console.log('value loop');
+        if (val == id) {
+            cur = i;
+            console.log('mil go');
+        }
     });
 
     console.log('cur',cur);
