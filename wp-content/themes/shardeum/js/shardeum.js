@@ -2613,14 +2613,14 @@ function populateModalContent(el, cur) {
 }
 
 
-function browseUrlUpdate(proNmae){
-    var cleanProjName = $.trim(proNmae).replace(/\s+/g, '-').toLowerCase();
+function browseUrlUpdate(proName){
+    var cleanProjName = $.trim(proName).replace(/\s+/g, '-').toLowerCase();
 
     if (!sessionStorage.getItem('originalTitle')) {
         sessionStorage.setItem('originalTitle', document.title);
     }
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
-    document.title = "Ecosystem | "+proName;
+    document.title = "Ecosystem | Shardeum | "+proName;
 }
 
 function changeProjectOverlay(id, dir) {
