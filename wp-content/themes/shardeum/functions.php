@@ -1583,6 +1583,16 @@ add_action('wp_head', 'update_canonical_tag_on_404');
 
 */
 
+function custom_ecosystem_rewrite_rule() {
+    add_rewrite_rule(
+        '^ecosystem/([^/]*)/?',    // Pattern to match URLs
+        'index.php?pagename=ecosystem&project_name=$matches[1]',  // Target URL and query vars
+        'top'   // Position in the rule list
+    );
+}
+add_action('init', 'custom_ecosystem_rewrite_rule');
+
+
 
 
 ?>
