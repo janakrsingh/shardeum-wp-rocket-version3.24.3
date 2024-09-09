@@ -1699,7 +1699,10 @@ function browseUrlReplace(currentURL){
     // Check if the current URL contains '/ecosystem'
     if (currentURL.includes('/ecosystem')) {
         var newURL = getBaseURL(currentURL);
+        var originalTitle = sessionStorage.getItem('originalTitle');
+        document.title = originalTitle;
         window.history.replaceState({}, '', newURL);
+        sessionStorage.removeItem('originalTitle');
      }
 }
 
@@ -2541,33 +2544,20 @@ function openEcoDetail(id, type) {
 function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
-    let prod_id;
-
-    console.log('modal open..', id);
-    console.log('modal open..', proj_desc);
-
+   
     // open new overlay
     if (type === 'open') {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
         jQuery('#project-overlay').data('id', id);
-        console.log('log open', id);
     } else {
         el = jQuery('.ecosystem-details').find('.project-overlay-module.next');
-        console.log('log else');
     }
     
-    console.log('modal open 2', proj_id);
-
-    // Check if prod_id is already an array
-    
-
-    // Use a timeout to ensure that `prod_id` is properly populated
+    // Use a timeout to ensure that `proj_id` is properly populated
     setTimeout(function() {
         jQuery.each(proj_id, function(i, val) {
-            console.log('value loop');
             if (val === id) {
                 cur = i;
-                console.log('mil go', cur);
             }
         });
 
@@ -2575,16 +2565,12 @@ function openEcoDetail(id, type) {
         populateModalContent(el, cur);
 
     }, 1000);  // Adjust the timeout value as needed
-
-    console.log('cur', cur);
 }
 
 function populateModalContent(el, cur) {
     el.find('.proj-desc').html(proj_desc[cur]);
     el.find('.proj-date').html(proj_date[cur]);
     el.find('.proj-logo').attr('src', proj_logo[cur]);
-
-    console.log('modal open 3');
 
     // Tags
     let ptags = proj_tags[cur].split(',');
@@ -2596,8 +2582,6 @@ function populateModalContent(el, cur) {
         }
     });
     el.find('.tags').html(tags);
-
-    console.log('modal open 4');
 
     // Screens
     let pscreens = proj_screens[cur];
@@ -2620,21 +2604,21 @@ function populateModalContent(el, cur) {
         screens_el.find('.slide-arrows').show();
     }
 
-    console.log('modal open 5');
-
     // Social
     el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
     el.find('.proj-web').find('a').attr('href', proj_website[cur]);
 
-    console.log('modal open 6');
     // Ecosystem Browser URL update 
     browseUrlUpdate(proj_name[cur]);
 }
 
 
 function browseUrlUpdate(proNmae){
-    console.log('test url click');
     var cleanProjName = $.trim(proNmae).replace(/\s+/g, '-').toLowerCase();
+
+    if (!sessionStorage.getItem('originalTitle')) {
+        sessionStorage.setItem('originalTitle', document.title);
+    }
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
 }
 

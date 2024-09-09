@@ -421,8 +421,7 @@ jQuery(document).ready(function($){
         if (match && match[1]) {
             var extractedValue = match[1];  
             var cleanProjName = $.trim(extractedValue).replace(/-/g, ' ').toLowerCase();
-            console.log("Extracted Value..:", cleanProjName);  
-
+              
             sessionStorage.setItem('proName', cleanProjName);
             window.location.href = '/ecosystem/';
         } else {
@@ -432,8 +431,7 @@ jQuery(document).ready(function($){
 
     function ecosytemTrigger(storedContent){
         if (window.location.pathname.includes('/ecosystem')) {
-            console.log('value get', storedContent);
-
+            
             var data = {
                 action: 'shahdev_auto_fill_ajax_call',
                 searchtext: storedContent,
@@ -461,7 +459,6 @@ jQuery(document).ready(function($){
 
                     // Automatically trigger the first project-btn click event
                     $('#search_auto_fill .project-btn').first().trigger('click');
-                    console.log('trigger done');
                 } else {
                     $('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
                 }
