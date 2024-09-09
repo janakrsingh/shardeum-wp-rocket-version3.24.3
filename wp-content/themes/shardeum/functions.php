@@ -1599,13 +1599,13 @@ function custom_ecosystem_query_vars($vars) {
 add_filter('query_vars', 'custom_ecosystem_query_vars');
 
 
-function check_scheduled_cron_jobs() {
-    $cron_jobs = _get_cron_array();
-    echo '<pre>';
-    print_r($cron_jobs);
-    echo '</pre>';
-}
-add_action('admin_init', 'check_scheduled_cron_jobs');
+// function check_scheduled_cron_jobs() {
+//     $cron_jobs = _get_cron_array();
+//     echo '<pre>';
+//     print_r($cron_jobs);
+//     echo '</pre>';
+// }
+//add_action('admin_init', 'check_scheduled_cron_jobs');
 
 
 
