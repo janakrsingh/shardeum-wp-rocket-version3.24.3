@@ -2620,6 +2620,7 @@ function browseUrlUpdate(proNmae){
         sessionStorage.setItem('originalTitle', document.title);
     }
     window.history.pushState({}, '', '/ecosystem/' + cleanProjName);
+    document.title = "Ecosystem | "+proName;
 }
 
 function changeProjectOverlay(id, dir) {
