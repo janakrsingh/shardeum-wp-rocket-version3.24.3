@@ -1592,6 +1592,12 @@ function custom_ecosystem_rewrite_rule() {
 }
 add_action('init', 'custom_ecosystem_rewrite_rule');
 
+function custom_ecosystem_query_vars($vars) {
+    $vars[] = 'project_name';
+    return $vars;
+}
+add_filter('query_vars', 'custom_ecosystem_query_vars');
+
 
 
 
