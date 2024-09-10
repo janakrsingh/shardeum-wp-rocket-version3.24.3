@@ -10,7 +10,7 @@
 *.log
 
 # htaccess
-/.htaccess
+#/.htaccess
 /.htpasswd
 
 

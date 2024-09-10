@@ -64,3 +64,15 @@ deny from all
 allow from 127.0.0.1
 </Files>
 
+# Block access to readme.html
+<Files "readme.html">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Block access to install.php
+<Files "install.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
