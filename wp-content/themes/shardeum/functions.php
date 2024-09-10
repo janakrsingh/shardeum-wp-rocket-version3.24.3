@@ -1598,32 +1598,6 @@ function custom_ecosystem_query_vars($vars) {
 }
 add_filter('query_vars', 'custom_ecosystem_query_vars');
 
-
-// function check_scheduled_cron_jobs() {
-//     $cron_jobs = _get_cron_array();
-//     echo '<pre>';
-//     print_r($cron_jobs);
-//     echo '</pre>';
-// }
-//add_action('admin_init', 'check_scheduled_cron_jobs');
-
-/***********Turn of rest api*************/
-/*add_filter( 'rest_authentication_errors', 'turn_off_rest_api' );
-
-function turn_off_rest_api( $errors ) {
-
-	// if there is already an error, just return it
-	if( is_wp_error( $errors ) ) {
-		return $errors;
-	}
-
-	// return WP_Error object
-	return new WP_Error( 'no_rest_api_sorry', 'REST API not allowed', array( 'status' => 401 ) );
-
-	return $errors;
-	
-}*/
-
 // Block access to /wp-json/wp/v2/users endpoint
 add_filter('rest_endpoints', function ($endpoints) {
     if (isset($endpoints['/wp/v2/users'])) {
@@ -1632,22 +1606,20 @@ add_filter('rest_endpoints', function ($endpoints) {
     return $endpoints;
 });
 
-//Block access these page
-function block_access_to_specific_pages() {
-    $blocked_pages = array(
-        '/readme.html',
-        '/wp-admin/install.php',
-        '/robots.txt'
-    );
 
-    $current_url = $_SERVER['REQUEST_URI'];
-
-    // If the current URL matches any of the blocked pages
-    if (in_array($current_url, $blocked_pages)) {
-        wp_die('Access denied', 'Forbidden', array('response' => 403));
-    }
+/***********csp header  ********************/
+function add_csp_header() {
+    header("Content-Security-Policy: 
+        default-src 'self'; 
+        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.bandit.network https://www.google.com; 
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
+        img-src 'self' data: https://shardeum.nyc3.cdn.digitaloceanspaces.com; 
+        connect-src 'self' https://api.airtable.com; 
+        font-src 'self' https://fonts.gstatic.com; 
+        frame-ancestors 'none'; 
+        base-uri 'self';");
 }
-add_action('init', 'block_access_to_specific_pages');
+add_action('send_headers', 'add_csp_header');
 
 
 
