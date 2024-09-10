@@ -1607,6 +1607,22 @@ add_filter('query_vars', 'custom_ecosystem_query_vars');
 // }
 //add_action('admin_init', 'check_scheduled_cron_jobs');
 
+/***********Turn of rest api*************/
+add_filter( 'rest_authentication_errors', 'turn_off_rest_api' );
+
+function turn_off_rest_api( $errors ) {
+
+	// if there is already an error, just return it
+	if( is_wp_error( $errors ) ) {
+		return $errors;
+	}
+
+	// return WP_Error object
+	return new WP_Error( 'no_rest_api_sorry', 'REST API not allowed', array( 'status' => 401 ) );
+
+	return $errors;
+	
+}
 
 
 
