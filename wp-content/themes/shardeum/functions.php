@@ -1632,6 +1632,23 @@ add_filter('rest_endpoints', function ($endpoints) {
     return $endpoints;
 });
 
+//Block access these page
+function block_access_to_specific_pages() {
+    $blocked_pages = array(
+        '/readme.html',
+        '/wp-admin/install.php',
+        '/robots.txt'
+    );
+
+    $current_url = $_SERVER['REQUEST_URI'];
+
+    // If the current URL matches any of the blocked pages
+    if (in_array($current_url, $blocked_pages)) {
+        wp_die('Access denied', 'Forbidden', array('response' => 403));
+    }
+}
+add_action('init', 'block_access_to_specific_pages');
+
 
 
 
