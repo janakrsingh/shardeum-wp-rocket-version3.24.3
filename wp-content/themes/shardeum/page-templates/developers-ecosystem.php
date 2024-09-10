@@ -410,5 +410,13 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 	</div>
 </div>
 
+<div  id="loader" class="loading" style="display:none;">
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
 <!-- END OVERLAY -->
 <?php get_footer(); ?>
