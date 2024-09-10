@@ -1608,7 +1608,7 @@ add_filter('query_vars', 'custom_ecosystem_query_vars');
 //add_action('admin_init', 'check_scheduled_cron_jobs');
 
 /***********Turn of rest api*************/
-add_filter( 'rest_authentication_errors', 'turn_off_rest_api' );
+/*add_filter( 'rest_authentication_errors', 'turn_off_rest_api' );
 
 function turn_off_rest_api( $errors ) {
 
@@ -1622,7 +1622,7 @@ function turn_off_rest_api( $errors ) {
 
 	return $errors;
 	
-}
+}*/
 
 // Block access to /wp-json/wp/v2/users endpoint
 add_filter('rest_endpoints', function ($endpoints) {
