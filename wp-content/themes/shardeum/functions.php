@@ -1624,6 +1624,15 @@ function turn_off_rest_api( $errors ) {
 	
 }
 
+// Block access to /wp-json/wp/v2/users endpoint
+add_filter('rest_endpoints', function ($endpoints) {
+    if (isset($endpoints['/wp/v2/users'])) {
+        unset($endpoints['/wp/v2/users']);
+    }
+    return $endpoints;
+});
+
+
 
 
 ?>
