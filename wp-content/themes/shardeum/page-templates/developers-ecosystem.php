@@ -410,7 +410,7 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 	</div>
 </div>
 
-<div  id="loader" class="loading" style="display:none;">
+<div  id="loader_eco" class="loading_eco" style="display:none;">
   <span></span>
   <span></span>
   <span></span>

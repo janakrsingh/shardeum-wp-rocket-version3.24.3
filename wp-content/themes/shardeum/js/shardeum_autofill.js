@@ -439,7 +439,7 @@ jQuery(document).ready(function($){
                 shahdev_category : '', 
                 author_id : ''
             };
-			$('#loader').show();
+			$('#loading_eco').show();
             $.post(wp_Ajax.ajaxurl, data).done(function (response) {
                 $('#search_auto_fill').show();
                 $('.shardeum_search_loader').hide();
@@ -460,7 +460,7 @@ jQuery(document).ready(function($){
                     // Automatically trigger the first project-btn click event
 					setTimeout(function() {
 						$('#search_auto_fill .project-btn').first().trigger('click');
-						$('#loader').show();
+						$('#loading_eco').hide();
 					}, 2000);
                     //$('#search_auto_fill .project-btn').first().trigger('click');
                 } else {
