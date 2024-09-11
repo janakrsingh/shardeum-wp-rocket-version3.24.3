@@ -8,7 +8,7 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 ?>
 <!-- SECTION: HERO -->
 <div class='ecoLoader'>
-	<div  id="loader_eco" class="loading_eco" style="display:none">
+	<div  id="loader_eco" class="loading_eco">
 	<span></span>
 	<span></span>
 	<span></span>
