@@ -7,6 +7,16 @@ include('ecosystem-setup.php');
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 ?>
 <!-- SECTION: HERO -->
+<div class='ecoLoader'>
+	<div  id="loader_eco" class="loading_eco" style="display:block">
+	<span></span>
+	<span></span>
+	<span></span>
+	<span></span>
+	<span></span>
+	</div>
+</div>
+
 
 <section id="tier-hero" class="projects aquabglt has-open big-hl">
     <div class="max-wrap max-16">
@@ -410,13 +420,7 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 	</div>
 </div>
 
-<div  id="loader_eco" class="loading_eco" style="display:block;">
-  <span></span>
-  <span></span>
-  <span></span>
-  <span></span>
-  <span></span>
-</div>
+
 
 <!-- END OVERLAY -->
 <?php get_footer(); ?>
