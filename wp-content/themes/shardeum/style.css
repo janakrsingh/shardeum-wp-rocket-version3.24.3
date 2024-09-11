@@ -7672,7 +7672,10 @@ body.shardeum-event-posts {
   width: 100px;
   gap: 6px;
   height: 100px;
- }
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
  
  .loading_eco span {
   width: 4px;
@@ -7717,9 +7720,7 @@ body.shardeum-event-posts {
     left: 0px;
     width: 100%;
     height: 100%;
-    display: none;
-    opacity: 0;
     z-index: 9994;
-    background: #000;
+    background: #000000ba;
 }
  
