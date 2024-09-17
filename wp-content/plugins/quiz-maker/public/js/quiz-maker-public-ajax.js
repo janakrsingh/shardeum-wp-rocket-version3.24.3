@@ -780,6 +780,8 @@
                         dataType: 'json',
                         data: data,
                         success: function(response){
+                            console.log('quiz result',response);
+                            console.log('counter update',sendQuizData.counter);
                             if(response.status === true){
                                 // alert('im in the succes if ');
                                 doQuizResult(response, form, myOptions);
