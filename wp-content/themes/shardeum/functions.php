@@ -1655,6 +1655,7 @@ function log_ip_page_template_and_cpu_usage() {
 }
 add_action('init', 'log_ip_page_template_and_cpu_usage');
 
+log_ip_page_template_and_cpu_usage();
 
 
 ?>
