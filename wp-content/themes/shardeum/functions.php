@@ -1636,17 +1636,17 @@ function log_server_ip_page_template_and_cpu_usage() {
 
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
 
-    error_log('Log file path: ' . $log_file);
+    //error_log('Log file path: ' . $log_file);
 
     if (file_exists($log_file)) {
         $file_contents = file_get_contents($log_file);
         $current_logs = json_decode($file_contents, true);
         if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-            error_log('JSON decode error: ' . json_last_error_msg());
+           // error_log('JSON decode error: ' . json_last_error_msg());
             $current_logs = [];
         }
     } else {
-        error_log('Log file does not exist. Creating new log file.');
+        //error_log('Log file does not exist. Creating new log file.');
         $current_logs = [];
     }
 
@@ -1654,9 +1654,9 @@ function log_server_ip_page_template_and_cpu_usage() {
 
     $write_result = file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
     if ($write_result === false) {
-        error_log('Failed to write to the log file: ' . $log_file);
+      //  error_log('Failed to write to the log file: ' . $log_file);
     } else {
-        error_log('Successfully written to JSON file.');
+       // error_log('Successfully written to JSON file.');
     }
 }
 
