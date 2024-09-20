@@ -1645,6 +1645,12 @@ function log_server_ip_page_template_and_cpu_usage() {
         $existing_data = [$log_entry]; 
     }
 
+echo '<pre>';
+print_r($log_entry);
+print_r($log_file);
+print_r($existing_data);
+die();
+
     if (file_put_contents($log_file, json_encode($existing_data, JSON_PRETTY_PRINT)) === false) {
         error_log('Failed to write to log file: ' . $log_file);
     } else {
