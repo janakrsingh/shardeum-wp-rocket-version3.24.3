@@ -1627,7 +1627,7 @@ function log_server_ip_page_template_and_cpu_usage() {
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
 
-	$log_entry = [
+    $log_entry = [
         'timestamp' => date('Y-m-d H:i:s'),
         'ip' => $ip_address,
         'template_slug' => $template_slug,
@@ -1635,13 +1635,17 @@ function log_server_ip_page_template_and_cpu_usage() {
     ];
 
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
+
+    if (!file_exists($log_file)) {
+        file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
+        chmod($log_file, 0664); 
+    }
+
     $current_logs = [];
-    if (file_exists($log_file)) {
-        $file_contents = file_get_contents($log_file);
-        $current_logs = json_decode($file_contents, true);
-        if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-            $current_logs = [];
-        }
+    $file_contents = file_get_contents($log_file);
+    $current_logs = json_decode($file_contents, true);
+    if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
+        $current_logs = [];
     }
 
     $current_logs[] = $log_entry;
@@ -1650,7 +1654,7 @@ function log_server_ip_page_template_and_cpu_usage() {
         $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
         fwrite($fpp, $json_data); 
         fclose($fpp);
-    }	
+    }    
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
