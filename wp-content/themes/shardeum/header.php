@@ -225,5 +225,3 @@
 			</div>
 		</div>
 		<?php endif; ?>
-
-	<?php	log_server_ip_page_template_and_cpu_usage(); ?>

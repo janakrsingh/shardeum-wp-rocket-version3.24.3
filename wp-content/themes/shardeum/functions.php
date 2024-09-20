@@ -1633,7 +1633,7 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
+    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
     if (file_exists($log_file)) {
         $existing_data = json_decode(file_get_contents($log_file), true);
         $existing_data[] = $log_entry;
