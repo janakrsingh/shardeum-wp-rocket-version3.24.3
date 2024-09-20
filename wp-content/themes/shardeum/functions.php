@@ -1622,7 +1622,7 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 function log_server_ip_page_template_and_cpu_usage() {
-    $template_name = get_the_title();
+    $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
 
