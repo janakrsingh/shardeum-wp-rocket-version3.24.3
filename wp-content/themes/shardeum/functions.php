@@ -1622,16 +1622,11 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 function log_server_ip_page_template_and_cpu_usage() {
-    // Get the current template name
-    $template_name = basename(get_page_template());
+    error_log("Function executed.", 3, WP_CONTENT_DIR . '/cpu_page_visits.log');
     
-    // Get the visitor's IP address
+    $template_name = basename(get_page_template());
     $ip_address = $_SERVER['REMOTE_ADDR'];
-
-    // Get the CPU load (adjust as needed for your server)
-    $cpu_load = sys_getloadavg()[0]; // 1-minute load average
-
-    // Prepare log entry
+    $cpu_load = sys_getloadavg()[0];
     $log_entry = sprintf(
         "[%s] IP: %s | Template: %s | CPU Load: %s\n",
         date('Y-m-d H:i:s'),
@@ -1640,7 +1635,6 @@ function log_server_ip_page_template_and_cpu_usage() {
         $cpu_load
     );
 
-    // Log to a file in the wp-content directory
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
     error_log($log_entry, 3, $log_file);
 }
