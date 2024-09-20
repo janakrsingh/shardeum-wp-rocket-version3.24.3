@@ -1634,13 +1634,22 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visitss.json';
+    // $log_file = WP_CONTENT_DIR . '/cpu_page_visitss.json';
 
-    // Check if the file exists, if not create it
-    if (!file_exists($log_file)) {
-        file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
-        chmod($log_file, 664);
-    }
+    // // Check if the file exists, if not create it
+    // if (!file_exists($log_file)) {
+    //     file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
+    //     chmod($log_file, 664);
+    // }
+
+
+	   $file = 'test.json';
+
+		if(!is_file($file)){
+			$contents = 'This is a test!';           
+			file_put_contents($file, $contents); 
+			echo 'create test file';   
+		}
 
 	
 
