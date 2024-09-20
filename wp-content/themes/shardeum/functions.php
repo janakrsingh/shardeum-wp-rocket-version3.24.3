@@ -1645,22 +1645,18 @@ function log_server_ip_page_template_and_cpu_usage() {
     }
 
     $current_logs[] = $log_entry;
-
     $fpp = fopen($log_file, 'w'); 
 
+
 	echo '<pre>';
-	print_r($log_entry);
-	print_r($log_file);
-	print_r($template_slug);
 	print_r($fpp);
-	die();
 
 
     if ($fpp) {
         $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
         fwrite($fpp, $json_data); 
         fclose($fpp);
-    }
+    }	
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
