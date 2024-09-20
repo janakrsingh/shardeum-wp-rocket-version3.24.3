@@ -1650,6 +1650,7 @@ function log_server_ip_page_template_and_cpu_usage() {
 
 	echo '<pre>';
 	print_r($log_entry);
+	print_r('current_logs' . $current_logs);
 die();
 
     if ($fpp) {
