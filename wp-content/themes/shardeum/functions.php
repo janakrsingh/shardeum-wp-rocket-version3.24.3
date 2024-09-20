@@ -1634,13 +1634,12 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-     $log_file = WP_CONTENT_DIR . '/cpu_page_visitss.json';
+     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
 
     // // Check if the file exists, if not create it
     if (!is_file($log_file)) {
         file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
         chmod($log_file, 664);
-		echo 'test';
     }
 
     $current_logs = [];
