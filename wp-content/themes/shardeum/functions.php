@@ -1625,21 +1625,22 @@ function log_server_ip_page_template_and_cpu_usage() {
     $template_name = basename(get_page_template());
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
-    $log_entry = sprintf(
-        "[%s] IP: %s | Template: %s | CPU Load: %s\n",
-        date('Y-m-d H:i:s'),
-        $ip_address,
-        $template_name,
-        $cpu_load
-    );
+    
+    $log_entry = [
+        'date' => date('Y-m-d H:i:s'),
+        'ip_address' => $ip_address,
+        'template_name' => $template_name,
+        'cpu_load' => $cpu_load,
+    ];
 
-	echo '<pre>';
-	print_r($log_entry);
-	die();
-
-
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
-    error_log($log_entry, 3, $log_file);
+    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
+    if (file_exists($log_file)) {
+        $existing_data = json_decode(file_get_contents($log_file), true);
+        $existing_data[] = $log_entry;
+    } else {
+        $existing_data = [$log_entry];
+    }
+    file_put_contents($log_file, json_encode($existing_data, JSON_PRETTY_PRINT));
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
