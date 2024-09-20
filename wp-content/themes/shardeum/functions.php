@@ -1647,7 +1647,7 @@ function log_ip_page_template_and_cpu_usage() {
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
     file_put_contents($log_file, $log_message . PHP_EOL, FILE_APPEND | LOCK_EX);
 }
-add_action('wp', 'log_ip_page_template_and_cpu_usage');
+add_action('int', 'log_ip_page_template_and_cpu_usage');
 
 
 
