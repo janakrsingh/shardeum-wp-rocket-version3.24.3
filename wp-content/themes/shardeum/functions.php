@@ -1627,6 +1627,7 @@ function log_server_ip_page_template_and_cpu_usage() {
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
 
+    // Create a log entry
     $log_entry = [
         'timestamp' => date('Y-m-d H:i:s'),
         'ip' => $ip_address,
@@ -1636,30 +1637,34 @@ function log_server_ip_page_template_and_cpu_usage() {
 
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
 
-    //error_log('Log file path: ' . $log_file);
+    $fpp = fopen($log_file, 'a');
 
-    if (file_exists($log_file)) {
-        $file_contents = file_get_contents($log_file);
-        $current_logs = json_decode($file_contents, true);
-        if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-           // error_log('JSON decode error: ' . json_last_error_msg());
+    if ($fpp) {
+        if (filesize($log_file) > 0) {
+            $file_contents = fread($fpp, filesize($log_file));
+            $current_logs = json_decode($file_contents, true);
+            if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
+                error_log('JSON decode error: ' . json_last_error_msg());
+                $current_logs = [];
+            }
+        } else {
             $current_logs = [];
         }
-    } else {
-        //error_log('Log file does not exist. Creating new log file.');
-        $current_logs = [];
-    }
 
-    $current_logs[] = $log_entry;
+        $current_logs[] = $log_entry;
+        $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
+        ftruncate($fpp, 0); 
+        rewind($fpp); 
+        fwrite($fpp, $json_data);
+        fclose($fpp);
 
-    $write_result = file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
-    if ($write_result === false) {
-      //  error_log('Failed to write to the log file: ' . $log_file);
+        error_log('Successfully logged to JSON file.');
     } else {
-       // error_log('Successfully written to JSON file.');
+        error_log('Failed to open the log file: ' . $log_file);
     }
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
+
 
 ?>
