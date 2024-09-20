@@ -1665,5 +1665,5 @@ function log_server_ip_page_template_and_cpu_usage() {
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
 
 
-log_server_ip_page_template_and_cpu_usage();
+
 ?>
