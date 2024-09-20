@@ -1643,30 +1643,35 @@ function log_server_ip_page_template_and_cpu_usage() {
     // }
 
 
-	   $file = 'test.json';
-
-		if(!is_file($file)){
-			$contents = 'This is a test!';           
-			file_put_contents($file, $contents); 
-			echo 'create test file';   
+	$file = 'test.json';
+	if (!is_file($file)) {
+		$contents = 'This is a test!';
+		if (file_put_contents($file, $contents) !== false) {
+			echo 'Test file created successfully.';
+		} else {
+			echo 'Failed to create the test file.';
 		}
+	} else {
+		echo 'Test file already exists.';
+	}
+	
 
 	
 
-    $current_logs = [];
-    $file_contents = file_get_contents($log_file);
-    $current_logs = json_decode($file_contents, true);
-    if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-        $current_logs = [];
-    }
+    // $current_logs = [];
+    // $file_contents = file_get_contents($log_file);
+    // $current_logs = json_decode($file_contents, true);
+    // if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
+    //     $current_logs = [];
+    // }
 
-    $current_logs[] = $log_entry;
-    $fpp = fopen($log_file, 'w'); 
-    if ($fpp) {
-        $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
-        fwrite($fpp, $json_data); 
-        fclose($fpp);
-    }    
+    // $current_logs[] = $log_entry;
+    // $fpp = fopen($log_file, 'w'); 
+    // if ($fpp) {
+    //     $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
+    //     fwrite($fpp, $json_data); 
+    //     fclose($fpp);
+    // }    
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
