@@ -1658,20 +1658,20 @@ function log_server_ip_page_template_and_cpu_usage() {
 
 	
 
-    // $current_logs = [];
-    // $file_contents = file_get_contents($log_file);
-    // $current_logs = json_decode($file_contents, true);
-    // if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-    //     $current_logs = [];
-    // }
+    $current_logs = [];
+    $file_contents = file_get_contents($log_file);
+    $current_logs = json_decode($file_contents, true);
+    if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
+        $current_logs = [];
+    }
 
-    // $current_logs[] = $log_entry;
-    // $fpp = fopen($log_file, 'w'); 
-    // if ($fpp) {
-    //     $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
-    //     fwrite($fpp, $json_data); 
-    //     fclose($fpp);
-    // }    
+    $current_logs[] = $log_entry;
+    $fpp = fopen($log_file, 'w'); 
+    if ($fpp) {
+        $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
+        fwrite($fpp, $json_data); 
+        fclose($fpp);
+    }    
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
