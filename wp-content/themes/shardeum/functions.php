@@ -1636,7 +1636,7 @@ function log_server_ip_page_template_and_cpu_usage() {
 
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
 
-    if (!file_exists($log_file)) {
+    if (file_exists($log_file)) {
 		echo 'test';
         file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
         chmod($log_file, 664); 
