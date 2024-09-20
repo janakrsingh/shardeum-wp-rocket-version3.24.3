@@ -1621,7 +1621,7 @@ function add_csp_header() {
 }
 add_action('send_headers', 'add_csp_header');
 
-/*
+
 function log_server_ip_page_template_and_cpu_usage() {
     $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
@@ -1637,26 +1637,11 @@ function log_server_ip_page_template_and_cpu_usage() {
      $log_file = WP_CONTENT_DIR . '/cpu_page_visitss.json';
 
     // // Check if the file exists, if not create it
-    // if (!file_exists($log_file)) {
-    //     file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
-    //     chmod($log_file, 664);
-    // }
-
-
-	$file = 'test.json';
-	if (!is_file($file)) {
-		$contents = 'This is a test!';
-		if (file_put_contents($file, $contents) !== false) {
-			echo 'Test file created successfully.';
-		} else {
-			echo 'Failed to create the test file.';
-		}
-	} else {
-		echo 'Test file already exists.';
-	}
-	
-
-	
+    if (!is_file($log_file)) {
+        file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
+        chmod($log_file, 664);
+		echo 'test';
+    }
 
     $current_logs = [];
     $file_contents = file_get_contents($log_file);
@@ -1675,58 +1660,5 @@ function log_server_ip_page_template_and_cpu_usage() {
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
-*/
-
-
-function log_server_ip_page_template_and_cpu_usage() {
-    $template_slug = get_post_field('post_name', get_the_ID());
-    $ip_address = $_SERVER['REMOTE_ADDR'];
-    $cpu_load = sys_getloadavg()[0];
-
-    $log_entry = [
-        'timestamp' => date('Y-m-d H:i:s'),
-        'ip' => $ip_address,
-        'template_slug' => $template_slug,
-        'cpu_load' => $cpu_load,
-    ];
-
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visitss.json';
-
-
-    if (!file_exists($log_file)) {
-        file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
-        chmod($log_file, 664); // Set permissions
-    }
-
-    $file_contents = file_get_contents($log_file);
-    $current_logs = json_decode($file_contents, true);
-
-    if ($current_logs === null || !is_array($current_logs)) {
-        $current_logs = []; // Reset to empty array if decoding fails
-    }
-
-    $current_logs[] = $log_entry;
-
-    if (file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT)) === false) {
-        error_log("Failed to write to log file: $log_file");
-    } else {
-        error_log("Log entry added successfully.");
-    }
-
-    $test_file = 'test.json';
-    if (!is_file($test_file)) {
-        $contents = 'This is a test!';
-        if (file_put_contents($test_file, $contents) !== false) {
-            echo 'Test file created successfully.';
-        } else {
-            echo 'Failed to create the test file.';
-        }
-    } else {
-        echo 'Test file already exists.';
-    }
-}
-
-add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
-
 
 ?>
