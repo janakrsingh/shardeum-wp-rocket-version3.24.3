@@ -1646,15 +1646,14 @@ function log_server_ip_page_template_and_cpu_usage() {
 
     $current_logs[] = $log_entry;
     $fpp = fopen($log_file, 'w'); 
-
-
-	echo '<pre>';
-	print_r($log_entry);
-	print_r($current_logs[]);
-die();
-
     if ($fpp) {
         $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
+
+		echo '<pre>';
+		print_r($log_entry);
+		print_r($json_data);
+	    die();
+
         fwrite($fpp, $json_data); 
         fclose($fpp);
     }	
