@@ -1651,7 +1651,8 @@ function log_server_ip_page_template_and_cpu_usage() {
 	echo '<pre>';
 	print_r($log_entry);
 	print_r($log_file);
-	print_r($current_logs);
+	print_r($template_slug);
+	print_r($fpp);
 	die();
 
 
