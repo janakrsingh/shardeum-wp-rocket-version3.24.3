@@ -1622,40 +1622,40 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 
-function log_ip_page_template_and_cpu_usage() {
-    // Get the visitor's IP address
+function log_server_ip_page_template_and_cpu_usage() {
     if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        $ip = sanitize_text_field($_SERVER['HTTP_CLIENT_IP']);
+        $visitor_ip = sanitize_text_field($_SERVER['HTTP_CLIENT_IP']);
     } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip = sanitize_text_field($_SERVER['HTTP_X_FORWARDED_FOR']);
+        $visitor_ip = sanitize_text_field($_SERVER['HTTP_X_FORWARDED_FOR']);
     } else {
-        $ip = sanitize_text_field($_SERVER['REMOTE_ADDR']);
+        $visitor_ip = sanitize_text_field($_SERVER['REMOTE_ADDR']);
     }
 
-    // Get the page template name
+    $server_ip = sanitize_text_field(gethostbyname(gethostname()));
     $template = basename(get_page_template());
 
-    // Get the current CPU load (for Linux systems only)
-    $cpu_load_str = function_exists('sys_getloadavg') ? implode(', ', sys_getloadavg()) : 'N/A';
-    
-    // Prepare the log message
+    // Get the current CPU load
+    if (function_exists('sys_getloadavg')) {
+        $cpu_load = sys_getloadavg();
+        $cpu_load_str = implode(', ', $cpu_load); // Formats as "0.25, 0.20, 0.15"
+    } elseif (stristr(PHP_OS, 'WIN')) {
+        // For Windows systems, using shell_exec to get CPU load
+        $cpu_load_str = shell_exec("wmic cpu get loadpercentage");
+        $cpu_load_str = trim(preg_replace('/[^0-9]/', '', $cpu_load_str)); 
+        $cpu_load_str = $cpu_load_str ? "$cpu_load_str%" : 'N/A';
+    } else {
+        $cpu_load_str = 'N/A'; 
+    }
+
     $log_message = sprintf(
-        "IP: %s, Template: %s, CPU Load: %s, Date: %s",
-        $ip,
-        $template,
-        $cpu_load_str,
-        date("Y-m-d H:i:s")
+        "Visitor IP: %s, Server IP: %s, Template: %s, CPU Load: %s, Date: %s",
+        $visitor_ip, $server_ip, $template, $cpu_load_str, date("Y-m-d H:i:s")
     );
 
-    // Specify the log file path
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
-    
-    // Write the log message to the file
-    file_put_contents($log_file, $log_message . PHP_EOL, FILE_APPEND | LOCK_EX);
+    file_put_contents($log_file, $log_message . PHP_EOL, FILE_APPEND);
 }
-add_action('init', 'log_ip_page_template_and_cpu_usage');
-
-log_ip_page_template_and_cpu_usage();
+add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
 
 
 ?>
