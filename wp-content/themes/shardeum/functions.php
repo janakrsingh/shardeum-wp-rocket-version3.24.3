@@ -1622,6 +1622,33 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 
+function log_ip_page_template_and_cpu_usage() {
+    // Get the visitor's IP address
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        $ip = sanitize_text_field($_SERVER['HTTP_CLIENT_IP']);
+    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $ip = sanitize_text_field($_SERVER['HTTP_X_FORWARDED_FOR']);
+    } else {
+        $ip = sanitize_text_field($_SERVER['REMOTE_ADDR']);
+    }
+
+    $template = basename(get_page_template());
+
+    // Get the current CPU load (for Linux systems only)
+    $cpu_load_str = function_exists('sys_getloadavg') ? implode(', ', sys_getloadavg()) : 'N/A';
+    $log_message = sprintf(
+        "IP: %s, Template: %s, CPU Load: %s, Date: %s",
+        $ip,
+        $template,
+        $cpu_load_str,
+        date("Y-m-d H:i:s")
+    );
+
+    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
+    file_put_contents($log_file, $log_message . PHP_EOL, FILE_APPEND | LOCK_EX);
+}
+add_action('wp', 'log_ip_page_template_and_cpu_usage');
+
 
 
 ?>
