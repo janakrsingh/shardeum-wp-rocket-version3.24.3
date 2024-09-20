@@ -1622,21 +1622,31 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 function log_server_ip_page_template_and_cpu_usage() {
-    error_log("Function executed.", 3, WP_CONTENT_DIR . '/cpu_page_visits.log');
-    
     $template_name = basename(get_page_template());
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
-    $log_entry = sprintf(
-        "[%s] IP: %s | Template: %s | CPU Load: %s\n",
-        date('Y-m-d H:i:s'),
-        $ip_address,
-        $template_name,
-        $cpu_load
-    );
 
+    $data = [
+        'date' => date('Y-m-d H:i:s'),
+        'ip_address' => $ip_address,
+        'template_name' => $template_name,
+        'cpu_load' => $cpu_load,
+    ];
+
+
+	echo '<pre>';
+	print_r($data);
+	die();
+
+    $str = PHP_EOL . PHP_EOL . '##########' . json_encode($data) . '#########' . PHP_EOL;
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
-    error_log($log_entry, 3, $log_file);
+    $fpp = fopen($log_file, 'a');
+    if ($fpp) {
+        fwrite($fpp, $str);
+        fclose($fpp);
+    } else {
+        error_log('Unable to open log file: ' . $log_file);
+    }
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
