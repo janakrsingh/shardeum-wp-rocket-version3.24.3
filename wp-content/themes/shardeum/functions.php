@@ -1641,6 +1641,7 @@ function log_server_ip_page_template_and_cpu_usage() {
         file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
         chmod($log_file, 664); 
     }
+	echo 'file exiest'.$log_file;
 
     $current_logs = [];
     $file_contents = file_get_contents($log_file);
