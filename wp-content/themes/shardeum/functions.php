@@ -1649,6 +1649,7 @@ function log_server_ip_page_template_and_cpu_usage() {
     if ($fpp) {
         $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
 
+		
 		echo '<pre>';
 		print_r($log_entry);
 		print_r($json_data);
