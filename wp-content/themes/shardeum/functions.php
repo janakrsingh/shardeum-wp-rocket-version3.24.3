@@ -1648,8 +1648,9 @@ function log_server_ip_page_template_and_cpu_usage() {
     $fpp = fopen($log_file, 'w'); 
 
 
-	// echo '<pre>';
-	// print_r($fpp);
+	echo '<pre>';
+	print_r($fpp);
+	print_r($current_logs);
 
 
     if ($fpp) {
