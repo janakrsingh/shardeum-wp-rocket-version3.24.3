@@ -1621,7 +1621,7 @@ function add_csp_header() {
 }
 add_action('send_headers', 'add_csp_header');
 
-
+/*
 function log_server_ip_page_template_and_cpu_usage() {
     $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
@@ -1636,7 +1636,6 @@ function log_server_ip_page_template_and_cpu_usage() {
 
      $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
 
-    // // Check if the file exists, if not create it
     if (!is_file($log_file)) {
         file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
         chmod($log_file, 664);
@@ -1659,5 +1658,5 @@ function log_server_ip_page_template_and_cpu_usage() {
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
-
+*/
 ?>
