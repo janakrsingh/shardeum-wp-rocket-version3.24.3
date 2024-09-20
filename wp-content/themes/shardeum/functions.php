@@ -1634,7 +1634,7 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-    $log_file = ABSPATH . 'wp-content/cpu_page_visits.json';
+    $log_file = ABSPATH . '../wp-content/cpu_page_visits.json';
 
     echo 'Log file path: ' . $log_file;
 
