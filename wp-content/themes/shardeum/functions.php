@@ -1622,7 +1622,7 @@ function add_csp_header() {
 add_action('send_headers', 'add_csp_header');
 
 function log_server_ip_page_template_and_cpu_usage() {
-    $template_name = basename(get_page_template());
+    $template_name = get_the_title();
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
     
@@ -1633,14 +1633,23 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.log';
+    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
+
     if (file_exists($log_file)) {
         $existing_data = json_decode(file_get_contents($log_file), true);
-        $existing_data[] = $log_entry;
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $existing_data = [];
+        }
+        $existing_data[] = $log_entry; 
     } else {
-        $existing_data = [$log_entry];
+        $existing_data = [$log_entry]; 
     }
-    file_put_contents($log_file, json_encode($existing_data, JSON_PRETTY_PRINT));
+
+    if (file_put_contents($log_file, json_encode($existing_data, JSON_PRETTY_PRINT)) === false) {
+        error_log('Failed to write to log file: ' . $log_file);
+    } else {
+        error_log('Log entry added: ' . json_encode($log_entry));
+    }
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
