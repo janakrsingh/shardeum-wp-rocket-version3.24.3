@@ -1634,9 +1634,9 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-    $log_file = ABSPATH . '../wp-content/cpu_page_visits.json';
+    $log_file = ABSPATH . 'wp-content/cpu_page_visits.json';
 
-    echo 'Log file path: ' . $log_file;
+    // echo 'Log file path: ' . $log_file;
 
     if (file_exists($log_file)) {
         $current_logs = json_decode(file_get_contents($log_file), true);
@@ -1649,7 +1649,7 @@ function log_server_ip_page_template_and_cpu_usage() {
     file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
 
     echo '<pre>';
-    print_r($log_entry);
+    print_r($log_file);
     die();
 }
 
