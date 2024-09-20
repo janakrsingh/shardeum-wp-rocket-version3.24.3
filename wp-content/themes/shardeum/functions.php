@@ -1625,37 +1625,25 @@ function log_server_ip_page_template_and_cpu_usage() {
     $template_name = get_the_title();
     $ip_address = $_SERVER['REMOTE_ADDR'];
     $cpu_load = sys_getloadavg()[0];
-    
+
     $log_entry = [
-        'date' => date('Y-m-d H:i:s'),
-        'ip_address' => $ip_address,
-        'template_name' => $template_name,
+        'timestamp' => date('Y-m-d H:i:s'),
+        'ip' => $ip_address,
+        'template' => $template_name,
         'cpu_load' => $cpu_load,
     ];
 
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
-
     if (file_exists($log_file)) {
-        $existing_data = json_decode(file_get_contents($log_file), true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            $existing_data = [];
-        }
-        $existing_data[] = $log_entry; 
+        $current_logs = json_decode(file_get_contents($log_file), true);
     } else {
-        $existing_data = [$log_entry]; 
+        $current_logs = [];
     }
-
-echo '<pre>';
-print_r($log_entry);
-print_r($log_file);
-print_r($existing_data);
-die();
-
-    if (file_put_contents($log_file, json_encode($existing_data, JSON_PRETTY_PRINT)) === false) {
-        error_log('Failed to write to log file: ' . $log_file);
-    } else {
-        error_log('Log entry added: ' . json_encode($log_entry));
-    }
+    $current_logs[] = $log_entry;
+    file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
+    echo '<pre>';
+    print_r($log_entry);
+    die();
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
