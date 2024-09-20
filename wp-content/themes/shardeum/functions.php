@@ -1646,13 +1646,8 @@ function log_server_ip_page_template_and_cpu_usage() {
     } else {
         $current_logs = [];
     }
-
     $current_logs[] = $log_entry;
-
     file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
-    // echo '<pre>';
-    // print_r($log_entry);
-    // die();
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
