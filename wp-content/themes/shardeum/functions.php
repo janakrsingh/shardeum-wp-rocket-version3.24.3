@@ -1623,10 +1623,12 @@ add_action('send_headers', 'add_csp_header');
 
 
 function log_server_ip_page_template_and_cpu_usage() {
+    // Fetch the page template slug and IP address
     $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
-    $cpu_load = sys_getloadavg()[0];
+    $cpu_load = sys_getloadavg()[0]; // Get the current CPU load
 
+    // Create a log entry
     $log_entry = [
         'timestamp' => date('Y-m-d H:i:s'),
         'ip' => $ip_address,
@@ -1634,27 +1636,33 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
+    // Specify the log file path
     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
+
+    // Output log file path for testing/debugging
     echo 'Log file path: ' . $log_file;
+
+    $current_logs = [];
+
     if (file_exists($log_file)) {
         $file_contents = file_get_contents($log_file);
         $current_logs = json_decode($file_contents, true);
+
         if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
             error_log('JSON decode error: ' . json_last_error_msg());
-            $current_logs = []; // Reset the log if there's an issue with JSON
+            $current_logs = []; 
         }
-    } else {
-        $current_logs = [];
     }
 
     $current_logs[] = $log_entry;
     $write_result = file_put_contents($log_file, json_encode($current_logs, JSON_PRETTY_PRINT));
     if ($write_result === false) {
         error_log('Failed to write to the log file: ' . $log_file);
+    } else {
+        echo "Successfully logged to JSON file.";
     }
 }
 
-add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
+log_server_ip_page_template_and_cpu_usage();
 
- log_server_ip_page_template_and_cpu_usage(); 
 ?>
