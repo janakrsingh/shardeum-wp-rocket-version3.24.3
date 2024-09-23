@@ -1621,12 +1621,36 @@ function add_csp_header() {
 }
 add_action('send_headers', 'add_csp_header');
 
-/*
+
+function get_cpu_load() {
+    if (stristr(PHP_OS, 'WIN')) {
+        $cpu_load = null;
+        @exec('wmic cpu get loadpercentage', $output);
+        if ($output && is_array($output)) {
+            foreach ($output as $line) {
+                if (is_numeric(trim($line))) {
+                    $cpu_load = trim($line);
+                    break;
+                }
+            }
+        }
+        if ($cpu_load === null) {
+            return 'N/A'; 
+        }    
+        return $cpu_load . ' %';
+    } else {
+        if (function_exists('sys_getloadavg')) {
+            $load = sys_getloadavg();
+            return $load[0]; 
+        }
+    }
+    return 'N/A'; 
+}
+
 function log_server_ip_page_template_and_cpu_usage() {
     $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
-    $cpu_load = sys_getloadavg()[0];
-
+    $cpu_load = get_cpu_load();
     $log_entry = [
         'timestamp' => date('Y-m-d H:i:s'),
         'ip' => $ip_address,
@@ -1634,29 +1658,29 @@ function log_server_ip_page_template_and_cpu_usage() {
         'cpu_load' => $cpu_load,
     ];
 
-     $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
-
-    if (!is_file($log_file)) {
-        file_put_contents($log_file, json_encode([], JSON_PRETTY_PRINT));
-        chmod($log_file, 664);
-    }
-
+    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
     $current_logs = [];
-    $file_contents = file_get_contents($log_file);
-    $current_logs = json_decode($file_contents, true);
-    if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-        $current_logs = [];
+
+    if (file_exists($log_file)) {
+        $file_contents = file_get_contents($log_file);
+        $current_logs = json_decode($file_contents, true);
+        if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
+            $current_logs = [];
+        }
     }
 
     $current_logs[] = $log_entry;
+
     $fpp = fopen($log_file, 'w'); 
     if ($fpp) {
         $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
         fwrite($fpp, $json_data); 
         fclose($fpp);
-    }    
+    }
 }
 
 add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
-*/
+
+
+
 ?>
