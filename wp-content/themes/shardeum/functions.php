@@ -1693,7 +1693,8 @@ function log_page_visits() {
     //     $ip = $_SERVER['REMOTE_ADDR'];
     // }
 	 // Get the user's IP address using the improved function
-	 $ip = get_user_ip();
+	 //$ip = get_user_ip(); 
+	 $ip ="12.0.0.1";
 
     // Get the page title
     $page_title = get_the_title();
