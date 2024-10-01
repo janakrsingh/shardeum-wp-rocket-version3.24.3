@@ -1646,87 +1646,40 @@ function get_cpu_load() {
     }
     return 'N/A'; 
 }
-/*
-function log_server_ip_page_template_and_cpu_usage() {
-    $template_slug = get_post_field('post_name', get_the_ID());
-    $ip_address = $_SERVER['REMOTE_ADDR'];
-    $cpu_load = get_cpu_load();
-    $log_entry = [
-        'timestamp' => date('Y-m-d H:i:s'),
-        'ip' => $ip_address,
-        'template_slug' => $template_slug,
-        'cpu_load' => $cpu_load,
-    ];
 
-    $log_file = WP_CONTENT_DIR . '/cpu_page_visits.json';
-    $current_logs = [];
-
-    if (file_exists($log_file)) {
-        $file_contents = file_get_contents($log_file);
-        $current_logs = json_decode($file_contents, true);
-        if ($current_logs === null && json_last_error() !== JSON_ERROR_NONE) {
-            $current_logs = [];
-        }
-    }
-
-    $current_logs[] = $log_entry;
-
-    $fpp = fopen($log_file, 'w'); 
-    if ($fpp) {
-        $json_data = json_encode($current_logs, JSON_PRETTY_PRINT);
-        fwrite($fpp, $json_data); 
-        fclose($fpp);
-    }
-}
-
-//add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
-
-*/
+/*****Ip Log file generate ******/
 
 function log_page_visits() {
-    // Get the user's IP address
-    // if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-    //     $ip = $_SERVER['HTTP_CLIENT_IP'];
-    // } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-    //     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    // } else {
-    //     $ip = $_SERVER['REMOTE_ADDR'];
-    // }
-	 // Get the user's IP address using the improved function
-	 //$ip = get_user_ip(); 
-	 $ip ="12.0.0.1";
+ 
+	 $ip = get_user_ip(); 
+	// $ip ="12.0.0.1";
+   	$page_title = get_the_title();
 
-    // Get the page title
-    $page_title = get_the_title();
-
-    // Get the current time
     $current_time = current_time('H:i:s');
 
-    // Log file location (in the root directory, where wp-config.php or index.php is located)
-    $log_file = ABSPATH . 'page_visit_log.txt'; // This places the log in the WordPress root folder
+    $log_file = ABSPATH . 'page_visit_log.txt';
 
-    // Log format: IP, page title, and time
     $log_entry = sprintf("IP: %s | Page: %s | Time: %s\n", $ip, $page_title, $current_time);
 
-    // Write log entry to file
     file_put_contents($log_file, $log_entry, FILE_APPEND | LOCK_EX);
 }
 add_action('wp_head', 'log_page_visits'); 
 
 function get_user_ip() {
-    // Check for the user's IP address in different server variables
     if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        // Use the client IP if available
+
         $ip = $_SERVER['HTTP_CLIENT_IP'];
+
     } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        // HTTP_X_FORWARDED_FOR can return a comma-separated list of IPs
-        $ip = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]; // Get the first IP from the list
+
+        $ip = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]; 
+
     } else {
-        // Fall back to REMOTE_ADDR
+
         $ip = $_SERVER['REMOTE_ADDR'];
+
     }
 
-    // Return the sanitized IP address
     return trim($ip);
 }
 
