@@ -1646,7 +1646,7 @@ function get_cpu_load() {
     }
     return 'N/A'; 
 }
-
+/*
 function log_server_ip_page_template_and_cpu_usage() {
     $template_slug = get_post_field('post_name', get_the_ID());
     $ip_address = $_SERVER['REMOTE_ADDR'];
@@ -1679,8 +1679,35 @@ function log_server_ip_page_template_and_cpu_usage() {
     }
 }
 
-add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
+//add_action('wp', 'log_server_ip_page_template_and_cpu_usage');
 
+*/
 
+function log_page_visits() {
+    // Get the user's IP address
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        $ip = $_SERVER['HTTP_CLIENT_IP'];
+    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    } else {
+        $ip = $_SERVER['REMOTE_ADDR'];
+    }
+
+    // Get the page title
+    $page_title = get_the_title();
+
+    // Get the current time
+    $current_time = current_time('H:i:s');
+
+    // Log file location (in the root directory, where wp-config.php or index.php is located)
+    $log_file = ABSPATH . 'page_visit_log.txt'; // This places the log in the WordPress root folder
+
+    // Log format: IP, page title, and time
+    $log_entry = sprintf("IP: %s | Page: %s | Time: %s\n", $ip, $page_title, $current_time);
+
+    // Write log entry to file
+    file_put_contents($log_file, $log_entry, FILE_APPEND | LOCK_EX);
+}
+add_action('wp_head', 'log_page_visits');
 
 ?>
