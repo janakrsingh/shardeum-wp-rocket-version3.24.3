@@ -1708,6 +1708,6 @@ function log_page_visits() {
     // Write log entry to file
     file_put_contents($log_file, $log_entry, FILE_APPEND | LOCK_EX);
 }
-add_action('wp_head', 'log_page_visits');
+add_action('wp_head', 'log_page_visits'); 
 
 ?>

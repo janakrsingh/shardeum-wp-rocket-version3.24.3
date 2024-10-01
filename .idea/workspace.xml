@@ -38,7 +38,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-1d06a55b98c1-91d5c284f522-JavaScript-WS-241.15989.105" />
+        <option value="bundled-js-predefined-d6986cc7102b-5c90d61e3bab-JavaScript-WS-242.22855.79" />
       </set>
     </attachedChunks>
   </component>
@@ -54,6 +54,9 @@
       <workItem from="1726563076284" duration="461000" />
       <workItem from="1726746887707" duration="73000" />
       <workItem from="1726747191162" duration="14000" />
+      <workItem from="1726825858998" duration="4062000" />
+      <workItem from="1727166425267" duration="557000" />
+      <workItem from="1727358882916" duration="7052000" />
     </task>
     <servers />
   </component>
