@@ -1685,13 +1685,15 @@ function log_server_ip_page_template_and_cpu_usage() {
 
 function log_page_visits() {
     // Get the user's IP address
-    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        $ip = $_SERVER['HTTP_CLIENT_IP'];
-    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    } else {
-        $ip = $_SERVER['REMOTE_ADDR'];
-    }
+    // if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+    //     $ip = $_SERVER['HTTP_CLIENT_IP'];
+    // } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+    //     $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+    // } else {
+    //     $ip = $_SERVER['REMOTE_ADDR'];
+    // }
+	 // Get the user's IP address using the improved function
+	 $ip = get_user_ip();
 
     // Get the page title
     $page_title = get_the_title();
@@ -1709,5 +1711,22 @@ function log_page_visits() {
     file_put_contents($log_file, $log_entry, FILE_APPEND | LOCK_EX);
 }
 add_action('wp_head', 'log_page_visits'); 
+
+function get_user_ip() {
+    // Check for the user's IP address in different server variables
+    if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+        // Use the client IP if available
+        $ip = $_SERVER['HTTP_CLIENT_IP'];
+    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        // HTTP_X_FORWARDED_FOR can return a comma-separated list of IPs
+        $ip = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]; // Get the first IP from the list
+    } else {
+        // Fall back to REMOTE_ADDR
+        $ip = $_SERVER['REMOTE_ADDR'];
+    }
+
+    // Return the sanitized IP address
+    return trim($ip);
+}
 
 ?>
