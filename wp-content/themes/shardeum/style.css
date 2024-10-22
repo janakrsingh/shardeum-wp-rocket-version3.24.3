@@ -7724,4 +7724,23 @@ body.shardeum-event-posts {
     z-index: 9994;
     background: #000000ba;
 }
- 
+
+/**********faq sub pages css***********/
+#page-faqs #generic-body{padding-top: 10px;}
+.accordion-header .accordion-arrow {
+  font-size: 0; float: right;
+}
+#page-faqs .accordion-header .accordion-arrow:after {
+  content: "\e90a";
+  font-family: 'icomoon';
+  font-size: 20px;
+  rotate: 90deg;
+  display: inline-block;
+}
+#page-faqs .accordion-header.active .accordion-arrow:after {
+  rotate: -90deg;
+}
+#page-faqs .accordion-header .accordion-arrow{
+  position: relative;
+  top: 10px;
+}

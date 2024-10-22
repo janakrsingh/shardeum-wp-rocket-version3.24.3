@@ -1683,4 +1683,18 @@ function get_user_ip() {
     return trim($ip);
 }
 
-?>
+function enqueue_custom_template_script()
+{
+	// Check if it's the faq page template
+	if (is_page_template('page-templates/faqs.php')) {
+
+		wp_enqueue_script(
+			'custom-template-js',
+			get_template_directory_uri() . '/js/faq.js',
+			array('jquery'),
+			null,
+			true
+		);
+	}
+}
+add_action('wp_enqueue_scripts', 'enqueue_custom_template_script');
