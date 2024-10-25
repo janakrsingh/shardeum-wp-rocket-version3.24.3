@@ -102,7 +102,13 @@ foreach($projects_data as $key=>$row){
 
 // setup for pagination
 if($home != true){
-    $paged = get_query_var('paged');
+    $url_path = $_SERVER['REQUEST_URI'];
+    $segments = explode('/', trim($url_path, '/'));
+    $page_number = 1;
+    $page_index = array_search('page', $segments);
+    if ($page_index !== false && isset($segments[$page_index + 1])) {
+        $paged  = (int) $segments[$page_index + 1];
+    }
     $perpage = 16;
     $q_perpage = $perpage;
     $offset = ($perpage*($paged-1));

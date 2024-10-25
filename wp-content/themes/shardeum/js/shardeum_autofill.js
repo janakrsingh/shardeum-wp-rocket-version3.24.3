@@ -408,7 +408,7 @@ jQuery(document).ready(function($){
     let storedName = sessionStorage.getItem('proName');
 
     if(storedName){
-        ecosytemTrigger(storedName);
+        //ecosytemTrigger(storedName);
     } else {
         ecosystemModelOpen();
     }
