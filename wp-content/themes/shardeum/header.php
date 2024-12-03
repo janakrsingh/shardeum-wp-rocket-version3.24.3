@@ -55,9 +55,6 @@
 				f.parentNode.insertBefore(j, f);
 			})(window, document, 'script', 'dataLayer', 'GTM-N6NTB5C');
 		</script>
-<script>
-console.log('Hi Subbu');
-</script>	
 		  <!-- Initial links (will be updated by JS) -->
 		  <link rel="prev" href="">
     	  <link rel="next" href="">
