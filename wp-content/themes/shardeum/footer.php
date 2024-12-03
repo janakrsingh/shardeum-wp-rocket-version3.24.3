@@ -84,24 +84,59 @@
 
 				</nav>
 
-				<div class="cta-btns mt-70">
-					<?php
+				<div class="cta-btns mt-70" style="display:no">
+				<?php
+				// Fetch the footer button repeater data
+				$footer_cta = get_field('footer_new_cta', 'option'); // Assuming this is the repeater field
+				$global_cta = get_field('global_cta', 'option'); // Global CTA data
 
-					$cta_group = get_field('footer_cta', 'option');
-					$wrapped = true;
-					$tot = @count($cta_group);
-					if ($tot >= 1)
-					{
-						include('inc/cta-group.php');
+				if ($footer_cta) {
+					foreach ($footer_cta as $btn) {
+						$btn_data = null;
+
+						// Check if the global_button field is set and not empty
+						if (!empty($btn['global_button'])) {
+							foreach ($global_cta as $cta) {
+								// Match the global button title
+								if (isset($cta['cta_btn']['title']) && $cta['cta_btn']['title'] === $btn['global_button']) {
+									$btn_data = $cta['cta_btn'];
+									break;
+								}
+							}
+						}
+						// Otherwise, use the custom link field (btn_data)
+						elseif (!empty($btn['btn_data'])) {
+							$btn_data = $btn['btn_data'];
+						}
+
+
+
+						// Render the button if $btn_data is available
+						if ($btn_data && isset($btn_data['url'], $btn_data['title'], $btn_data['target'])) {
+							?>
+						<div class="cta-header dsk-only">
+						<a href="<?= esc_url(url: $btn_data['url']); ?>" target="<?= esc_attr($btn_data['target']);?>" class="cta-btn split has-arr <?php if( isset($word) && $word == true){echo esc_attr(' word');} if( isset($sa) && $sa == true){echo esc_attr(' sa');} ?>" data-text="<?= esc_attr($btn_data['title'])?>"></a>
+
+						<!-- Displaying Title -->
+						<span class="cta-arr">
+							<span class="arr">
+								<div class="arr-img">
+									<img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Chevron">
+								</div>
+							</span>
+						</span>
+					</a>
+				</div>
+
+							<?php
+						} else {
+							echo '<p>No valid button data found for this entry.</p>';
+						}
 					}
-
-					// add empty columns if needed to keep spacing					
-					$r = 3 - $tot;
-					for ($i = 0; $i < $r; $i++) {
-						echo '<div></div>';
-					}
-
-					?>
+				} else {
+					echo '<p>No footer CTA buttons defined.</p>';
+				}
+				?>
 
 				</div>
 			</div>
