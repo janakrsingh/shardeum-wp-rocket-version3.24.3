@@ -278,6 +278,7 @@ jQuery( document ).ready( function( $ ) {
 			// 			$sticky.css( { position: 'unset', top: 'initial' } );
 			// 		}
 			// 	} );
+
 			// }
 
 		}
@@ -290,119 +291,10 @@ jQuery( document ).ready( function( $ ) {
 		console.log('window resizxed');
         handleContainerVisibility();
 	});
-	
-	$('.shardeum-faqs-tabb .wp-block-group__inner-container h2.wp-block-heading').each(function() {
-		if ($(this).text().toLowerCase().includes('faq')) {	
-			$(this).nextAll('h3').next('p').hide();
-			$(this).nextAll('h3').on('click', function() {
-				$(this).toggleClass('shardeum-faqs-active');
-				$(this).nextUntil('h3').filter('p').toggle();
-				$(this).next(selector)
-			});
-		}
-	});
 
 } );
 
-/*
-jQuery(document).ready(function($){
-
-	let storedName = sessionStorage.getItem('proName');
-
-	if(storedName){
-		ecosytemTrigger();
-	}else{
-		ecosystemModelOpen();
-	}
-
-
-	function ecosystemModelOpen(){
-		var currentURL = window.location.pathname;
-	
-		// Check if the URL contains '/ecosystem/' followed by a string
-		var regex = /\/ecosystem\/([a-zA-Z0-9-]+)/; // Matches '/ecosystem/some-string'
-		var match = currentURL.match(regex);
-	
-		if (match && match[1]) {
-			var extractedValue = match[1];  // Extract the string after '/ecosystem/'
-			var cleanProjName = $.trim(extractedValue).replace(/-/g,' ').toLowerCase();
-			console.log("Extracted Value..:", cleanProjName);  // Check the extracted value
-			
-			sessionStorage.setItem('proName', cleanProjName);
-			window.location.href = '/ecosystem/';
-		} else {
-			console.log("No project name found in the URL.");
-		}
-	}
-
-
-	function ecosytemTrigger(){
-		// Get the current URL path
-		var currentURL = window.location.pathname;
-
-		// Check if the current URL contains '/ecosystem'
-		if (currentURL.includes('/ecosystem')) {
-			// Check if there is stored content in sessionStorage
-			let storedContent = sessionStorage.getItem('proName');
-
-			if(storedContent){
-				console.log('value get',storedContent);
-				// sdm-category-title
-				var data = {
-					action: 'shahdev_auto_fill_ajax_call',
-					searchtext: storedContent,
-					shahdev_page :'page-ecosystem',
-					shahdev_category : '', 
-					author_id : ''
-				};
-				$.post(wp_Ajax.ajaxurl, data, function (response) {
-					$('#search_auto_fill').show();
-					$('.shardeum_search_loader').hide();
-					if (response.result) {
-						let htmlContent = '';
-						var htmlAnchor = '';
-						
-							for (var i = 0; i < response.data.length; i++) {
-								htmlAnchor = '<a href="javascript:void(0)" class="project-btn" data-id="' + response.data[i].id + '">' + response.data[i].name + '</a>';
-								htmlContent += '<li>' + htmlAnchor + '</li>';
-							}
-							$('#search_auto_fill ul').html(htmlContent);
-							 // Clear the stored content from sessionStorage
-							 sessionStorage.removeItem('proName');
-							$('#search_auto_fill .project-btn').first().trigger('click');
-							console.log('trigger  done');
-						}
-					else {
-						$('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
-					}
-				});
-
-			}
-	
-			// if (storedContent) {
-			// 	// Populate the #search_auto_fill ul with the stored content
-			// 	$('#search_auto_fill ul').html(storedContent);
-	
-			// 	// Clear the stored content from sessionStorage
-			// 	sessionStorage.removeItem('htmlContent');
-				
-			// 	// Check if there's a project to auto-trigger
-			// 	let triggerProject = sessionStorage.getItem('triggerProject');
-	
-			// 	if (triggerProject) {
-			// 		// Automatically trigger the project-btn click event for the stored project
-			// 		$('.project-btn[data-id="' + triggerProject + '"]').trigger('click');
-					
-			// 		// Remove the triggerProject from sessionStorage after triggering
-			// 		sessionStorage.removeItem('triggerProject');
-			// 	}
-			// }
-		}
-	}
-});
-
-*/
-
+/*************ecosyetm direct url trigger *****************/
 jQuery(document).ready(function($){
 
     let storedName = sessionStorage.getItem('proName');
@@ -428,6 +320,9 @@ jQuery(document).ready(function($){
             console.log("No project name found in the URL.");
         }
     }
+});
+	
+	/*
 
     function ecosytemTrigger(storedContent){
         if (window.location.pathname.includes('/ecosystem')) {
@@ -457,11 +352,12 @@ jQuery(document).ready(function($){
                     // Clear the stored content from sessionStorage
                     sessionStorage.removeItem('proName');
 
-                    // Automatically trigger the first project-btn click event
-					setTimeout(function() {
+					 // Automatically trigger the first project-btn click event
+					 setTimeout(function() {
 						$('#search_auto_fill .project-btn').first().trigger('click');
 						$('.ecoLoader').hide();
 					}, 2000);
+                    // Automatically trigger the first project-btn click event
                     //$('#search_auto_fill .project-btn').first().trigger('click');
                 } else {
                     $('#search_auto_fill ul').html('<li> There are no matches for your search. </li>');
@@ -472,7 +368,5 @@ jQuery(document).ready(function($){
         }
     }
 });
-
-
-
-
+}
+*/
