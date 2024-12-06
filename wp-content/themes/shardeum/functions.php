@@ -1583,6 +1583,7 @@ add_action('wp_head', 'update_canonical_tag_on_404');
 
 */
 
+/************ecosystem direct url trigger with project name so without 404 page redirect on 
 function custom_ecosystem_rewrite_rule() {
     add_rewrite_rule(
         '^ecosystem/([^/]*)/?',    // Pattern to match URLs
@@ -1591,6 +1592,9 @@ function custom_ecosystem_rewrite_rule() {
     );
 }
 add_action('init', 'custom_ecosystem_rewrite_rule');
+
+ecosyetem page***********/
+
 
 function custom_ecosystem_query_vars($vars) {
     $vars[] = 'project_name';
