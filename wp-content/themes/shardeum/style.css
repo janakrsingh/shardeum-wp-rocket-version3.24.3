@@ -7769,3 +7769,51 @@ body.shardeum-event-posts {
       left: -127px; /* Ensure this applies to the correct selector */
   }
 }
+
+
+	
+/*blockchain ebook css*/
+.blockchain-ebook .ebook-glossy {
+	padding:70px 0 40px;}
+	.blockchain-ebook .ebook-glossy .content-data h1.page-head {
+		font: 400 44px / .96 "Helvetica Neue LT Pro Bold Cd", sans-serif;
+		text-align: center;
+		padding: 0 15px;
+	}
+	.blockchain-ebook .ebook-glossy .content-data p{ text-align:center;margin: 30px 0 0px;}
+
+	.blockchain-ebook .ebook-glossy .form-data form {
+		background: #fff;
+		padding: 20px 20px 30px;}
+	
+.blockchain-ebook .ebook-glossy .form-data form .wpforms-field {
+    width: 100%;
+    margin: 0;
+}
+	
+/*blockchain ebook css*/
+}
+
+@media(max-width:575px){
+/*ebook css*/
+.thank-yoou {height: 60vh;}
+	.e-book .ebook-data {
+    padding: 0 15px;
+}
+.e-book .ebook-data .row {
+	grid-template-columns: repeat(1, 1fr);
+	    margin: 50px 0;}
+    .e-book .ebook-data a.ebook-card .e-book-cont .ebook-title {
+        font-size: 46px;
+    }
+
+/*ebook css end*/
+
+
+/*thank you css*/
+.thank-yoou .content-data h1.page-head {
+    font: 400 24px / .96 "Helvetica Neue LT Pro Bold Cd", sans-serif;
+}
+/*thank you css end*/
+	
+	
