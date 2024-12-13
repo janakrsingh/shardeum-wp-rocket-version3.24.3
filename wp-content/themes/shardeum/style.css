@@ -7815,5 +7815,46 @@ body.shardeum-event-posts {
     font: 400 24px / .96 "Helvetica Neue LT Pro Bold Cd", sans-serif;
 }
 /*thank you css end*/
+
+
+
+.ebook {
+  padding-top: 40px; /* Add padding-top to give space between the header and the heading */
+}
+
+.ebook-card {
+  
+  text-align: center;
+  border-radius: 8px;
+  padding: 30px;
+  margin : 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px; /* Add margin to the bottom to separate the cards */
+}
+.e-left{background-color: #CAFFEF;}
+.e-right{background-color: #3042FB; color: #fff !important;}
+.e-right p { color: #fff !important;}
+.ebook-card img{
+width: auto;
+height: auto;
+}
+
+.ebook-title {
+  font-size: 1.2em;
+  font-weight: bold;
+  margin: 16px 0 8px;
+}
+
+.ebook-description {
+  color: #666;
+  font-size: 0.9em;
+}
+
+/* Optional: Add some padding for mobile responsiveness */
+@media (max-width: 768px) {
+  .ebook-card {
+      margin-bottom: 20px;
+  }
+}
 	
 	
