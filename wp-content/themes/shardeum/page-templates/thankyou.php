@@ -22,7 +22,7 @@ if (!empty($thank_you_button_link)): ?>
     <a href="<?php echo esc_url($thank_you_button_link['url']); ?>" 
        target="<?php echo !empty($thank_you_button_link['target']) ? esc_attr($thank_you_button_link['target']) : '_self'; ?>" 
        class="cta-btn split has-arr" 
-       data-text="Join Us" 
+       data-text=<?php echo esc_html($thank_you_button_link['title']); ?>
        data-wpel-link="external">
         <span class="cta-txt"><?php echo esc_html($thank_you_button_link['title']); ?></span>
         <span class="cta-arr">
