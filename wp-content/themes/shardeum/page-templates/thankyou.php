@@ -6,7 +6,7 @@ Template Name: Thank You
 
 get_header();
 $thank_you_heading = get_field('thank_you_heading');
-$button_link = get_field('button_link');
+$button_link = get_field('thank_you_button_link');
 
 ?>
 
