@@ -32,10 +32,12 @@ $banner_heading = get_field('ebook_heading');
                     $title = get_sub_field('ebook__heading');
                     $description = get_sub_field('ebook_description');
                     $alignment = get_sub_field('alignment');
+                    $ebook_link = get_sub_field('ebook_link');
+
                     $counter++; // Increment the counter for each iteration
                 ?>
                 <div class="<?php echo esc_attr($alignment); ?>">
-                <a class="ebook-card e-<?php echo esc_attr($alignment); ?> col-md-4 e-bookss">
+                <a href="<?php echo $ebook_link['url'];?>" class="ebook-card e-<?php echo esc_attr($alignment); ?> col-md-4 e-bookss">
                 <?php if ($image): ?>
                     <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr($title); ?>">
                     <?php endif;?>
