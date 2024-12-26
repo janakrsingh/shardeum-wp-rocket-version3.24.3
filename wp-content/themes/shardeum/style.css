@@ -7856,5 +7856,35 @@ height: auto;
       margin-bottom: 20px;
   }
 }
+
+
+/*node sale user css*/
+.node-sale-user .ebook-glossy {padding: 140px 0 40px;}
+.node-sale-user .ebook-glossy .content-data p {margin: 40px 0 0px;text-align: left;}
+.node-sale-user .ebook-glossy .form-data form .wpforms-field {width: 100%;margin: 0;}
+.node-sale-user .ebook-glossy {background: linear-gradient(0deg, #FFFACE 15%, #CEFAFF 60%, #FFD9CE 100%);margin: auto;}
+.node-sale-user .ebook-glossy .ebook-form {max-width: 1400px;margin: auto;padding-left: 15px;padding-right: 15px; display: grid;grid-template-columns: repeat(2, 1fr);}
+.node-sale-user .ebook-glossy .ebook-form .content-data {padding: 0 50px 0 0;}
+.node-sale-user .form-data form {background: #fff;padding: 40px 50px 60px;border-radius: 20px;box-shadow: 0px 0px 28px 0px #e7e7e7;}
+.node-sale-user .ebook-glossy .form-data form input {width: 100%;max-width: 100%;background: none;border: none;border-bottom: 1px solid #e1e1e1;border-radius: 0;padding: 0;color: #000;font-size: 16px;}
+.node-sale-user .ebook-glossy .form-data form input:focus, 
+div.wpforms-container-full .wpforms-form .wpforms-field.wpforms-field-select-style-classic select:focus {border-top: none;box-shadow: none;border-right: none;border-left: none;}
+.node-sale-user .ebook-glossy .form-data form select {width: 100%;max-width: 100%;background: none;border: none;border-bottom: 1px solid #e1e1e1;border-radius: 0;padding: 0 0 !important;color: #ACACAC;
+font-size: 14px;appearance: auto;}
+.node-sale-user .ebook-glossy .wpforms-field-checkbox fieldset ul li.choice-1 input {margin: 6px 0 0;}
+#wpforms-22574-field_12_1 {width: 0px !important;}
+.node-sale-user .ebook-glossy .form-data form .wpforms-submit {border-radius: 20px;box-shadow: 6px 8px 0px 0px rgba(0, 0, 0, 0.15);border-radius: 20px;box-shadow: 6px 8px 0px 0px rgba(0, 0, 0, 0.15);border: 3px solid #000;
+border-color: #3042FB;background: #FFF !important;-webkit-transition: all 0.3s ease-out;-moz-transition: all 0.3s ease-out;-o-transition: all 0.3s ease-out;
+transition: all 0.3s ease-out;min-height: 68px;padding: 8px 45px 10px 45px;display: flex;align-items: center;justify-content: flex-start;color: #3042FB !important;position: relative;}
+/*node sale user css end*/
+
+/*node sale user css*/
+.node-sale-user .form-data form {padding: 15px 24px 35px;}
+.node-sale-user .ebook-glossy {padding: 90px 0 15px;}
+.node-sale-user .ebook-glossy .content-data p {margin: 24px 0 0px;}
+.node-sale-user .ebook-glossy .ebook-form{grid-template-columns: repeat(1, 1fr);}
+.node-sale-user .ebook-glossy .ebook-form .content-data{ padding: 0;}
+/*node sale user css end*/
+  }
 	
 	
