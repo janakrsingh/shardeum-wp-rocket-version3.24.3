@@ -87,7 +87,7 @@ $node_sale_link = get_field('node_sale_link');
 
 <section class="buy-now">
     <div class="container">
-        <h2><?php the_sub_field('buy_now_heading'); ?></h2>
+        <h2><?php the_field('buy_now_heading'); ?></h2>
         <div class="grid">
             <?php if (have_rows('benefits')): ?>
                 <?php while (have_rows('benefits')): the_row(); ?>
@@ -123,13 +123,14 @@ $node_sale_link = get_field('node_sale_link');
                         alt="Partner with us"></div>
             </div>
             <div class="callout-text">
-                <h3>Some Text</h3>
+                <h3><?php the_field('official_blog_text');?></h3>
 
             </div>
             <div class="cta">
-                <a href="https://docs.google.com/forms/d/e/1FAIpQLScaqOXPiKTfVc7lyIh25_CFEfnqRZS19QBU0a59kxml6yEMLw/viewform"
-                    target="" class="cta-btn split has-arr" data-text="Read Our Official Blog"
-                    data-wpel-link="external"><span class="cta-txt">Read Our Official Blog</span><span
+		    <?php $btn_link = get_field('official_blog_link'); ?>
+                <a href="<?php echo $btn_link['url']; ?>"
+                    target="" class="cta-btn split has-arr" data-text="<?php echo $btn_link['title']; ?>"
+                    data-wpel-link="external"><span class="cta-txt"<?php echo $btn_link['title']; ?></span><span
                         class="cta-arr"><span class="arr">
                             <div class="arr-img"><img
                                     src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg">
