@@ -7888,3 +7888,236 @@ transition: all 0.3s ease-out;min-height: 68px;padding: 8px 45px 10px 45px;displ
   }
 	
 	
+@media(max-width:767px){
+.node-sale .header-section{padding: 90px 15px 15px;}
+.node-sale .header-section h1 {font-size:45px;}
+.node-sale .status-section .table-data-content {overflow: scroll;}
+.node-sale .status-section table {width: 900px;}
+.node-sale .status-section table thead tr th {font-size: 20px;}
+.node-sale .status-section table tbody tr td {padding: 15px 0; font-size: 18px;}
+
+.node-sale .buy-now h2 {margin: 40px 0 40px;}
+.node-sale .buy-now .grid{grid-template-columns: repeat(1, 1fr);}
+.node-sale .buy-now .grid .card .cardtop{ height: 95px;}
+.node-sale .buy-now .grid .card .cardtop .card-header {font-size: 45px;}
+.node-sale .buy-now .grid .card .cardtop span.user-icon img {width: 56px;}
+.node-sale .buy-now .grid .card .cardboxcontent h3{padding: 0 0px 0 44px;}
+.node-sale .buy-now .grid .card .cardboxcontent h3:before{ top: 6px;}
+
+.node-sale #home-future{ padding:0 20px;}
+.node-sale #home-future .stats-grid { border-bottom: none;}
+.node-sale #home-future .stats-grid .stat-item {padding: 12px 25px 12px;border-top:3px solid #000 !important;}
+.node-sale #home-roadmap .header-year .commonh2 {font-size: 40px !important; margin-top: -10px;}
+
+.node-sale .rm-module .module-contents ul li {background-position: 20px 27px;}
+
+.node-sale #home-community .background {left: 50%;transform: translate(24%, 0);}
+.node-sale #home-community .background img {width: 560px;}
+
+.node-sale #home-news {margin-top: -470px;}
+.node-sale #globalFooter {padding-top: 140px;}
+
+
+}
+#node-news,
+#blog-discover {
+  margin-top: -100px;
+  z-index: 2;
+}
+
+.of-wrap,
+#blog-discover .of-wrap {
+  padding-top: 150px;
+  height: 530px;
+  top: -262px;
+  pointer-events: none;
+}
+
+#node-news .shard-contents,
+#blog-discover .shard-contents {
+  margin-top: -365px;
+  padding-bottom: 8px;
+  overflow: hidden;
+}
+
+#node-news .news-contents,
+#blog-discover .news-contents {
+  margin-top: -280px;
+}
+
+.wrapper.news {
+  position: relative;
+  z-index: 1;
+}
+
+#node-news header {
+  width: 100%;
+  max-width: 1271px;
+  margin: 0 auto;
+}
+
+#node-news .max-wrap {
+  overflow: hidden;
+}
+
+#node-news .news-contents {
+  margin-top: -312px;
+}
+
+#node-news .slide-arrows {
+  margin-top: 50px;
+  display: block;
+}
+
+#node-news .slide-arrows>div {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  width: 32%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+  -webkit-align-content: stretch;
+  align-content: stretch;
+  align-items: center;
+}
+
+#node-news .slide-arrows>div.top {
+  -webkit-align-items: flex-start;
+  align-items: flex-start;
+}
+
+#node-news .slide-arrows .slide-arrow {
+  vertical-align: middle;
+}
+
+#node-news .slide-arrows .cta-btn {
+  margin: 0 25px;
+}
+
+#node-news .news-grid {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 62px;
+}
+
+#node-news .news-grid .news-item {
+  width: 440px;
+}
+.node-sale .container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.node-sale .section {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.node-sale .header-section {
+  background: #fef7d7;
+  border-bottom: 2px solid #ccc;
+}
+
+
+
+
+.node-sale .header-section .btn {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  background: #59d16c;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+
+
+
+
+
+.node-sale.card .icon {
+  font-size: 1.5rem;
+  color: #555;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.node-sale.icon:before {
+  content: "✔"; 
+}
+
+/*node sale css*/
+.node-sale .header-banner {padding: 0;}
+.node-sale .header-section {background: rgb(202, 255, 239);background: linear-gradient(180deg, rgba(202, 255, 239, 1) 26%, rgba(255, 250, 206, 1) 78%);border-bottom:none;padding: 140px 0 90px;}
+.node-sale .header-section p {max-width: 850px;font-size: 1.2rem;margin: 0 auto;margin-bottom: 40px;margin-top: 50px; padding: 0 20px;}
+.node-sale .status-section {  padding-top: 5rem;}
+.node-sale .status-section p {font-size: 1.1rem;color: #000000;max-width: 520px;margin: 0 auto;margin-top: 2rem;margin-bottom: 2rem;}
+.node-sale .status-section table {width: 100%;border-collapse: collapse;margin: 0 auto;box-shadow: none;border: none;}
+.node-sale .status-section table thead tr {background: #3042FB; border-radius: 10px; border-top-left-radius: 10px;}
+.node-sale .status-section table thead tr th {background: none;color: #fff;font-size: 26px;font-weight: 700;padding: 15px 21px;text-align: left;}
+.node-sale .status-section table thead tr th:first-child{border-top-left-radius: 20px;border-bottom-left-radius: 20px;}
+.node-sale .status-section table thead tr th:last-child{border-top-right-radius: 20px;border-bottom-right-radius: 20px;}
+
+.node-sale .status-section table tbody tr td {padding:30px 15px; font-size: 20px;}
+.node-sale .status-section table tbody tr td:first-child{border-top-left-radius: 20px;border-bottom-left-radius: 20px;}
+.node-sale .status-section table tbody tr td:last-child{border-top-right-radius: 20px;border-bottom-right-radius: 20px;}
+.node-sale .status-section table tbody tr:nth-child(even) {background: #F1EEE2;}
+
+.node-sale .buy-now h2 {text-align: center;margin:40px 0 80px;}
+.node-sale .buy-now .grid {display: grid;grid-template-columns: repeat(3, 1fr);gap: 1.5rem;}
+.node-sale .buy-now .grid .card {background: #1EFFFA;box-shadow: none;border: 2px solid #000;padding: 0;border-radius: 20px;}
+.node-sale .buy-now .grid .card .cardtop {background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png);width: 100%;height: 140px;display: flex;align-items: center;
+padding:25px 30px; border-bottom: 2px solid #000; justify-content: space-between;}
+.node-sale .buy-now .grid .card .cardtop .card-header {font-size: 85px;font-weight: bold;}
+.node-sale .buy-now .grid .card .cardboxcontent {padding: 0 25px 30px;}
+.node-sale .buy-now .grid .card .cardboxcontent h3 {font-size: 32px;margin: 1rem 0;position: relative; padding:0 20px 0 44px; line-height: 40px;}
+.node-sale .buy-now .grid .card .cardboxcontent h3:before {content: '';background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/12/Check-1.svg) no-repeat;position: absolute;top: 10px;
+left: 0;width: 34px;height: 34px;}
+.node-sale.card p {font-size: 1rem;color: #555;}
+
+
+
+
+
+
+.node-sale .buy-now .grid .card:nth-child(1) { background-color: #1EFFFA; }
+.node-sale .buy-now .grid .card:nth-child(2) { background-color: #A4FF00; }
+.node-sale .buy-now .grid .card:nth-child(3) { background-color: #FF4C0F; }
+.node-sale .buy-now .grid .card:nth-child(4) { background-color: #FF0098; }
+.node-sale .buy-now .grid .card:nth-child(5) { background-color: #FBFF1E; }
+.node-sale .buy-now .grid .card:nth-child(6) { background-color: #CAFFEF; }
+
+
+.node-sale #home-future {padding-left: 0;padding-right: 0;}
+.node-sale #home-future .stats-grid .stat-item h3 {font-size: 85px !important;}
+
+.node-sale #home-roadmap .max-wrap {width: 100%;max-width: 1400px;padding: 0 15px;}
+.node-sale #home-roadmap .header-year .commonh2 {font-size: 85px !important;}
+
+.node-sale #dev-faq {width: 100%;max-width: 1400px;margin: 0 auto;padding-left: 0;padding-right: 0;}
+.node-sale #dev-faq .faq-question {padding: 0;}
+.node-sale #dev-faq .faq-question .arr{right: 0;}
+.node-sale #dev-faq .faq-question .answer >div>div {max-width: 100%; padding: 30px 30px 30px 30px;}
+.node-sale #dev-faq .faq-question .answer p {font-size: 18px;}
+.node-sale #dev-faq .faq-question ol li {color: #fff;font-size: 18px;margin: 0 0 11px;}
+.node-sale #dev-faq .faq-question .answer .answer-a {display: none;}
+
+.node-sale #home-community {padding-bottom: 410px;background: rgb(255, 223, 205);background: linear-gradient(180deg, rgba(255, 223, 205, 1) 0%, rgba(255, 237, 206, 1) 43%, rgba(202, 255, 239, 1) 78%);}
+.node-sale #home-news {margin-top: -257px;padding-bottom: 0;}
+.node-sale #home-news .of-wrap {top: 0;}
+.node-sale #home-community .background {top: -120px;left: 0;}
+.node-sale #globalFooter {margin-top: -257px;padding-top: 240px;}
+/*node sale css end*/
+
