@@ -40,13 +40,15 @@ $node_sale_link = get_field('node_sale_link');
 <section class="table-data">
     <div class="status-section section">
         <div class="container">
-            <h2><?php the_field('current_status_heading'); ?></h2>
-            <p><?php the_field('current_status_description'); ?></p>
+            <h2><?php echo get_field('current_status_heading'); ?></h2>
+            <p><?php echo get_field('current_status_description'); ?></p>
             <div class="table-data-content">
                 <table>
                     <thead>
                         <tr>
-                            <?php if (have_rows('table_headers')): ?>
+                            <?PHP 
+wp_reset_query();
+if (have_rows('table_headers')): ?>
                                 <?php while (have_rows('table_headers')): the_row(); ?>
                                     <th><?php the_sub_field('header_title'); ?></th>
                                 <?php endwhile; ?>
@@ -88,7 +90,8 @@ $node_sale_link = get_field('node_sale_link');
     <div class="container">
         <h2><?php echo get_field('buy_now_heading');?></h2>
         <div class="grid">
-            <?php if (have_rows('benefits')): ?>
+            <?php wp_reset_query();
+if (have_rows('benefits')): ?>
                 <?php while (have_rows('benefits')): the_row(); ?>
                     <div class="card">
                         <div class="cardtop">
