@@ -279,7 +279,7 @@ if ($tot >= 1) : ?>
 
 		<?php
              wp_reset_query();
-		$faqs = get_field('faq_items');
+		$faqs = get_field('faq_itemss');
 		foreach ($faqs as $key => $row) : ?>
 
 			<div class="faq-question <?php echo $incentivized_ta; ?>">
