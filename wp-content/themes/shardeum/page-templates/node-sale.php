@@ -40,80 +40,157 @@ $node_sale_link = get_field('node_sale_link');
 <section class="table-data">
     <div class="status-section section">
         <div class="container">
-            <h2><?php  wp_reset_query(); echo get_field('current_status_heading'); ?></h2>
-            <p><?php echo get_field('current_status_description'); ?></p>
-            <div class="table-data-content">
-                <table>
-                    <thead>
-                        <tr>
-                            <?PHP 
-
-if (have_rows('table_headers')): ?>
-                                <?php while (have_rows('table_headers')): the_row(); ?>
-                                    <th><?php the_sub_field('header_title'); ?></th>
-                                <?php endwhile; ?>
-                            <?php endif; ?>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (have_rows('tiers')): ?>
-                            <?php while (have_rows('tiers')): the_row(); ?>
-                                <tr>
-                                    <td><?php the_sub_field('tier_number'); ?></td>
-                                    <td><?php the_sub_field('total_nodes'); ?></td>
-                                    <td><?php the_sub_field('nodes_remaining'); ?></td>
-                                    <td><?php the_sub_field('start_date'); ?></td>
-                                    <td><?php the_sub_field('end_date'); ?></td>
-                                    <td>
-                                        <a href="<?php the_sub_field('buy_now_url'); ?>" target="_blank" class="cta-btn split has-arr sa" data-text="Buy Now">
-                                            <span class="cta-txt">Buy Now</span>
-                                            <span class="cta-arr">
-                                                <span class="arr">
-                                                    <div class="arr-img">
-                                                        <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Arrow Icon">
-                                                    </div>
-                                                </span>
-                                            </span>
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endwhile; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
+            <h2>Current Status</h2>
+            <p>We’re in Tier 1 of 3, with this exclusive opportunity open to the first 1000 users who satisfy the
+                criteria.</p>
+                <div class="table-data-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tier</th>
+                        <th>Total Nodes</th>
+                        <th>Nodes Remaining</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Buy Now</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>1000</td>
+                        <td>500</td>
+                        <td>January 14, 2025</td>
+                        <td>January 21, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>1000</td>
+                        <td>1000</td>
+                        <td>January 14, 2025</td>
+                        <td>January 28, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>3000</td>
+                        <td>3000</td>
+                        <td>January 29, 2025</td>
+                        <td>February 04, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
             </div>
         </div>
     </div>
 </section>
 
+
 <section class="buy-now">
     <div class="container">
-        <h2><?php echo get_field('buy_now_heading');?></h2>
+        <h2>Why Buy Now?</h2>
         <div class="grid">
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">01</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/user.svg"></span>
+                </div>
+                <div class="cardboxcontent">
+                <h3>Exclusive Access for Early Supporters</h3>
+
+                <p>Secure one of only 5,000 Genesis Nodes available exclusively to Shardeum’s early community
+                    contributors from January 14 to February 04, 2025. Each buyer is eligible to purchase a maximum of
+                    10 nodes.</p>
+                </div>
+            </div>
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">02</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/green-user.svg"></span>
+            </div>
+            <div class="cardboxcontent">
+                <h3>VC-Level Pricing for Early Buyers</h3>
             
-if (have_rows('benefits')): ?>
-                <?php while (have_rows('benefits')): the_row(); ?>
-                    <div class="card">
-                        <div class="cardtop">
-                            <div class="card-header"><?php the_sub_field('number'); ?></div>
-                            <span class="user-icon">
-                                <?php 
-                                $icon = get_sub_field('icon');
-                                if ($icon): ?>
-                                    <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
-                                <?php endif; ?>
-                            </span>
-                        </div>
-                        <div class="cardboxcontent">
-                            <h3><?php the_sub_field('title'); ?></h3>
-                            <p><?php the_sub_field('description'); ?></p>
-                        </div>
-                    </div>
-                <?php endwhile; ?>
-            <?php endif; ?>
+                <p>Claim your Shardeum Nodes at the same pricing as our early investors! Each node is priced at $2,000,
+                    providing you with 1,600 SHM at just $1.25 per SHM.</p>
+            </div>
+        </div>
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">03</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/orange-user.svg"></span>
+            </div>
+            <div class="cardboxcontent">
+                <h3>Bonus 800 SHM Airdrop</h3>
+            
+                <p>Receive an 800 SHM bonus airdrop, locked for one year post TGE. This bonus, along with your purchased
+                    tokens, fulfills Shardeum’s 2400 SHM staking requirement.</p>
+            </div>
+        </div>
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">04</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/pinkuser.svg"></span>
+            </div>
+            <div class="cardboxcontent">
+                <h3>Weekly Reward Bonus of 25 SHM</h3>
+                <p>Start earning rewards immediately! Enjoy a weekly bonus of 25 SHM, with rewards accruing from the day
+                    of purchase.</p>
+            </div>
+        </div>
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">05</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/yellow-user.svg"></span>
+            </div>
+            <div class="cardboxcontent">
+                <h3>Earn a Gross APY of 50%</h3>
+            
+                <p>Earn a gross APY of 50% by staking and operating your node from the first day of purchase until the
+                    mainnet launch, regardless of the mainnet launch date.</p>
+            </div>
+        </div>
+            <div class="card">
+            <div class="cardtop">
+                <div class="card-header">06</div>
+                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/lightgreen-user.svg"></span>
+            </div>
+            <div class="cardboxcontent">
+                <h3>Automatic Opportunity in Mainnet</h3>
+                <p>You will secure an automatic opportunity to operate your node on the mainnet, enhancing your chances
+                    of actively participating in the consensus process and accumulating more SHM.</p>
+            </div>
+    </div>
         </div>
     </div>
 </section>
+
 
 <section id="home-callout" class="pt-100">
     <div class="max-wrap">
