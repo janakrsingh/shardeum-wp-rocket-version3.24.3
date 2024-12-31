@@ -99,6 +99,8 @@ $node_sale_link = get_field('node_sale_link');
                                 $icon = get_sub_field('icon');
                                 if ($icon): ?>
                                     <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
+                                <?php else: ?>
+                                    <img src="/path-to-default-icon.png" alt="Default Icon">
                                 <?php endif; ?>
                             </span>
                         </div>
@@ -108,10 +110,13 @@ $node_sale_link = get_field('node_sale_link');
                         </div>
                     </div>
                 <?php endwhile; ?>
+            <?php else: ?>
+                <p>No benefits available at this time.</p>
             <?php endif; ?>
         </div>
     </div>
 </section>
+
 
 
 <section id="home-callout" class="pt-100">
