@@ -1116,6 +1116,7 @@ function shahdev_enqueue_scripts()
 		wp_enqueue_script('shardeum_slider-js', get_template_directory_uri() . '/js/shardeum_slider.js', [], '', true);
 
 	endif;
+	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), null, true);
 
 	wp_enqueue_script('shahdev-ajax-script');
 
