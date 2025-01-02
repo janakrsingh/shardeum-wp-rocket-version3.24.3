@@ -313,9 +313,9 @@ if ($tot >= 1) : ?>
 
 
 <?php
-
+wp_reset_query();
 	$news_items = get_field('news_articles', 15640);
-	$totNews = count($news_items);
+	echo $totNews = count($news_items);
 	$maxNews = 15;
 	if ($totNews > $maxNews) {
 		$totNews = $maxNews;
