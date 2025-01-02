@@ -37,81 +37,6 @@ $node_sale_link = get_field('node_sale_link');
     </div>
 </section>
 
-<section class="table-data">
-    <div class="status-section section">
-        <div class="container">
-            <h2>Current Status</h2>
-            <p>We’re in Tier 1 of 3, with this exclusive opportunity open to the first 1000 users who satisfy the
-                criteria.</p>
-                <div class="table-data-content">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tier</th>
-                        <th>Total Nodes</th>
-                        <th>Nodes Remaining</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Buy Now</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>1000</td>
-                        <td>500</td>
-                        <td>January 14, 2025</td>
-                        <td>January 21, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>1000</td>
-                        <td>1000</td>
-                        <td>January 14, 2025</td>
-                        <td>January 28, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>3000</td>
-                        <td>3000</td>
-                        <td>January 29, 2025</td>
-                        <td>February 04, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            </div>
-        </div>
-    </div>
-</section>
-
-
 <section class="buy-now">
     <div class="container">
         <h2>Why Buy Now?</h2>
@@ -191,6 +116,83 @@ $node_sale_link = get_field('node_sale_link');
     </div>
 </section>
 
+<section class="table-data">
+    <div class="status-section section">
+        <div class="container">
+            <h2>Current Status</h2>
+            <p>We’re in Tier 1 of 3, with this exclusive opportunity open to the first 1000 users who satisfy the
+                criteria.</p>
+                <div class="table-data-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tier</th>
+                        <th>Total Nodes</th>
+                        <th>Nodes Remaining</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Buy Now</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>1000</td>
+                        <td>500</td>
+                        <td>January 14, 2025</td>
+                        <td>January 21, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>1000</td>
+                        <td>1000</td>
+                        <td>January 14, 2025</td>
+                        <td>January 28, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>3000</td>
+                        <td>3000</td>
+                        <td>January 29, 2025</td>
+                        <td>February 04, 2025</td>
+                        <td>
+                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
+                                    <span class="cta-txt">Buy Now</span>
+                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
+                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                                       </span>
+                                   </span>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
 
 <section id="home-callout" class="pt-100">
     <div class="max-wrap">
@@ -252,7 +254,7 @@ if ($official_blog_link){?>
 $rm_data = get_field('roadmap_data');
 $tot = count($rm_data);
 if ($tot >= 1) : ?>
-	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
+	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>" style="display:none;">
 
 		<div class="pad-wrap text-center">
 			<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
@@ -314,7 +316,7 @@ if ($tot >= 1) : ?>
 
 	$news_items = get_field('news_articles', 15640);
 	$totNews = count($news_items);
-	$maxNews = 8;
+	$maxNews = 15;
 	if ($totNews > $maxNews) {
 		$totNews = $maxNews;
 	}
