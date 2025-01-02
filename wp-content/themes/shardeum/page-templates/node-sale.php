@@ -39,82 +39,32 @@ $node_sale_link = get_field('node_sale_link');
 
 <section class="buy-now">
     <div class="container">
-        <h2>Why Buy Now?</h2>
+        <h2> echo get_field('buy_now_heading');</h2>
         <div class="grid">
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">01</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/user.svg"></span>
-                </div>
-                <div class="cardboxcontent">
-                <h3>Exclusive Access for Early Supporters</h3>
-
-                <p>Secure one of only 5,000 Genesis Nodes available exclusively to Shardeum’s early community
-                    contributors from January 14 to February 04, 2025. Each buyer is eligible to purchase a maximum of
-                    10 nodes.</p>
-                </div>
-            </div>
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">02</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/green-user.svg"></span>
-            </div>
-            <div class="cardboxcontent">
-                <h3>VC-Level Pricing for Early Buyers</h3>
-            
-                <p>Claim your Shardeum Nodes at the same pricing as our early investors! Each node is priced at $2,000,
-                    providing you with 1,600 SHM at just $1.25 per SHM.</p>
-            </div>
-        </div>
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">03</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/orange-user.svg"></span>
-            </div>
-            <div class="cardboxcontent">
-                <h3>Bonus 800 SHM Airdrop</h3>
-            
-                <p>Receive an 800 SHM bonus airdrop, locked for one year post TGE. This bonus, along with your purchased
-                    tokens, fulfills Shardeum’s 2400 SHM staking requirement.</p>
-            </div>
-        </div>
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">04</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/pinkuser.svg"></span>
-            </div>
-            <div class="cardboxcontent">
-                <h3>Weekly Reward Bonus of 25 SHM</h3>
-                <p>Start earning rewards immediately! Enjoy a weekly bonus of 25 SHM, with rewards accruing from the day
-                    of purchase.</p>
-            </div>
-        </div>
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">05</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/yellow-user.svg"></span>
-            </div>
-            <div class="cardboxcontent">
-                <h3>Earn a Gross APY of 50%</h3>
-            
-                <p>Earn a gross APY of 50% by staking and operating your node from the first day of purchase until the
-                    mainnet launch, regardless of the mainnet launch date.</p>
-            </div>
-        </div>
-            <div class="card">
-            <div class="cardtop">
-                <div class="card-header">06</div>
-                <span class="user-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2024/12/lightgreen-user.svg"></span>
-            </div>
-            <div class="cardboxcontent">
-                <h3>Automatic Opportunity in Mainnet</h3>
-                <p>You will secure an automatic opportunity to operate your node on the mainnet, enhancing your chances
-                    of actively participating in the consensus process and accumulating more SHM.</p>
-            </div>
-    </div>
+            <?php if (have_rows('benefits')): ?>
+                <?php while (have_rows('benefits')): the_row(); ?>
+                    <div class="card">
+                        <div class="cardtop">
+                            <div class="card-header"><?php the_sub_field('number'); ?></div>
+                            <span class="user-icon">
+                                <?php 
+                                $icon = get_sub_field('icon');
+                                if ($icon): ?>
+                                    <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
+                                <?php endif; ?>
+                            </span>
+                        </div>
+                        <div class="cardboxcontent">
+                            <h3><?php the_sub_field('title'); ?></h3>
+                            <p><?php the_sub_field('description'); ?></p>
+                        </div>
+                    </div>
+                <?php endwhile; ?>
+            <?php endif; ?>
         </div>
     </div>
 </section>
+
 
 <section class="table-data">
     <div class="status-section section">
