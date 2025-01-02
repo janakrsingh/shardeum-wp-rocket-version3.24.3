@@ -295,6 +295,7 @@ jQuery( document ).ready( function( $ ) {
 } );
 
 /*************ecosyetm direct url trigger *****************/
+/*
 jQuery(document).ready(function($){
 
     let storedName = sessionStorage.getItem('proName');
