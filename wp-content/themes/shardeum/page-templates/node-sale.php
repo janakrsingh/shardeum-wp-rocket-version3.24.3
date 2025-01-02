@@ -39,7 +39,7 @@ $node_sale_link = get_field('node_sale_link');
 
 <section class="buy-now">
     <div class="container">
-        <h2> echo get_field('buy_now_heading');</h2>
+        <h2><?php  echo get_field('buy_now_heading');?>/h2>
         <div class="grid">
             <?php if (have_rows('benefits')): ?>
                 <?php while (have_rows('benefits')): the_row(); ?>
