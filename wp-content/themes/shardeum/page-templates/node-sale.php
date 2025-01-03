@@ -175,7 +175,7 @@ if ($official_blog_link){?>
     </div>
 </section>
 
-<section id="home-future" class="sidepad-sm pt-100 has-open">
+<section id="home-future" class="sidepad-sm pt-100 has-open" style="display:none;">
 
 	<div class="text-center">
 		<?php
@@ -265,7 +265,7 @@ if ($tot >= 1) : ?>
 
 <?php
 wp_reset_query();
-	$news_items = get_field('news_articles');
+	$news_items = get_field('news_articles', 15640);
 	echo $totNews = count($news_items);
 	$maxNews = 15;
 	if ($totNews > $maxNews) {
