@@ -1729,6 +1729,11 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         'updateEnabled' => true,
     ];
 
+ $field_mapping = [
+        'EVMWALLETADDRESS' => $fields[17]['value'], // Map EVMWALLETADDRESS to wpforms[fields][17]
+        // Add more mappings as needed
+    ];
+
     // Loop through all fields and send them as attributes
     foreach ($fields as $field_id => $field) {
         $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
