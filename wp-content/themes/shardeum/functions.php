@@ -1729,10 +1729,7 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         'updateEnabled' => true,
     ];
 
- $field_mapping = [
-        'EVMWALLETADDRESS' => $fields[17]['value'], // Map EVMWALLETADDRESS to wpforms[fields][17]
-        // Add more mappings as needed
-    ];
+$wallet_field_id = 17;
 
     // Loop through all fields and send them as attributes
     foreach ($fields as $field_id => $field) {
@@ -1751,6 +1748,11 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         return;
     }
 
+if (isset($fields[$wallet_field_id]['value'])) {
+        $data['attributes']['EVMWALLETADDRESS'] = sanitize_text_field($fields[$wallet_field_id]['value']);
+    } else {
+        error_log('Error: EVM Wallet Address is missing.');
+    }
     // Send data to Brevo
     $response = wp_remote_post($brevo_endpoint, [
         'method'  => 'POST',
