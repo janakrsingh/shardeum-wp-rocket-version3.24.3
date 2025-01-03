@@ -86,11 +86,12 @@ $node_sale_link = get_field('node_sale_link');
                         <?php if (have_rows('tiers')): ?>
                             <?php while (have_rows('tiers')): the_row(); ?>
                                 <tr>
-                                    <td><?php the_sub_field('tier_number'); ?></td>
+                                    <td><?php the_sub_field('tier_number_'); ?></td>
                                     <td><?php the_sub_field('total_nodes'); ?></td>
-                                    <td><?php the_sub_field('nodes_remaining'); ?></td>
+                                    <td><?php the_sub_field('nodes_remaining_'); ?></td>
                                     <td><?php the_sub_field('start_date'); ?></td>
                                     <td><?php the_sub_field('end_date'); ?></td>
+                                <?php if ( get_sub_field('buy_now_url') ) { ?>
                                     <td>
                                         <a href="<?php the_sub_field('buy_now_url'); ?>" target="_blank" class="cta-btn split has-arr sa" data-text="Buy Now">
                                             <span class="cta-txt">Buy Now</span>
@@ -103,6 +104,7 @@ $node_sale_link = get_field('node_sale_link');
                                             </span>
                                         </a>
                                     </td>
+									      <?php }?>
                                 </tr>
                             <?php endwhile; ?>
                         <?php endif; ?>
