@@ -369,7 +369,7 @@ wp_reset_query();
 	</section>
 
 
-    <section id="home-news" class="nopad vis has-ticker on pb-120">
+    <section id="home-news" class="nopad vis has-ticker on pb-120" style="display:none;">
 		<div class="of-wrap">
 			<?php
 			$ticker_data = get_field('ticker_news');
