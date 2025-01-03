@@ -251,7 +251,7 @@ wp_reset_query();
 	
 		<div class="news-contents pad-wrap">
 			<div class="max-wrap max-14">
-				<div class="text-center" style="margin-top:300px;">
+				<div class="text-center" style="margin-top:400px;">
 					<img data-src="<?= $GLOBALS['path'] ?>img/home/news-header@2x.png" alt="Shardeum in the News" class="headline lazy-load">
 				</div>
 				<div class="news-grid mod-grid modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
@@ -274,6 +274,23 @@ wp_reset_query();
 </div>
 
 
+
+<!-- SECTION: CALLOUT -->
+
+<section id="dev-callout" class="cols aquabglt pt-120 pb-20">
+	<div class="max-wrap">
+
+        <div class="row spaced">
+
+            <?php $nl_which_place = 'developers'; include('dev-newsletter-callout.php'); ?>
+			<?php $callout_data['global_callout'] = 'Partner'; $size = 'half'; include('dev-callout-module.php'); ?>
+
+        </div>
+        
+	</div>
+</section>
+
+<!-- END CALLOUT -->
 
 
     <section id="dev-faq" class="sidepad-sm pt-80 pd-80 pb-100">
