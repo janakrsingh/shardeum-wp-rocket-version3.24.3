@@ -24,7 +24,8 @@ $node_sale_link = get_field('node_sale_link');
                 <!-- cta-btn -->
                 <a href="<?php 
                     echo $node_sale_link['url'];?>" target="_blank" class="cta-btn split has-arr  sa"
-                    data-text="Buy Now" style="display: inline-flex; opacity: 1;"><span class="cta-txt"><?php 
+                    data-text="<?php 
+                    echo $node_sale_link['title'];?>" style="display: inline-flex; opacity: 1;"><span class="cta-txt"><?php 
                     echo $node_sale_link['title'];?></span><span class="cta-arr"><span class="arr">
                             <div class="arr-img"><img
                                     src="https://stg.shardeum.org/wp-content/themes/shardeum/img/global/chevron-blue.svg">
@@ -264,7 +265,7 @@ if ($tot >= 1) : ?>
 
 <?php
 wp_reset_query();
-	$news_items = get_field('news_articles', 15640);
+	$news_items = get_field('news_articles');
 	echo $totNews = count($news_items);
 	$maxNews = 15;
 	if ($totNews > $maxNews) {
