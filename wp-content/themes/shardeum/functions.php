@@ -1702,3 +1702,71 @@ function enqueue_custom_template_script()
 	}
 }
 add_action('wp_enqueue_scripts', 'enqueue_custom_template_script');
+
+
+add_action('wpforms_process_complete', 'send_wpform_data_to_brevo_no_mapping', 10, 4);
+
+function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entry_id) {
+    // Specify the form ID to integrate with Brevo
+    $target_form_id = 19628; // Replace with your specific form's ID
+
+    // Check if the current form is the target form
+    if ($form_data['id'] != $target_form_id) {
+        return; // Exit if it's not the target form
+    }
+
+    // Brevo API Endpoint
+    $brevo_endpoint = 'https://api.brevo.com/v3/contacts';
+
+    // Brevo API Key
+    $api_key = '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'; 
+
+    // Initialize data array
+    $data = [
+        'email' => '',
+        'attributes' => [],
+        'listIds' => [360], // Replace with your Brevo list ID
+        'updateEnabled' => true,
+    ];
+
+    // Loop through all fields and send them as attributes
+    foreach ($fields as $field_id => $field) {
+        $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
+        $data['attributes'][$field_name] = sanitize_text_field($field['value']);
+
+        // If this is the email field, set it separately
+        if (filter_var($field['value'], FILTER_VALIDATE_EMAIL)) {
+            $data['email'] = sanitize_email($field['value']);
+        }
+    }
+
+    // Ensure email is provided
+    if (empty($data['email'])) {
+        error_log('Brevo Integration Error: Email field is missing.');
+        return;
+    }
+
+    // Send data to Brevo
+    $response = wp_remote_post($brevo_endpoint, [
+        'method'  => 'POST',
+        'body'    => json_encode($data),
+        'headers' => [
+            'Content-Type' => 'application/json',
+            'api-key'      => $api_key,
+        ],
+    ]);
+
+    // Log the response (optional)
+    if (is_wp_error($response)) {
+        error_log('Brevo API Error: ' . $response->get_error_message());
+    } else {
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        if ($response_code >= 200 && $response_code < 300) {
+            error_log('Brevo API Success: ' . $response_body);
+        } else {
+            error_log('Brevo API Error (' . $response_code . '): ' . $response_body);
+        }
+    }
+}
+
