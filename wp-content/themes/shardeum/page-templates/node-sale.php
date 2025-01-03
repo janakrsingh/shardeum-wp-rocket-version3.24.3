@@ -66,80 +66,53 @@ $node_sale_link = get_field('node_sale_link');
     </div>
 </section>
 
-
 <section class="table-data">
     <div class="status-section section">
         <div class="container">
-            <h2>Current Status</h2>
-            <p>We’re in Tier 1 of 3, with this exclusive opportunity open to the first 1000 users who satisfy the
-                criteria.</p>
-                <div class="table-data-content">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tier</th>
-                        <th>Total Nodes</th>
-                        <th>Nodes Remaining</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Buy Now</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>1000</td>
-                        <td>500</td>
-                        <td>January 14, 2025</td>
-                        <td>January 21, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>1000</td>
-                        <td>1000</td>
-                        <td>January 14, 2025</td>
-                        <td>January 28, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>3000</td>
-                        <td>3000</td>
-                        <td>January 29, 2025</td>
-                        <td>February 04, 2025</td>
-                        <td>
-                            <a href="#" target="_blank" class="cta-btn split has-arr  sa" data-text="Buy Now">
-                                    <span class="cta-txt">Buy Now</span>
-                                        <span class="cta-arr"><span class="arr"><div class="arr-img">
-                                           <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                                       </span>
-                                   </span>
-                            </a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <h2><?php the_field('current_status_heading'); ?></h2>
+            <p><?php the_field('current_status_description'); ?></p>
+            <div class="table-data-content">
+                <table>
+                    <thead>
+                        <tr>
+                            <?php if (have_rows('table_headers')): ?>
+                                <?php while (have_rows('table_headers')): the_row(); ?>
+                                    <th><?php the_sub_field('header_title'); ?></th>
+                                <?php endwhile; ?>
+                            <?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (have_rows('tiers')): ?>
+                            <?php while (have_rows('tiers')): the_row(); ?>
+                                <tr>
+                                    <td><?php the_sub_field('tier_number'); ?></td>
+                                    <td><?php the_sub_field('total_nodes'); ?></td>
+                                    <td><?php the_sub_field('nodes_remaining'); ?></td>
+                                    <td><?php the_sub_field('start_date'); ?></td>
+                                    <td><?php the_sub_field('end_date'); ?></td>
+                                    <td>
+                                        <a href="<?php the_sub_field('buy_now_url'); ?>" target="_blank" class="cta-btn split has-arr sa" data-text="Buy Now">
+                                            <span class="cta-txt">Buy Now</span>
+                                            <span class="cta-arr">
+                                                <span class="arr">
+                                                    <div class="arr-img">
+                                                        <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Arrow Icon">
+                                                    </div>
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </section>
+
 
 
 
