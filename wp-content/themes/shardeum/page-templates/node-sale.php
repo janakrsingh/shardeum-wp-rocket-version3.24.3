@@ -331,7 +331,7 @@ wp_reset_query();
 
         <section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom";>
 		<div class="max-wrap max-14">
-			<div class="row spaced top">
+			<div class="row spaced top" style="display:none;>
 				<div class="col left">
 					<?php
 					$header_data = get_field('community_header');
