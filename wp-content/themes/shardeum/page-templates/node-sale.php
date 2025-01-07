@@ -329,7 +329,7 @@ wp_reset_query();
         </section>
  
 
-        <section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom">
+        <section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom" style="display:none;>
 		<div class="max-wrap max-14">
 			<div class="row spaced top">
 				<div class="col left">
