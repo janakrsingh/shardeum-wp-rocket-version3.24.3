@@ -360,6 +360,21 @@ wp_reset_query();
 			</div>
 	</section>
 
+<!-- SECTION: CALLOUT -->
+
+<section id="dev-callout" class="cols aquabglt pt-120 pb-20">
+	<div class="max-wrap">
+
+        <div class="row spaced">
+
+            <?php $nl_which_place = 'developers'; include('dev-newsletter-callout.php'); ?>
+			<?php $callout_data['global_callout'] = 'Partner'; $size = 'half'; include('dev-callout-module.php'); ?>
+
+        </div>
+        
+	</div>
+</section>
+
 
     <section id="home-news" class="nopad vis has-ticker on pb-120" style="display:none;">
 		<div class="of-wrap">
