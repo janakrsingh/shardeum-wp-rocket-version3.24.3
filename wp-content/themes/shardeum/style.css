@@ -4507,11 +4507,7 @@ a.title:after {
     max-width: 1030px;
   }
 
-  #dev-callout.cols .row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 40px;
-  }
+  
 
   #dev-callout.cols .callout-module.partner {
     padding: 20px 25px 40px;
