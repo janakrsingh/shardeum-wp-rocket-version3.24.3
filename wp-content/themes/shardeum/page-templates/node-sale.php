@@ -310,9 +310,6 @@ wp_reset_query();
 			</div>
 
 		<?php endforeach; ?>
-
-        </section>
-
 <!-- SECTION: CALLOUT -->
 
 <section id="dev-callout" class="cols aquabglt pt-120 pb-20">
@@ -330,6 +327,10 @@ wp_reset_query();
 
 <!-- END CALLOUT -->
  
+
+        </section>
+
+
 
         <section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom"; style="display:none;>
 		<div class="max-wrap max-14">
