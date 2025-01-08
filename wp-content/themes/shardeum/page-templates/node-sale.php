@@ -277,22 +277,7 @@ wp_reset_query();
 
 
 
-<!-- SECTION: CALLOUT -->
 
-<section id="dev-callout" class="cols aquabglt pt-120 pb-20">
-	<div class="max-wrap">
-
-        <div class="row spaced">
-
-            <?php $nl_which_place = 'developers'; include('dev-newsletter-callout.php'); ?>
-			<?php $callout_data['global_callout'] = 'Partner'; $size = 'half'; include('dev-callout-module.php'); ?>
-
-        </div>
-        
-	</div>
-</section>
-
-<!-- END CALLOUT -->
 
 
     <section id="dev-faq" class="sidepad-sm pt-80 pd-80 pb-100">
@@ -327,6 +312,23 @@ wp_reset_query();
 		<?php endforeach; ?>
 
         </section>
+
+<!-- SECTION: CALLOUT -->
+
+<section id="dev-callout" class="cols aquabglt pt-120 pb-20">
+	<div class="max-wrap">
+
+        <div class="row spaced">
+
+            <?php $nl_which_place = 'developers'; include('dev-newsletter-callout.php'); ?>
+			<?php $callout_data['global_callout'] = 'Partner'; $size = 'half'; include('dev-callout-module.php'); ?>
+
+        </div>
+        
+	</div>
+</section>
+
+<!-- END CALLOUT -->
  
 
         <section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom"; style="display:none;>
@@ -360,20 +362,7 @@ wp_reset_query();
 			</div>
 	</section>
 
-<!-- SECTION: CALLOUT -->
 
-<section id="dev-callout" class="cols aquabglt pt-120 pb-20">
-	<div class="max-wrap">
-
-        <div class="row spaced">
-
-            <?php $nl_which_place = 'developers'; include('dev-newsletter-callout.php'); ?>
-			<?php $callout_data['global_callout'] = 'Partner'; $size = 'half'; include('dev-callout-module.php'); ?>
-
-        </div>
-        
-	</div>
-</section>
 
 
     <section id="home-news" class="nopad vis has-ticker on pb-120" style="display:none;">
@@ -386,6 +375,16 @@ wp_reset_query();
 			?>
             </div>
             </section>
+
+<script>
+jQuery(document).ready(function () {
+    // Change the first paragraph text
+    jQuery('.max-wrap .commonh3').text('Join Our Genesis Node Buyers Community');
+
+    // Change the second paragraph text
+    jQuery('.max-wrap p:nth-of-type(2)').text('Receive exclusive node updates and insights straight to your email.');
+});
+</script>
 
 <?php
 
