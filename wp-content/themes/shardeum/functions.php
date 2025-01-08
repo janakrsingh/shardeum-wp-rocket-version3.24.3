@@ -1719,7 +1719,14 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
     $brevo_endpoint = 'https://api.brevo.com/v3/contacts';
 
     // Brevo API Key
-    $api_key = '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'; 
+    $api_key =  get_field('brevo_api_key', 'option');
+
+if ($api_key) {
+    // Do something with the API key, for example:
+    error_log('API Key: ' . $api_key);
+} else {
+    error_log('API Key is not set.');
+}
 
     // Initialize data array
     $data = [
