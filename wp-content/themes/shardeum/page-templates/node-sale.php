@@ -70,7 +70,7 @@ $node_sale_link = get_field('node_sale_link');
     <div class="status-section section">
         <div class="container">
             <h2><?php the_field('current_status_heading'); ?></h2>
-            <p><?php the_field('current_status_description'); ?></p>
+            <p><?php the_field('current_status_desc'); ?></p>
             <div class="table-data-content">
                 <table>
                     <thead>
