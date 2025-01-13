@@ -1739,16 +1739,15 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
 
     // Loop through all fields and send them as attributes
     foreach ($fields as $field_id => $field) {
-        // Convert field names to uppercase with underscores for Brevo compatibility
-        $field_name = strtoupper(str_replace(' ', '_', $field['name']));
+        $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
         $data['attributes'][$field_name] = sanitize_text_field($field['value']);
 
-        // Specifically map the first and last name fields to Brevo's attributes
-        if (strtoupper($field['name']) == 'FIRSTNAME') {
-            $data['attributes']['FIRSTNAME'] = sanitize_text_field($field['value']);
+        // Extract First Name and Last Name from the form
+        if (isset($fields[21]['first'])) {
+            $data['attributes']['FIRST_NAME'] = sanitize_text_field($fields[21]['first']);
         }
-        if (strtoupper($field['name']) == 'LASTNAME') {
-            $data['attributes']['LASTNAME'] = sanitize_text_field($field['value']);
+        if (isset($fields[21]['last'])) {
+            $data['attributes']['LAST_NAME'] = sanitize_text_field($fields[21]['last']);
         }
 
         // If this is the email field, set it separately
