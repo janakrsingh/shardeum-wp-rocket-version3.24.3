@@ -1703,7 +1703,6 @@ function enqueue_custom_template_script()
 }
 add_action('wp_enqueue_scripts', 'enqueue_custom_template_script');
 
-
 add_action('wpforms_process_complete', 'send_wpform_data_to_brevo_no_mapping', 10, 4);
 
 function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entry_id) {
@@ -1740,15 +1739,16 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
 
     // Loop through all fields and send them as attributes
     foreach ($fields as $field_id => $field) {
-        $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
+        // Convert field names to uppercase with underscores for Brevo compatibility
+        $field_name = strtoupper(str_replace(' ', '_', $field['name']));
         $data['attributes'][$field_name] = sanitize_text_field($field['value']);
 
-        // If this is the first name or last name, add them separately
-        if ($field_name == 'FIRST_NAME') {
-            $data['attributes']['FIRST_NAME'] = sanitize_text_field($field['value']);
+        // Specifically map the first and last name fields to Brevo's attributes
+        if (strtoupper($field['name']) == 'FIRSTNAME') {
+            $data['attributes']['FIRSTNAME'] = sanitize_text_field($field['value']);
         }
-        if ($field_name == 'LAST_NAME') {
-            $data['attributes']['LAST_NAME'] = sanitize_text_field($field['value']);
+        if (strtoupper($field['name']) == 'LASTNAME') {
+            $data['attributes']['LASTNAME'] = sanitize_text_field($field['value']);
         }
 
         // If this is the email field, set it separately
@@ -1793,4 +1793,5 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         }
     }
 }
+
 
