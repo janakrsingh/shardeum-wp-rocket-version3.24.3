@@ -1718,13 +1718,11 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
     $brevo_endpoint = 'https://api.brevo.com/v3/contacts';
 
     // Fetch the API key from wp-config.php
-    $api_key = defined('BREVO_API_KEY') ? BREVO_API_KEY : ''; // Fetch from wp-config.php
+    $api_key = defined('BREVO_API_KEY') ? BREVO_API_KEY : '';
 
-    if ($api_key) {
-        // Do something with the API key, for example:
-        error_log('API Key: ' . $api_key);
-    } else {
-        error_log('API Key is not set.');
+    if (empty($api_key)) {
+        error_log('Brevo API Key is not set.');
+        return;
     }
 
     // Initialize data array
@@ -1737,23 +1735,24 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
 
     $wallet_field_id = 17; // Set the wallet field ID
 
-    // Loop through all fields and send them as attributes
+    // Extract Email, First Name, and Last Name
     foreach ($fields as $field_id => $field) {
-        $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
+        $field_name = strtoupper(str_replace(' ', '_', $field['name']));
         $data['attributes'][$field_name] = sanitize_text_field($field['value']);
 
-        // Extract First Name and Last Name from the form
-        if (isset($fields[21]['first'])) {
-            $data['attributes']['FIRST_NAME'] = sanitize_text_field($fields[21]['first']);
-        }
-        if (isset($fields[21]['last'])) {
-            $data['attributes']['LAST_NAME'] = sanitize_text_field($fields[21]['last']);
-        }
-
-        // If this is the email field, set it separately
+        // Set email field
         if (filter_var($field['value'], FILTER_VALIDATE_EMAIL)) {
             $data['email'] = sanitize_email($field['value']);
         }
+    }
+
+    // Map FIRSTNAME and LASTNAME to Brevo
+    if (isset($fields[21]['first'])) {
+        $data['attributes']['FIRSTNAME'] = sanitize_text_field($fields[21]['first']);
+    }
+
+    if (isset($fields[21]['last'])) {
+        $data['attributes']['LASTNAME'] = sanitize_text_field($fields[21]['last']);
     }
 
     // Ensure email is provided
@@ -1762,7 +1761,7 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         return;
     }
 
-    // Check if the wallet field is present and add it
+    // Add wallet address if available
     if (isset($fields[$wallet_field_id]['value'])) {
         $data['attributes']['EVMWALLETADDRESS'] = sanitize_text_field($fields[$wallet_field_id]['value']);
     } else {
@@ -1779,7 +1778,7 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         ],
     ]);
 
-    // Log the response (optional)
+    // Log the response
     if (is_wp_error($response)) {
         error_log('Brevo API Error: ' . $response->get_error_message());
     } else {
@@ -1792,5 +1791,6 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
         }
     }
 }
+
 
 
