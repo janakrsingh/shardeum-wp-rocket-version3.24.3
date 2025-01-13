@@ -1718,15 +1718,15 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
     // Brevo API Endpoint
     $brevo_endpoint = 'https://api.brevo.com/v3/contacts';
 
-    // Brevo API Key
-    $api_key =  get_field('brevo_api_key', 'option');
+    // Fetch the API key from wp-config.php
+    $api_key = defined('BREVO_API_KEY') ? BREVO_API_KEY : ''; // Fetch from wp-config.php
 
-if ($api_key) {
-    // Do something with the API key, for example:
-    error_log('API Key: ' . $api_key);
-} else {
-    error_log('API Key is not set.');
-}
+    if ($api_key) {
+        // Do something with the API key, for example:
+        error_log('API Key: ' . $api_key);
+    } else {
+        error_log('API Key is not set.');
+    }
 
     // Initialize data array
     $data = [
@@ -1736,12 +1736,20 @@ if ($api_key) {
         'updateEnabled' => true,
     ];
 
-$wallet_field_id = 17;
+    $wallet_field_id = 17; // Set the wallet field ID
 
     // Loop through all fields and send them as attributes
     foreach ($fields as $field_id => $field) {
         $field_name = strtoupper(str_replace(' ', '_', $field['name'])); // Convert field names to uppercase with underscores
         $data['attributes'][$field_name] = sanitize_text_field($field['value']);
+
+        // If this is the first name or last name, add them separately
+        if ($field_name == 'FIRST_NAME') {
+            $data['attributes']['FIRST_NAME'] = sanitize_text_field($field['value']);
+        }
+        if ($field_name == 'LAST_NAME') {
+            $data['attributes']['LAST_NAME'] = sanitize_text_field($field['value']);
+        }
 
         // If this is the email field, set it separately
         if (filter_var($field['value'], FILTER_VALIDATE_EMAIL)) {
@@ -1755,11 +1763,13 @@ $wallet_field_id = 17;
         return;
     }
 
-if (isset($fields[$wallet_field_id]['value'])) {
+    // Check if the wallet field is present and add it
+    if (isset($fields[$wallet_field_id]['value'])) {
         $data['attributes']['EVMWALLETADDRESS'] = sanitize_text_field($fields[$wallet_field_id]['value']);
     } else {
         error_log('Error: EVM Wallet Address is missing.');
     }
+
     // Send data to Brevo
     $response = wp_remote_post($brevo_endpoint, [
         'method'  => 'POST',
