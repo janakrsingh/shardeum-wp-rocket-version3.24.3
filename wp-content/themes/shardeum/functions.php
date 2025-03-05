@@ -1792,5 +1792,18 @@ function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entr
     }
 }
 
+function display_download_button_wpforms() {
+    // Check if the user is coming from a specific WPForms form ID with successful submission
+    if ( isset( $_GET['wpforms_return'] ) && $_GET['wpforms_return'] == 'success' && isset( $_GET['wpforms_form_id'] ) ) {
+        $allowed_form_id = 19492; 
+        
+        if ( intval( $_GET['wpforms_form_id'] ) === $allowed_form_id ) {
+            echo '<a href="https://yourwebsite.com/your-download-file.pdf" class="download-btn" target="_blank">Download Now</a>';
+        }
+    } else {
+        echo '<p>Thank you for visiting. This download is only available after form submission.</p>';
+    }
+}
+add_shortcode( 'download_button', 'display_download_button_wpforms' );
 
 
