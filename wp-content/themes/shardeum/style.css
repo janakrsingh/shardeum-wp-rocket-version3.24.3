@@ -7379,6 +7379,57 @@ a.title:after {
     margin-top: 25px;
   }
 
+
+/*airdrop claim css*/
+.airdrop-main-ban-sec.pb-100 {padding-top: 160px;background: #CAFFEF;}
+.airdrop-topheading {text-align: center;}
+.airdrop-topheading h3 {margin: 0 0 20px;}
+.airdrop-topheading h1 {font-size: 158px;}
+.airdrop-topheading p {max-width: 587px;margin: 0 auto;margin-top: 70px;margin-bottom: 45px;}
+.airdrop-main-ban-sec .airdrop-container{ gap: 0px; flex-wrap: wrap; justify-content: space-between;}
+.airdrop-main-ban-sec .airdrop-container .airdrop-box {width:49%;border-radius: 20px;border: 2px solid #000;box-shadow: none; padding: 0;background: #1EFFFA;}
+.airdrop-main-ban-sec .airdrop-container .airdrop-box:last-child {background: #A4FF00;}
+.airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-heading {border-bottom: 2px solid #000;
+background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png);padding: 20px 22px 30px;margin: 0;display: flex; justify-content: space-between;  align-items: center;}
+.airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-datesec {padding: 40px 20px;}
+
+.airdrop-main-ban-sec .cta-group .cta-btn.split span {color: #fff;background: #0017FF;}
+.airdrop-main-ban-sec .cta-group .cta-btn.split span.cta-arr .arr {background: #FCFAEF;}
+
+.airdrop-main-ban-sec .register-periods {max-width: 896px;width: 100%;margin: 0 auto;margin-top: 80px;}
+.airdrop-main-ban-sec .register-periods h3.register-heading {margin-bottom: 60px;font-size: 65px;line-height: 85px; padding: 0 70px;}
+.airdrop-main-ban-sec .register-periods .timeline {width: 100%;position: relative;flex-wrap: wrap; display: flex; justify-content: space-between;}
+.airdrop-main-ban-sec .register-periods .timeline:before {content: '';background: url(https://shardeum.24livehost.com/wp-content/uploads/2025/03/timeline-curveline.svg) no-repeat;width: calc(100%);
+position: absolute;top: 34px;height: 50px;background-position: center; background-size: 50%;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box {background: none;width: 47%;text-align: center; padding: 0;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box span.tag {width: 65px;height: 77px;border-radius: 0;background: #1EFFFA;border: 2px solid #000;font-size: 26px;font-weight: bold;
+display: flex;align-items: center;justify-content: center;margin: auto;margin-bottom: 20px;padding: 0; box-shadow: -14px 0px 0px 0px #000;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box.timeline-2 span.tag {background: #FF4C0F;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box.timeline-1 p {padding: 0 72px;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box p {margin: 15px 0 0;}
+
+.airdrop_resourses {margin-top: 100px;margin-bottom:120px;}
+.airdrop_resourses h2 {text-align: center;margin-bottom: 50px;}
+.airdrop_resourses_column {display: grid;grid-template-columns: repeat(2, 1fr);gap: 30px;max-width: 920px;margin: 0 auto;width: 100%;;}
+.airdrop_resourses_column .airdrop_resourses_img {height: 279px;width: 100%;border-radius: 0;overflow: hidden;background: rgba(255, 255, 255, 0.7);padding: 14px;border: 1px solid #E0DFDF;}
+.airdrop_resourses_column .airdrop_resourses_img img {width: 100%;height: 100%;object-fit: cover; border-radius: 20px;}
+.airdrop_resourses_column .airdrop_resourses_content {text-align: left; margin-top: 15px;}
+.airdrop_resourses_column .airdrop_resourses_content h3 {padding: 0 115px 0 0px;}
+
+.mainnet-container {display: flex; flex-wrap: wrap;  justify-content: space-between;}
+.mainnet-container .mainnet-text {width: 40%;}
+.mainnet-container .mainnet-content {width: 50%;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet_content {display: inline-block;width: calc(100% - 76px);padding: 0 0 0 60px;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 99px; margin-top: 10px;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet-icon img {width: auto;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 70px;}
+.mainnet-container .mainnet-content hr {border: 1px solid #000;margin: 40px 0;}
+
+.airdrop #home-community {padding-bottom: 410px;background: rgb(255, 223, 205);
+  background: linear-gradient(180deg, rgba(255, 223, 205, 1) 0%, rgba(255, 250, 206, 1) 49%, rgba(202, 255, 239, 1) 100%);border-radius: 70px 70px 0 0;margin-bottom: 100px;}
+/*airdrop claim css end*/
+
+
   @media screen and (min-device-width: 1201px) and (max-device-width: 1500px) {
       .get-started-section .content-row.big-rt .col.left { padding-left: 50px; }
    }
@@ -7406,6 +7457,27 @@ a.title:after {
 
 
   } 
+
+@media (max-width:1199px) {
+/*airdrop claim css*/
+.airdrop-topheading h1 {font-size: 100px;}
+}
+
+@media (max-width:1024px) {
+/*airdrop claim css*/
+.airdrop-topheading h1 {font-size:90px;}
+/*airdrop claim css end*/
+}
+
+@media(max-width:991px){
+/*airdrop claim css*/
+.airdrop-topheading h1 {font-size:48px;}
+.airdrop-main-ban-sec.pb-100 {padding-top: 100px;}
+.airdrop-main-ban-sec .cta-group .cta-btn.split {background: #0017ff;}
+/*airdrop claim css end*/
+  }
+
+/*airdrop claim css end*/
 
    @media (max-width:992px) {
     .bcbf-main-wrap { flex-direction: column-reverse; }
@@ -7475,7 +7547,44 @@ a.title:after {
     .callout-main-wrap .section-btn-container { padding-bottom: 80px; }
     .projects-responsibilities { margin-top: -40px; padding-top: 90px; }
     .our-principles-section { padding-bottom: 10px; }
+
+
+
+    /*airdrop claim css*/
+.airdrop-topheading p {margin-top: 20px;}
+.airdrop-main-ban-sec .airdrop-container{ margin: 0; gap: 0px; margin-top: 20px;}
+.airdrop-main-ban-sec .airdrop-container .airdrop-box{ width: 100%; margin-bottom: 30px;}
+
+.airdrop-main-ban-sec .register-periods h3.register-heading {font-size: 45px;line-height: 45px; padding: 0;}
+.airdrop-main-ban-sec .register-periods .timeline{gap:80px;}
+.airdrop-main-ban-sec .register-periods .timeline:before {background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/timeline-curveline-vertical.svg) no-repeat;width: 23px;top: 50%;
+transform: translate(50%, -50%);background-size: auto;left: 46%;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box{ width: 100%;}
+.airdrop-main-ban-sec .register-periods .timeline .timeline-box.timeline-1 p{ padding: 0;}
+
+.airdrop_resourses {margin-top: 80px;margin-bottom:100px;}
+.airdrop_resourses_column{grid-template-columns: repeat(1, 1fr); gap: 40px;}
+
+.mainnet-container .mainnet-text {width: 100%;margin: 0 0 60px;text-align: center;}
+.mainnet-container .mainnet-content {width: 100%;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet-icon{ width: 45px;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet-icon img {width: 100%;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet_content {padding: 0 0 0 10px;}
+/*airdrop claim css end*/
   }
+  
+
+
+  @media(max-width:575px){
+    /*airdrop claim css*/
+    .airdrop-main-ban-sec .register-periods h3.register-heading {margin-bottom: 30px;}
+    .airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-heading h3 {font-size: 36px;}
+    .airdrop-main-ban-sec .register-periods .timeline .timeline-box h3{ font-size: 28px;}
+    .airdrop_resourses_column .airdrop_resourses_content h3 {padding: 0 60px 0 0px; font-size: 28px ;}
+    .mainnet-container .mainnet-content .mainnet-item .mainnet_content h3.mainnet-title {font-size: 28px;}
+    /*airdrop claim css end*/
+    }
+
   .col-right-container{
     display: flex;
   }
@@ -7788,7 +7897,7 @@ body.shardeum-event-posts {
 }
 	
 /*blockchain ebook css*/
-}
+
 
 @media(max-width:575px){
 /*ebook css*/
@@ -8117,54 +8226,6 @@ left: 0;width: 34px;height: 34px;}
 .node-sale #globalFooter {margin-top: -257px;padding-top: 240px;}
 /*node sale css end*/
 
-*=========================== 13/06/2024 ====================*/
 
 
-/*airdrop claim css*/
-.airdrop-main-ban-sec.pb-100 {padding-top: 160px;background: #CAFFEF;}
-.airdrop-topheading {text-align: center;}
-.airdrop-topheading h3 {margin: 0 0 20px;}
-.airdrop-topheading h1 {font-size: 158px;}
-.airdrop-topheading p {max-width: 587px;margin: 0 auto;margin-top: 70px;margin-bottom: 45px;}
-.airdrop-main-ban-sec .airdrop-container{ gap: 0px; flex-wrap: wrap; justify-content: space-between;}
-.airdrop-main-ban-sec .airdrop-container .airdrop-box {width:49%;border-radius: 20px;border: 2px solid #000;box-shadow: none; padding: 0;background: #1EFFFA;}
-.airdrop-main-ban-sec .airdrop-container .airdrop-box:last-child {background: #A4FF00;}
-.airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-heading {border-bottom: 2px solid #000;
-background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png);padding: 20px 22px 30px;margin: 0;display: flex; justify-content: space-between;  align-items: center;}
-.airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-datesec {padding: 40px 20px;}
 
-.airdrop-main-ban-sec .cta-group .cta-btn.split span {color: #fff;background: #0017FF;}
-.airdrop-main-ban-sec .cta-group .cta-btn.split span.cta-arr .arr {background: #FCFAEF;}
-
-.airdrop-main-ban-sec .register-periods {max-width: 896px;width: 100%;margin: 0 auto;margin-top: 80px;}
-.airdrop-main-ban-sec .register-periods h3.register-heading {margin-bottom: 60px;font-size: 65px;line-height: 85px; padding: 0 70px;}
-.airdrop-main-ban-sec .register-periods .timeline {width: 100%;position: relative;flex-wrap: wrap; display: flex; justify-content: space-between;}
-.airdrop-main-ban-sec .register-periods .timeline:before {content: '';background: url(https://shardeum.24livehost.com/wp-content/uploads/2025/03/timeline-curveline.svg) no-repeat;width: calc(100%);
-position: absolute;top: 34px;height: 50px;background-position: center; background-size: 50%;}
-.airdrop-main-ban-sec .register-periods .timeline .timeline-box {background: none;width: 47%;text-align: center; padding: 0;}
-.airdrop-main-ban-sec .register-periods .timeline .timeline-box span.tag {width: 65px;height: 77px;border-radius: 0;background: #1EFFFA;border: 2px solid #000;font-size: 26px;font-weight: bold;
-display: flex;align-items: center;justify-content: center;margin: auto;margin-bottom: 20px;padding: 0; box-shadow: -14px 0px 0px 0px #000;}
-.airdrop-main-ban-sec .register-periods .timeline .timeline-box.timeline-2 span.tag {background: #FF4C0F;}
-.airdrop-main-ban-sec .register-periods .timeline .timeline-box.timeline-1 p {padding: 0 72px;}
-.airdrop-main-ban-sec .register-periods .timeline .timeline-box p {margin: 15px 0 0;}
-
-.airdrop_resourses {margin-top: 100px;margin-bottom:120px;}
-.airdrop_resourses h2 {text-align: center;margin-bottom: 50px;}
-.airdrop_resourses_column {display: grid;grid-template-columns: repeat(2, 1fr);gap: 30px;max-width: 920px;margin: 0 auto;width: 100%;;}
-.airdrop_resourses_column .airdrop_resourses_img {height: 279px;width: 100%;border-radius: 0;overflow: hidden;background: rgba(255, 255, 255, 0.7);padding: 14px;border: 1px solid #E0DFDF;}
-.airdrop_resourses_column .airdrop_resourses_img img {width: 100%;height: 100%;object-fit: cover; border-radius: 20px;}
-.airdrop_resourses_column .airdrop_resourses_content {text-align: left; margin-top: 15px;}
-.airdrop_resourses_column .airdrop_resourses_content h3 {padding: 0 115px 0 0px;}
-
-.mainnet-container {display: flex; flex-wrap: wrap;  justify-content: space-between;}
-.mainnet-container .mainnet-text {width: 40%;}
-.mainnet-container .mainnet-content {width: 50%;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet_content {display: inline-block;width: calc(100% - 76px);padding: 0 0 0 60px;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 99px; margin-top: 10px;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet-icon img {width: auto;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 70px;}
-.mainnet-container .mainnet-content hr {border: 1px solid #000;margin: 40px 0;}
-
-.airdrop #home-community {padding-bottom: 410px;background: rgb(255, 223, 205);
-  background: linear-gradient(180deg, rgba(255, 223, 205, 1) 0%, rgba(255, 250, 206, 1) 49%, rgba(202, 255, 239, 1) 100%);border-radius: 70px 70px 0 0;margin-bottom: 100px;}
-/*airdrop claim css end*/
