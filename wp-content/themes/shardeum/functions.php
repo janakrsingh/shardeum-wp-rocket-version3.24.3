@@ -1118,7 +1118,6 @@ function shahdev_enqueue_scripts()
 	endif;
 	wp_register_script('shahdev-ajax-script', get_template_directory_uri() . '/js/shardeum_autofill.js', array('jquery'), null, true);
 
-
 	wp_enqueue_script('shahdev-ajax-script');
 
 
@@ -1703,3 +1702,108 @@ function enqueue_custom_template_script()
 	}
 }
 add_action('wp_enqueue_scripts', 'enqueue_custom_template_script');
+
+add_action('wpforms_process_complete', 'send_wpform_data_to_brevo_no_mapping', 10, 4);
+
+function send_wpform_data_to_brevo_no_mapping($fields, $entry, $form_data, $entry_id) {
+    // Specify the form ID to integrate with Brevo
+    $target_form_id = 19628; // Replace with your specific form's ID
+
+    // Check if the current form is the target form
+    if ($form_data['id'] != $target_form_id) {
+        return; // Exit if it's not the target form
+    }
+
+    // Brevo API Endpoint
+    $brevo_endpoint = 'https://api.brevo.com/v3/contacts';
+
+    // Fetch the API key from wp-config.php
+    $api_key = defined('BREVO_API_KEY') ? BREVO_API_KEY : '';
+
+    if (empty($api_key)) {
+        error_log('Brevo API Key is not set.');
+        return;
+    }
+
+    // Initialize data array
+    $data = [
+        'email' => '',
+        'attributes' => [],
+        'listIds' => [360], // Replace with your Brevo list ID
+        'updateEnabled' => true,
+    ];
+
+    $wallet_field_id = 17; // Set the wallet field ID
+
+    // Extract Email, First Name, and Last Name
+    foreach ($fields as $field_id => $field) {
+        $field_name = strtoupper(str_replace(' ', '_', $field['name']));
+        $data['attributes'][$field_name] = sanitize_text_field($field['value']);
+
+        // Set email field
+        if (filter_var($field['value'], FILTER_VALIDATE_EMAIL)) {
+            $data['email'] = sanitize_email($field['value']);
+        }
+    }
+
+    // Map FIRSTNAME and LASTNAME to Brevo
+    if (isset($fields[21]['first'])) {
+        $data['attributes']['FIRSTNAME'] = sanitize_text_field($fields[21]['first']);
+    }
+
+    if (isset($fields[21]['last'])) {
+        $data['attributes']['LASTNAME'] = sanitize_text_field($fields[21]['last']);
+    }
+
+    // Ensure email is provided
+    if (empty($data['email'])) {
+        error_log('Brevo Integration Error: Email field is missing.');
+        return;
+    }
+
+    // Add wallet address if available
+    if (isset($fields[$wallet_field_id]['value'])) {
+        $data['attributes']['EVMWALLETADDRESS'] = sanitize_text_field($fields[$wallet_field_id]['value']);
+    } else {
+        error_log('Error: EVM Wallet Address is missing.');
+    }
+
+    // Send data to Brevo
+    $response = wp_remote_post($brevo_endpoint, [
+        'method'  => 'POST',
+        'body'    => json_encode($data),
+        'headers' => [
+            'Content-Type' => 'application/json',
+            'api-key'      => $api_key,
+        ],
+    ]);
+
+    // Log the response
+    if (is_wp_error($response)) {
+        error_log('Brevo API Error: ' . $response->get_error_message());
+    } else {
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        if ($response_code >= 200 && $response_code < 300) {
+            error_log('Brevo API Success: ' . $response_body);
+        } else {
+            error_log('Brevo API Error (' . $response_code . '): ' . $response_body);
+        }
+    }
+}
+
+function display_download_button_wpforms() {
+    // Check if the user is coming from a specific WPForms form ID with successful submission
+    if ( isset( $_GET['wpforms_return'] ) && $_GET['wpforms_return'] == 'success' && isset( $_GET['wpforms_form_id'] ) ) {
+        $allowed_form_id = 19492; 
+        
+        if ( intval( $_GET['wpforms_form_id'] ) === $allowed_form_id ) {
+            echo '<a href="https://yourwebsite.com/your-download-file.pdf" class="download-btn" target="_blank">Download Now</a>';
+        }
+    } else {
+        echo '<p>Thank you for visiting. This download is only available after form submission.</p>';
+    }
+}
+add_shortcode( 'download_button', 'display_download_button_wpforms' );
+
+
