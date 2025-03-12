@@ -114,14 +114,14 @@ get_header();
 			<div class="row spaced top">
 				<div class="col left">
 					<?php
-					$header_data = get_field('community_header', 'option');
+					$header_data = get_field('community_header');
 					if (!empty($header_data)) {
 						include('section-header.php');
 					}
 					?>
 					<?php if (get_field('community_cta', 'option') != '') : ?>
 						<div class="cta-group mt-20 nobr h-open blk">
-							<?php $cta = get_field('community_cta', 'option');
+							<?php $cta = get_field('community_cta'git st);
 							if (!empty($cta)) {
 								include('section-cta.php');
 							}
