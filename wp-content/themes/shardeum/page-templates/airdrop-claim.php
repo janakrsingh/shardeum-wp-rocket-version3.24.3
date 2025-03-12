@@ -106,21 +106,12 @@ get_header();
 </div>
 </a>
 
-<div class="cta-group cn mt-50" bis_skin_checked="1">
-        <a href="http://abc.com/" target="" class="cta-btn split has-arr" data-text="Tweet Now" data-wpel-link="external">
-            <span class="cta-txt">Tweet Now </span><span class="cta-arr">
-                <span class="arr">
-                    <div class="arr-img" bis_skin_checked="1"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
-                    <p>Apporva Kohli</p>
-                </span>
-            </span>
-        </a>			
-    </div>
+
     </div>
 </div>
 
 
-<div class="max-wrap max-14 airdrop-topsec-twit">
+<div class="airdrop-topsec-twit">
 <p>Eligible Participants: Show Your Excitement! 🚀
 Eligible participants can share the news and celebrate theiryour Shardeum Airdrop! Click below to tweet your excitement with #ShardeumAirdrop and let the community know you're part of it!
 </p>
