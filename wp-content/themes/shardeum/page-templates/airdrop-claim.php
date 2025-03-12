@@ -182,28 +182,49 @@ include('ticker.php');
 
     </div>
     </section>
+    <section id="home-future" class="sidepad-sm pt-100 has-open">
 
-<section id="home-future" class="sidepad-sm pt-100 has-open">
+<div class="text-center">
+    <?php
+    $header_data = get_field('stats_header');
+    if (!empty($header_data)) {
+        include('section-header.php');
+    }
+    ?>
+</div>
 
-	<div class="text-center">
-		<?php
-		$header_data = get_field('stats_header');
-		if (!empty($header_data)) {
-			include('section-header.php');
-		}
-		?>
-	</div>
+<!-- Adding Testnet Stats Heading -->
+<div class="text-center mt-30">
+    <h3 class="stats-heading">TESTNET STATS</h3>
+</div>
 
-	<div class="stats-grid four-col mt-30 bdr">
-		<?php
-		$stats_data = get_field('stats_grid');
-		if (!empty($stats_data)) {
-			$cols = 4;
-			include('section-stats.php');
-		}
-		?>
-	</div>
+<div class="stats-grid four-col mt-30 bdr">
+    <?php
+    $stats_data = get_field('stats_grid');
+    if (!empty($stats_data)) {
+        $cols = 4;
+        include('section-stats.php');
+    }
+    ?>
+</div>
+
+<!-- Adding Community Numbers Heading -->
+<div class="text-center mt-50">
+    <h3 class="stats-heading">COMMUNITY NOS</h3>
+</div>
+
+<div class="stats-grid four-col mt-30 bdr">
+    <?php
+    $community_stats_data = get_field('community_stats_grid');
+    if (!empty($community_stats_data)) {
+        $cols = 4;
+        include('section-stats.php');
+    }
+    ?>
+</div>
+
 </section>
+
 
 <section id="home-shard" class="bluebg nopad">
 	<div class="shard-contents pad-wrap">
