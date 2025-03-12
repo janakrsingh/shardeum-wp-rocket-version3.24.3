@@ -7381,6 +7381,13 @@ a.title:after {
 
 
 /*airdrop claim css*/
+h3.stats-heading {
+  font-size: 13px;
+  border: 1px solid #000;
+  display: inline-block;
+  padding: 8px 21px 11px;
+  border-radius: 50px;
+}
 .airdrop .mailnet {margin-top: -250px;}
 .mainnet-container {display: flex; flex-wrap: wrap;  justify-content: space-between;}
 .airdrop-main-ban-sec.pb-100 {padding-top: 160px;background: #CAFFEF;}
