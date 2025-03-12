@@ -11,8 +11,7 @@ get_header();
 <section class="airdrop-main-ban-sec pt-100 pb-100 has-open played">
     <div class="max-wrap max-14 airdrop-topsec">
         <div class="airdrop-topheading">
-            <h3>Some text</h3>
-            <h1>Shardeum Airdrop Claim Registration</h1>
+            <h1>Shardeum Airdrop Registration</h1>
             <p>Participants from our two airdrop phases can register below to check their eligibility and allocation.</p>
         </div>
 
@@ -45,8 +44,8 @@ get_header();
 
 
     <div class="cta-group cn mt-50" bis_skin_checked="1">
-        <a href="#" target="" class="cta-btn split has-arr" data-text="Claim Register" data-wpel-link="external">
-            <span class="cta-txt">Claim Register</span><span class="cta-arr">
+        <a href="#" target="" class="cta-btn split has-arr" data-text="Airdrop Registration" data-wpel-link="external">
+            <span class="cta-txt">Airdrop Registration </span><span class="cta-arr">
                 <span class="arr">
                     <div class="arr-img" bis_skin_checked="1"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
                 </span>
