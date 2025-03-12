@@ -85,7 +85,7 @@ get_header();
     <h2>Resources</h2>
 
     <div class="airdrop_resourses_column">
-<a href="/blog/shardeum-shm-airdrop-phase-1/"></a>
+<a href="/blog/shardeum-shm-airdrop-phase-1/">
 <div class="airdrop_resourses_box">
     <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img1.png" alt=""/></div>
     <div class="airdrop_resourses_content">
@@ -96,7 +96,7 @@ get_header();
 </a>
 
 
-<a href="">
+<a href="#">
 <div class="airdrop_resourses_box">
     <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img2.png" alt=""/></div>
     <div class="airdrop_resourses_content">
@@ -183,7 +183,7 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/mainnet_book.svg" alt=""></div>
                 <div class="mainnet_content">
-                    <a href="/blog/shardeum-everything-you-need-to-know/"><h3 class="mainnet-title">Shardeum: Everything You Need to Know</h3></a>
+                    <a class="mainnet-title" href="/blog/shardeum-everything-you-need-to-know/">Shardeum: Everything You Need to Know</a>
                     <p> Shardeum’s mainnet launch is just around the corner, bringing enhanced security, and decentralization. As we gear up for this milestone, explore how Shardeum’s technology and low fees will redefine blockchain accessibility</p>
                     <a href="/blog/shardeum-everything-you-need-to-know/">Read More</a>
                 </div>
@@ -192,7 +192,7 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/shardeum_heart.svg" alt=""></div>
                 <div class="mainnet_content">
-                  <a href="/how-to-become-shardeum-validator/">  <h3 class="mainnet-title">How to Become a Shardeum Validator </h3></a>
+                  <a class="mainnet-title" href="/how-to-become-shardeum-validator/"> How to Become a Shardeum Validator</a>
                     <p>Our approach is rooted in the belief that collective efforts lead to the most innovative solutions and advancements. By eliminating the concept of competition, we aim to foster an ecosystem where every participant, whether an individual developer, a start-up, or even a competing blockchain platform, is viewed as a potential collaborator.</p>
                     <a href="/blog/how-to-become-shardeum-validator/">Read More</a>
                 </div>
