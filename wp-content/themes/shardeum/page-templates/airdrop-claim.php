@@ -226,7 +226,7 @@ include('ticker.php');
 </section>
 
 
-<section id="home-shard" class="bluebg nopad">
+<section id="home-shard" class="bluebg nopad" style="margin-top:100px;">
 	<div class="shard-contents pad-wrap">
 		<div class="max-wrap max-14">
 			<div class="text-center">
