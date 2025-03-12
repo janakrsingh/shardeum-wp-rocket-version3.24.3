@@ -7431,12 +7431,13 @@ display: flex;align-items: center;justify-content: center;margin: auto;margin-bo
 .mainnet-container .mainnet-text {width: 40%;}
 .mainnet-container .mainnet-content {width: 50%;}
 .mainnet-container .mainnet-content .mainnet-item .mainnet_content {display: inline-block;width: calc(100% - 76px);padding: 0 0 0 60px;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet_content a.mainnet-title {margin: 0px 0 10px;display: inline-block;color: #000;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet_content a {display: inline-block; color: #000;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet_content a.mainnet-title {margin: 0px 0 18px;display: inline-block;color: #000;}
 .mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 99px; margin-top: 10px;}
 .mainnet-container .mainnet-content .mainnet-item .mainnet-icon img {width: auto;}
 .mainnet-container .mainnet-content .mainnet-item .mainnet-icon {display: inline-block;vertical-align: top;width: 70px;}
 .mainnet-container .mainnet-content hr {border: 1px solid #000;margin: 40px 0;}
-.mainnet-container .mainnet-content .mainnet-item .mainnet_content a {margin: 12px 0 0;display: inline-block;}
+.mainnet-container .mainnet-content .mainnet-item .mainnet_content p {margin: 0 0 10px;}
 
 .airdrop #home-community {padding-bottom: 410px;background: rgb(255, 223, 205);
   background: linear-gradient(180deg, rgba(255, 223, 205, 1) 0%, rgba(255, 250, 206, 1) 49%, rgba(202, 255, 239, 1) 100%);border-radius: 70px 70px 0 0;margin-bottom: 100px;}

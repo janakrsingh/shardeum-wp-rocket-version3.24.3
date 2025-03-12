@@ -188,7 +188,7 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/mainnet_book.svg" alt=""></div>
                 <div class="mainnet_content">
-                    <a href="/blog/shardeum-everything-you-need-to-know/"><h3 class="mainnet-title">Shardeum: Everything You Need to Know</h3></a>
+                    <a class="mainnet-title" href="/blog/shardeum-everything-you-need-to-know/"><h3 class="mainnet-title">Shardeum: Everything You Need to Know</h3></a>
                     <p> Shardeum’s mainnet launch is just around the corner, bringing enhanced security, and decentralization. As we gear up for this milestone, explore how Shardeum’s technology and low fees will redefine blockchain accessibility</p>
                     <a href="/blog/shardeum-everything-you-need-to-know/">Read More</a>
                 </div>
