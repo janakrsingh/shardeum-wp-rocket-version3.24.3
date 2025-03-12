@@ -213,10 +213,7 @@ include('ticker.php');
     ?>
 </div>
 
-<!-- Adding Testnet Stats Heading -->
-<div class="text-center mt-30">
-    <h3 class="stats-heading">TESTNET STATS</h3>
-</div>
+
 
 <div class="stats-grid four-col mt-30 bdr">
     <?php
