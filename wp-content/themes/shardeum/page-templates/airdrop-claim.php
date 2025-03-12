@@ -88,23 +88,12 @@ get_header();
     <h2>Resources</h2>
 
     <div class="airdrop_resourses_column">
-<a href="/blog/shardeum-shm-airdrop-phase-1/">
+    <a href="/blog/shardeum-shm-airdrop-eligibility-registration" data-wpel-link="internal">
 <div class="airdrop_resourses_box">
-    <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img1.png" alt=""/></div>
+    <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img1.png" alt=""></div>
     <div class="airdrop_resourses_content">
-        <h3>Phase1 announcement Blog</h3>
-        <p>Host Yash meets Aadarsh to learn about how it facilitates "Buy Now Pay Later", margin trading for NFTs & its integration with Sphinx Dapp. </p>
-    </div>
-</div>
-</a>
-
-
-<a href="#">
-<div class="airdrop_resourses_box">
-    <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img2.png" alt=""/></div>
-    <div class="airdrop_resourses_content">
-        <h3>Atomium/ITN announcement blog </h3>
-        <p>At EthCC Week 2023, Jeremy Holiman, VP of Shardeum, moderates a panel discussion on scalability, joined by James Friel from Axelar </p>
+        <h3>Shardeum (SHM) Airdrop Phases 1 &amp; 2: Eligibility and Registration</h3>
+        <p>Register for the Shardeum (SHM) Airdrop Phases 1 &amp; 2. Check eligibility, token allocation, and key deadlines.</p>
     </div>
 </div>
 </a>
