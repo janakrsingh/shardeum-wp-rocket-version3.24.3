@@ -4257,13 +4257,13 @@ a.title:after {
 
   #home-news,
   #blog-discover {
-    margin-top: 0;
-    z-index: unset;
+    margin-top: -100px;
+    z-index: 2;
   }
   .air-drop-claim #home-news,
   .air-drop-claim #blog-discover {
-    margin-top: -100px;
-    z-index: 2;
+    margin-top: 0;
+    z-index: unset;
   }
   #home-news .of-wrap,
   #blog-discover .of-wrap {

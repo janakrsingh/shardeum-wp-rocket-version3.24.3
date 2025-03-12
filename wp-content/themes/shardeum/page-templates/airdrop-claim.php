@@ -24,8 +24,6 @@ get_header();
             </div>
             <div class="airdrop-datesec">
                 <h3>February 22, 2022 – June 22, 2024</h3>
-                <p>(Covers Liberty Alphanet and Sphinx Betanet periods)
-                </p>
         </div>
 
         </div>
