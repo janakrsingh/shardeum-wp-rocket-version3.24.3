@@ -218,9 +218,40 @@ include('ticker.php');
     $community_stats_data = get_field('community_stats_grid');
     if (!empty($community_stats_data)) {
         $cols = 4;
-        include('section-stats.php');
+        foreach($stats_data as $key => $row): ?>
+            <div class="stat-item bdr">
+                <p class="commonh2 colorblue"><?= esc_html($row['amount'])?></p>
+                <p><?= esc_html($row['desc'])?></p>
+        
+                <?php
+                if(isset($hasBtn)){
+                    echo '<a href="' . esc_url( $row['link'] ) . '" target="_blank" class="cta-btn split has-arr" data-text="' . esc_attr( $row['name'] ) . '" data-arrow="' . esc_attr(strtolower($row['name'])) . '"></a>';
+                }
+                ?>
+            </div>
+        
+            <?php 
+            // Add "COMMUNITY NOS" heading after the 4th stat item
+            if ($key == 3) {  // After 4th stat item (index starts from 0, so 3 is the 4th item)
+                echo '<div class="text-center mt-50"><h3 class="stats-heading">COMMUNITY NOS</h3></div>';
+            }
+            ?>
+        
+        <?php endforeach; ?>
+        
+        <?php 
+        // extras to fill out the row
+        $tot = count($stats_data);
+        if($tot % $cols != 0){
+            $dif = $cols - ($tot % $cols);
+            for($i = 0; $i < $dif; $i++){
+                echo '<div class="stat-item bdr"></div>';
+            }
+        }
     }
-    ?>
+        ?>
+        
+    
 </div>
 
 </section>
