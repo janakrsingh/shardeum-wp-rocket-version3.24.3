@@ -105,10 +105,7 @@ get_header();
     </div>
 </div>
 </a>
-<p>Eligible Participants: Show Your Excitement! 🚀
 
-Eligible participants can share the news and celebrate theiryour Shardeum Airdrop! Click below to tweet your excitement with #ShardeumAirdrop and let the community know you're part of it!
-</p>
 <div class="cta-group cn mt-50" bis_skin_checked="1">
         <a href="http://abc.com/" target="" class="cta-btn split has-arr" data-text="Tweet Now" data-wpel-link="external">
             <span class="cta-txt">Tweet Now </span><span class="cta-arr">
@@ -119,8 +116,25 @@ Eligible participants can share the news and celebrate theiryour Shardeum Airdro
             </span>
         </a>			
     </div>
-
     </div>
+</div>
+
+
+<div class="max-wrap max-14 airdrop-topsec-twit">
+<p>Eligible Participants: Show Your Excitement! 🚀
+Eligible participants can share the news and celebrate theiryour Shardeum Airdrop! Click below to tweet your excitement with #ShardeumAirdrop and let the community know you're part of it!
+</p>
+</div>
+
+<div class="cta-group cn mt-50" bis_skin_checked="1">
+        <a href="http://abc.com/" target="" class="cta-btn split has-arr" data-text="Tweet Now" data-wpel-link="external">
+            <span class="cta-txt">Tweet Now </span><span class="cta-arr">
+                <span class="arr">
+                    <div class="arr-img" bis_skin_checked="1"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                    <p>Apporva Kohli</p>
+                </span>
+            </span>
+        </a>			
 </div>
 
 </section>
@@ -183,7 +197,7 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/mainnet_book.svg" alt=""></div>
                 <div class="mainnet_content">
-                    <a class="mainnet-title" href="/blog/shardeum-everything-you-need-to-know/">Shardeum: Everything You Need to Know</a>
+                    <a href="/blog/shardeum-everything-you-need-to-know/"><h3 class="mainnet-title">Shardeum: Everything You Need to Know</h3></a>
                     <p> Shardeum’s mainnet launch is just around the corner, bringing enhanced security, and decentralization. As we gear up for this milestone, explore how Shardeum’s technology and low fees will redefine blockchain accessibility</p>
                     <a href="/blog/shardeum-everything-you-need-to-know/">Read More</a>
                 </div>
@@ -192,7 +206,7 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/shardeum_heart.svg" alt=""></div>
                 <div class="mainnet_content">
-                  <a class="mainnet-title" href="/how-to-become-shardeum-validator/"> How to Become a Shardeum Validator</a>
+                  <a class="mainnet-title" href="/how-to-become-shardeum-validator/"><h3 class="mainnet-title"> How to Become a Shardeum Validator</h3></a>
                     <p>Our approach is rooted in the belief that collective efforts lead to the most innovative solutions and advancements. By eliminating the concept of competition, we aim to foster an ecosystem where every participant, whether an individual developer, a start-up, or even a competing blockchain platform, is viewed as a potential collaborator.</p>
                     <a href="/blog/how-to-become-shardeum-validator/">Read More</a>
                 </div>
