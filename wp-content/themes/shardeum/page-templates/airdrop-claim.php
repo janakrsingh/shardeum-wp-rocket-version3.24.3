@@ -205,43 +205,33 @@ include('ticker.php');
 	</div>
 </section>
 
-    	<!-- SECTION: NEWS -->
+<section id="home-shard" class="bluebg nopad">
+	<div class="shard-contents pad-wrap">
+		<div class="max-wrap max-14">
+			<div class="text-center">
+				<img data-src="<?= $GLOBALS['path'] ?>img/home/blog-header@2x.png" alt="The Blog" class="headline lazy-load">
+				<div class="cta-wrap">
+					<a href="<?= $GLOBALS['url'] ?>blog" class="cta-btn split has-arr" data-text="Visit Our Blog"></a>
+				</div>
+			</div>
 
-	<?php
+			<div class="news-grid mod-grid mt-50">
 
-$news_items = get_field('news_articles', 15640);
-$totNews = count($news_items);
-$maxNews = 8;
-if ($totNews > $maxNews) {
-    $totNews = $maxNews;
-}
+				<?php
+				// query posts
+				$args = array(
+					'posts_per_page'	=> 3,
+					'orderby'			=> 'date',
+				);
+				$posts = get_posts($args);
 
-?>
-
-<section id="home-news" class="nopad vis on pb-120" style="margin-top: 382px;">
-    
-    <div class="news-contents pad-wrap">
-        <div class="max-wrap max-14">
-            <div class="text-center">
-                <img data-src="<?= $GLOBALS['path'] ?>img/home/news-header@2x.png" alt="Shardeum in the News" class="headline lazy-load">
-            </div>
-            <div class="news-grid mod-grid modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
-                <?php $limit = $maxNews;
-                include('news-items.php'); ?>
-            </div>
-            <div class="slide-arrows cn">
-                <div>
-                    <a href="#" class="back slide-arrow off">
-                        <img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-                    <a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News"></a>
-                    <a href="#" class="next slide-arrow">
-                        <img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
-                </div>
-            </div>
-        </div>
-    </div>
+				include('setup-categories.php');
+				include('news-grid.php');
+				?>
+			</div>
+		</div>
+	</div>
 </section>
-<!-- END NEWS -->
 </div>
 
     <style>
