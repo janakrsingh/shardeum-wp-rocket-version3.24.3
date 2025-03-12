@@ -12,7 +12,7 @@ get_header();
     <div class="max-wrap max-14 airdrop-topsec">
         <div class="airdrop-topheading">
             <h1>Shardeum Airdrop Registration</h1>
-            <p>Participants from our two airdrop phases can register below to check their eligibility and allocation.</p>
+            <p>Participants from our two airdrop phases can register below to check their eligibility and allocation. Register within the first 7 days to receive airdrop at TGE.</p>
         </div>
 
 
@@ -24,7 +24,8 @@ get_header();
             </div>
             <div class="airdrop-datesec">
                 <h3>February 22, 2022 – June 22, 2024</h3>
-                <p>(Covers Liberty Alphanet and Sphinx Betanet periods)</p>
+                <p>(Covers Liberty Alphanet and Sphinx Betanet periods)
+                </p>
         </div>
 
         </div>
@@ -34,8 +35,10 @@ get_header();
                 <span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/airdrop-phase2.png" alt=""></span>
             </div>
             <div class="airdrop-datesec">
-                <h3>February 22, 2022 – June 22, 2024</h3>
-                <p>(Covers Liberty Alphanet and Sphinx Betanet periods)</p>
+                <h3>June 26, 2024 – March 1, 2025
+                </h3>
+                <p>(Covers Atomium Incentivized Testnet (ITN) Stages 1–4)
+                </p>
         </div>
         </div>
     </div>
