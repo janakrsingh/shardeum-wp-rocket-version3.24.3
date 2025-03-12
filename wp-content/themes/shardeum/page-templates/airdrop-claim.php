@@ -231,6 +231,7 @@ include('ticker.php');
             </div>
         
             <?php 
+            echo $key;
             // Add "COMMUNITY NOS" heading after the 4th stat item
             if ($key == 3) {  // After 4th stat item (index starts from 0, so 3 is the 4th item)
                 echo '<div class="text-center mt-50"><h3 class="stats-heading">COMMUNITY NOS</h3></div>';
