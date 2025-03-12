@@ -200,28 +200,28 @@ include('ticker.php');
 
 <div class="stats-grid four-col mt-30 bdr">
     <?php
-    // Assuming $stats_data is an array containing the stat items
+    $stats_data = get_field('stats_grid');
     if (!empty($stats_data)) {
-        $counter = 0; // Initialize counter to track number of stat items
-
-        foreach ($stats_data as $stat) {
-            // Display each stat item
-            echo '<div class="stat-item bdr">';
-            echo '<p class="commonh2 colorblue">' . esc_html($stat['value']) . '</p>';
-            echo '<p>' . esc_html($stat['label']) . '</p>';
-            echo '</div>';
-
-            $counter++; // Increment counter after each stat item
-
-            // Display the "COMMUNITY NOS" heading after the 4th stat item
-            if ($counter == 4) {
-                echo '<div class="text-center mt-50"><h3 class="stats-heading">COMMUNITY NOS</h3></div>';
-            }
-        }
+        $cols = 4;
+        include('section-stats.php');
     }
     ?>
 </div>
 
+<!-- Adding Community Numbers Heading -->
+<div class="text-center mt-50">
+    <h3 class="stats-heading">COMMUNITY NOS</h3>
+</div>
+
+<div class="stats-grid four-col mt-30 bdr">
+    <?php
+    $community_stats_data = get_field('community_stats_grid');
+    if (!empty($community_stats_data)) {
+        $cols = 4;
+        include('section-stats.php');
+    }
+    ?>
+</div>
 
 </section>
 
