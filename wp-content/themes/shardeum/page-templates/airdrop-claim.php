@@ -44,7 +44,7 @@ get_header();
 
 
     <div class="cta-group cn mt-50" bis_skin_checked="1">
-        <a href="#" target="" class="cta-btn split has-arr" data-text="Airdrop Registration" data-wpel-link="external">
+        <a href="http://airdrop.shardeum.org/" target="" class="cta-btn split has-arr" data-text="Airdrop Registration" data-wpel-link="external">
             <span class="cta-txt">Airdrop Registration </span><span class="cta-arr">
                 <span class="arr">
                     <div class="arr-img" bis_skin_checked="1"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
@@ -64,13 +64,14 @@ get_header();
         <div class="timeline">
                 <div class="timeline-box timeline-1">
                 <span class="tag">1</span>
-                    <h3>March 12 – 18, 2025:</h3>
+                    <h3>March 12 – 19, 2025:</h3>
                     <p>Users who register during this period will receive their airdrop at TGE</p>
                 </div>
                 <div class="timeline-box timeline-2">
                 <span class="tag">2</span>
-                <h3>March 19 – April 11, 2025:</h3>
-                    <p>Users registering after March 18 but before April 11 will receive their airdrop by June 11, 2025</p>
+                <h3>March 20 – April 11, 2025:</h3>
+                    <p>Users registering after March 19 but before April 11 will receive their airdrop by June 11, 2025
+                    </p>
                 </div>
         </div>
     </div>
@@ -84,7 +85,7 @@ get_header();
     <h2>Resources</h2>
 
     <div class="airdrop_resourses_column">
-
+<a href="/blog/shardeum-shm-airdrop-phase-1/"></a>
 <div class="airdrop_resourses_box">
     <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img1.png" alt=""/></div>
     <div class="airdrop_resourses_content">
@@ -92,8 +93,10 @@ get_header();
         <p>Host Yash meets Aadarsh to learn about how it facilitates "Buy Now Pay Later", margin trading for NFTs & its integration with Sphinx Dapp. </p>
     </div>
 </div>
+</a>
 
 
+<a href="">
 <div class="airdrop_resourses_box">
     <div class="airdrop_resourses_img"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/03/resourse-img2.png" alt=""/></div>
     <div class="airdrop_resourses_content">
@@ -101,6 +104,21 @@ get_header();
         <p>At EthCC Week 2023, Jeremy Holiman, VP of Shardeum, moderates a panel discussion on scalability, joined by James Friel from Axelar </p>
     </div>
 </div>
+</a>
+<p>Eligible Participants: Show Your Excitement! 🚀
+
+Eligible participants can share the news and celebrate theiryour Shardeum Airdrop! Click below to tweet your excitement with #ShardeumAirdrop and let the community know you're part of it!
+</p>
+<div class="cta-group cn mt-50" bis_skin_checked="1">
+        <a href="http://abc.com/" target="" class="cta-btn split has-arr" data-text="Tweet Now" data-wpel-link="external">
+            <span class="cta-txt">Tweet Now </span><span class="cta-arr">
+                <span class="arr">
+                    <div class="arr-img" bis_skin_checked="1"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+                    <p>Apporva Kohli</p>
+                </span>
+            </span>
+        </a>			
+    </div>
 
     </div>
 </div>
@@ -165,16 +183,18 @@ include('ticker.php');
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/mainnet_book.svg" alt=""></div>
                 <div class="mainnet_content">
-                    <h3 class="mainnet-title">Mainnet announcement blog</h3>
-                    <p>We believe that everyone in the world is a team member of Shardeum. We think of Shardeum as we do the open internet. It is not owned by anyone, it is owned by everyone and participation is open to everyone. In keeping with this principle, we have maintained open communications, ideations, decisions, documentations on pretty much everything we do.</p>
+                    <a href="/blog/shardeum-everything-you-need-to-know/"><h3 class="mainnet-title">Shardeum: Everything You Need to Know</h3></a>
+                    <p> Shardeum’s mainnet launch is just around the corner, bringing enhanced security, and decentralization. As we gear up for this milestone, explore how Shardeum’s technology and low fees will redefine blockchain accessibility</p>
+                    <a href="/blog/shardeum-everything-you-need-to-know/">Read More</a>
                 </div>
             </div>
             <hr>
             <div class="mainnet-item">
                 <div class="mainnet-icon"><img src="https://shardeum.24livehost.com/wp-content/uploads/2025/03/shardeum_heart.svg" alt=""></div>
                 <div class="mainnet_content">
-                    <h3 class="mainnet-title">Shardeum Whitepaper</h3>
+                  <a href="/how-to-become-shardeum-validator/">  <h3 class="mainnet-title">How to Become a Shardeum Validator </h3></a>
                     <p>Our approach is rooted in the belief that collective efforts lead to the most innovative solutions and advancements. By eliminating the concept of competition, we aim to foster an ecosystem where every participant, whether an individual developer, a start-up, or even a competing blockchain platform, is viewed as a potential collaborator.</p>
+                    <a href="/blog/how-to-become-shardeum-validator/">Read More</a>
                 </div>
             </div>
         </div>
