@@ -7381,6 +7381,8 @@ a.title:after {
 
 
 /*airdrop claim css*/
+.airdrop .mailnet {margin-top: -250px;}
+.mainnet-container {display: flex; flex-wrap: wrap;  justify-content: space-between;}
 .airdrop-main-ban-sec.pb-100 {padding-top: 160px;background: #CAFFEF;}
 .airdrop-topheading {text-align: center;}
 .airdrop-topheading h3 {margin: 0 0 20px;}
