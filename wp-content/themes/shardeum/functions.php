@@ -1807,3 +1807,12 @@ function display_download_button_wpforms() {
 add_shortcode( 'download_button', 'display_download_button_wpforms' );
 
 
+function prevent_negative_like_count($check, $post_id, $meta_key, $meta_value) {
+    if ($meta_key === 'pld_like_count' && $meta_value < 0) {
+        return 0; // Ensure the like count never goes below 0
+    }
+    return $meta_value;
+}
+add_filter('pre_update_post_meta', 'prevent_negative_like_count', 10, 4);
+
+
