@@ -8248,3 +8248,75 @@ left: 0;width: 34px;height: 34px;}
 
 
 
+  /*home page timer css*/
+  .hurrytimer-campaign .hurrytimer-timer{ margin-top: 50px; gap: 20px;}
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-block .hurrytimer-timer-digit{font-size: 54px; font-weight: bold; background: #fff; border-radius: 16px; 
+  padding: 10px 10px 30px; font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif; line-height: 1; border: 2.5px solid #3042FB; }
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-block:first-child .hurrytimer-timer-digit {background: #A4FF00;}
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-block:last-child .hurrytimer-timer-digit {display: none;}
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-block .hurrytimer-timer-label{font-size: 21px; font-weight: 400; margin-top: 15px; color: #fff; text-transform: capitalize;}
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-block:last-child .hurrytimer-timer-label{ display: none;}
+  .hurrytimer-campaign .hurrytimer-timer .hurrytimer-timer-sep { display: none;}
+
+  p.h-open.blk {margin: 0 0 20px;}
+  /*home page timer css end*/
+
+  
+/*02-04-2025 css*/
+/*blockchain ebook css*/
+.blockchain-ebook .wpforms-field-container {display: flex;flex-wrap: wrap;justify-content: space-between;}
+.blockchain-ebook.blockchain .ebook-glossy .wpforms-field-container .wpforms-field {width: 48%;}
+.blockchain-ebook.blockchain .ebook-glossy .wpforms-field-container .wpforms-field-checkbox {width: 100%;}
+/*blockchain ebook css end*/
+
+
+.blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
+    padding: 0;
+}
+
+@media(max-width:1400px){
+.blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
+    font-size: 70px !important;
+}
+}
+
+@media(max-width:991px){
+	#page-ebook-and-glossary .ebook-data .row{grid-template-columns: repeat(2, 1fr);}
+	
+.blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
+    font-size: 55px !important;
+}
+	
+	
+/*blockchain ebook css*/
+.blockchain-ebook .wpforms-field-container {display: flex;flex-wrap: wrap;justify-content: space-between;}
+.blockchain-ebook.blockchain .ebook-glossy .wpforms-field-container .wpforms-field {width: 100%;}
+	
+/*blockchain ebook css*/
+	
+	}
+
+@media(max-width:767px){
+.blockchain-ebook .ebook-glossy .content-data p {
+    text-align: center;
+}
+	.blockchain-ebook .ebook-glossy .row {
+		display: block !important;
+	}
+	.blockchain-ebook .ebook-glossy .col-md-6 {
+		max-width: 100% !important;
+	}
+
+}
+
+@media(max-width:575px){
+#page-ebook-and-glossary .big {
+    font-size: 60px;
+}
+#page-ebook-and-glossary .ebook-data .row{grid-template-columns: repeat(1, 1fr);}
+	
+.blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
+    font-size: 60px !important;
+}
+	}
+/*02-04-2025 css end*/
