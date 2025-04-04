@@ -73,7 +73,7 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 		</div>
 	</div>
 
-	<div class="max-wrap pad-wrap header">
+	<div class="max-wrap pad-wrap header mainnet">
 		<div class="text-center">
 			<div class="logo-text h-open drop dsk-only"><img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" alt="Shardeum" class="word"></div>
 			<h1 class="big h-open" data-splitting="words"><?php echo get_field('hero_headline'); ?></h1>
