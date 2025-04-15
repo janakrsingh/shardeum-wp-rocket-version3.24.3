@@ -8274,11 +8274,81 @@ left: 0;width: 34px;height: 34px;}
     padding: 0;
 }
 
+
+/*mainnet css*/
+#home-community.banner-mainnet {padding-top: 170px;}
+.banner-mainnet h2 {font: 400 150px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif; margin: 0 0 70px;}
+.banner-mainnet .spaced .col.left p.h-open {max-width: 385px; }
+.banner-mainnet .spaced a.cta-btn {text-decoration: none;}
+#home-community.banner-mainnet .col.right .right_globe {left: 51px;}
+#home-community.banner-mainnet .col.right .right_globe img {width: 900px;}
+#home-community.banner-mainnet .col.right .right_globe .base.has-plax {transform: none !important;margin-top: 110px;}
+
+#tier-hero.low-fees {padding-top: 80px; padding-bottom: 80px;}
+#tier-hero.low-fees .logfeesimg{ width: 40%;}
+.low-fees .spaced {align-items: center !important;justify-content: space-between;}
+.low-fees .row.spaced .logfeesimg img {height:auto;width: 100%; object-fit: contain;}
+.low-fees .row.spaced .low-feesright {padding: 0 55px 0 0px; width: 55%;}
+.low-fees .row.spaced .low-feesright p {margin-top: 40px;}
+
+#tier-hero.validator {padding-top: 80px;padding-bottom: 30px;}
+#tier-hero.tribe.validator .spaced {align-items: center;}
+#tier-hero.tribe.validator .spaced .validator_conetnt {width: 60%;max-width: 615px;}
+#tier-hero.tribe.validator .spaced .validator_img {width: 40%;}
+#tier-hero.tribe.validator .spaced .validator_conetnt a.cta-btn {text-decoration: none;}
+
+.financial_future {padding: 80px 20px 0px;}
+.financial_future h2 {max-width: 800px;margin: 0 auto;margin-bottom: 50px; width: 100%;}
+.financial_future .cards-container .card {width: 300px;background: #F4F2E8;box-shadow: none;text-align: center;height: 350px;display: flex;flex-direction: column;}
+.financial_future .cards-container .card img {width: 100%;}
+.financial_future .cards-container .card a {margin-top: auto;font: 400 32px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;text-align: left;color: #000; 
+  background:url(img/arrow-right.png) no-repeat; background-position: right bottom;}
+
+
+#tier-hero.tribe.build-sec .build-content {width: 38%;}
+#tier-hero.tribe.build-sec .build-img {position: absolute;width: 50%;right: -18%;padding: 0 0 0 38px;}
+#tier-hero.tribe.build-sec .build-content a.cta-btn{ text-decoration: none;}
+
+.mainnet #home-news {margin-top: 0 !important;padding-top: 210px;}
+/*mainnet css end*/
+
+@media(max-width:1600px){
+/*mainnet css*/
+.banner-mainnet h2 {font: 400 110px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
+/*mainnet css end*/
+}
+
 @media(max-width:1400px){
 .blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
     font-size: 70px !important;
 }
+
+/*mainnet css*/
+
+#tier-hero.low-fees{ padding-top: 40px; padding-bottom: 60px;}
+#tier-hero.validator {padding-top: 40px;padding-bottom: 40px;}
+
+.financial_future{  padding: 40px 20px 0px;}
+.financial_future .cards-container .card {width: 240px;}
+.financial_future .cards-container .card a {font: 400 24px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
+.mainnet .our-partners-section{ padding-top: 40px; padding-bottom: 40px;}
+
+#tier-hero.tribe.build-sec .build-img{    width: 70%;}
+/*mainnet css end*/
+
 }
+
+@media(max-width:1199px){
+/*mainnet css*/
+.banner-mainnet h2 {font: 400 90px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
+/*mainnet css end*/
+}
+
+@media(max-width:1024px){
+  /*airdrop claim css*/
+  .airdrop-topheading h1 {font-size:90px;}
+  /*airdrop claim css end*/
+  }
 
 @media(max-width:991px){
 	#page-ebook-and-glossary .ebook-data .row{grid-template-columns: repeat(2, 1fr);}
@@ -8294,29 +8364,86 @@ left: 0;width: 34px;height: 34px;}
 	
 /*blockchain ebook css*/
 	
+/*mainnet css*/
+#home-community.banner-mainnet {padding-top: 110px;}
+.banner-mainnet h2 {font: 400 45px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
+
+#tier-hero.low-fees {padding-top: 30px;padding-bottom: 60px;}
+
+.financial_future .cards-container .card {width: 35%}
+.financial_future .cards-container .card img {width: 196px;margin: 0 auto;}
+
+#tier-hero.tribe.build-sec .build-content {width: 50%;}
+#tier-hero.tribe.build-sec .build-img{width: 70%;}
+/*mainnet css end*/
+
 	}
 
 @media(max-width:767px){
 .blockchain-ebook .ebook-glossy .content-data p {
-    text-align: center;
+text-align: center;
 }
-	.blockchain-ebook .ebook-glossy .row {
-		display: block !important;
-	}
-	.blockchain-ebook .ebook-glossy .col-md-6 {
-		max-width: 100% !important;
-	}
+.blockchain-ebook .ebook-glossy .row {
+display: block !important;
+}
+.blockchain-ebook .ebook-glossy .col-md-6 {
+max-width: 100% !important;
+}
+
+
+/*mainnet css*/
+.mainnet .ctablock{ padding: 0;}
+
+.banner-mainnet h2{ margin-bottom: 20px;}
+.banner-mainnet .spaced .col.left p.h-open{ margin: 0 auto;}
+#home-community.banner-mainnet {padding-top: 110px;padding-left: 0;padding-right: 0;padding-bottom: 30px; margin-bottom: 0;}
+#home-community.banner-mainnet .col.right {width: 100%;}
+#home-community.banner-mainnet .col.right .right_globe {left:0px;margin-left: 0;position: inherit;right: inherit;width: 100%;transform: none;}
+#home-community.banner-mainnet .col.right .right_globe img{ width:407px; margin: 0 auto;}
+
+#tier-hero.low-fees .spaced{ display: block;}
+.low-fees .row.spaced .logfeesimg img{ width: 288px;}
+#tier-hero.low-fees .logfeesimg {width: 100%;margin-bottom: 30px;}
+.low-fees .row.spaced .low-feesright {padding: 0 0px 0 0px;width: 100%;text-align: center;}
+
+#tier-hero.validator {padding-top: 40px;padding-bottom: 60px; text-align: center;}
+
+#tier-hero.tribe.validator .spaced {display: block;}
+#tier-hero.tribe.validator .spaced .validator_conetnt{ width: 100%;}
+#tier-hero.tribe.validator .spaced .validator_img{ width: 100%; margin-top: 30px;}
+#tier-hero.tribe.build-sec .build-content{ width: 100%; text-align: center; margin-top: 0 !important;} 
+#tier-hero.tribe.build-sec .build-img {width: 100%;order: 2;right: 0;padding: 0;margin: 0 auto; position: relative; margin-top: 40px; top: 30px;}
+
+section#tier-hero.build-sec .pad-wrap {padding: 0;}
+section#tier-hero.build-sec .build-content {padding: 0 20px;}
+section#tier-hero.build-sec {padding: 40px 0;}
+section#tier-hero.build-sec .occ.ctablock {padding: 0;}
+
+
+.mainnet #home-news {margin-top: 0 !important;padding-top: 0;}
+#tier-hero.tribe.validator .spaced {display: block;}
+/*mainnet css end*/
 
 }
 
 @media(max-width:575px){
 #page-ebook-and-glossary .big {
-    font-size: 60px;
+font-size: 60px;
 }
 #page-ebook-and-glossary .ebook-data .row{grid-template-columns: repeat(1, 1fr);}
-	
+
 .blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
-    font-size: 60px !important;
+font-size: 60px !important;
 }
+
+
+/*mainnet css*/
+.banner-mainnet .spaced .col.left p.h-open{ display: none;}
+.banner-mainnet h2 {margin-bottom: 30px;}
+/*mainnet css end*/
+
 	}
 /*02-04-2025 css end*/
+
+
+
