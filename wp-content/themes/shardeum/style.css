@@ -8500,6 +8500,7 @@ font-size: 60px !important;
 /*mainnet css*/
 .banner-mainnet .spaced .col.left p.h-open{ display: none;}
 .banner-mainnet h2 {margin-bottom: 30px;}
+.financial_future .cards-container .card{ width: 100%; height: 240px;}
 /*mainnet css end*/
 
 	}
