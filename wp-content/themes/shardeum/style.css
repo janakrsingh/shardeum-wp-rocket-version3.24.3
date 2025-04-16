@@ -8275,10 +8275,11 @@ left: 0;width: 34px;height: 34px;}
 }
 
 
+
 /*mainnet css*/
 #home-community.banner-mainnet {padding-top: 170px;}
 .banner-mainnet h2 {font: 400 150px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif; margin: 0 0 70px;}
-.banner-mainnet .spaced .col.left p.h-open {max-width: 385px; }
+.banner-mainnet .spaced .col.left p.h-open {max-width: 385px; text-align: left; }
 .banner-mainnet .spaced a.cta-btn {text-decoration: none;}
 #home-community.banner-mainnet .col.right .right_globe {left: 51px;}
 #home-community.banner-mainnet .col.right .right_globe img {width: 900px;}
@@ -8299,10 +8300,11 @@ left: 0;width: 34px;height: 34px;}
 
 .financial_future {padding: 80px 20px 0px;}
 .financial_future h2 {max-width: 800px;margin: 0 auto;margin-bottom: 50px; width: 100%;}
-.financial_future .cards-container .card {width: 300px;background: #F4F2E8;box-shadow: none;text-align: center;height: 350px;display: flex;flex-direction: column;}
+.financial_future .cards-container .card {width: 300px;background: #F4F2E8;box-shadow: none;text-align: center;height: 380px;display: flex;flex-direction: column; border-radius: 25px; padding: 20px 20px 40px;}
+.financial_future .cards-container .card:hover {transition: none;transform: none;}
 .financial_future .cards-container .card img {width: 100%;}
 .financial_future .cards-container .card a {margin-top: auto;font: 400 32px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;text-align: left;color: #000; 
-  background:url(img/arrow-right.png) no-repeat; background-position: right bottom;}
+  background:url(img/arrow-right.png) no-repeat; background-position: right bottom; padding: 0 40px 0 0;}
 
 
 #tier-hero.tribe.build-sec .build-content {width: 38%;}
@@ -8329,7 +8331,7 @@ left: 0;width: 34px;height: 34px;}
 #tier-hero.validator {padding-top: 40px;padding-bottom: 40px;}
 
 .financial_future{  padding: 40px 20px 0px;}
-.financial_future .cards-container .card {width: 240px;}
+.financial_future .cards-container .card {width: 250px;}
 .financial_future .cards-container .card a {font: 400 24px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
 .mainnet .our-partners-section{ padding-top: 40px; padding-bottom: 40px;}
 
@@ -8391,8 +8393,7 @@ max-width: 100% !important;
 }
 
 
-/*mainnet css*/
-.mainnet .ctablock{ padding: 0;}
+
 
 /*our partners css*/
 .our-partners-section {
@@ -8454,6 +8455,11 @@ max-width: 100% !important;
   margin-bottom: 30px;
 }
 /*our partner css end*/
+
+
+/*mainnet css*/
+.mainnet .ctablock{ padding: 0;}
+
 .banner-mainnet h2{ margin-bottom: 20px;}
 .banner-mainnet .spaced .col.left p.h-open{ margin: 0 auto;}
 #home-community.banner-mainnet {padding-top: 110px;padding-left: 0;padding-right: 0;padding-bottom: 30px; margin-bottom: 0;}
