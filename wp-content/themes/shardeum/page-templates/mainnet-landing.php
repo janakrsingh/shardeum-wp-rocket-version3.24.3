@@ -33,7 +33,7 @@ $banner_link_2  = get_field('banner_link_2');
                 <div class="cta-group mt-20 nobr h-open blk">
                     <?php if (!empty($banner_link['url']) && !empty($banner_link['title'])): ?>
                         <a href="<?php echo esc_url($banner_link['url']); ?>" class="cta-btn split has-arr">
-                            <span class="cta-txt"><?php echo ($banner_link['title']); ?></span>
+                            <span class="cta-txt"><?php echo $banner_link['title']; ?></span>
                             <span class="cta-arr">
                                 <span class="arr">
                                     <div class="arr-img">
