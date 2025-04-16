@@ -33,7 +33,7 @@ $banner_link_2  = get_field('banner_link_2');
                 <div class="cta-group mt-20 nobr h-open blk">
                     <?php if (!empty($banner_link['url']) && !empty($banner_link['title'])): ?>
                         <a href="<?php echo esc_url($banner_link['url']); ?>" class="cta-btn split has-arr">
-                            <span class="cta-txt"><?php echo esc_html($banner_link['title']); ?></span>
+                            <span class="cta-txt"><?php echo ($banner_link['title']); ?></span>
                             <span class="cta-arr">
                                 <span class="arr">
                                     <div class="arr-img">
@@ -43,7 +43,7 @@ $banner_link_2  = get_field('banner_link_2');
                             </span>
                         </a>
                     <?php endif; ?>
-                    <a href="https://discord.com/invite/shardeum" target="_blank" class="ul-btn">Run a Node</a>
+                    <a href="<?php echo $banner_link_2['url'];?>" target="<?php echo $banner_link_2['target'];?>" class="ul-btn"><?php echo $banner_link_2['title'];?></a>
                 </div>
             </div>
 
@@ -96,7 +96,7 @@ $banner_link_2  = get_field('banner_link_2');
                     <?php $support_link = get_field('support__link'); ?>
                     <?php if (!empty($support_link['url']) && !empty($support_link['title'])): ?>
                         <a href="<?php echo esc_url($support_link['url']); ?>" target="<?php echo esc_attr($support_link['target'] ?? '_self'); ?>" class="cta-btn split has-arr">
-                            <span class="cta-txt"><?php echo esc_html($support_link['title']); ?></span>
+                            <span class="cta-txt"><?php echo $support_link['title']; ?></span>
                             <span class="cta-arr">
                                 <span class="arr">
                                     <div class="arr-img">
@@ -209,8 +209,8 @@ $banner_link_2  = get_field('banner_link_2');
                     <?php echo get_field('deploy_text_');?>                    </p>
                     <?php $support__link = get_field('deploy_link');?>
                     <a href="<?php $support__link['url'];?>" target="<?php $support__link['target'];?>" class="cta-btn split has-arr" 
-                       data-text="<?php $support__link['title'];?>" data-wpel-link="external">
-                        <span class="cta-txt"><?php $support__link['title'];?></span>
+                       data-text="<?php echo $support__link['title'];?>" data-wpel-link="external">
+                        <span class="cta-txt"><?php echo  $support__link['title'];?></span>
                         <span class="cta-arr">
                             <span class="arr">
                                 <div class="arr-img">
