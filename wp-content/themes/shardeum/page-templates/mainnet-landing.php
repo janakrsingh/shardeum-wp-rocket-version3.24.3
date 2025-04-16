@@ -13,6 +13,8 @@ $banner_sub_heading_  = get_field('banner_sub_heading_');
 $banner_text  = get_field('banner_text');
 $banner_link  = get_field('banner_link_1');
 $banner_link_2  = get_field('banner_link_2');
+$banner_image  = get_field('banner_image');
+
 ?>
 <section id="home-community" class="community-mod pt-120 has-open plax-grp banner-mainnet" style="background: linear-gradient(0deg, #CAFFEF 13.46%, #FFFACE 78.64%, #FFDFCD 132.65%);">
     <div class="max-wrap max-14">
@@ -49,7 +51,7 @@ $banner_link_2  = get_field('banner_link_2');
             <div class="col right">
                 <div class="background auto-sc tl right_globe">
                     <div class="base has-plax" data-depth="1.1">
-                        <img width="1122" height="751" src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/Frame-1991429069.png" alt="Community Image">
+                        <img width="1122" height="751" src="<?php echo $banner_image['url'];?>" alt="<?php echo $banner_image['alt'];?>">
                     </div>
                 </div>
             </div>
