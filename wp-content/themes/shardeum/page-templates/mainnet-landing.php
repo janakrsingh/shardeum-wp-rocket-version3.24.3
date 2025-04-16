@@ -18,7 +18,7 @@ $banner_link_2  = get_field('banner_link_2');
 ">
 		<div class="max-wrap max-14">
         <div class="text-center">
-            <h3>Some text</h3>
+         
 						<h2 data-splitting="words" class="h-open has-br words splitting" style="--word-total: 2;"><span class="word" data-word="What" style="--word-index: 0; translate: none; rotate: none; scale: none; transform: translate(0px, -20px); opacity: 0;"><?php echo $banner_heading; ?></span><span class="whitespace"> </span><span class="word" data-word="is" style="--word-index: 1; translate: none; rotate: none; scale: none; transform: translate(0px, -20px); opacity: 0;"></span></br><?php echo $banner_sub_heading_; ?></span> </h2>
 
 <p class="h-open blk" style="opacity: 0;"></p>
