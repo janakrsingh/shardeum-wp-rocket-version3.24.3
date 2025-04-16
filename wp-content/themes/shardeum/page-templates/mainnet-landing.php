@@ -61,7 +61,7 @@ $banner_link_2  = get_field('banner_link_2');
 
 
 
-<section class="low-fees tribe nopad -sm played" style="background: #FCFAEF;">
+<section  id="tier-hero" class="low-fees tribe nopad -sm played" style="background: #FCFAEF;">
     <div class="max-wrap max-16 pad-wrap">
         <div class="occ max-wrap max-14 pad-wrap has-open ctablock">
             <div class="row spaced">
