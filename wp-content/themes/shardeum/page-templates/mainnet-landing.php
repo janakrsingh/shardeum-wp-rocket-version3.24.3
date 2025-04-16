@@ -27,6 +27,9 @@ $banner_link_2  = get_field('banner_link_2');
 
         <div class="row spaced top">
             <div class="col left">
+                <?php 
+                print_r($banner_link);
+                ?>
                 <?php if ($banner_text): ?>
                     <p class="h-open blk"><?php echo esc_html($banner_text); ?></p>
                 <?php endif; ?>
