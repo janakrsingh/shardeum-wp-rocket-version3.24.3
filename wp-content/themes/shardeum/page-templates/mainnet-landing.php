@@ -14,107 +14,108 @@ $banner_text  = get_field('banner_text');
 $banner_link  = get_field('banner_link');
 $banner_link_2  = get_field('banner_link_2');
 ?>
-<section id="home-community" class="community-mod pt-120 has-open plax-grp banner-mainnet" data-plax-mov="250" data-plax-st="top bottom" style="background: linear-gradient(0deg, #CAFFEF 13.46%, #FFFACE 78.64%, #FFDFCD 132.65%);
-">
-		<div class="max-wrap max-14">
+<section id="home-community" class="community-mod pt-120 has-open plax-grp banner-mainnet" style="background: linear-gradient(0deg, #CAFFEF 13.46%, #FFFACE 78.64%, #FFDFCD 132.65%);">
+    <div class="max-wrap max-14">
         <div class="text-center">
-         
-						<h2 data-splitting="words" class="h-open has-br words splitting" style="--word-total: 2;"><span class="word" data-word="What" style="--word-index: 0; translate: none; rotate: none; scale: none; transform: translate(0px, -20px); opacity: 0;"><?php echo $banner_heading; ?></span><span class="whitespace"> </span><span class="word" data-word="is" style="--word-index: 1; translate: none; rotate: none; scale: none; transform: translate(0px, -20px); opacity: 0;"></span></br><?php echo $banner_sub_heading_; ?></span> </h2>
-
-<p class="h-open blk" style="opacity: 0;"></p>
-
-		</div>
-            
-			<div class="row spaced top">
-				<div class="col left">
-
-<p class="h-open blk" style="opacity: 1;"><?php echo $banner_text;?></p>
-
-											<div class="cta-group mt-20 nobr h-open blk" style="opacity: 1;">
-							<a href="<?php echo $banner_link['url'];?>" target="" class="cta-btn split has-arr" data-text="Get SHM" data-wpel-link="internal"><span class="cta-txt"><?php echo $banner_link['title'];?></span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a><a href="https://discord.com/invite/shardeum" target="_blank" class="ul-btn" data-wpel-link="external">Run a Node</a>						</div>
-									</div>
-				<div class="col right">
-					<div class="background auto-sc tl right_globe">
-						<div class="base has-plax" data-depth="1.1" style="translate: none; rotate: none; scale: none; transform: translate3d(0px, 54.6904px, 0px);">
-							<img width="1122" height="751" data-src="" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/Frame-1991429069.png" sizes="(max-width: 1024px) 1024px" class="" alt="community-img-2x-1" src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1.webp">
-						</div>
-					</div>
-				</div>
-
-			</div>
-	</div></section>
-
-
-
-
-<section id="tier-hero" class="low-fees  tribe nopad -sm played" style="background: #FCFAEF">
-    <div class="max-wrap max-16 pad-wrap">
-        
-        <!-- OCC Details -->
-        <div class="occ max-wrap max-14 pad-wrap has-open ctablock" id="anim0">
-            <div class="row spaced">
-                
-                <!-- Left Column -->
-                <div class="logfeesimg">
-
-                <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/Frame-1991424806.png" 
-                alt="Shardeum Logo">
-                   
-                </div>
-
-                <!-- Right Column -->
-                <div class="low-feesright">
-                
-                <h2>Low Fees. </br> No MEV. Validator- </br> Aligned Economics. </br></h2>
-                    <p>
-                    At mainnet launch, Shardeum will offer low and stable transaction fees, first-come-first-serve (FCFS) transaction ordering to eliminate MEV, and a unique tokenomics model. Designed for long-term scarcity, SHM aims to power a truly decentralized future.                   
-                    
-                </div>
-
-            </div>
+            <?php if ($banner_heading || $banner_sub_heading_): ?>
+                <h2 class="h-open has-br words splitting">
+                    <?php echo esc_html($banner_heading); ?><br>
+                    <?php echo esc_html($banner_sub_heading_); ?>
+                </h2>
+            <?php endif; ?>
         </div>
 
+        <div class="row spaced top">
+            <div class="col left">
+                <?php if ($banner_text): ?>
+                    <p class="h-open blk"><?php echo esc_html($banner_text); ?></p>
+                <?php endif; ?>
+                <div class="cta-group mt-20 nobr h-open blk">
+                    <?php if (!empty($banner_link['url']) && !empty($banner_link['title'])): ?>
+                        <a href="<?php echo esc_url($banner_link['url']); ?>" class="cta-btn split has-arr">
+                            <span class="cta-txt"><?php echo esc_html($banner_link['title']); ?></span>
+                            <span class="cta-arr">
+                                <span class="arr">
+                                    <div class="arr-img">
+                                        <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Arrow Icon">
+                                    </div>
+                                </span>
+                            </span>
+                        </a>
+                    <?php endif; ?>
+                    <a href="https://discord.com/invite/shardeum" target="_blank" class="ul-btn">Run a Node</a>
+                </div>
+            </div>
+
+            <div class="col right">
+                <div class="background auto-sc tl right_globe">
+                    <div class="base has-plax" data-depth="1.1">
+                        <img width="1122" height="751" src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/Frame-1991429069.png" alt="Community Image">
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
 
-<section id="tier-hero" class="validator tribe nopad -sm played" style="background: #CAFFEF;">
+
+
+<section class="low-fees tribe nopad -sm played" style="background: #FCFAEF;">
     <div class="max-wrap max-16 pad-wrap">
-        
-        <!-- OCC Details -->
-        <div class="occ max-wrap max-14 pad-wrap has-open ctablock" id="anim0">
+        <div class="occ max-wrap max-14 pad-wrap has-open ctablock">
             <div class="row spaced">
-                
-                <!-- Left Column -->
-                <div class="validator_conetnt">
-                    <h2>Support the Network. Earn SHM as a Validator.</h2>
-                    <p>
-                    With low hardware requirements, anyone—from students to seasoned developers—be a validator, validate transactions, and help decentralize the network. Your participation secures Shardeum while earning you SHM rewards.                    </p>
-                    <a href="https://shardeum.org/occ/" target="_blank" class="cta-btn split has-arr" 
-                       data-text="Anyone Can Run A Node" data-wpel-link="external">
-                        <span class="cta-txt">Anyone Can Run A Node</span>
-                        <span class="cta-arr">
-                            <span class="arr">
-                                <div class="arr-img">
-                                    <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" 
-                                         alt="Arrow Icon">
-                                </div>
-                            </span>
-                        </span>
-                    </a>
+                <?php $low_fee_image = get_field('low_fee_image'); ?>
+                <div class="logfeesimg">
+                    <?php if (!empty($low_fee_image['url'])): ?>
+                        <img src="<?php echo esc_url($low_fee_image['url']); ?>" alt="<?php echo esc_attr($low_fee_image['alt']); ?>">
+                    <?php endif; ?>
                 </div>
 
-                <!-- Right Column -->
-                <div class="validator_img">
-                  
-                        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/img.png" 
-                              alt="Shardeum Logo">
-                    
+                <div class="low-feesright">
+                    <?php if ($heading = get_field('low_fee_heading')): ?>
+                        <h2><?php echo esc_html($heading); ?></h2>
+                    <?php endif; ?>
+                    <p><?php echo esc_html(get_field('low_fee_text')); ?></p>
                 </div>
-
             </div>
         </div>
+    </div>
+</section>
 
+<section class="validator tribe nopad -sm played" style="background: #CAFFEF;">
+    <div class="max-wrap max-16 pad-wrap">
+        <div class="occ max-wrap max-14 pad-wrap has-open ctablock">
+            <div class="row spaced">
+                <div class="validator_conetnt">
+                    <?php if ($support_heading = get_field('support_heading')): ?>
+                        <h2><?php echo esc_html($support_heading); ?></h2>
+                    <?php endif; ?>
+                    <p><?php echo esc_html(get_field('support_text')); ?></p>
+
+                    <?php $support_link = get_field('support__link'); ?>
+                    <?php if (!empty($support_link['url']) && !empty($support_link['title'])): ?>
+                        <a href="<?php echo esc_url($support_link['url']); ?>" target="<?php echo esc_attr($support_link['target'] ?? '_self'); ?>" class="cta-btn split has-arr">
+                            <span class="cta-txt"><?php echo esc_html($support_link['title']); ?></span>
+                            <span class="cta-arr">
+                                <span class="arr">
+                                    <div class="arr-img">
+                                        <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Arrow Icon">
+                                    </div>
+                                </span>
+                            </span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="validator_img">
+                    <?php $validator_image = get_field('support_image'); ?>
+                    <?php if (!empty($validator_image['url'])): ?>
+                        <img src="<?php echo esc_url($validator_image['url']); ?>" alt="<?php echo esc_attr($validator_image['alt']); ?>">
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -203,13 +204,13 @@ $banner_link_2  = get_field('banner_link_2');
                 
                 <!-- Left Column -->
                 <div class="build-content">
-                    <h2>Build. Deploy. Innovate on Shardeum</h2>
+                    <h2><?php echo get_field('deploy_heading');?></h2>
                     <p>
-                    Shardeum makes it easy for developers to build, deploy, and optimize decentralized applications (dApps) with EVM compatibility and seamless on-chain transactions.
-                    </p>
-                    <a href="https://shardeum.org/occ/" target="_blank" class="cta-btn split has-arr" 
-                       data-text="Start Building" data-wpel-link="external">
-                        <span class="cta-txt">Start Building</span>
+                    <?php echo get_field('deploy_text_');?>                    </p>
+                    <?php $support__link = get_field('deploy_link');?>
+                    <a href="<?php $support__link['url'];?>" target="<?php $support__link['target'];?>" class="cta-btn split has-arr" 
+                       data-text="<?php $support__link['title'];?>" data-wpel-link="external">
+                        <span class="cta-txt"><?php $support__link['title'];?></span>
                         <span class="cta-arr">
                             <span class="arr">
                                 <div class="arr-img">
@@ -222,10 +223,12 @@ $banner_link_2  = get_field('banner_link_2');
                 </div>
 
                 <!-- Right Column -->
+                <?php $deploy_image = get_field('deploy_image');?>
+
                 <div class="build-img">
                   
-                        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/04/Frame-1991429079.png" 
-                              alt="Shardeum Logo">
+                        <img src="<?php echo $deploy_image['url'];?>" 
+                              alt="<?php echo $deploy_image['alt'];?>">
                     
                 </div>
 
