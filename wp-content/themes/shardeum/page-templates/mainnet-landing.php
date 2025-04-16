@@ -11,7 +11,7 @@ $financial_future_heading  = get_field('financial_future_heading');
 $banner_heading  = get_field('banner_heading');
 $banner_sub_heading_  = get_field('banner_sub_heading_');
 $banner_text  = get_field('banner_text');
-$banner_link  = get_field('banner_link');
+$banner_link  = get_field('banner_link_1');
 $banner_link_2  = get_field('banner_link_2');
 ?>
 <section id="home-community" class="community-mod pt-120 has-open plax-grp banner-mainnet" style="background: linear-gradient(0deg, #CAFFEF 13.46%, #FFFACE 78.64%, #FFDFCD 132.65%);">
@@ -93,7 +93,7 @@ $banner_link_2  = get_field('banner_link_2');
                     <?php endif; ?>
                     <p><?php echo esc_html(get_field('support_text')); ?></p>
 
-                    <?php $support_link = get_field('support__link'); ?>
+                    <?php $support_link = get_field('support_url'); ?>
                     <?php if (!empty($support_link['url']) && !empty($support_link['title'])): ?>
                         <a href="<?php echo esc_url($support_link['url']); ?>" target="<?php echo esc_attr($support_link['target'] ?? '_self'); ?>" class="cta-btn split has-arr">
                             <span class="cta-txt"><?php echo $support_link['title']; ?></span>
