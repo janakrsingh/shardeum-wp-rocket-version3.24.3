@@ -34,7 +34,7 @@ $banner_link_2  = get_field('banner_link_2');
                     <p class="h-open blk"><?php echo esc_html($banner_text); ?></p>
                 <?php endif; ?>
                 <div class="cta-group mt-20 nobr h-open blk">
-                    <?php if (!empty($banner_link['url']) && !empty($banner_link['title'])): ?>
+                    <?php if (isset($banner_link) && is_array($banner_link)) : ?>
                         <a href="<?php echo esc_url($banner_link['url']); ?>" class="cta-btn split has-arr">
                             <span class="cta-txt"><?php echo $banner_link['title']; ?></span>
                             <span class="cta-arr">
@@ -97,7 +97,8 @@ $banner_link_2  = get_field('banner_link_2');
                     <p><?php echo esc_html(get_field('support_text')); ?></p>
 
                     <?php $support_link = get_field('support_url'); ?>
-                    <?php if (!empty($support_link['url']) && !empty($support_link['title'])): ?>
+                    <?php if (isset($support_link) && is_array($support_link)) : ?>
+
                         <a href="<?php echo esc_url($support_link['url']); ?>" target="<?php echo esc_attr($support_link['target'] ?? '_self'); ?>" class="cta-btn split has-arr">
                             <span class="cta-txt"><?php echo $support_link['title']; ?></span>
                             <span class="cta-arr">
