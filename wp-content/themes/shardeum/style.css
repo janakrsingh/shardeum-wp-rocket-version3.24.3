@@ -8381,6 +8381,14 @@ left: 0;width: 34px;height: 34px;}
 
 	}
 
+@media(min-width:768px) and (max-width:768px){
+#home-community.banner-mainnet .spaced {display: flex !important; padding: 0 30px;}
+#home-community.banner-mainnet .spaced .col.left {width: 48% !important;margin: inherit;}
+#home-community.banner-mainnet .col.right .right_globe {left: -210px;top: -120px ! IMPORTANT;margin-left: 0;}
+#home-community.banner-mainnet .spaced .col.right {width: 50% !important;}
+}
+
+
 @media(max-width:767px){
 .blockchain-ebook .ebook-glossy .content-data p {
 text-align: center;
@@ -8507,6 +8515,7 @@ font-size: 60px !important;
 .banner-mainnet .spaced .col.left p.h-open{ display: none;}
 .banner-mainnet h2 {margin-bottom: 30px;}
 .financial_future .cards-container .card{ width: 100%; height: 240px;}
+#home-community.banner-mainnet .col.right .right_globe {left:-20px}
 /*mainnet css end*/
 
 	}
