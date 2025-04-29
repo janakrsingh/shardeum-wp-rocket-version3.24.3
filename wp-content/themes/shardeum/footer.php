@@ -157,6 +157,38 @@
 		</ul>
 	</nav>
 </footer>
+<script>
+	jQuery(document).ready(function($) {
+    // Iterate over each .wp-block-code block
+    $('.wp-block-code').each(function() {
+        var $block = $(this);
+        var $code = $block.find('code');  // Find the <code> inside the block
+
+        // Create the "Copy Code" button
+        var $button = $('<button class="copy-btn">Copy Code</button>');
+
+        // Button click event to copy code
+        $button.on('click', function() {
+            // Copy the code content using Clipboard API
+            navigator.clipboard.writeText($code.text()).then(function() {
+                $button.text('Copied!');
+                $button.css('background-color', '#333');
+                setTimeout(function() {
+                    $button.text('Copy Code');
+                    $button.css('background-color', '#1d8ab3');
+                }, 3000);
+            }).catch(function(err) {
+                console.error('Failed to copy text: ', err);
+            });
+        });
+
+        // Position the button inside the <pre> block
+        $block.css('position', 'relative');  // Ensure the <pre> is relative
+        $block.prepend($button);  // Insert the button at the top of the code block
+    });
+});
+
+</script>
 
 <!-- END FOOTER -->
 

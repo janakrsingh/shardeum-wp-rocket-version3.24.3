@@ -438,6 +438,33 @@ footer p.big {
   overflow: hidden;
 }
 
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background-color: #1d8ab3;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.copy-btn:hover {
+  background-color: #cce7e8;
+}
+
+.copy-btn:focus {
+  outline: none;
+}
+
+.copy-btn:active {
+  background-color: #333;
+  color: white;
+}
+
 .rounded-sm-bdr {
   border-radius: 20px;
   overflow: hidden;
