@@ -325,8 +325,7 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 
 			<div class="globe dsk-only"><img src="<?=$GLOBALS['path']?>img/global/icon-globe.svg" alt="globe"></div>
 		</header>
-
-	</div>
+		<div class="my-6 flex flex-row gap-2 rounded-lg border bg-card p-3 text-sm text-muted-foreground shadow-md"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert size-5 fill-orange-500 text-card"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><div class="w-0 flex-1"><div class="prose-no-margin">The listed dApps were launched during our testnet phases and are ready for mainnet deployment once smart contract support is live (beta expected Q2 2025).</div></div></div>
 </section>
 
 <!-- END HERO -->
