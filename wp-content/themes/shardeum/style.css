@@ -8535,6 +8535,24 @@ left: 0;width: 34px;height: 34px;}
 .mainnet #home-news {margin-top: 0 !important;padding-top: 210px;}
 /*mainnet css end*/
 
+
+body#page-developers-ecosystem .text-muted-foreground {
+background: #fff;
+border: none;
+box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+border-radius: 10px;
+display: flex;
+padding: 20px;
+width: 60%;
+gap: 10px;
+margin: 0 auto;
+margin-top: 30px;
+margin-bottom: 20px;
+}
+body#page-developers-ecosystem svg.lucide.lucide-triangle-alert.size-5.fill-orange-500.text-card {
+fill: #f97316;
+}
+
 @media(max-width:1600px){
 /*mainnet css*/
 .banner-mainnet h2 {font: 400 110px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
@@ -8726,6 +8744,8 @@ section#tier-hero.build-sec .occ.ctablock {padding: 0;}
 #tier-hero.tribe.validator .spaced {display: block;}
 /*mainnet css end*/
 
+
+body#page-developers-ecosystem .text-muted-foreground { width: 100%;}
 }
 
 @media(max-width:575px){
