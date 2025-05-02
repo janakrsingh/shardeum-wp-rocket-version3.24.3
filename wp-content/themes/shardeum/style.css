@@ -8580,10 +8580,42 @@ body#page-developers-ecosystem svg.lucide.lucide-triangle-alert.size-5.fill-oran
 fill: #f97316;
 }
 
+
+
+/*home page css 01/05/25*/
+#home-hero p.h-open.blk {margin-top: 90px;margin-bottom: 20px;}
+
+.home .mailnet {margin: 80px 0 80px;}
+
+.home #home-hero .ticker-wrap {/*margin-top: 690px;position: relative;top: 210px;*/}
+.home .mainnet-container .mainnet-text {width: 44%;}
+
+section.validate-shm {margin: 80px 0; position: relative;}
+.validate-shm .validate-shm_container {display: flex; align-items: center;}
+.validate-shm .col-leftimg {position: relative;left: -19%;}
+.validate-shm .col-leftright {width: 50%;}
+
+.home #home-bucket-ctas .bucket-ctas .bucket-cta {padding: 55px 75px;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner {display: flex;flex-direction: column;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .bot.bdr {margin-top: auto;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .top{height: 100%;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta:first-child .inner .top {background: #1EFFFA url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png);}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta:first-child .inner{background: #1EFFFA;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta:last-child .inner .top {background: #A4FF00 url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png);}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta:last-child .inner{background: #A4FF00;}
+
+#home-bucket-ctas {margin-bottom: 111px;}
+/*home page css 01/05/25*/
+
 @media(max-width:1600px){
 /*mainnet css*/
 .banner-mainnet h2 {font: 400 110px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
 /*mainnet css end*/
+
+
+/*home page css 01/05/25*/
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .top h2.head-anim {font-size: 70px;}
+/*home page css end 01/05/25*/
 }
 
 @media(max-width:1400px){
@@ -8604,18 +8636,30 @@ fill: #f97316;
 #tier-hero.tribe.build-sec .build-img{    width: 70%;}
 /*mainnet css end*/
 
+/*home page css 01/05/25*/
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .top h2.head-anim {font-size: 40px;}
+/*home page css end 01/05/25*/
 }
 
 @media(max-width:1199px){
 /*mainnet css*/
 .banner-mainnet h2 {font: 400 90px / 1 "Helvetica Neue LT Pro Bold Cd", sans-serif;}
 /*mainnet css end*/
+
+/*home page css 01/05/25*/
+.validate-shm .col-leftimg {left: -6%;}
+.validate-shm .col-leftright {width: 80%;}
+/*home page css end 01/05/25*/
 }
 
 @media(max-width:1024px){
   /*airdrop claim css*/
   .airdrop-topheading h1 {font-size:90px;}
   /*airdrop claim css end*/
+
+  /*home page css 01/05/25*/
+.home #home-bucket-ctas .bucket-ctas .bucket-cta {padding: 25px 25px 33px;}
+/*home page css end 01/05/25*/
   }
 
 @media(max-width:991px){
@@ -8645,6 +8689,10 @@ fill: #f97316;
 #tier-hero.tribe.build-sec .build-img{width: 70%;}
 /*mainnet css end*/
 
+
+/*home page css 01/05/25*/
+.home #home-projects{ padding-bottom: 30px;}
+/*home page css end 01/05/25*/
 	}
 
   @media(max-width:900px){
@@ -8773,6 +8821,28 @@ section#tier-hero.build-sec .occ.ctablock {padding: 0;}
 
 
 body#page-developers-ecosystem .text-muted-foreground { width: 100%;}
+
+
+/*home page css 01/05/25*/
+.home .mainnet-container .mainnet-text {width: 100%;}
+.home #home-buckets{max-width: 100%;}
+
+.validate-shm{padding: 0;margin: 60px 0;}
+.validate-shm .validate-shm_container{ flex-wrap: wrap;}
+.validate-shm .col-leftimg {position: relative;left: 0; margin-top: 50px; order: 2;}
+.validate-shm .col-leftimg img {width: 600px;margin: auto;}
+
+.home #home-bucket-ctas .bucket-ctas .bucket-cta:first-child .inner .top h2.head-anim {font-size: 40px;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .top {padding-right: 63px !important;}
+
+#home-bucket-ctas {margin-bottom: 30px;}
+
+.home .wrapper.news{ margin-top: 0;}
+.stats-grid p {font-size: 14px;margin-top: 12px;}
+
+.home #home-shard .shard-contents {margin-top: 30px;display: none;}
+
+#home-projects .pdlr100 {padding: 0;}
 }
 
 @media(max-width:575px){
@@ -8793,6 +8863,10 @@ font-size: 60px !important;
 #home-community.banner-mainnet .col.right .right_globe {left:-20px}
 /*mainnet css end*/
 
+/*home page css 01/05/25*/
+.validate-shm .col-leftimg img {width:100%; order: 2;}
+.validate-shm .col-leftright {width: 100%;padding: 0 15px; text-align: center;}
+/*home page css end 01/05/25*/
 	}
 /*02-04-2025 css end*/
 
