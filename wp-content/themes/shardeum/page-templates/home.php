@@ -6,30 +6,35 @@ Template Name: Home
 get_header();
 $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
-$base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
-
 ?>
 
 <!-- SECTION: HERO -->
-
 <section id="home-hero" class="bluebg has-ticker plax-grp" data-plax-mov="500" data-plax-st="top top">
 	<div class="background top" data-num="1">
 		<div class="base auto-sc tc">
 			<div class="shape-group has-plax" data-num="1" data-depth="1">
 				<div class="shape-move">
-					<div class="bgshape part" data-num="1"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape1@2x.png" class="lazy-load"></div>
+					<div class="bgshape part" data-num="1">
+							<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape1-2x.webp" width="307" height="321" alt="hero-shape1-2x"  class="lazyload-exlude-img">
+					</div>
+
 					<div class="bgline part" data-num="1">
 						<svg viewBox="0 0 483 312" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path class="path-draw" d="M1.09735 263.15C208.015 482.072 379.821 -132.415 481.616 28.6476" stroke="black" stroke-width="2" />
 						</svg>
 					</div>
+
 				</div>
 			</div>
 
 			<div class="shape-group has-plax" data-num="2" data-depth=".75">
 				<div class="shape-move">
-					<div class="bgshape part" data-num="2"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape2@2x.png" class="lazy-load"></div>
-					<div class="bgshape part" data-num="4"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape4@2x.png" class="lazy-load"></div>
+					<div class="bgshape part" data-num="2">
+						<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape2-2x.webp"  width="54" height="49" alt="hero-shape2-2x" class="lazyload-exlude-img">
+					</div>
+					<div class="bgshape part" data-num="4">
+						<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape4-2x.webp" width="721" height="821" alt="hero-shape4-2x" class="lazyload-exlude-img">
+					</div>
 					<div class="bgline part rev" data-num="2">
 						<svg width="124" height="526" viewBox="0 0 124 526" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path class="path-draw" d="M1.00256 524.253C301.036 497.39 -74.9974 -18.0819 114.503 1.75207" stroke="black" stroke-width="2" />
@@ -39,7 +44,9 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 			</div>
 
 			<div class="shape-group has-plax" data-num="3a" data-depth="1.5">
-				<div class="bgshape part" data-num="3"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape3@2x.png" class="lazy-load"></div>
+				<div class="bgshape part" data-num="3">
+					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape3%402x.webp" sizes="(max-width: 60px) 60px, (max-width: 80px) 80px, (max-width: 120px) 120px, 385px" alt="hero-shape3@2x" class="lazyload-exlude-img">
+				</div>
 			</div>
 
 			<div class="shape-group has-plax" data-num="3" data-depth=".7">
@@ -49,7 +56,7 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 							<path class="path-draw" d="M547.005 165.593C602.005 -185.838 442.269 121.102 0.412827 215.526" stroke="black" stroke-width="2" />
 						</svg>
 					</div>
-					<div class="bgshape part" data-num="5"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape5@2x.png" class="lazy-load"></div>
+					<div class="bgshape part" data-num="5"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape5-2x.webp" class="lazyload-exlude-img" alt="hero-shape5-2x"></div>
 					<div class="bgline part" data-num="4">
 						<svg width="494" height="655" viewBox="0 0 494 655" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path class="path-draw" d="M223.098 1.46152C-521.495 139.697 889.271 343.161 377.499 653.568" stroke="black" stroke-width="2" />
@@ -60,8 +67,9 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 
 			<div class="shape-group has-plax" data-num="4" data-depth="2">
 				<div class="shape-move">
-					<div class="bgshape part" data-num="6"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape6@2x.png" class="lazy-load"></div>
-					<div class="bgshape part" data-num="7"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape7@2x.png" class="lazy-load"></div>
+					<div class="bgshape part" data-num="6">
+						<img src="<?= $GLOBALS['path'] ?>img/home/hero-shape6@2x.png" alt="hero-shape6@2x" class="lazyload-exlude-img"></div>
+					<div class="bgshape part" data-num="7"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape7-2x.webp" alt="hero-shape7-2x" class="lazyload-exlude-img" width="448" height="453"></div>
 					<div class="bgline part" data-num="5">
 						<svg width="447" height="499" viewBox="0 0 447 499" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path class="path-draw" d="M0.9,62.1c71.4-19.4,717.8-250.4,226.6,343.1c-183.2,221.4,244.2-44.8,216.9,92.6" stroke="black" stroke-width="2" />
@@ -73,11 +81,14 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 		</div>
 	</div>
 
-	<div class="max-wrap pad-wrap header mainnet">
+	<div class="max-wrap pad-wrap header">
 		<div class="text-center">
-			<div class="logo-text h-open drop dsk-only"><img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" alt="Shardeum" class="word"></div>
-			<h1 class="big h-open" data-splitting="words"><?php echo get_field('hero_headline'); ?></h1>
-			<?php echo do_shortcode('[hurrytimer id="20065"]'); ?>
+			<div class="logo-text h-open drop dsk-only">
+				<img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" width="43" height="8" alt="Shardeum" class="word" alt="logo-textonly">
+			</div>
+			<!-- data-splitting="words" -->
+			<h1 class="big h-open"><?php echo get_field('hero_headline'); ?></h1>
+			<?php echo do_shortcode('[hurrytimer id="22850"]');?>
 			<p class="h-open blk"><?php echo get_field('hero_subheader'); ?></p>
 			<div class="cta-group h-open drop">
 
@@ -107,20 +118,21 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 		include('ticker.php');
 	}
 	?>
-	<div class="max-wrap pad-wrap intro">
+	<!--<div class="max-wrap pad-wrap intro">
 		<div class="background bot" data-num="2">
 			<div class="base auto-sc tc">
-				<div class="bgshape part has-plax" data-num="8" data-depth=".85"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape8@2x.png" class="lazy-load"></div>
+				<div class="bgshape part has-plax" data-num="8" data-depth=".85"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape8-2x.webp" class="lazyload-exlude-img" alt="hero-shape8-2x"></div>
 				<div class="bgline part has-plax" data-num="6" data-depth=".5"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path6.svg"></div>
-				<div class="bgshape part has-plax" data-num="9" data-depth="1.25"><img data-src="<?= $GLOBALS['path'] ?>img/home/hero-shape9@2x.png" class="lazy-load"></div>
-				<div class="bgline part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7.svg"></div>
+				<div class="bgshape part has-plax" data-num="9" data-depth="1.25"><img src="<?= $GLOBALS['path'] ?>img/home/hero-shape9@2x.png" class="lazyload-exlude-img"></div>
+				<div class="bgline part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7.svg" alt="hero-path7"></div>
 			</div>
 		</div>
 
 		<div class="intro-content">
 			<div class="intro-img auto-sc tc">
-				<div class="shad"><img src="<?= $GLOBALS['path'] ?>img/home/hero-tri-shad.svg"></div>
-				<img data-src="<?php echo $base_url ?>2024/07/hero-tri%402x.webp" class="lazy-load">
+				<div class="shad">
+					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri-shad-2.webp" alt="hero-tri-shad-2"></div>
+					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-1.webp"  srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-300x195.webp 480w , https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-1.webp 768w" sizes="(max-width: 300px) 300px , (max-width: 768px) 768px " alt="hero-tri@2x-1" width="359" height="257" class="lazyload-exlude-img">
 			</div>
 			<p class="big">
 				<?php echo esc_html(get_field('hero_intro')); ?></p>
@@ -132,15 +144,67 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 			}
 			?>
 		</div>
-	</div>
-	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg"></div>
+	</div>-->
+
+
+	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
 </section>
 
 <!-- END HERO -->
 
+
+<!-- FAIR -->
+<section class="mailnet">
+    
+        <div class="max-wrap max-14" bis_skin_checked="1">
+        <div class="mainnet-container" bis_skin_checked="1">
+        <h2 class="mainnet-text">Always Affordable. Always Scalable. Always Fair</h2>
+ 
+
+
+        <div class="mainnet-content" bis_skin_checked="1">
+                   
+            <div class="mainnet-item" bis_skin_checked="1">
+                <div class="mainnet-icon" bis_skin_checked="1">
+        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_affordable.png" alt=""></div>
+                <div class="mainnet_content" bis_skin_checked="1">
+                    <h3 class="mainnet-title">Always Affordable</h3>
+               <p>No more unpredictable gas fees or having to guess when it’s affordable to transact. Shardeum fees stay low and stable, always.</p>
+                </div>
+            </div>
+            <hr>
+                   
+            <div class="mainnet-item" bis_skin_checked="1">
+                <div class="mainnet-icon" bis_skin_checked="1">
+        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_scalable.png" alt=""></div>
+                <div class="mainnet_content" bis_skin_checked="1">
+                    <h3 class="mainnet-title">Always Scalable</h3>
+               <p>Shardeum automatically scales as demand increases. Whether it’s thousands or millions of users—no delays, no congestion! </p>
+                </div>
+            </div>
+            <hr>
+            <div class="mainnet-item" bis_skin_checked="1">
+                <div class="mainnet-icon" bis_skin_checked="1">
+        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_fair.png" alt=""></div>
+                <div class="mainnet_content" bis_skin_checked="1">
+                    <h3 class="mainnet-title">Always fair</h3>
+               <p>Every transaction is processed strictly in the order it’s received. Nobody can cut the line or exploit the system. NO MEV!! </p>
+                </div>
+            </div>   
+            
+         
+        </div>
+        </div>
+
+    </div>
+    </section>
+
+<!-- FAIR END -->
+
+
 <!-- SECTION: BUCKETS -->
 
-<section id="home-buckets" class="pt-100 pb-100 has-open">
+<section id="home-buckets" class="pt-100 pb-100 has-open rounded aquabglt">
 	<div class="max-wrap max-14">
 		<div class="text-center">
 			<?php
@@ -160,7 +224,9 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 				<div class="bucket" data-num="<?php echo esc_attr($key + 1); ?>">
 					<div class="card-wrap">
 						<div class="num <?= esc_attr($cols[$key]); ?>bg bdr">0<?php echo esc_html($key + 1); ?></div>
-						<div class="bucket-img"><img data-src="<?= esc_url($row['image']) ?>" class="lazy-load"></div>
+						<div class="bucket-img">
+							<img data-src="<?= esc_url($row['image']) ?>" class="lazy-load" alt="<?php echo esc_html($row['title']); ?>">
+						</div>
 						<h3><?= esc_html($row['title']); ?></h3>
 						<p><?= esc_html($row['desc']); ?></p>
 					</div>
@@ -182,11 +248,231 @@ $base_url = 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/';
 	</div>
 </section>
 
+
 <!-- END BUCKETS -->
+
+
+<!-- Validate SHM. -->
+
+<section class="validate-shm">
+<div class="max-wrap max-14 validate-shm_container">
+<div class="col-leftimg"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/img.png" alt=""></div>
+<div class="col-leftright">
+<h2>Validate. Secure. Earn SHM.</h2>
+<p>With minimal hardware, anyone—from students to seasoned developers—can become a validator on Shardeum to validate transactions, support network security, and earn SHM rewards in return. </p>
+<div class="cta-group mt-20 nobr h-open blk" bis_skin_checked="1" style="opacity: 1;">
+<a href="#" target="" class="cta-btn split has-arr" data-text="Find Your Tribe" data-wpel-link="internal">
+	<span class="cta-txt">Anyone Can Run A Node</span>
+	<span class="cta-arr"><span class="arr">
+		<div class="arr-img" bis_skin_checked="1">
+			<img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div>
+		</span>
+	</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Validate SHM END -->
+
+
 
 <!-- SECTION: PROJECTS -->
 
-<?php  $home = true;
+
+
+
+<!-- SECTION: BUCKET CTAS -->
+
+<section id="home-bucket-ctas" class="nopad has-open ctablock">
+	<div class="bucket-ctas nogap has-sizer" data-min="768">
+
+		<?php
+		$buckets = get_field('dev_buckets');
+		foreach ($buckets as $key => $row) : ?>
+
+			<div class="bucket-cta anim">
+				<div class="inner orangebg bdr size-box has-arr-xmov">
+					<div class="top">
+						<h2 class="head-anim"><?= wp_kses_post($row['title']); ?></h2>
+						<div class="bucket-img svg-sized">
+							<img src="<?= esc_url($row['image']); ?>" alt="<?php echo esc_html($row['desc']) ?>">
+						</div>
+					</div>
+					<div class="bot bdr">
+						<p class="big">
+							<?= esc_html($row['desc']); ?>
+						</p>
+						<div class="arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow"></div>
+					</div>
+					<a href="<?= esc_url($row['link']['url']) ?>" target="<?= esc_attr($row['link']['target']) ?>" class="full"></a>
+				</div>
+			</div>
+
+		<?php endforeach ?>
+	</div>
+</section>
+
+<!-- END BUCKET CTAS -->
+
+<!--  ROADMAP -->
+<?php
+
+$rm_data = get_field('roadmap_data');
+$tot = count($rm_data);
+if ($tot >= 1) : ?>
+	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
+
+		<div class="pad-wrap text-center">
+			<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
+		</div>
+		<div class="max-wrap pad-wrap max-14 mt-70">
+			<div class="rm-module module bdr">
+				<div class="background dsk-only">
+					<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+					<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+				</div>
+				<div class="mod-slide">
+					<div class="header-year">
+						<div class="slide-wrap">
+
+							<?php foreach ($rm_data as $key => $row) : ?>
+								<div class="rm-year<?php if ($key == 0) {
+														print esc_attr(' on');
+													} ?>" data-num="<?= esc_attr($key); ?>">
+									<p class="commonh2"><?= esc_html($row['year']); ?></p>
+								</div>
+							<?php endforeach; ?>
+
+						</div>
+
+						<div class="background mob">
+							<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+							<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+						</div>
+					</div>
+					<div class="module-contents">
+						<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
+
+							<?php foreach ($rm_data as $key => $row) : ?>
+								<div class="rm-slide inner module<?php if ($key == 0) {
+																		print esc_attr(' on');
+																	} ?>" data-num="<?= esc_attr($key); ?>">
+									<div class="rm-contents has-check p-sm">
+										<?= wp_kses_post($row['bullets']) ?>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+						<div class="slide-arrows">
+							<div>
+								<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+								<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+<?php endif; ?>
+<!-- END ROADMAP -->
+
+
+<!-- SECTION: FUTURE -->
+
+<section id="home-future" class="sidepad-sm pt-100 has-open">
+
+	<div class="text-center">
+		<?php
+		$header_data = get_field('stats_header');
+		if (!empty($header_data)) {
+			include('section-header.php');
+		}
+		?>
+	</div>
+
+	<div class="stats-grid three-col mt-30 bdr">
+		<?php
+		$stats_data = get_field('stats_grid');
+		if (!empty($stats_data)) {
+			$cols = 3;
+			include('section-stats.php');
+		}
+		?>
+	</div>
+</section>
+
+<!-- END FUTURE -->
+
+
+<!-- SECTION: SHM -->
+
+<section id="home-shm" class="pt-100 pb-100 has-open has-form">
+	<div class="max-wrap max-14">
+		<div class="text-center">
+			<?php $header_data = get_field('tokenomics_header');
+			include('section-header.php'); ?>
+		</div>
+		<div id="shm-graph" class="row spaced top">
+			<div class="col left graph has-scale" data-width="768" data-limit="1500" data-min="550">
+				<div class="graph-wrap">
+					<img src="<?= $GLOBALS['path'] ?>img/home/shm-graph.svg" alt="shm-graph" width="768" height="491" class="scaler sizer">
+
+					<div class="scale-container">
+						<div class="shm-shad">
+							<img src="<?= $GLOBALS['path'] ?>img/home/shm-shad.svg" alt="shm-shad">
+						</div>
+						<div class="shm-graph-cols" width="734" height="17">
+
+							<?php $graph = get_field('tokenomics_graph');
+							foreach ($graph as $key => $row) : ?>
+
+								<div class="shm-graph-col" data-num="<?php echo esc_attr($key + 1); ?>">
+									<div class="shm-pct"><?= esc_html($row['amount']); ?></div>
+									<div class="shm-bar">
+										<div class="bg <?= esc_attr($row['color']); ?>">
+											<?php if ($row['color'] != 'bluebg') : ?>
+												<div class="bar-fill">
+													<img src="<?= esc_url($GLOBALS['path']); ?>img/home/shm-bar-<?= $row['color'] ?>.svg" width="66" height="150" alt="<?php echo $row['color']; ?>">
+												</div>
+											<?php endif; ?>
+										</div>
+										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 322" preserveAspectRatio="none">
+											<rect x="26" y="1" width="39" height="320" />
+											<path d="m26,1L1,15.5v289l25,16.5V1Z" />
+										</svg>
+									</div>
+									<div class="shm-key">
+										<div class="shm-pct mob"><?= $row['amount'] ?></div>
+										<?= wp_kses_post($row['desc']); ?>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col right">
+				<?php $nl_which_place = 'home-middle';
+				include('newsletter-callout.php'); ?>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- svg mask -->
+<svg class="svg-hide">
+	<defs>
+		<clipPath id="shmbar-mask" clipPathUnits="objectBoundingBox" transform="scale(0.0151515 0.0031055)">
+			<path d="m25,0h39v320H25L0,303.5V14.50001L25,0Z" />
+		</clipPath>
+	</defs>
+</svg>
+<!-- end svg mask -->
+<!-- END SHM -->
+
+<?php $home = true;
 include('ecosystem-setup.php'); ?>
 
 <section id="home-projects" class="aquabglt rounded pt-80 pb-100 has-open big-hl">
@@ -550,16 +836,7 @@ include('ecosystem-setup.php'); ?>
 				</svg>
 			</div>
 
-			<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem" data-wpel-link="internal">
-				<span class="cta-txt"><?php echo esc_html('Explore the Ecosystem'); ?></span>
-				<span class="cta-arr">
-					<span class="arr">
-						<div class="arr-img">
-							<img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg">
-						</div>
-					</span>
-				</span>
-			</a>
+			<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem"></a>
 
 			<div class="globe dsk-only"><img src="<?= $GLOBALS['path'] ?>img/global/icon-globe.svg" alt="globe"></div>
 		</div>
@@ -580,9 +857,8 @@ include('ecosystem-setup.php'); ?>
 	</div>
 </div>
 
-
 <!-- SECTION: CALLOUT -->
-
+<!--
 <section id="home-callout" class="pt-100 pb-100">
 	<div class="max-wrap">
 		<?php
@@ -594,190 +870,17 @@ include('ecosystem-setup.php'); ?>
 		?>
 	</div>
 </section>
+-->
 
 <!-- END CALLOUT -->
 
-<!-- SECTION: BUCKET CTAS -->
 
-<section id="home-bucket-ctas" class="nopad has-open ctablock">
-	<div class="bucket-ctas nogap has-sizer" data-min="768">
 
-		<?php
-		$buckets = get_field('dev_buckets');
-		foreach ($buckets as $key => $row) : ?>
 
-			<div class="bucket-cta anim">
-				<div class="inner orangebg bdr size-box has-arr-xmov">
-					<div class="top">
-						<h2 class="head-anim"><?= wp_kses_post($row['title']); ?></h2>
-						<div class="bucket-img svg-sized"><img src="<?= esc_url($row['image']); ?>"></div>
-					</div>
-					<div class="bot bdr">
-						<p class="big">
-							<?= esc_html($row['desc']); ?>
-						</p>
-						<div class="arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow"></div>
-					</div>
-					<a href="<?= esc_url($row['link']['url']) ?>" target="<?= esc_attr($row['link']['target']) ?>" class="full"></a>
-				</div>
-			</div>
-		<?php endforeach ?>
-	</div>
-</section>
 
-<!-- END BUCKET CTAS -->
 
-<!-- SECTION: FUTURE -->
-
-<section id="home-future" class="sidepad-sm pt-100 has-open">
-
-	<div class="text-center">
-		<?php
-		$header_data = get_field('stats_header');
-		if (!empty($header_data)) {
-			include('section-header.php');
-		}
-		?>
-	</div>
-
-	<div class="stats-grid three-col mt-30 bdr">
-		<?php
-		$stats_data = get_field('stats_grid');
-		if (!empty($stats_data)) {
-			$cols = 3;
-			include('section-stats.php');
-		}
-		?>
-	</div>
-</section>
-
-<!-- END FUTURE -->
-
-<!-- SECTION: SHM -->
-
-<section id="home-shm" class="pt-100 pb-100 has-open has-form">
-	<div class="max-wrap max-14">
-		<div class="text-center">
-			<?php $header_data = get_field('tokenomics_header');
-			include('section-header.php'); ?>
-		</div>
-		<div id="shm-graph" class="row spaced top">
-			<div class="col left graph has-scale" data-width="768" data-limit="1500" data-min="550">
-				<div class="graph-wrap">
-					<img src="<?= $GLOBALS['path'] ?>img/home/shm-graph.svg" alt="" class="scaler sizer">
-
-					<div class="scale-container">
-						<div class="shm-shad"><img src="<?= $GLOBALS['path'] ?>img/home/shm-shad.svg"></div>
-						<div class="shm-graph-cols">
-
-							<?php $graph = get_field('tokenomics_graph');
-							foreach ($graph as $key => $row) : ?>
-
-								<div class="shm-graph-col" data-num="<?php echo esc_attr($key + 1); ?>">
-									<div class="shm-pct"><?= esc_html($row['amount']); ?></div>
-									<div class="shm-bar">
-										<div class="bg <?= esc_attr($row['color']); ?>">
-											<?php if ($row['color'] != 'bluebg') : ?>
-												<div class="bar-fill">
-													<img src="<?= esc_url($GLOBALS['path']); ?>img/home/shm-bar-<?= $row['color'] ?>.svg">
-												</div>
-											<?php endif; ?>
-										</div>
-										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 322" preserveAspectRatio="none">
-											<rect x="26" y="1" width="39" height="320" />
-											<path d="m26,1L1,15.5v289l25,16.5V1Z" />
-										</svg>
-									</div>
-									<div class="shm-key">
-										<div class="shm-pct mob"><?= $row['amount'] ?></div>
-										<?= wp_kses_post($row['desc']); ?>
-									</div>
-								</div>
-							<?php endforeach; ?>
-						</div>
-					</div>
-				</div>
-			</div>
-			<div class="col right">
-				<?php $nl_which_place = 'home-middle';
-				include('newsletter-callout.php'); ?>
-			</div>
-		</div>
-	</div>
-</section>
-
-<!-- svg mask -->
-<svg class="svg-hide">
-	<defs>
-		<clipPath id="shmbar-mask" clipPathUnits="objectBoundingBox" transform="scale(0.0151515 0.0031055)">
-			<path d="m25,0h39v320H25L0,303.5V14.50001L25,0Z" />
-		</clipPath>
-	</defs>
-</svg>
-<!-- end svg mask -->
-<!-- END SHM -->
 <!-- SECTION: ROADMAP -->
-<?php
 
-$rm_data = get_field('roadmap_data');
-$tot = count($rm_data);
-if ($tot >= 1) : ?>
-	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
-
-		<div class="pad-wrap text-center">
-			<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
-		</div>
-		<div class="max-wrap pad-wrap max-14 mt-70">
-			<div class="rm-module module bdr">
-				<div class="background dsk-only">
-					<div class="base" data-num="1"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
-					<div class="base" data-num="2"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
-				</div>
-				<div class="mod-slide">
-					<div class="header-year">
-						<div class="slide-wrap">
-
-							<?php foreach ($rm_data as $key => $row) : ?>
-								<div class="rm-year<?php if ($key == 0) {
-														print esc_attr(' on');
-													} ?>" data-num="<?= esc_attr($key); ?>">
-									<p class="commonh2"><?= esc_html($row['year']); ?></p>
-								</div>
-							<?php endforeach; ?>
-
-						</div>
-
-						<div class="background mob">
-							<div class="base" data-num="1"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
-							<div class="base" data-num="2"><img data-src="<?= $GLOBALS['path'] ?>img/global/roadmap-shapes@2x.png" class="lazy-load" alt=""></div>
-						</div>
-					</div>
-					<div class="module-contents">
-						<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
-
-							<?php foreach ($rm_data as $key => $row) : ?>
-								<div class="rm-slide inner module<?php if ($key == 0) {
-																		print esc_attr(' on');
-																	} ?>" data-num="<?= esc_attr($key); ?>">
-									<div class="rm-contents has-check p-sm">
-										<?= wp_kses_post($row['bullets']) ?>
-									</div>
-								</div>
-							<?php endforeach; ?>
-						</div>
-						<div class="slide-arrows">
-							<div>
-								<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-								<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-<?php endif; ?>
-<!-- END ROADMAP -->
 
 <!-- WRAPPER: GRADIENT  -->
 
@@ -807,7 +910,8 @@ if ($tot >= 1) : ?>
 				</div>
 				<div class="col right">
 					<div class="background auto-sc tl">
-						<div class="base has-plax" data-depth="1.1"><img data-src="<?= $GLOBALS['path'] ?>img/global/community-img@2x.png" class="lazy-load" alt=""></img>
+						<div class="base has-plax" data-depth="1.1">
+							<img width="1122" height="751" data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1-1024x685.webp 1024w " sizes="(max-width: 1024px) 1024px"class="lazy-load" alt="community-img-2x-1" ></img>
 						</div>
 					</div>
 				</div>
@@ -850,20 +954,11 @@ if ($tot >= 1) : ?>
 				</div>
 				<div class="slide-arrows cn">
 					<div>
-						<a href="#" class="back slide-arrow off"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-
-						<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News">
-							<span class="cta-txt">More News</span>
-							<span class="cta-arr">
-								<span class="arr">
-									<div class="arr-img">
-									<img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg">
-									</div>
-								</span>
-							</span>
-						</a>
-
-						<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
+						<a href="#" class="back slide-arrow off">
+							<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+						<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News"></a>
+						<a href="#" class="next slide-arrow">
+							<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
 					</div>
 				</div>
 			</div>
@@ -880,7 +975,7 @@ if ($tot >= 1) : ?>
 	<div class="shard-contents pad-wrap">
 		<div class="max-wrap max-14">
 			<div class="text-center">
-				<img data-src="<?= $GLOBALS['path'] ?>img/home/blog-header@2x.png" alt="The Blog" class="headline lazy-load">
+				<img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-300x173.webp 300w https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-1536x884.webp 1536w" sizes="(max-width: 300px) 300px , (max-width: 1536px) 1536px" alt="The Blog" class="headline lazy-load" width="1400" height="874">
 				<div class="cta-wrap">
 					<a href="<?= $GLOBALS['url'] ?>blog" class="cta-btn split has-arr" data-text="Visit Our Blog"></a>
 				</div>
