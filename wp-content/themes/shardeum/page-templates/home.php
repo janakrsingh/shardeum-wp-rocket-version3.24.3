@@ -129,6 +129,8 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	</div>
 
 
+	
+
 	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
 </section>
 
