@@ -8840,7 +8840,7 @@ body#page-developers-ecosystem .text-muted-foreground { width: 100%;}
 .home .wrapper.news{ margin-top: 0;}
 .stats-grid p {font-size: 14px;margin-top: 12px;}
 
-.home #home-shard .shard-contents {margin-top: 30px;display: none;}
+.home #home-shard .shard-contents {margin-top: 30px;}
 
 #home-projects .pdlr100 {padding: 0;}
 }

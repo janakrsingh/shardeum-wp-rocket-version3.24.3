@@ -132,42 +132,31 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
     
         <div class="max-wrap max-14" bis_skin_checked="1">
         <div class="mainnet-container" bis_skin_checked="1">
-        <h2 class="mainnet-text">Always Affordable. Always Scalable. Always Fair</h2>
+        <h2 class="mainnet-text"><?php echo get_field('affordable_');?></h2>
  
 
 
-        <div class="mainnet-content" bis_skin_checked="1">
-                   
-            <div class="mainnet-item" bis_skin_checked="1">
-                <div class="mainnet-icon" bis_skin_checked="1">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_affordable.png" alt=""></div>
-                <div class="mainnet_content" bis_skin_checked="1">
-                    <h3 class="mainnet-title">Always Affordable</h3>
-               <p>No more unpredictable gas fees or having to guess when it’s affordable to transact. Shardeum fees stay low and stable, always.</p>
+		<?php if( have_rows('affordable_content') ): ?>
+    <div class="mainnet-content">
+        <?php while( have_rows('affordable_content') ): the_row(); 
+            $icon = get_sub_field('affordable_icon');
+            $subheading = get_sub_field('affordable_subheading');
+            $text = get_sub_field('affordable_textarea');
+        ?>
+            <div class="mainnet-item">
+                <div class="mainnet-icon">
+                    <img src="<?php echo esc_url($icon['url']); ?>" alt="">
+                </div>
+                <div class="mainnet_content">
+                    <h3 class="mainnet-title"><?php echo esc_html($subheading); ?></h3>
+                    <p><?php echo esc_html($text); ?></p>
                 </div>
             </div>
             <hr>
-                   
-            <div class="mainnet-item" bis_skin_checked="1">
-                <div class="mainnet-icon" bis_skin_checked="1">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_scalable.png" alt=""></div>
-                <div class="mainnet_content" bis_skin_checked="1">
-                    <h3 class="mainnet-title">Always Scalable</h3>
-               <p>Shardeum automatically scales as demand increases. Whether it’s thousands or millions of users—no delays, no congestion! </p>
-                </div>
-            </div>
-            <hr>
-            <div class="mainnet-item" bis_skin_checked="1">
-                <div class="mainnet-icon" bis_skin_checked="1">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/05/always_fair.png" alt=""></div>
-                <div class="mainnet_content" bis_skin_checked="1">
-                    <h3 class="mainnet-title">Always fair</h3>
-               <p>Every transaction is processed strictly in the order it’s received. Nobody can cut the line or exploit the system. NO MEV!! </p>
-                </div>
-            </div>   
-            
-         
-        </div>
+        <?php endwhile; ?>
+    </div>
+<?php endif; ?>
+
         </div>
 
     </div>
