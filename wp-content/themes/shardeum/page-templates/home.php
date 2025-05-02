@@ -117,14 +117,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	}
 	?>
 
-				<?php echo esc_html(get_field('hero_intro')); ?></p>
-			<?php
-			$btn = get_field('hero_intro_cta');
-			if (!empty($btn)) {
-				$word = false;
-				include get_template_directory() . '/inc/cta-btn.php';
-			}
-			?>
 		</div>
 	</div>
 
