@@ -8695,11 +8695,27 @@ section.validate-shm {margin: 80px 0; position: relative;}
 /*home page css end 01/05/25*/
 	}
 
-  @media(max-width:900px){
-    .low-fees .row.spaced .logfeesimg img{ height: auto;margin:0 auto;}
-    .low-fees .row.spaced .low-feesright {padding: 0 0px 0 0px;}
-    .low-fees .occ.pad-wrap {padding: 0 0;}
-    }
+@media(min-width:901px){
+/*footer css*/
+#home-shard .news-grid {width: 100% !important;}
+.shard-contents .slide-arrows, .home #home-projects .slide-arrows { display:none;}
+/*footer css end*/ 
+ }
+
+@media(max-width:900px){
+.low-fees .row.spaced .logfeesimg img{ height: auto;margin:0 auto;}
+.low-fees .row.spaced .low-feesright {padding: 0 0px 0 0px;}
+.low-fees .occ.pad-wrap {padding: 0 0;}
+
+/*footer css*/
+.news-grid .news-item {width: 375px;}
+.shard-contents .slide-arrows, .home #home-projects .slide-arrows { display:block; margin-top: 30px;}
+/*footer css end*/
+}
+
+
+
+
 
 @media(min-width:768px) and (max-width:768px){
 #home-community.banner-mainnet{ margin-bottom: 0;}
@@ -8843,6 +8859,8 @@ body#page-developers-ecosystem .text-muted-foreground { width: 100%;}
 .home #home-shard .shard-contents {margin-top: 30px;}
 
 #home-projects .pdlr100 {padding: 0;}
+
+.wp-lightbox-overlay.zoom.active .scrim {background-color: rgba(255, 255, 255, 0.8) !important;}
 }
 
 @media(max-width:575px){
@@ -8867,6 +8885,11 @@ font-size: 60px !important;
 .validate-shm .col-leftimg img {width:100%; order: 2;}
 .validate-shm .col-leftright {width: 100%;padding: 0 15px; text-align: center;}
 /*home page css end 01/05/25*/
+
+/*footer css*/
+.news-grid .news-item {width: 320px;}
+/*footer css end*/
+
 	}
 /*02-04-2025 css end*/
 
