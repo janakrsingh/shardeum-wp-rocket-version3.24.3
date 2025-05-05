@@ -132,8 +132,13 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
     
         <div class="max-wrap max-14" bis_skin_checked="1">
         <div class="mainnet-container" bis_skin_checked="1">
-        <h2 class="mainnet-text"><?php echo get_field('affordable_');?></h2>
- 
+		<div class="mainnet-text">
+			<?php $affordable = get_field('affordable_');?>
+			<?php if ($affordable): ?>
+                <img src="<?php echo esc_url($affordable['url']); ?>" alt="<?php echo esc_attr($affordable['alt']); ?>">
+            <?php endif; ?>
+			
+		</div> 
 
 
 		<?php if( have_rows('affordable_content') ): ?>
