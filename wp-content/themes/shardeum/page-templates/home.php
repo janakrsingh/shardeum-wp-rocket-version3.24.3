@@ -1088,7 +1088,7 @@ $totNews = $maxNews;
 </div>
 </div>
 </section>
-<script>
+	<script>
 document.addEventListener("DOMContentLoaded", function () {
     const roadmap = document.querySelector('#home-roadmap');
     if (!roadmap) return;
@@ -1103,7 +1103,14 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateSlides(index) {
         years.forEach((el, i) => el.classList.toggle('on', i === index));
         slides.forEach((el, i) => el.classList.toggle('on', i === index));
+
+        // Update the roadmap's current index
         roadmap.setAttribute('data-cur', index);
+
+        // Ensure the slides do not overlap by hiding inactive ones
+        slides.forEach((slide, i) => {
+            slide.style.display = i === index ? 'block' : 'none';
+        });
     }
 
     // Handle click on year tabs
@@ -1114,7 +1121,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // Arrows
+    // Handle previous arrow click
     prevBtn?.addEventListener('click', (e) => {
         e.preventDefault();
         if (current > 0) {
@@ -1123,6 +1130,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    // Handle next arrow click
     nextBtn?.addEventListener('click', (e) => {
         e.preventDefault();
         if (current < slides.length - 1) {
@@ -1135,5 +1143,18 @@ document.addEventListener("DOMContentLoaded", function () {
     updateSlides(current);
 });
 </script>
+	<style>
+		.rm-slide {
+    display: none; /* Initially hide all slides */
+    opacity: 0; /* Fade transition */
+    transition: opacity 0.3s ease-in-out;
+}
+
+.rm-slide.on {
+    display: block; /* Show the active slide */
+    opacity: 1; /* Fade it in */
+}
+
+	</style>
 
 <?php get_footer(); ?>
