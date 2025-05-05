@@ -136,8 +136,8 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 			<?php $affordable = get_field('affordable_');?>
 			<?php if ($affordable): ?>
                 <img src="<?php echo esc_url($affordable['url']); ?>" alt="<?php echo esc_attr($affordable['alt']); ?>">
-            <?php endif; ?>
-			
+				<?php endif; ?>
+
 		</div> 
 
 
