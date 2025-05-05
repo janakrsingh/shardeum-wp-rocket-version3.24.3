@@ -141,14 +141,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 
 		</div> 
 
-	<div class="mainnet-text">
-			<?php $affordable = get_field('affordable_');?>
-			<?php if ($affordable): ?>
-                <img src="<?php echo esc_url($affordable['url']); ?>" alt="<?php echo esc_attr($affordable['alt']); ?>">
-				
-				<?php endif; ?>
-
-		</div>  
 
 
 		<?php if( have_rows('affordable_content') ): ?>
