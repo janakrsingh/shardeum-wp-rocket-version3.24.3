@@ -301,95 +301,6 @@ $link = get_field('validate_link');
 	</div>
 </section>
 
-<!-- END BUCKET CTAS -->
-
-<?php
-
-
-$rm_data = get_field('roadmap_data'); // Replace with your ACF field or custom data source
-$tot = count($rm_data);
-
-if ($tot >= 1) {
-    // Get the current year and quarter based on the current date
-    $currentYear = date('Y');
-    $currentMonth = date('n');
-    $currentQuarter = 'Q' . ceil($currentMonth / 3); // Determine current quarter (Q1, Q2, Q3, Q4)
-    $currentLabel = $currentYear . ' ' . $currentQuarter;
-    $currentIndex = 0;
-
-    // Find the current year and quarter index in the roadmap data
-    foreach (array_reverse($rm_data) as $index => $row) {
-        if (strpos($row['year'], $currentLabel) !== false || strpos($row['year'], (string)$currentYear) !== false) {
-            $currentIndex = $index;
-            break;
-        }
-    }
-
-    // Reverse the roadmap data so it's in chronological order
-    $rm_data = array_reverse($rm_data);
-    ?>
-    
-    <section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
-
-        <div class="pad-wrap text-center">
-            <h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
-        </div>
-
-        <div class="max-wrap pad-wrap max-14 mt-70">
-            <div class="rm-module module bdr">
-                <div class="background dsk-only">
-                    <div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-                    <div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-                </div>
-
-                <div class="mod-slide">
-                    <div class="header-year">
-                        <div class="slide-wrap">
-                            <?php foreach ($rm_data as $key => $row) : 
-                                // Calculate the quarter for each year
-                                $quarter = 'Q' . ceil($currentMonth / 3); // You can adjust this if you want to calculate per row if needed.
-                            ?>
-                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
-                                    <p class="commonh2"><?= esc_html($row['year']); ?></p>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <div class="background mob">
-                            <div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-                            <div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-                        </div>
-                    </div>
-
-                    <div class="module-contents">
-                        <div class="slide-wrap rm has-swipe" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
-                            <?php foreach ($rm_data as $key => $row) : 
-                                // Calculate the quarter for each year
-                                $quarter = 'Q' . ceil($currentMonth / 3); // You can adjust this if you want to calculate per row if needed.
-                            ?>
-                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
-                                    <div class="rm-contents has-check p-sm">
-                                        <?= wp_kses_post($row['bullets']); ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <div class="slide-arrows">
-                            <div>
-                                <a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow back"></a>
-                                <a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-<?php } ?>
-
-
 
 
 <!-- SECTION: FUTURE -->
@@ -902,30 +813,29 @@ if (!empty($callout_data)) {
 
 
 <?php
-// Assuming $rm_data is an array that contains the roadmap data
-$rm_data = get_field('roadmap_data'); // Replace with your ACF field or custom data source
+
+$rm_data = get_field('roadmap_data');
 $tot = count($rm_data);
 
 if ($tot >= 1) {
-    // Get the current year and quarter based on the current date
     $currentYear = date('Y');
     $currentMonth = date('n');
-    $currentQuarter = 'Q' . ceil($currentMonth / 3); // Determine current quarter (Q1, Q2, Q3, Q4)
+    $currentQuarter = 'Q' . ceil($currentMonth / 3);
     $currentLabel = $currentYear . ' ' . $currentQuarter;
+
+    // Reverse data to show newest first
+    $rm_data = array_reverse($rm_data);
     $currentIndex = 0;
 
-    // Find the current year and quarter index in the roadmap data
-    foreach (array_reverse($rm_data) as $index => $row) {
+    // Try to find matching year/quarter label in reversed data
+    foreach ($rm_data as $index => $row) {
         if (strpos($row['year'], $currentLabel) !== false || strpos($row['year'], (string)$currentYear) !== false) {
             $currentIndex = $index;
             break;
         }
     }
-
-    // Reverse the roadmap data so it's in chronological order
-    $rm_data = array_reverse($rm_data);
     ?>
-    
+
     <section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
 
         <div class="pad-wrap text-center">
@@ -942,11 +852,8 @@ if ($tot >= 1) {
                 <div class="mod-slide">
                     <div class="header-year">
                         <div class="slide-wrap">
-                            <?php foreach ($rm_data as $key => $row) : 
-                                // Extract the quarter based on the year data
-                                $quarter = 'Q' . ceil(date('n', strtotime($row['year'])) / 3);
-                            ?>
-                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
+                            <?php foreach ($rm_data as $key => $row): ?>
+                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="">
                                     <p class="commonh2"><?= esc_html($row['year']); ?></p>
                                 </div>
                             <?php endforeach; ?>
@@ -960,11 +867,8 @@ if ($tot >= 1) {
 
                     <div class="module-contents">
                         <div class="slide-wrap rm has-swipe" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
-                            <?php foreach ($rm_data as $key => $row) : 
-                                // Extract the quarter for each year data row
-                                $quarter = 'Q' . ceil(date('n', strtotime($row['year'])) / 3);
-                            ?>
-                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
+                            <?php foreach ($rm_data as $key => $row): ?>
+                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>">
                                     <div class="rm-contents has-check p-sm">
                                         <?= wp_kses_post($row['bullets']); ?>
                                     </div>
@@ -985,6 +889,7 @@ if ($tot >= 1) {
     </section>
 
 <?php } ?>
+
 
 <!-- WRAPPER: GRADIENT  -->
 
@@ -1116,19 +1021,28 @@ document.addEventListener("DOMContentLoaded", function () {
     const roadmap = document.querySelector('#home-roadmap');
     if (!roadmap) return;
 
-    const years = roadmap.querySelectorAll('.rm-year');
-    const slides = roadmap.querySelectorAll('.rm-slide');
+    const years = Array.from(roadmap.querySelectorAll('.rm-year'));
+    const slides = Array.from(roadmap.querySelectorAll('.rm-slide'));
     const prevBtn = roadmap.querySelector('.back');
     const nextBtn = roadmap.querySelector('.next');
 
-    // Calculate the current year and quarter
+    // Convert to descending order (latest to earliest)
+    years.reverse();
+    slides.reverse();
+
+    // Re-attach DOM elements in new order
+    const yearWrap = roadmap.querySelector('.header-year .slide-wrap');
+    const slideWrap = roadmap.querySelector('.module-contents .slide-wrap.rm');
+
+    years.forEach(el => yearWrap.appendChild(el));
+    slides.forEach(el => slideWrap.appendChild(el));
+
+    // Determine current quarter and year
     const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth() + 1; // Month is 0-indexed in JavaScript
+    const currentMonth = new Date().getMonth() + 1;
     const currentQuarter = 'Q' + Math.ceil(currentMonth / 3);
 
-    let currentIndex = 0;
-
-    // Helper to find the current index based on year and quarter
+    // Get current active index
     function getCurrentIndex() {
         for (let i = 0; i < slides.length; i++) {
             const slideYear = slides[i].dataset.year;
@@ -1137,25 +1051,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 return i;
             }
         }
-        return 0; // Default to the first item if no match found
+        return 0; // Default to the latest if no match
     }
 
-    currentIndex = getCurrentIndex();
+    let currentIndex = getCurrentIndex();
 
     function updateSlides(index) {
-        years.forEach((el, i) => el.classList.toggle('on', i === index));
-        slides.forEach((el, i) => el.classList.toggle('on', i === index));
-
-        // Update the roadmap's current index
-        roadmap.setAttribute('data-cur', index);
-
-        // Ensure the slides do not overlap by hiding non-active ones
-        slides.forEach((slide, i) => {
-            slide.style.display = i === index ? 'block' : 'none';
+        years.forEach((el, i) => {
+            el.classList.toggle('on', i === index);
+            el.style.display = i === index ? 'block' : 'none';
         });
+
+        slides.forEach((el, i) => {
+            el.classList.toggle('on', i === index);
+            el.style.display = i === index ? 'block' : 'none';
+        });
+
+        roadmap.setAttribute('data-cur', index);
     }
 
-    // Handle click on year tabs
+    // Handle year click
     years.forEach((el, i) => {
         el.addEventListener('click', () => {
             currentIndex = i;
@@ -1163,30 +1078,38 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // Handle previous arrow click (show previous year/quarter)
+    // Handle arrow navigation
     prevBtn?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (currentIndex > 0) {
-            currentIndex -= 1;
+        if (currentIndex < slides.length - 1) {
+            currentIndex++;
             updateSlides(currentIndex);
         }
     });
 
-    // Handle next arrow click (show next year/quarter)
     nextBtn?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (currentIndex < slides.length - 1) {
-            currentIndex += 1;
+        if (currentIndex > 0) {
+            currentIndex--;
             updateSlides(currentIndex);
         }
     });
 
-    // Initial display
+    // Initial render
     updateSlides(currentIndex);
 });
-
-
 </script>
+	<style>
+		#home-roadmap .rm-year,
+#home-roadmap .rm-slide {
+    display: none;
+}
+
+#home-roadmap .rm-year.on,
+#home-roadmap .rm-slide.on {
+    display: block;
+}
+	</style>
 	
 
 <?php get_footer(); ?>
