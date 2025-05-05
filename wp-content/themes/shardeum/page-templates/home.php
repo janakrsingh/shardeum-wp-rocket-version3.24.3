@@ -303,35 +303,32 @@ $link = get_field('validate_link');
 
 <!-- END BUCKET CTAS -->
 
-<!--  ROADMAP -->
 <?php
 
-$rm_data = get_field('roadmap_data');
+
+$rm_data = get_field('roadmap_data'); // Replace with your ACF field or custom data source
 $tot = count($rm_data);
 
 if ($tot >= 1) {
-
-   
+    // Get the current year and quarter based on the current date
     $currentYear = date('Y');
     $currentMonth = date('n');
-    $currentQuarter = 'Q' . ceil($currentMonth / 3);
+    $currentQuarter = 'Q' . ceil($currentMonth / 3); // Determine current quarter (Q1, Q2, Q3, Q4)
     $currentLabel = $currentYear . ' ' . $currentQuarter;
     $currentIndex = 0;
 
-   
+    // Find the current year and quarter index in the roadmap data
     foreach (array_reverse($rm_data) as $index => $row) {
-        if (
-            strpos($row['year'], $currentLabel) !== false ||
-            strpos($row['year'], (string)$currentYear) !== false
-        ) {
+        if (strpos($row['year'], $currentLabel) !== false || strpos($row['year'], (string)$currentYear) !== false) {
             $currentIndex = $index;
             break;
         }
     }
 
-
+    // Reverse the roadmap data so it's in chronological order
     $rm_data = array_reverse($rm_data);
     ?>
+    
     <section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
 
         <div class="pad-wrap text-center">
@@ -348,8 +345,11 @@ if ($tot >= 1) {
                 <div class="mod-slide">
                     <div class="header-year">
                         <div class="slide-wrap">
-                            <?php foreach ($rm_data as $key => $row) : ?>
-                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                            <?php foreach ($rm_data as $key => $row) : 
+                                // Calculate the quarter for each year
+                                $quarter = 'Q' . ceil($currentMonth / 3); // You can adjust this if you want to calculate per row if needed.
+                            ?>
+                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
                                     <p class="commonh2"><?= esc_html($row['year']); ?></p>
                                 </div>
                             <?php endforeach; ?>
@@ -363,8 +363,11 @@ if ($tot >= 1) {
 
                     <div class="module-contents">
                         <div class="slide-wrap rm has-swipe" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
-                            <?php foreach ($rm_data as $key => $row) : ?>
-                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                            <?php foreach ($rm_data as $key => $row) : 
+                                // Calculate the quarter for each year
+                                $quarter = 'Q' . ceil($currentMonth / 3); // You can adjust this if you want to calculate per row if needed.
+                            ?>
+                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>" data-year="<?= esc_attr($row['year']); ?>" data-quarter="<?= $quarter; ?>">
                                     <div class="rm-contents has-check p-sm">
                                         <?= wp_kses_post($row['bullets']); ?>
                                     </div>
@@ -383,8 +386,9 @@ if ($tot >= 1) {
             </div>
         </div>
     </section>
+
 <?php } ?>
-<!-- END ROADMAP -->
+
 
 
 
@@ -1098,7 +1102,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const prevBtn = roadmap.querySelector('.back');
     const nextBtn = roadmap.querySelector('.next');
 
-    let current = parseInt(roadmap.getAttribute('data-cur'), 10);
+    // Calculate the current year and quarter
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth() + 1; // Month is 0-indexed in JavaScript
+    const currentQuarter = 'Q' + Math.ceil(currentMonth / 3);
+
+    // Helper to calculate the index for the current year and quarter
+    function getCurrentIndex() {
+        for (let i = 0; i < slides.length; i++) {
+            const slideYear = slides[i].dataset.year;
+            const slideQuarter = slides[i].dataset.quarter;
+            if (`${slideYear} ${slideQuarter}` === `${currentYear} ${currentQuarter}`) {
+                return i;
+            }
+        }
+        return 0; // Default to the first item if no match found
+    }
+
+    let currentIndex = getCurrentIndex();
 
     function updateSlides(index) {
         years.forEach((el, i) => el.classList.toggle('on', i === index));
@@ -1107,7 +1128,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Update the roadmap's current index
         roadmap.setAttribute('data-cur', index);
 
-        // Ensure the slides do not overlap by hiding inactive ones
+        // Ensure the slides do not overlap by hiding non-active ones
         slides.forEach((slide, i) => {
             slide.style.display = i === index ? 'block' : 'none';
         });
@@ -1116,45 +1137,34 @@ document.addEventListener("DOMContentLoaded", function () {
     // Handle click on year tabs
     years.forEach((el, i) => {
         el.addEventListener('click', () => {
-            current = i;
-            updateSlides(current);
+            currentIndex = i;
+            updateSlides(currentIndex);
         });
     });
 
-    // Handle previous arrow click
+    // Handle previous arrow click (show previous year/quarter)
     prevBtn?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (current > 0) {
-            current -= 1;
-            updateSlides(current);
+        if (currentIndex > 0) {
+            currentIndex -= 1;
+            updateSlides(currentIndex);
         }
     });
 
-    // Handle next arrow click
+    // Handle next arrow click (show next year/quarter)
     nextBtn?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (current < slides.length - 1) {
-            current += 1;
-            updateSlides(current);
+        if (currentIndex < slides.length - 1) {
+            currentIndex += 1;
+            updateSlides(currentIndex);
         }
     });
 
     // Initial display
-    updateSlides(current);
+    updateSlides(currentIndex);
 });
+
 </script>
-	<style>
-		.rm-slide {
-    display: none; /* Initially hide all slides */
-    opacity: 0; /* Fade transition */
-    transition: opacity 0.3s ease-in-out;
-}
-
-.rm-slide.on {
-    display: block; /* Show the active slide */
-    opacity: 1; /* Fade it in */
-}
-
-	</style>
+	
 
 <?php get_footer(); ?>
