@@ -305,7 +305,7 @@ $link = get_field('validate_link');
 
 $rm_data = get_field('roadmap_data');
 $tot = count($rm_data);
-if ($tot >= 1) : $rm_data = array_reverse($rm_data); ?>
+if ($tot >= 1) : ?>
 	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
 
 <div class="pad-wrap text-center">
