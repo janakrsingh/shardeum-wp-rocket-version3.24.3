@@ -132,7 +132,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
     
         <div class="max-wrap max-14" bis_skin_checked="1">
         <div class="mainnet-container" bis_skin_checked="1">
-<<<<<<< HEAD
+
 		<div class="mainnet-text">
 			<?php $affordable = get_field('affordable_');?>
 			<?php if ($affordable): ?>
@@ -140,7 +140,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 				<?php endif; ?>
 
 		</div> 
-=======
+
 	<div class="mainnet-text">
 			<?php $affordable = get_field('affordable_');?>
 			<?php if ($affordable): ?>
@@ -149,7 +149,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 				<?php endif; ?>
 
 		</div>  
->>>>>>> 6224fe3a88f7a5ade8447767df589d84a13c2b1c
 
 
 		<?php if( have_rows('affordable_content') ): ?>
