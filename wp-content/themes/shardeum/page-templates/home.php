@@ -308,63 +308,84 @@ $link = get_field('validate_link');
 
 $rm_data = get_field('roadmap_data');
 $tot = count($rm_data);
-if ($tot >= 1) : $rm_data = array_reverse($rm_data); ?>
-	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
 
-<div class="pad-wrap text-center">
-	<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
-</div>
-<div class="max-wrap pad-wrap max-14 mt-70">
-	<div class="rm-module module bdr">
-		<div class="background dsk-only">
-			<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-			<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-		</div>
-		<div class="mod-slide">
-			<div class="header-year">
-				<div class="slide-wrap">
+if ($tot >= 1) {
 
-					<?php foreach ($rm_data as $key => $row) : ?>
-						<div class="rm-year<?php if ($key == 0) {
-												print esc_attr(' on');
-											} ?>" data-num="<?= esc_attr($key); ?>">
-							<p class="commonh2"><?= esc_html($row['year']); ?></p>
-						</div>
-					<?php endforeach; ?>
+   
+    $currentYear = date('Y');
+    $currentMonth = date('n');
+    $currentQuarter = 'Q' . ceil($currentMonth / 3);
+    $currentLabel = $currentYear . ' ' . $currentQuarter;
+    $currentIndex = 0;
 
-				</div>
+   
+    foreach (array_reverse($rm_data) as $index => $row) {
+        if (
+            strpos($row['year'], $currentLabel) !== false ||
+            strpos($row['year'], (string)$currentYear) !== false
+        ) {
+            $currentIndex = $index;
+            break;
+        }
+    }
 
-				<div class="background mob">
-					<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-					<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-				</div>
-			</div>
-			<div class="module-contents">
-				<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
 
-					<?php foreach ($rm_data as $key => $row) : ?>
-						<div class="rm-slide inner module<?php if ($key == 0) {
-																print esc_attr(' on');
-															} ?>" data-num="<?= esc_attr($key); ?>">
-							<div class="rm-contents has-check p-sm">
-								<?= wp_kses_post($row['bullets']) ?>
-							</div>
-						</div>
-					<?php endforeach; ?>
-				</div>
-				<div class="slide-arrows">
-					<div>
-						<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-						<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-</section>
-<?php endif; ?>
+    $rm_data = array_reverse($rm_data);
+    ?>
+    <section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
+
+        <div class="pad-wrap text-center">
+            <h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
+        </div>
+
+        <div class="max-wrap pad-wrap max-14 mt-70">
+            <div class="rm-module module bdr">
+                <div class="background dsk-only">
+                    <div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+                    <div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+                </div>
+
+                <div class="mod-slide">
+                    <div class="header-year">
+                        <div class="slide-wrap">
+                            <?php foreach ($rm_data as $key => $row) : ?>
+                                <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                                    <p class="commonh2"><?= esc_html($row['year']); ?></p>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="background mob">
+                            <div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+                            <div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+                        </div>
+                    </div>
+
+                    <div class="module-contents">
+                        <div class="slide-wrap rm has-swipe" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
+                            <?php foreach ($rm_data as $key => $row) : ?>
+                                <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                                    <div class="rm-contents has-check p-sm">
+                                        <?= wp_kses_post($row['bullets']); ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="slide-arrows">
+                            <div>
+                                <a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow back"></a>
+                                <a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+<?php } ?>
 <!-- END ROADMAP -->
+
 
 
 <!-- SECTION: FUTURE -->
@@ -1004,4 +1025,16 @@ $totNews = $maxNews;
 </div>
 </div>
 </section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const roadmap = document.querySelector('#home-roadmap');
+    const currentIndex = parseInt(roadmap.getAttribute('data-cur'), 10);
+    const years = roadmap.querySelectorAll('.rm-year');
+    const slides = roadmap.querySelectorAll('.rm-slide');
+
+    years.forEach((el, idx) => el.classList.toggle('on', idx === currentIndex));
+    slides.forEach((el, idx) => el.classList.toggle('on', idx === currentIndex));
+});
+</script>
+
 <?php get_footer(); ?>
