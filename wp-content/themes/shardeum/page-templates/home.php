@@ -898,6 +898,69 @@ if (!empty($callout_data)) {
 
 
 <!-- SECTION: ROADMAP -->
+<?php
+$rm_data = get_field('roadmap_data');
+$tot = count($rm_data);
+
+if ($tot >= 1) {
+    $currentYear = date('Y');
+    $currentMonth = date('n');
+    $currentQuarter = 'Q' . ceil($currentMonth / 3);
+    $currentLabel = $currentYear . ' ' . $currentQuarter;
+
+    // Find correct index (no reverse)
+    $currentIndex = 0;
+    foreach ($rm_data as $index => $row) {
+        if (
+            strpos($row['year'], $currentLabel) !== false ||
+            strpos($row['year'], (string)$currentYear) !== false
+        ) {
+            $currentIndex = $index;
+            break;
+        }
+    }
+?>
+<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
+    <div class="pad-wrap text-center">
+        <h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
+    </div>
+
+    <div class="max-wrap pad-wrap max-14 mt-70">
+        <div class="rm-module module bdr">
+            <div class="mod-slide">
+                <div class="header-year">
+                    <div class="slide-wrap">
+                        <?php foreach ($rm_data as $key => $row) : ?>
+                            <div class="rm-year<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                                <p class="commonh2"><?= esc_html($row['year']); ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="module-contents">
+                    <div class="slide-wrap rm" data-cur="<?= esc_attr($currentIndex); ?>" data-total="<?= esc_attr($tot); ?>">
+                        <?php foreach ($rm_data as $key => $row) : ?>
+                            <div class="rm-slide inner module<?php if ($key == $currentIndex) echo ' on'; ?>" data-num="<?= esc_attr($key); ?>">
+                                <div class="rm-contents has-check p-sm">
+                                    <?= wp_kses_post($row['bullets']); ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="slide-arrows">
+                        <div>
+                            <a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow back"></a>
+                            <a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path']; ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<?php } ?>
 
 
 <!-- WRAPPER: GRADIENT  -->
@@ -1028,12 +1091,48 @@ $totNews = $maxNews;
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const roadmap = document.querySelector('#home-roadmap');
-    const currentIndex = parseInt(roadmap.getAttribute('data-cur'), 10);
+    if (!roadmap) return;
+
     const years = roadmap.querySelectorAll('.rm-year');
     const slides = roadmap.querySelectorAll('.rm-slide');
+    const prevBtn = roadmap.querySelector('.back');
+    const nextBtn = roadmap.querySelector('.next');
 
-    years.forEach((el, idx) => el.classList.toggle('on', idx === currentIndex));
-    slides.forEach((el, idx) => el.classList.toggle('on', idx === currentIndex));
+    let current = parseInt(roadmap.getAttribute('data-cur'), 10);
+
+    function updateSlides(index) {
+        years.forEach((el, i) => el.classList.toggle('on', i === index));
+        slides.forEach((el, i) => el.classList.toggle('on', i === index));
+        roadmap.setAttribute('data-cur', index);
+    }
+
+    // Handle click on year tabs
+    years.forEach((el, i) => {
+        el.addEventListener('click', () => {
+            current = i;
+            updateSlides(current);
+        });
+    });
+
+    // Arrows
+    prevBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (current > 0) {
+            current -= 1;
+            updateSlides(current);
+        }
+    });
+
+    nextBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (current < slides.length - 1) {
+            current += 1;
+            updateSlides(current);
+        }
+    });
+
+    // Initial display
+    updateSlides(current);
 });
 </script>
 
