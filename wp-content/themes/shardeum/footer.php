@@ -8,14 +8,13 @@
 <!-- GLOBAL: FOOTER -->
 
 <footer id="globalFooter" class="global bluebg nopad pt-120 has-form">
-	
 	<div class="max-wrap pad-wrap max-14">
-		
+
 		<div class="text-center">
 			<?php $shardeum_footer_logo = $GLOBALS['path'] . 'img/global/logo.svg'; ?>
 			<div class="logo-main"><img src="<?php echo esc_url($shardeum_footer_logo) ?>" alt="Shardeum"></div>
 			<p class="big"><?php echo wp_kses_post(get_field('footer_headline', 'option')); ?></p>
-			<p><?php echo wp_kses_post(get_field('footer_subheader', 'option')); ?></p>
+			<p class="sub-heading"><?php echo wp_kses_post(get_field('footer_subheader', 'option')); ?></p>
 		</div>
 
 		<div class="row spaced">
@@ -84,66 +83,72 @@
 
 				</nav>
 
-				<div class="cta-btns mt-70" style="display:no">
+				<div class="cta-btns mt-70">
+			      
+
+
+
 				<?php
-				// Fetch the footer button repeater data
-				$footer_cta = get_field('footer_new_cta', 'option'); // Assuming this is the repeater field
-				$global_cta = get_field('global_cta', 'option'); // Global CTA data
+// Fetch the footer button repeater data
+$footer_cta = get_field('footer_new_cta', 'option'); // Assuming this is the repeater field
+$global_cta = get_field('global_cta', 'option'); // Global CTA data
 
-				if ($footer_cta) {
-					foreach ($footer_cta as $btn) {
-						$btn_data = null;
+if ($footer_cta) {
+    foreach ($footer_cta as $btn) {
+        $btn_data = null;
 
-						// Check if the global_button field is set and not empty
-						if (!empty($btn['global_button'])) {
-							foreach ($global_cta as $cta) {
-								// Match the global button title
-								if (isset($cta['cta_btn']['title']) && $cta['cta_btn']['title'] === $btn['global_button']) {
-									$btn_data = $cta['cta_btn'];
-									break;
-								}
-							}
-						}
-						// Otherwise, use the custom link field (btn_data)
-						elseif (!empty($btn['btn_data'])) {
-							$btn_data = $btn['btn_data'];
-						}
+        // Check if the global_button field is set and not empty
+        if (!empty($btn['global_button'])) {
+            foreach ($global_cta as $cta) {
+                // Match the global button title
+                if (isset($cta['cta_btn']['title']) && $cta['cta_btn']['title'] === $btn['global_button']) {
+                    $btn_data = $cta['cta_btn'];
+                    break;
+                }
+            }
+        }
+        // Otherwise, use the custom link field (btn_data)
+        elseif (!empty($btn['btn_data'])) {
+            $btn_data = $btn['btn_data'];
+        }
+
+       
+
+        // Render the button if $btn_data is available
+        if ($btn_data && isset($btn_data['url'], $btn_data['title'], $btn_data['target'])) {
+            ?>
+           <div class="cta-header dsk-only">
+		   <a href="<?= esc_url(url: $btn_data['url']); ?>" target="<?= esc_attr($btn_data['target']);?>" class="cta-btn split has-arr <?php if( isset($word) && $word == true){echo esc_attr(' word');} if( isset($sa) && $sa == true){echo esc_attr(' sa');} ?>" data-text="<?= esc_attr($btn_data['title'])?>"></a>
+
+        <!-- Displaying Title -->
+        <!--<span class="cta-arr">
+            <span class="arr">
+                <div class="arr-img">
+                    <img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Chevron">
+                </div>
+            </span>
+        </span>-->
+    </a>
+</div>
+
+            <?php
+        } else {
+            echo '<p>No valid button data found for this entry.</p>';
+        }
+    }
+} else {
+    echo '<p>No footer CTA buttons defined.</p>';
+}
+?>
 
 
-
-						// Render the button if $btn_data is available
-						if ($btn_data && isset($btn_data['url'], $btn_data['title'], $btn_data['target'])) {
-							?>
-						<div class="cta-header dsk-only">
-						<a href="<?= esc_url(url: $btn_data['url']); ?>" target="<?= esc_attr($btn_data['target']);?>" class="cta-btn split has-arr <?php if( isset($word) && $word == true){echo esc_attr(' word');} if( isset($sa) && $sa == true){echo esc_attr(' sa');} ?>" data-text="<?= esc_attr($btn_data['title'])?>"></a>
-
-						<!-- Displaying Title -->
-						<span class="cta-arr">
-							<span class="arr">
-								<div class="arr-img">
-									<img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg" alt="Chevron">
-								</div>
-							</span>
-						</span>
-					</a>
-				</div>
-
-							<?php
-						} else {
-							echo '<p>No valid button data found for this entry.</p>';
-						}
-					}
-				} else {
-					echo '<p>No footer CTA buttons defined.</p>';
-				}
-				?>
 
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<nav class="social-links test-git">
+	<nav class="social-links">
 		<ul>
 			<?php
 			$sm = get_field('social_media', 'option');
@@ -157,46 +162,115 @@
 		</ul>
 	</nav>
 </footer>
+
+<!-- END FOOTER -->
+
+
+
+<!-- Include jQuery with a fallback -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
 <script>
-	jQuery(document).ready(function($) {
-    // Iterate over each .wp-block-code block
-    $('.wp-block-code').each(function() {
-        var $block = $(this);
-        var $code = $block.find('code');  // Find the <code> inside the block
+    if (typeof jQuery === 'undefined') {
+        document.write('<script src="<?php echo esc_url(get_template_directory_uri() . '/js/jquery.min.js'); ?>"><\/script>');
+    }
+</script>
 
-        // Create the "Copy Code" button
-        var $button = $('<button class="copy-btn">Copy Code</button>');
 
-        // Button click event to copy code
-        $button.on('click', function() {
-            // Copy the code content using Clipboard API
-            navigator.clipboard.writeText($code.text()).then(function() {
-                $button.text('Copied!');
-                $button.css('background-color', '#333');
-                setTimeout(function() {
-                    $button.text('Copy Code');
-                    $button.css('background-color', '#1d8ab3');
-                }, 3000);
-            }).catch(function(err) {
-                console.error('Failed to copy text: ', err);
-            });
-        });
+<?php wp_footer(); ?>
 
-        // Position the button inside the <pre> block
-        $block.css('position', 'relative');  // Ensure the <pre> is relative
-        $block.prepend($button);  // Insert the button at the top of the code block
+<script>
+jQuery(document).ready(function ($) {
+  const roadmap = $('#home-roadmap');
+  const $slides = roadmap.find('.rm-slide');
+  const $years = roadmap.find('.rm-year');
+
+  // Get current quarter in "YYYY Qn" format
+  const now = new Date();
+  const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
+  const currentLabel = `${now.getFullYear()} Q${currentQuarter}`;
+
+  let curIndex = 0;
+
+  // Find initial index matching current quarter
+  $years.each(function (i) {
+    const text = $(this).text().trim().toLowerCase();
+    if (text.includes(currentLabel.toLowerCase())) {
+      curIndex = i;
+      return false;
+    }
+  });
+
+  // Function to update slide visibility
+  function showSlide(index) {
+    roadmap.attr('data-cur', index);
+
+    // Remove "on" class from all slides and years
+    $slides.removeClass('on');
+    $years.removeClass('on');
+
+    // Add "on" class to the current slide and year
+    $slides.filter(`[data-num="${index}"]`).addClass('on');
+    $years.filter(`[data-num="${index}"]`).addClass('on');
+  }
+
+  showSlide(curIndex);
+
+  // Get label from index
+  function getLabel(index) {
+    return $years.eq(index).text().trim();
+  }
+
+  // Parse label like "2024 Q3" into { year: 2024, quarter: 3 }
+  function parseLabel(label) {
+    const match = label.match(/(\d{4})\s*Q(\d)/i);
+    if (!match) return null;
+    return { year: parseInt(match[1], 10), quarter: parseInt(match[2], 10) };
+  }
+
+  function compareEntries(a, b) {
+    const pa = parseLabel(a);
+    const pb = parseLabel(b);
+    if (!pa || !pb) return 0;
+    if (pa.year !== pb.year) return pa.year - pb.year;
+    return pa.quarter - pb.quarter;
+  }
+
+  // Handle navigation arrows
+  $('.slide-arrow').on('click', function (e) {
+    e.preventDefault();
+    const isNext = $(this).hasClass('next');
+    const current = getLabel(curIndex);
+
+    let nextIndex = null;
+
+    $years.each(function (i) {
+      const label = $(this).text().trim();
+      if (isNext) {
+        if (compareEntries(label, current) > 0) {
+          if (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0) {
+            nextIndex = i;
+          }
+        }
+      } else {
+        if (compareEntries(label, current) < 0) {
+          if (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0) {
+            nextIndex = i;
+          }
+        }
+      }
     });
+
+    if (nextIndex !== null) {
+      curIndex = nextIndex;
+      showSlide(curIndex);
+    }
+  });
 });
 
 </script>
 
-<!-- END FOOTER -->
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
-<!---Quize script------>
 
-<?php wp_footer(); ?>
 
 </body>
-
 </html>

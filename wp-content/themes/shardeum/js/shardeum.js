@@ -1,7 +1,7 @@
 /* SETUP */
 $ = 'Jquery';
-
 jQuery(document).ready(function ($) {
+
 
 let mobile = false;
 let mobileBreak = 768;
@@ -27,8 +27,6 @@ let isHome = false;
 let isPost = false;
 if (jQuery('body').attr('id') == 'page-home') { isHome = true; }
 if (jQuery('body').attr('id') == 'page-article') { isPost = true; }
-
-
 
 // disable interval while tab is open
 let pageInactive = false;
@@ -59,7 +57,6 @@ let bounceInOut = 'elastic.inOut(2,2)';
 let winW = jQuery(window).width();
 let winH = window.innerHeight;
 jQuery(window).resize(function () {
-
     winW = jQuery(window).width();
     winH = window.innerHeight;
 
@@ -322,9 +319,11 @@ function chooseRandNew() {
 function initComponents() {
 
     // cta button
+
     jQuery('.cta-btn.split').each(function () {
         let ctaData = '<span class="cta-txt">';
 
+        
         // add icon if any
         if (jQuery(this).data('icon')) {
             ctaData += '<img src="' + path + 'img/' + jQuery(this).data('icon') + '" class="cta-icon">';
@@ -336,10 +335,9 @@ function initComponents() {
         if (jQuery(this).data('arrow')) {
             arrow = '<div class="icon icon-' + jQuery(this).data('arrow') + '"></div>';
         }
+
         ctaData += jQuery(this).data('text');
         ctaData += '</span>';
-        
-        console.log(arrow);
         ctaData += '<span class="cta-arr"><span class="arr"><div class="arr-img">' + arrow + '</div></span></span>';
         jQuery(this).html(ctaData);
     })
@@ -448,8 +446,8 @@ function addBinders() {
     initDropMenu();
     initFilters();
     initHovers();
-    initComponents(); 
-    // initExtLinks();
+    initComponents();
+    //initExtLinks();
     initScrollTo();
 }
 
@@ -463,6 +461,7 @@ function markActive() {
             setTimeout(function () { dropMenuDot(el); }, 500);
         }
     })
+
     // mobile menu
     let page = jQuery('body').data('page');
     if (jQuery('body').hasClass('article')) { page = 'blog'; }
@@ -481,7 +480,7 @@ function lazyLoad() {
         let img = new Image();
         let dataSrc = $(this).attr('data-src');
 
-        if( img && dataSrc !== undefined  ) {
+        if( img && dataSrc !== undefined ) {
             img.src = jQuery(this).attr('data-src');
             img.tname = jQuery(this).attr('data-src');
             img.obj = jQuery(this);
@@ -551,7 +550,6 @@ function initDropMenu() {
 
 // open/close animation
 function openSubmenu(trg) {
-
     if (jQuery(trg).find('.subnav').hasClass('closing')) {
         jQuery(trg).removeClass('open');
         jQuery(trg).find('.subnav').hide();
@@ -1454,8 +1452,8 @@ function initRoadmap(el) {
 
     // reset to first
     el.data('cur', 0);
-    el.find('.slide-arrows').find('.slide-arrow.back').addClass('off');
-    el.find('.slide-arrows').find('.slide-arrow.next').removeClass('off');
+   // el.find('.slide-arrows').find('.slide-arrow.back').addClass('off');
+    //el.find('.slide-arrows').find('.slide-arrow.next').removeClass('off');
 
     // add mouse events: arrows
     el.find('.slide-arrows').find('.slide-arrow').bind('click', function () {
@@ -1471,73 +1469,88 @@ function initRoadmap(el) {
     })
 }
 
-function changeRoadmap(el, num, type) {
+function changeRoadmap(el, num) {
+    const curMod = Number(el.data('cur'));
+    const years = el.find('.rm-year');
+    const slides = el.find('.rm-slide');
+    const total = slides.length;
+    const dir = num;
 
-    // get current module data
-    let curMod = Number(el.data('cur'));
-    //let curYear = Number(el.data('yearnum'))
-    let lastMod = curMod;
-    //let lastYear = curYear;
-    let dir = num;
+    let curText = years.eq(curMod).find('p').text().trim(); // "2025 Q2"
+    let [curYear, curQuarter] = curText.split(' ');
+    let curY = parseInt(curYear);
+    let curQ = parseInt(curQuarter.replace('Q', ''));
 
-    // update data set
-    curMod += dir;
-    el.data('cur', curMod);
-    //el.data('yearnum',curYear);
+    let targetMod = -1;
 
-    // update arrows at start/end
-    //updateRMArrows(el);
+    for (let i = curMod + dir; i >= 0 && i < total; i += dir) {
+        const tText = years.eq(i).find('p').text().trim(); // "2025 Q3"
+        const [tYear, tQuarter] = tText.split(' ');
+        const tY = parseInt(tYear);
+        const tQ = parseInt(tQuarter.replace('Q', ''));
+
+        if (dir < 0) {
+            targetMod = i; // Always allow going to past
+            break;
+        } else if (tY > curY || (tY === curY && tQ > curQ)) {
+            targetMod = i; // Only go to future
+            break;
+        }
+    }
+
+    if (targetMod === -1 || targetMod === curMod) return;
+
+    // Update current data
+    el.data('cur', targetMod);
     updateSlideNav(el);
 
-    // desktop ***
-
+    // Animate slides (desktop)
     if (winW > 1024) {
-        // slide off old
-        let lastMods = jQuery(el).find('.mod-slide').find('.rm-year[data-num="' + lastMod + '"], .rm-slide[data-num="' + lastMod + '"]');
-        gsap.to(lastMods, {
-            duration: rmSp, xPercent: -100 * dir, ease: rmEaseIn,
+        let lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
+        let nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
+
+        // Hide current
+        gsap.to(lastEls, {
+            duration: rmSp,
+            xPercent: -100 * dir,
+            ease: rmEaseIn,
             onComplete: function () {
-                lastMods.hide();
+                lastEls.hide();
             }
-        })
+        });
 
-        // slide on new
-        let nextMods = jQuery(el).find('.mod-slide').find('.rm-year[data-num="' + curMod + '"], .rm-slide[data-num="' + curMod + '"]');
-        gsap.fromTo(nextMods, { xPercent: 100 * dir, 'display': 'flex' }, { duration: rmSp, delay: rmSp / 2, xPercent: 0, ease: rmEaseOut })
-    }
-
-    // mobile ***
-
-    if (winW <= 1024) {
+        // Show new
+        nextEls.css('display', 'flex');
+        gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
+            duration: rmSp,
+            delay: rmSp / 2,
+            xPercent: 0,
+            ease: rmEaseOut
+        });
+    } else {
+        // Animate mobile
         let gap = 12;
-        let modW = winW - 50
-        let posX = -((modW * curMod) + (gap * curMod));
-        gsap.to(jQuery(el).find('.slide-wrap'), { duration: 1, x: posX, ease: baseInOut })
+        let modW = winW - 50;
+        let posX = -((modW * targetMod) + (gap * targetMod));
+        gsap.to(el.find('.slide-wrap'), { duration: 1, x: posX, ease: baseInOut });
     }
 
-    // adjust background position
+    // Background logic
     rmShapeNum += dir;
-    // at start
     if (rmShapeNum < 0) {
         rmShapeNum = rmShapeStops.length - 2;
-        gsap.set(jQuery(el).find('.background'), { x: '-50%' })
-    }
-    // at end
-    if (rmShapeNum > rmShapeStops.length - 1) {
+        gsap.set(el.find('.background'), { x: '-50%' });
+    } else if (rmShapeNum > rmShapeStops.length - 1) {
         rmShapeNum = 1;
-        gsap.set(jQuery(el).find('.background'), { x: 0 })
+        gsap.set(el.find('.background'), { x: 0 });
     }
 
-    // move background shapes
     let rmBgPos = rmShapeStops[rmShapeNum];
-    let rmBgSp = 1.4;
-    if (winW <= 1024) {
-        rmBgPos = rmBgPos / 2;
-        rmBgSp = 1;
-    }
-    gsap.killTweensOf(jQuery(el).find('.background'));
-    gsap.to(jQuery(el).find('.background'), { duration: rmBgSp, x: rmBgPos, ease: baseInOut })
+    let rmBgSp = winW <= 1024 ? 1 : 1.4;
+    if (winW <= 1024) rmBgPos /= 2;
 
+    gsap.killTweensOf(el.find('.background'));
+    gsap.to(el.find('.background'), { duration: rmBgSp, x: rmBgPos, ease: baseInOut });
 }
 
 function updateRoadmap(el) {
@@ -1684,6 +1697,7 @@ function setupOverlays() {
             player.pauseVideo();
         }
         browseUrlReplace(currentURL);
+
         return false;
     })
 
@@ -1713,8 +1727,7 @@ function getBaseURL(url) {
     return parts.join('/'); // Join the remaining segments
 }
 
-// // GLOBAL: YOUTUBE OVERLAY
-
+// GLOBAL: YOUTUBE OVERLAY
 /**********Youtube api **************************/
 var overlayOpen = false;
 var ytLoaded = false;
@@ -1741,13 +1754,11 @@ $('.overlay-btn.yt').click(function () {
 // Load YouTube API script
 function loadYouTubeAPI() {
     if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
-        console.log('loadYapi if');
         var tag = document.createElement('script');
         tag.src = "https://www.youtube.com/iframe_api";
         var firstScriptTag = document.getElementsByTagName('script')[0];
         firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
     } else {
-        console.log('loadYapi else');
         onYouTubeIframeAPIReady();
     }
 }
@@ -1755,24 +1766,20 @@ function loadYouTubeAPI() {
  // Function to load a YouTube video by ID
  function loadYTVideo(videoID) {
     if (player) {
-        console.log('loadYTvideo if');
         player.loadVideoById(videoID);
         ytLoaded = true;
     } else {
-        console.log('loadYTvideo else');
         console.error("YouTube player is not initialized.");
     }
 }
 
 // Event handler for YouTube player state change
 function onPlayerStateChange(event) {
-    console.log('onPlayerState');
     myPlayerState = event.data;
 }
 
 // This function must be globally accessible
 function onYouTubeIframeAPIReady() {
-    console.log('YTIframeReady');
     player = new YT.Player('player', {
         height: '',
         width: '',
@@ -1828,7 +1835,6 @@ function setSticky() {
 }
 
 function addSticky() {
-
     let cta = jQuery('#globalHeader').find('.cta-header').find('.cta-btn');
     let tot = jQuery('#globalHeader').find('.main-menu ul.top').children('li').length;
     jQuery('#globalHeader').addClass('off');
@@ -1858,7 +1864,6 @@ function addSticky() {
 }
 
 function removeSticky() {
-
     let cta = jQuery('#globalHeader').find('.cta-header').find('.cta-btn');
     let tot = jQuery('#globalHeader').find('.main-menu ul.top').children('li').length;
     jQuery('#globalHeader').removeClass('off');
@@ -2054,8 +2059,8 @@ function initScrollEvents() {
 // prep for intro
 
 let home_intro = gsap.timeline().pause();
+
 if (isHome && false ) {
-// if (isHome ) {
     // setup lines
     gsap.set(jQuery('#home-hero').find('.path-draw'), { drawSVG: '0% 0%' })
 
@@ -2155,7 +2160,7 @@ function homeIntro() {
 
 // faq accordion
 
-jQuery('.faq-question').find('.answer').height(0);
+/*jQuery('.faq-question').find('.answer').height(0);
 jQuery('.faq-question').find('.question').click(function () {
     if (!jQuery(this).parents('.faq-question').hasClass('open')) {
         resetfaqs(jQuery(this).parents('.faq-question'));
@@ -2181,9 +2186,71 @@ function resetfaqs(obj) {
             gsap.to(jQuery(this).find('.answer'), { duration: .5, height: 0, ease: 'power3.inOut' })
         }
     })
-}
+}*/
+
+jQuery(document).ready(function () {
+    // Set initial height to 0 for all answers
+    jQuery('.faq-question').find('.answer').height(0);
+
+    // Function to reset FAQs
+    function resetfaqs(obj) {
+        jQuery('.faq-question').each(function () {
+            if (jQuery(this).hasClass('open') && jQuery(this) != obj) {
+                jQuery(this).removeClass('open');
+                jQuery(this).find('.answer').css({ 'height': jQuery(this).find('.answer>div').outerHeight() });
+                gsap.to(jQuery(this).find('.answer'), { duration: .5, height: 0, ease: 'power3.inOut' });
+            }
+        });
+    }
+
+    // Click event for questions
+    jQuery('.faq-question').find('.question').click(function () {
+        const parent = jQuery(this).parents('.faq-question');
+        if (!parent.hasClass('open')) {
+            resetfaqs(parent);
+            parent.addClass('open');
+            const tmpH = parent.find('.answer>div').outerHeight();
+            gsap.to(parent.find('.answer'), {
+                duration: 0.5,
+                startAt: { height: 0 },
+                height: tmpH,
+                ease: 'power3.inOut',
+                onCompleteParams: [parent.find('.answer')],
+                onComplete: function (t) {
+                    t.css('height', '');
+                }
+            });
+        } else {
+            parent.removeClass('open');
+            parent.find('.answer').css({ 'height': parent.find('.answer>div').outerHeight() });
+            gsap.to(parent.find('.answer'), { duration: 0.5, height: 0, ease: 'power3.inOut' });
+        }
+    });
+
+    // Check for ID in URL and open corresponding section
+    const hash = window.location.hash;
+    if (hash) {
+        const target = jQuery(hash);
+        if (target.length && target.hasClass('answer')) {
+            resetfaqs(target.parents('.faq-question'));
+            target.parents('.faq-question').addClass('open');
+            const tmpH = target.outerHeight();
+            gsap.to(target, {
+                duration: 0.5,
+                startAt: { height: 0 },
+                height: tmpH,
+                ease: 'power3.inOut',
+                onCompleteParams: [target],
+                onComplete: function (t) {
+                    t.css('height', '');
+                }
+            });
+        }
+    }
+});
 
 // - PAGE: ECOSYSTEM
+
 // pull in data
 
 function getEcoData() {
@@ -2435,112 +2502,7 @@ function setupProjOverlayNav() {
     })
 }
 
-/*
-function openEcoDetail(id, type) {
-    let cur = 0;
-    let el = '';
-    let  prod_id;
-
-    console.log('modal open..',id);
-    console.log('modal open..',proj_desc);
-
-    if (typeof id !== 'string') {
-        console.error('ID is not a string. Converting to string...');
-        id = String(id);  // Convert to string if it's not
-    }
-
-    // open new overlay
-    if (type == 'open') {
-        el = jQuery('.ecosystem-details').find('.project-overlay-module.active');
-        jQuery('#project-overlay').data('id', id);
-        console.log('log open',id);
-
-        // change overlay while open
-    } else {
-        el = jQuery('.ecosystem-details').find('.project-overlay-module.next');
-        console.log('log else');
-    }
-    console.log('modal open 2',proj_id);
-    // Check if prod_id is already an array
-    if (Array.isArray(proj_id)) {
-        prod_id = proj_id; // No conversion needed
-        console.log('No conversion needed');
-    } else {
-        // If prod_id is not an array, convert it to an array
-        prod_id = Object.values(proj_id);
-        console.log('conversion needed');
-    }
-    // query project by id
-    // jQuery(prod_id).each(function (i, val) {
-    //     if (val == id) { cur = i; }
-    // });
-
-    let interval = setInterval(function() {
-        jQuery.each(prod_id, function(i, val) {
-            console.log('value loop');
-            if (val == id) {
-                cur = i;
-                console.log('mil go', cur);
-                clearInterval(interval);  // Stop further intervals after match is found
-            }
-        });
-    }, 1000);  // Repeat every 1000 milliseconds (1 second)
-    
-
-    console.log('cur',cur);
-
-    // populate data
-    el.find('.proj-desc').html(proj_desc[cur]);
-    el.find('.proj-date').html(proj_date[cur]);
-    el.find('.proj-logo').attr('src', proj_logo[cur]);
-
-    console.log('modal open 3');
-
-    //browseUrlUpdate(proj_name[cur]);
-
-    // tags
-    let ptags = proj_tags[cur].split(',');
-    let tags = '';
-
-    jQuery(ptags).each(function (i, val) {
-        if (val != '') {
-            tags += '<a href="#" class="tag">' + val + '</a>';
-        }
-    })
-    el.find('.tags').html(tags);
-
-    console.log('modal open 4');
-
-    // screens
-    let pscreens = proj_screens[cur];
-    let screens = '';
-    let tot = pscreens.length;
-    let screens_el = el.find('.project-screens');
-    let projname ='';
-
-    jQuery(pscreens).each(function (i, val) {
-        screens += '<div class="module"><img src="' + val.url + '"></div>';
-    })
-
-    screens_el.data('total', tot).data('cur', 0);
-    screens_el.find('.app-slider').html(screens).attr('style', '');
-    screens_el.find('.app-slider').data('total', tot).data('cur', 0);
-    updateSlideNav(screens_el);
-    updateSwipe(screens_el.find('.app-slider'));
-    if (tot < 2) { screens_el.find('.slide-arrows').hide(); } else { screens_el.find('.slide-arrows').show(); }
-
-    console.log('modal open 5');
-
-    // social
-    el.find('.proj-twit').find('a').attr('href', proj_twitter[cur]);
-    el.find('.proj-web').find('a').attr('href', proj_website[cur]);
-    
-    console.log('modal open 6');
-    //ecosystem Browser url update 
-    browseUrlUpdate(proj_name[cur]);
-   
-}*/
-
+/***********Ecosyetm modal open*********** */
 function openEcoDetail(id, type) {
     let cur = 0;
     let el = '';
@@ -2823,6 +2785,7 @@ jQuery('.search-btn.mob').click(function () {
         jQuery(this).removeClass('open');
         jQuery('#blog-landing').removeClass('search-open');
         gsap.to(jQuery('.search-wrap'), { duration: .3, opacity: 0, 'display': 'none' })
+
     }
     return false;
 })
@@ -2855,16 +2818,19 @@ function setPag() {
 }
 if (jQuery('.news-pagination').length > 0) {
     setPag();
+    
 }
 // - ANIMATION: ACTIVATION
 
 function openAnim(el) {
     // home buckets
+    //if (jQuery(el).attr('id') == 'home-solve') { openHomeBuckets(el); }
     if(!isHome){
         if (jQuery(el).attr('id') == 'home-solve') { openHomeBuckets(el); }
-        if (jQuery(el).hasClass('ctablock')) { openCtaBlocks(el); }
     }
 
+    // cta blocks
+    if (jQuery(el).hasClass('ctablock')) { openCtaBlocks(el); }
 
     // drop mods
     if (jQuery(el).hasClass('dropmod')) { openDropMods(el); }
@@ -2880,9 +2846,9 @@ Splitting();
 
 // reuse
 if(!isHome){
-gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
-gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
-gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
+    gsap.set(jQuery('.h-open').find('.word'), { opacity: 0, y: -20 })
+    gsap.set(jQuery('.h-open.blk'), { opacity: 0 })
+    gsap.set(jQuery('.has-open.has-shape').find('.img-shape'), { opacity: 0, x: 50 })
 }
 
 function openHeader(el) {
@@ -2890,22 +2856,19 @@ function openHeader(el) {
     let hDel = .25;
     let lastDel = 0;
 
-    if(!isHome){
-        jQuery(el).find('.h-open').each(function (i) {
-
-            if (jQuery(this).data('splitting')) {
-                gsap.to(jQuery(this).find('.word'), { duration: 1, delay: (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .5 }, ease: baseOut })
-            }
-            if (jQuery(this).hasClass('drop')) {
-                gsap.to(jQuery(this).find('.word'), { duration: 1, delay: .4 + (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .3 }, ease: baseOut })
-            }
-            if (jQuery(this).hasClass('blk')) {
-                if (jQuery(this).hasClass('fast')) { sDel = 0; }
-                gsap.to(jQuery(this), { duration: .3, delay: sDel + (i * hDel), opacity: 1, ease: 'none' })
-            }
-            lastDel = (i * hDel);
-        })
-    }
+    jQuery(el).find('.h-open').each(function (i) {
+        if (jQuery(this).data('splitting')) {
+            gsap.to(jQuery(this).find('.word'), { duration: 1, delay: (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .5 }, ease: baseOut })
+        }
+        if (jQuery(this).hasClass('drop')) {
+            gsap.to(jQuery(this).find('.word'), { duration: 1, delay: .4 + (i * hDel), opacity: 1, y: 0, rotation: 0, stagger: { amount: .3 }, ease: baseOut })
+        }
+        if (jQuery(this).hasClass('blk')) {
+            if (jQuery(this).hasClass('fast')) { sDel = 0; }
+            gsap.to(jQuery(this), { duration: .3, delay: sDel + (i * hDel), opacity: 1, ease: 'none' })
+        }
+        lastDel = (i * hDel);
+    })
 
     // hero image slide in
     if (jQuery(el).hasClass('has-shape')) {
@@ -2918,24 +2881,19 @@ function openHeader(el) {
 
 // prep for open
 jQuery('.has-open.ctablock').each(function () {
+    let el = jQuery(this).find('.anim');
+    gsap.set(el.find('.bucket-img'), { y: -200, opacity: 0 })
+    gsap.set(el.find('.head-anim, .bot'), { opacity: 0 })
 
-    if(!isHome){
-
-        let el = jQuery(this).find('.anim');
-        gsap.set(el.find('.bucket-img'), { y: -200, opacity: 0 })
-        gsap.set(el.find('.head-anim, .bot'), { opacity: 0 })
-
-        // special animation for testnet
-        if (jQuery(this).attr('id') == 'dev-testnet') {
-            gsap.set(jQuery(this).find('.connect-line'), { clipPath: 'inset(0% 100% 0% 0%)' })
-        }
-
+    // special animation for testnet
+    if (jQuery(this).attr('id') == 'dev-testnet') {
+        gsap.set(jQuery(this).find('.connect-line'), { clipPath: 'inset(0% 100% 0% 0%)' })
     }
 })
 
 function openCtaBlocks(el) {
-
     let stag = .5;
+
     jQuery(el).find('.anim').each(function (i) {
         gsap.fromTo(jQuery(this).find('.head-anim'), { y: -200 }, { delay: (i * stag), duration: 1, opacity: 1, y: 0, ease: bounceOutLt })
         gsap.to(jQuery(this).find('.bucket-img'), {
@@ -3022,7 +2980,7 @@ let curEl;
 // HOME: intro buckets
 
 // prep for open
-if (winW > 768 ) {
+if (winW > 768) {
     jQuery('#home-buckets').find('.bucket').each(function (i) {
         let totW = jQuery(this).parents('.buckets').outerWidth()
         let bW = Number(jQuery(this).outerWidth() * jQuery(this).parents('.buckets').find('.bucket').length)
@@ -3051,23 +3009,22 @@ if (winW > 768 ) {
     let bYpos = [20, 0, 20];
 
     var bucket_tl = gsap.timeline().pause();
-        jQuery('#home-buckets').find('.bucket').each(function (i) {
+    jQuery('#home-buckets').find('.bucket').each(function (i) {
 
-            // fan into place
-            bucket_tl.to(jQuery(this), { duration: 1, startAt: { y: 100 }, opacity: 1, x: '+=' + bXpos[i], y: bYpos[i], rotation: bRots[i], ease: bounceOut }, (i) * bDel)
-    
-            // spread out
-            bucket_tl.to(jQuery(this), { duration: 1.25, x: 0, y: 0, rotation: 0, ease: 'elastic.inOut(1.5,2)' }, sprDel)
-    
-            // remove card bg
-            bucket_tl.to(jQuery(this).find('.card-wrap'), { duration: .75, 'backgroundColor': 'transparent', ease: 'none' }, sprDel + 1)
-    
-        })
+        // fan into place
+        bucket_tl.to(jQuery(this), { duration: 1, startAt: { y: 100 }, opacity: 1, x: '+=' + bXpos[i], y: bYpos[i], rotation: bRots[i], ease: bounceOut }, (i) * bDel)
+
+        // spread out
+        bucket_tl.to(jQuery(this), { duration: 1.25, x: 0, y: 0, rotation: 0, ease: 'elastic.inOut(1.5,2)' }, sprDel)
+
+        // remove card bg
+        bucket_tl.to(jQuery(this).find('.card-wrap'), { duration: .75, 'backgroundColor': 'transparent', ease: 'none' }, sprDel + 1)
+
+    })
 }
 
 function openHomeBuckets(el) {
     if (winW > 768) {
-
         setTimeout(function () {
             gsap.to(bucket_tl, { duration: 2, progress: 1, ease: 'none' })
         }, 200)
@@ -3086,7 +3043,7 @@ jQuery(window).on('load', function () {
     // init after load events
     initPage();
 
-    // // start scroll events
+    // start scroll events
     initScrollEvents();
 
     // ready for page open
@@ -3104,44 +3061,9 @@ jQuery(window).on('load', function () {
     }
 });
 
-
-function shardeum_delay_function(){
-    jQuery(window).resize(); 
-    loaded = true;
-
-    // size retina images
-    if (jQuery('.retina, .svg-sized').length > 0) {
-        sizeRetina();
-    }
-
-    // init after load events
-    initPage();
-
-    initScrollEvents( );
-
-    // ready for page open
-    gsap.to('#loader', {
-        delay: 0.05, duration: .4, yPercent: 100, ease: 'expo.out',
-        onComplete: function () {
-            unfreezePage();
-            jQuery('#loader').hide();
-        },
-    });
-
-    // open animation if home
-    if (isHome) {
-        homeIntro();
-    }
-}
-
-    if(isHome){
-        // shardeum_delay_function();
-    }
 });
 
-// jQuery(document).ready(function(){
-//     updatePaginationLinks();
-// });
+
 
 // Function to update the <link> tags
 function updatePaginationLinks() {
@@ -3169,3 +3091,7 @@ function updatePaginationLinks() {
         jQuery('link[rel="next"]').attr('href', defaultNextLink);
     }
 }
+
+
+
+
