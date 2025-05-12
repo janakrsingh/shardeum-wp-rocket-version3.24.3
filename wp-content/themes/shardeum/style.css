@@ -2897,7 +2897,7 @@ a.title:after {
 
   .rm-module .header-year .rm-year.on,
   .rm-module .rm-slide.on {
-    display: flex;
+    display: flex !important;
   }
 
   .rm-module .background {
