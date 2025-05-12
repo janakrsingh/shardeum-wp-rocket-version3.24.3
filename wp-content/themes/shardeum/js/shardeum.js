@@ -1246,7 +1246,7 @@ function updateSlideNav(el) {
 
     // at start
     if (curMod == 0) {
-        nav.find('.back').addClass('off');
+       // nav.find('.back').addClass('off');
         if (el.hasClass('has-roadmap')) {
             nav.find('.next').find('img').addClass('arrow-bump');
         }
