@@ -1454,7 +1454,7 @@ function initRoadmap(el) {
     el.data('cur', 0);
    // el.find('.slide-arrows').find('.slide-arrow.back').addClass('off');
     //el.find('.slide-arrows').find('.slide-arrow.next').removeClass('off');
-
+    el.find('.slide-arrows').find('.slide-arrow.back').removeClass('off');
     // add mouse events: arrows
     el.find('.slide-arrows').find('.slide-arrow').bind('click', function () {
         let dir = 1;
