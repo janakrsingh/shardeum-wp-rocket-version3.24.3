@@ -183,15 +183,16 @@ jQuery(document).ready(function ($) {
   const roadmap = $('#home-roadmap');
   const $slides = roadmap.find('.rm-slide');
   const $years = roadmap.find('.rm-year');
+  const $backArrow = $('.slide-arrow.back');
+  const $nextArrow = $('.slide-arrow.next');
 
-  // Get current quarter in "YYYY Qn" format
   const now = new Date();
   const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
   const currentLabel = `${now.getFullYear()} Q${currentQuarter}`;
 
   let curIndex = 0;
 
-  // Find initial index matching current quarter
+  // Find the initial index matching the current quarter
   $years.each(function (i) {
     const text = $(this).text().trim().toLowerCase();
     if (text.includes(currentLabel.toLowerCase())) {
@@ -200,27 +201,10 @@ jQuery(document).ready(function ($) {
     }
   });
 
-  // Function to update slide visibility
-  function showSlide(index) {
-    roadmap.attr('data-cur', index);
-
-    // Remove "on" class from all slides and years
-    $slides.removeClass('on');
-    $years.removeClass('on');
-
-    // Add "on" class to the current slide and year
-    $slides.filter(`[data-num="${index}"]`).addClass('on');
-    $years.filter(`[data-num="${index}"]`).addClass('on');
-  }
-
-  showSlide(curIndex);
-
-  // Get label from index
   function getLabel(index) {
     return $years.eq(index).text().trim();
   }
 
-  // Parse label like "2024 Q3" into { year: 2024, quarter: 3 }
   function parseLabel(label) {
     const match = label.match(/(\d{4})\s*Q(\d)/i);
     if (!match) return null;
@@ -235,7 +219,34 @@ jQuery(document).ready(function ($) {
     return pa.quarter - pb.quarter;
   }
 
-  // Handle navigation arrows
+  function showSlide(index) {
+    roadmap.attr('data-cur', index);
+    $slides.removeClass('on');
+    $years.removeClass('on');
+
+    $slides.filter(`[data-num="${index}"]`).addClass('on');
+    $years.filter(`[data-num="${index}"]`).addClass('on');
+
+    const current = getLabel(index);
+
+    // Check for previous valid slide
+    let hasPrev = false;
+    let hasNext = false;
+
+    $years.each(function (i) {
+      const label = $(this).text().trim();
+      const cmp = compareEntries(label, current);
+      if (cmp < 0) hasPrev = true;
+      if (cmp > 0) hasNext = true;
+    });
+
+    // Toggle arrow classes
+    $backArrow.toggleClass('off', !hasPrev);
+    $nextArrow.toggleClass('off', !hasNext);
+  }
+
+  showSlide(curIndex);
+
   $('.slide-arrow').on('click', function (e) {
     e.preventDefault();
     const isNext = $(this).hasClass('next');
@@ -245,17 +256,14 @@ jQuery(document).ready(function ($) {
 
     $years.each(function (i) {
       const label = $(this).text().trim();
+      const cmp = compareEntries(label, current);
       if (isNext) {
-        if (compareEntries(label, current) > 0) {
-          if (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0) {
-            nextIndex = i;
-          }
+        if (cmp > 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0)) {
+          nextIndex = i;
         }
       } else {
-        if (compareEntries(label, current) < 0) {
-          if (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0) {
-            nextIndex = i;
-          }
+        if (cmp < 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0)) {
+          nextIndex = i;
         }
       }
     });
@@ -266,6 +274,7 @@ jQuery(document).ready(function ($) {
     }
   });
 });
+
 
 </script>
 
