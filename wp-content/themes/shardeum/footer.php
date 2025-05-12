@@ -185,6 +185,8 @@ jQuery(document).ready(function ($) {
   const $years = roadmap.find('.rm-year');
   const $backArrow = $('.slide-arrow.back');
   const $nextArrow = $('.slide-arrow.next');
+  const $background = roadmap.find('.background');
+  const $slideWrap = roadmap.find('.slide-wrap');
 
   const now = new Date();
   const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
@@ -192,7 +194,14 @@ jQuery(document).ready(function ($) {
 
   let curIndex = 0;
 
-  // Find the initial index matching the current quarter
+  const rmSp = 0.6;
+  const rmEaseIn = "power2.in";
+  const rmEaseOut = "power2.out";
+  const baseInOut = "power1.inOut";
+
+  const rmShapeStops = [0, -300, -600, -900, -1200]; // Example: update to match your design
+  let rmShapeNum = 0;
+
   $years.each(function (i) {
     const text = $(this).text().trim().toLowerCase();
     if (text.includes(currentLabel.toLowerCase())) {
@@ -229,7 +238,6 @@ jQuery(document).ready(function ($) {
 
     const current = getLabel(index);
 
-    // Check for previous valid slide
     let hasPrev = false;
     let hasNext = false;
 
@@ -240,7 +248,6 @@ jQuery(document).ready(function ($) {
       if (cmp > 0) hasNext = true;
     });
 
-    // Toggle arrow classes
     $backArrow.toggleClass('off', !hasPrev);
     $nextArrow.toggleClass('off', !hasNext);
   }
@@ -251,7 +258,6 @@ jQuery(document).ready(function ($) {
     e.preventDefault();
     const isNext = $(this).hasClass('next');
     const current = getLabel(curIndex);
-
     let nextIndex = null;
 
     $years.each(function (i) {
@@ -269,8 +275,61 @@ jQuery(document).ready(function ($) {
     });
 
     if (nextIndex !== null) {
-      curIndex = nextIndex;
-      showSlide(curIndex);
+      const winW = window.innerWidth;
+      const el = roadmap;
+      const curMod = curIndex;
+      const targetMod = nextIndex;
+      const dir = targetMod > curMod ? 1 : -1;
+
+      const lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
+      const nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
+
+      if (winW > 1024) {
+        gsap.to(lastEls, {
+          duration: rmSp,
+          xPercent: -100 * dir,
+          ease: rmEaseIn,
+          onComplete: function () {
+            lastEls.hide().removeClass('on');
+
+            nextEls.css('display', 'flex').addClass('on');
+            gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
+              duration: rmSp,
+              delay: rmSp / 2,
+              xPercent: 0,
+              ease: rmEaseOut
+            });
+
+            curIndex = targetMod;
+            showSlide(curIndex);
+          }
+        });
+      } else {
+        const gap = 12;
+        const modW = winW - 50;
+        const posX = -((modW * targetMod) + (gap * targetMod));
+        gsap.to($slideWrap, { duration: 1, x: posX, ease: baseInOut });
+
+        curIndex = targetMod;
+        showSlide(curIndex);
+      }
+
+      // Background animation
+      rmShapeNum += dir;
+      if (rmShapeNum < 0) {
+        rmShapeNum = rmShapeStops.length - 2;
+        gsap.set($background, { x: '-50%' });
+      } else if (rmShapeNum > rmShapeStops.length - 1) {
+        rmShapeNum = 1;
+        gsap.set($background, { x: 0 });
+      }
+
+      let rmBgPos = rmShapeStops[rmShapeNum] || 0;
+      let rmBgSp = winW <= 1024 ? 1 : 1.4;
+      if (winW <= 1024) rmBgPos /= 2;
+
+      gsap.killTweensOf($background);
+      gsap.to($background, { duration: rmBgSp, x: rmBgPos, ease: baseInOut });
     }
   });
 });
