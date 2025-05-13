@@ -263,14 +263,11 @@ jQuery(document).ready(function ($) {
     $years.each(function (i) {
       const label = $(this).text().trim();
       const cmp = compareEntries(label, current);
-
       if (isNext) {
-        // NEXT: find the closest future entry
         if (cmp > 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0)) {
           nextIndex = i;
         }
       } else {
-        // PREVIOUS: find the closest past entry
         if (cmp < 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0)) {
           nextIndex = i;
         }
@@ -288,20 +285,26 @@ jQuery(document).ready(function ($) {
       const nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
 
       if (winW > 1024) {
+        // Animate current slide out
         gsap.to(lastEls, {
           duration: rmSp,
-          xPercent: -100 * dir,
+          xPercent: dir === 1 ? -100 : 100,
           ease: rmEaseIn,
           onComplete: function () {
             lastEls.hide().removeClass('on');
 
+            // Animate next slide in
             nextEls.css('display', 'flex').addClass('on');
-            gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
-              duration: rmSp,
-              delay: rmSp / 2,
-              xPercent: 0,
-              ease: rmEaseOut
-            });
+            gsap.fromTo(
+              nextEls,
+              { xPercent: dir === 1 ? 100 : -100 },
+              {
+                duration: rmSp,
+                delay: rmSp / 2,
+                xPercent: 0,
+                ease: rmEaseOut
+              }
+            );
 
             curIndex = targetMod;
             showSlide(curIndex);
