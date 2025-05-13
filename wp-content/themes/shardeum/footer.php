@@ -285,19 +285,18 @@ jQuery(document).ready(function ($) {
       const nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
 
       if (winW > 1024) {
-        // Animate current slide out
+        // 🚨 Reverse animation direction
         gsap.to(lastEls, {
           duration: rmSp,
-          xPercent: dir === 1 ? -100 : 100,
+          xPercent: dir === 1 ? 100 : -100, // Next exits RIGHT, Prev exits LEFT
           ease: rmEaseIn,
           onComplete: function () {
             lastEls.hide().removeClass('on');
 
-            // Animate next slide in
             nextEls.css('display', 'flex').addClass('on');
             gsap.fromTo(
               nextEls,
-              { xPercent: dir === 1 ? 100 : -100 },
+              { xPercent: dir === 1 ? -100 : 100 }, // Next enters from LEFT, Prev from RIGHT
               {
                 duration: rmSp,
                 delay: rmSp / 2,
@@ -311,6 +310,7 @@ jQuery(document).ready(function ($) {
           }
         });
       } else {
+        // Mobile scroll adjustment
         const gap = 12;
         const modW = winW - 50;
         const posX = -((modW * targetMod) + (gap * targetMod));
@@ -320,7 +320,7 @@ jQuery(document).ready(function ($) {
         showSlide(curIndex);
       }
 
-      // Background animation
+      // Background shift logic remains the same
       rmShapeNum += dir;
       if (rmShapeNum < 0) {
         rmShapeNum = rmShapeStops.length - 2;
