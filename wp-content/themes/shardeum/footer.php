@@ -199,7 +199,7 @@ jQuery(document).ready(function ($) {
   const rmEaseOut = "power2.out";
   const baseInOut = "power1.inOut";
 
-  const rmShapeStops = [0, -300, -600, -900, -1200]; // Example: update to match your design
+  const rmShapeStops = [0, -300, -600, -900, -1200];
   let rmShapeNum = 0;
 
   $years.each(function (i) {
@@ -263,11 +263,14 @@ jQuery(document).ready(function ($) {
     $years.each(function (i) {
       const label = $(this).text().trim();
       const cmp = compareEntries(label, current);
+
       if (isNext) {
+        // NEXT: find the closest future entry
         if (cmp > 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0)) {
           nextIndex = i;
         }
       } else {
+        // PREVIOUS: find the closest past entry
         if (cmp < 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0)) {
           nextIndex = i;
         }
