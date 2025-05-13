@@ -7843,6 +7843,8 @@ transform: translate(50%, -50%);background-size: auto;left: 46%;}
 
 
   @media(max-width:575px){
+    .rm-module .header-year .rm-year.on{
+      display: flex !important;}
     /*airdrop claim css*/
     .airdrop-main-ban-sec .register-periods h3.register-heading {margin-bottom: 30px;}
     .airdrop-main-ban-sec .airdrop-container .airdrop-box .airdrop-heading h3 {font-size: 36px;}
@@ -8871,6 +8873,8 @@ font-size: 60px;
 
 .blockchain-ebook.blockchain .ebook-glossy .content-data h1.page-head {
 font-size: 60px !important;
+
+
 }
 
 
