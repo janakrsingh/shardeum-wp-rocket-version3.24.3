@@ -1578,7 +1578,7 @@ function updateRoadmap(el) {
         gsap.set(el.find('.slide-wrap'), { width: rmW, x: 0 })
 
         // update for start
-        let curMod = 0;
+        let curMod = 1;
         el.data('cur', curMod);
         //updateRMArrows(el);
         updateSlideNav(el);
