@@ -1469,18 +1469,14 @@ function initRoadmap(el) {
     })
 }
 
-function changeRoadmap(el, dir) {
-    alert('test');
+function changeRoadmap(el, num) {
     const curMod = Number(el.data('cur'));
     const years = el.find('.rm-year');
     const slides = el.find('.rm-slide');
     const total = slides.length;
+    const dir = num;
 
-    // Stop if animation already in progress
-    if (el.data('animating')) return;
-    el.data('animating', true);
-
-    let curText = years.eq(curMod).find('p').text().trim();
+    let curText = years.eq(curMod).find('p').text().trim(); // "2025 Q2"
     let [curYear, curQuarter] = curText.split(' ');
     let curY = parseInt(curYear);
     let curQ = parseInt(curQuarter.replace('Q', ''));
@@ -1488,55 +1484,58 @@ function changeRoadmap(el, dir) {
     let targetMod = -1;
 
     for (let i = curMod + dir; i >= 0 && i < total; i += dir) {
-        const tText = years.eq(i).find('p').text().trim();
+        const tText = years.eq(i).find('p').text().trim(); // "2025 Q3"
         const [tYear, tQuarter] = tText.split(' ');
         const tY = parseInt(tYear);
         const tQ = parseInt(tQuarter.replace('Q', ''));
 
         if (dir < 0) {
-            targetMod = i;
+            targetMod = i; // Always allow going to past
             break;
         } else if (tY > curY || (tY === curY && tQ > curQ)) {
-            targetMod = i;
+            targetMod = i; // Only go to future
             break;
         }
     }
 
-    if (targetMod === -1 || targetMod === curMod) {
-        el.data('animating', false);
-        return;
+    if (targetMod === -1 || targetMod === curMod) return;
+
+    // Update current data
+    el.data('cur', targetMod);
+    updateSlideNav(el);
+
+    // Animate slides (desktop)
+    if (winW > 1024) {
+        let lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
+        let nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
+
+        // Hide current
+        gsap.to(lastEls, {
+            duration: rmSp,
+            xPercent: -100 * dir,
+            ease: rmEaseIn,
+            onComplete: function () {
+                lastEls.hide();
+            }
+        });
+
+        // Show new
+        nextEls.css('display', 'flex');
+        gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
+            duration: rmSp,
+            delay: rmSp / 2,
+            xPercent: 0,
+            ease: rmEaseOut
+        });
+    } else {
+        // Animate mobile
+        let gap = 12;
+        let modW = winW - 50;
+        let posX = -((modW * targetMod) + (gap * targetMod));
+        gsap.to(el.find('.slide-wrap'), { duration: 1, x: posX, ease: baseInOut });
     }
 
-    // Stop any previous tweens
-    gsap.killTweensOf(el.find('.rm-year, .rm-slide, .slide-wrap, .background'));
-
-    // Unify animation style for all screens (fixes mobile bugs)
-    let lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
-    let nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
-
-    gsap.to(lastEls, {
-        duration: rmSp,
-        xPercent: -100 * dir,
-        ease: rmEaseIn,
-        onComplete: function () {
-            lastEls.hide();
-        }
-    });
-
-    nextEls.css('display', 'flex');
-    gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
-        duration: rmSp,
-        delay: rmSp / 2,
-        xPercent: 0,
-        ease: rmEaseOut,
-        onComplete: function () {
-            el.data('cur', targetMod);
-            updateSlideNav(el); // ← handles the .off class
-            el.data('animating', false);
-        }
-    });
-
-    // Background movement
+    // Background logic
     rmShapeNum += dir;
     if (rmShapeNum < 0) {
         rmShapeNum = rmShapeStops.length - 2;
@@ -1547,18 +1546,15 @@ function changeRoadmap(el, dir) {
     }
 
     let rmBgPos = rmShapeStops[rmShapeNum];
-    if (window.winW <= 1024) rmBgPos /= 2;
+    let rmBgSp = winW <= 1024 ? 1 : 1.4;
+    if (winW <= 1024) rmBgPos /= 2;
 
-    gsap.to(el.find('.background'), {
-        duration: window.winW <= 1024 ? 1 : 1.4,
-        x: rmBgPos,
-        ease: baseInOut
-    });
+    gsap.killTweensOf(el.find('.background'));
+    gsap.to(el.find('.background'), { duration: rmBgSp, x: rmBgPos, ease: baseInOut });
 }
 
-
-
 function updateRoadmap(el) {
+    alert("updateRoadmap");
     // change from mobile to desktop
     if (winW > 1024 && rmType == 'mob') {
         rmType = 'dsk';
