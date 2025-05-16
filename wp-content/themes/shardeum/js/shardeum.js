@@ -1470,6 +1470,7 @@ function initRoadmap(el) {
 }
 
 function changeRoadmap(el, dir) {
+    alert('test');
     const curMod = Number(el.data('cur'));
     const years = el.find('.rm-year');
     const slides = el.find('.rm-slide');
