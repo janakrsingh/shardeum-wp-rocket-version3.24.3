@@ -1505,7 +1505,7 @@ function changeRoadmap(el, num) {
     updateSlideNav(el);
 
     // Animate slides (desktop)
-    if (winW > 1024) {
+   
         let lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
         let nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
 
@@ -1527,13 +1527,10 @@ function changeRoadmap(el, num) {
             xPercent: 0,
             ease: rmEaseOut
         });
-    } else {
-        // Animate mobile
-        let gap = 12;
-        let modW = winW - 50;
-        let posX = -((modW * targetMod) + (gap * targetMod));
-        gsap.to(el.find('.slide-wrap'), { duration: 1, x: posX, ease: baseInOut });
     }
+    
+    
+   
 
     // Background logic
     rmShapeNum += dir;
@@ -1554,7 +1551,6 @@ function changeRoadmap(el, num) {
 }
 
 function updateRoadmap(el) {
-    alert("updateRoadmap");
     // change from mobile to desktop
     if (winW > 1024 && rmType == 'mob') {
         rmType = 'dsk';
