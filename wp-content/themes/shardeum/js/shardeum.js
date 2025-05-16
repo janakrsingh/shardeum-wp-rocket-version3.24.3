@@ -1567,7 +1567,7 @@ function updateRoadmap(el) {
         }
 
         let rmT = el.find('.rm-slide').length;
-        alert(rmT);
+        alert('Roadmap: ' + rmT);
         let gap = 12;
         let rmModW = winW - 50
         let rmW = (rmT * rmModW) + ((rmT - 1) * gap);
