@@ -181,164 +181,56 @@ if ($footer_cta) {
 <script>
 jQuery(document).ready(function ($) {
   const roadmap = $('#home-roadmap');
-  const $slides = roadmap.find('.rm-slide');
   const $years = roadmap.find('.rm-year');
-  const $backArrow = $('.slide-arrow.back');
-  const $nextArrow = $('.slide-arrow.next');
-  const $background = roadmap.find('.background');
-  const $slideWrap = roadmap.find('.slide-wrap');
 
   const now = new Date();
   const currentQuarter = Math.floor(now.getMonth() / 3) + 1;
   const currentLabel = `${now.getFullYear()} Q${currentQuarter}`;
 
+  // Set default
   let curIndex = 0;
 
-  const rmSp = 0.6;
+  const rmSp = 0.9;
   const rmEaseIn = "power2.in";
   const rmEaseOut = "power2.out";
   const baseInOut = "power1.inOut";
 
   const rmShapeStops = [0, -300, -600, -900, -1200];
-  let rmShapeNum = 0;
 
+  // Make globals accessible for all functions
+  window.rmSp = rmSp;
+  window.rmEaseIn = rmEaseIn;
+  window.rmEaseOut = rmEaseOut;
+  window.baseInOut = baseInOut;
+  window.rmShapeStops = rmShapeStops;
+  window.rmShapeNum = 0;
+  window.winW = window.innerWidth;
+
+  // Determine initial slide index based on current quarter
   $years.each(function (i) {
-    const text = $(this).text().trim().toLowerCase();
-    if (text.includes(currentLabel.toLowerCase())) {
+    if ($(this).text().trim().toLowerCase().includes(currentLabel.toLowerCase())) {
       curIndex = i;
       return false;
     }
   });
 
-  function getLabel(index) {
-    return $years.eq(index).text().trim();
-  }
+  roadmap.data('cur', curIndex);
+  roadmap.data('animating', false); // Ensure animating flag is initialized
+  updateSlideNav(roadmap);
 
-  function parseLabel(label) {
-    const match = label.match(/(\d{4})\s*Q(\d)/i);
-    if (!match) return null;
-    return { year: parseInt(match[1], 10), quarter: parseInt(match[2], 10) };
-  }
+  // Initialize roadmap arrows (if not already called)
+  initRoadmap(roadmap); // make sure this is called only once
 
-  function compareEntries(a, b) {
-    const pa = parseLabel(a);
-    const pb = parseLabel(b);
-    if (!pa || !pb) return 0;
-    if (pa.year !== pb.year) return pa.year - pb.year;
-    return pa.quarter - pb.quarter;
-  }
+  // Optional: update roadmap sizing on load
+  updateRoadmap(roadmap);
 
-  function showSlide(index) {
-    roadmap.attr('data-cur', index);
-    $slides.removeClass('on');
-    $years.removeClass('on');
-
-    $slides.filter(`[data-num="${index}"]`).addClass('on');
-    $years.filter(`[data-num="${index}"]`).addClass('on');
-
-    const current = getLabel(index);
-
-    let hasPrev = false;
-    let hasNext = false;
-
-    $years.each(function (i) {
-      const label = $(this).text().trim();
-      const cmp = compareEntries(label, current);
-      if (cmp < 0) hasPrev = true;
-      if (cmp > 0) hasNext = true;
-    });
-
-    $backArrow.toggleClass('off', !hasPrev);
-    $nextArrow.toggleClass('off', !hasNext);
-  }
-
-  showSlide(curIndex);
-
-  $('.slide-arrow').on('click', function (e) {
-    e.preventDefault();
-    const isNext = $(this).hasClass('next');
-    const current = getLabel(curIndex);
-    let nextIndex = null;
-
-    $years.each(function (i) {
-      const label = $(this).text().trim();
-      const cmp = compareEntries(label, current);
-      if (isNext) {
-        if (cmp > 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) < 0)) {
-          nextIndex = i;
-        }
-      } else {
-        if (cmp < 0 && (nextIndex === null || compareEntries(label, getLabel(nextIndex)) > 0)) {
-          nextIndex = i;
-        }
-      }
-    });
-
-    if (nextIndex !== null) {
-      const winW = window.innerWidth;
-      const el = roadmap;
-      const curMod = curIndex;
-      const targetMod = nextIndex;
-      const dir = targetMod > curMod ? 1 : -1;
-
-      const lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
-      const nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
-
-      if (winW > 1024) {
-        // 🚨 Reverse animation direction
-        gsap.to(lastEls, {
-          duration: rmSp,
-          xPercent: dir === 1 ? 100 : -100, // Next exits RIGHT, Prev exits LEFT
-          ease: rmEaseIn,
-          onComplete: function () {
-            lastEls.hide().removeClass('on');
-
-            nextEls.css('display', 'flex').addClass('on');
-            gsap.fromTo(
-              nextEls,
-              { xPercent: dir === 1 ? -100 : 100 }, // Next enters from LEFT, Prev from RIGHT
-              {
-                duration: rmSp,
-                delay: rmSp / 2,
-                xPercent: 0,
-                ease: rmEaseOut
-              }
-            );
-
-            curIndex = targetMod;
-            showSlide(curIndex);
-          }
-        });
-      } else {
-        // Mobile scroll adjustment
-        const gap = 12;
-        const modW = winW - 50;
-        const posX = -((modW * targetMod) + (gap * targetMod));
-        gsap.to($slideWrap, { duration: 1, x: posX, ease: baseInOut });
-
-        curIndex = targetMod;
-        showSlide(curIndex);
-      }
-
-      // Background shift logic remains the same
-      rmShapeNum += dir;
-      if (rmShapeNum < 0) {
-        rmShapeNum = rmShapeStops.length - 2;
-        gsap.set($background, { x: '-50%' });
-      } else if (rmShapeNum > rmShapeStops.length - 1) {
-        rmShapeNum = 1;
-        gsap.set($background, { x: 0 });
-      }
-
-      let rmBgPos = rmShapeStops[rmShapeNum] || 0;
-      let rmBgSp = winW <= 1024 ? 1 : 1.4;
-      if (winW <= 1024) rmBgPos /= 2;
-
-      gsap.killTweensOf($background);
-      gsap.to($background, { duration: rmBgSp, x: rmBgPos, ease: baseInOut });
-    }
+  // Optional: Add resize handling to keep it responsive
+  $(window).on('resize', function () {
+    window.winW = window.innerWidth;
+    updateRoadmap(roadmap);
   });
 });
+
 
 
 </script>
