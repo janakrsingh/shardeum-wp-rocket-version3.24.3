@@ -1556,6 +1556,7 @@ function changeRoadmap(el, dir) {
 }
 
 
+
 function updateRoadmap(el) {
     // change from mobile to desktop
     if (winW > 1024 && rmType == 'mob') {
