@@ -88,7 +88,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 			</div>
 			<!-- data-splitting="words" -->
 			<h1 class="big h-open"><?php echo get_field('hero_headline'); ?></h1>
-			<?php echo do_shortcode('[hurrytimer id="22850"]');?>
 			<p class="h-open blk"><?php echo get_field('hero_subheader'); ?></p>
 			<div class="cta-group h-open drop">
 
@@ -118,23 +117,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 		include('ticker.php');
 	}
 	?>
-	<!--<div class="max-wrap pad-wrap intro">
-		<div class="background bot" data-num="2">
-			<div class="base auto-sc tc">
-				<div class="bgshape part has-plax" data-num="8" data-depth=".85"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape8-2x.webp" class="lazyload-exlude-img" alt="hero-shape8-2x"></div>
-				<div class="bgline part has-plax" data-num="6" data-depth=".5"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path6.svg"></div>
-				<div class="bgshape part has-plax" data-num="9" data-depth="1.25"><img src="<?= $GLOBALS['path'] ?>img/home/hero-shape9@2x.png" class="lazyload-exlude-img"></div>
-				<div class="bgline part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7.svg" alt="hero-path7"></div>
-			</div>
-		</div>
-
-		<div class="intro-content">
-			<div class="intro-img auto-sc tc">
-				<div class="shad">
-					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri-shad-2.webp" alt="hero-tri-shad-2"></div>
-					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-1.webp"  srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-300x195.webp 480w , https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-tri%402x-1-1.webp 768w" sizes="(max-width: 300px) 300px , (max-width: 768px) 768px " alt="hero-tri@2x-1" width="359" height="257" class="lazyload-exlude-img">
-			</div>
-			<p class="big">
+	
 				<?php echo esc_html(get_field('hero_intro')); ?></p>
 			<?php
 			$btn = get_field('hero_intro_cta');
@@ -144,7 +127,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 			}
 			?>
 		</div>
-	</div>-->
 
 
 	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
