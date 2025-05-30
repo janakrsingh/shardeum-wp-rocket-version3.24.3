@@ -13,13 +13,16 @@ include('setup-categories.php');
 
 	<!-- SECTION: HERO -->
 
-	<section id="tier-hero" class="blog">
-		<div class="max-wrap pad-wrap">
-			<div class="text-center">
-				<img src="<?= esc_url($GLOBALS['path']) ?>img/blog/blog-header@2x.png" alt="The Blog" class="headline">
-			</div>
-		</div>
-	</section>
+	<section id="bcfb-tier-hero" class="events nopad pb-20 has-open played">
+
+    <div class="max-wrap max-16 pad-wrap">
+        <header>
+            <h1 data-splitting="words" class="h-open bcfb-main-header words splitting" style="--word-total: 3;"><span class="word" data-word="<?php the_title();?>" style="--word-index: 0; translate: none; rotate: none; scale: none; transform: translate(0px, 0px); opacity: 1;"><?php the_title();?></span></h1>
+            <p>
+        </header>
+    </div>
+
+</section>
 
 	<!-- END HERO -->
 
