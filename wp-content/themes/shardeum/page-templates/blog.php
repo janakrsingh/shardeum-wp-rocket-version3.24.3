@@ -18,7 +18,7 @@ include('setup-categories.php');
     <div class="max-wrap max-16 pad-wrap">
         <header>
             <h1  class="h-open bcfb-main-header">
-				<span class="word" data-word="<?php  the_title();?>"><?php  the_title();?></span></h1>
+				<span ><?php  the_title();?></span></h1>
             <p>
         </header>
     </div>
