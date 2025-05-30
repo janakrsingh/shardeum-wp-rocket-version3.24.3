@@ -20,90 +20,96 @@
     <div class="bcbf-main-container">
         <div class="bcbf-main-wrap">
             <div class="bcbf-module-wrapper">
-                <?php
-                if (have_rows('module')) {
-                    $total_headings  = [];
-                    $module_index = 1;
-                    // If so, loop through the rows of data
-                    while (have_rows('module')) : the_row();
-                        $total_sub_headings  = [];
-                        $bcbf_module_label = esc_html(get_sub_field('module_label'));
-                        $bcbf_heading = esc_html(get_sub_field('heading'));
-                        $bcbf_topics_lable = esc_html(get_sub_field('topics_lable'));
-                        $bcbf_topic_hours = esc_html(get_sub_field('topic_hours'));
-                        if (!empty($bcbf_heading)) {
-                            echo '<div class="bcbf-module-container">';
+               <?php
+if (have_rows('module')) {
+    $total_headings = [];
+    $module_index = 1;
 
-                            $total_headings[] =  $bcbf_heading;
+    while (have_rows('module')) : the_row();
+        $total_sub_headings = [];
+        $bcbf_module_label = esc_html(get_sub_field('module_label'));
+        $bcbf_heading = esc_html(get_sub_field('heading'));
+        $bcbf_topics_lable = esc_html(get_sub_field('topics_lable'));
+        $bcbf_topic_hours = esc_html(get_sub_field('topic_hours'));
 
-                            $bcbf_subheading_count = get_field('repeater_field_name');
+        if (!empty($bcbf_heading)) {
+            echo '<div class="bcbf-module-container">';
 
-                            if (have_rows('sub_headings')) {
-                                while (have_rows('sub_headings')) {
-                                    the_row();
-                                    $bcbf_sub_headings = (get_sub_field('sub_headings'));
-                                    $bcbf_sub_title = isset($bcbf_sub_headings['title']) ? $bcbf_sub_headings['title'] : '';
+            $total_headings[] = $bcbf_heading;
 
+            if (have_rows('sub_headings')) {
+                while (have_rows('sub_headings')) {
+                    the_row();
+                    $bcbf_sub_headings = get_sub_field('sub_headings');
+                    $bcbf_sub_title = isset($bcbf_sub_headings['title']) ? $bcbf_sub_headings['title'] : '';
+                    if (!empty($bcbf_sub_title)) {
+                        $total_sub_headings[] = $bcbf_sub_title;
+                    }
+                }
+            }
 
-                                    if (!empty($bcbf_sub_title)) {
-                                        $total_sub_headings[] =  $bcbf_sub_title;
-                                    }
-                                }
-                            }
-                            $bcbf_subheading_count = count($total_sub_headings);
-                            if(!empty($bcbf_module_label)){
-                                echo '<div class="module_label"> ' . $bcbf_module_label . ' ' . $module_index . ' </div>';
-                            }
-                            echo '<h2 id="' . sanitize_title($bcbf_heading) . '"> ' . $bcbf_heading . ' </h2>';
-                            if(!empty($bcbf_subheading_count) && !empty($bcbf_topic_hours)){
-                                echo '<ul class="bcbf-hour_topic">
-                                        <li class="bcbf-topic bcbf-list-none bcbf-listing"> ' . $bcbf_subheading_count .' ' .$bcbf_topics_lable . '</li>
-                                        <li class="bcbf-hour bcbf-listing"> ' . $bcbf_topic_hours . ' </li>
-                                    </ul>';
-                            }
+            $bcbf_subheading_count = count($total_sub_headings);
 
-                            if (have_rows('sub_headings')) {
-                                echo '<div class="bcbf-sub-headings-container"><ul>';
-                                $index = 1;
-                                $hyperlink_arrow = get_template_directory_uri() . "/img/hyperlink-arrow.svg";
-                                while (have_rows('sub_headings')) : the_row();
+            if (!empty($bcbf_module_label)) {
+                echo '<div class="module_label">' . $bcbf_module_label . ' ' . $module_index . '</div>';
+            }
 
-                                    $bcbf_sub_headings = get_sub_field('sub_headings');
-                                    if (!empty($bcbf_sub_headings)) :
-                                        $li_class = $index > 3 ? 'bcbf-hidden' : 'bcbf-visible';
-                                        $link_url = $bcbf_sub_headings['url'];
-                                        $link_title = $bcbf_sub_headings['title'];
-                                        if (!empty($link_title)) {
-                                            echo '<li class="' . $li_class . ' li-wrapper">
-                                                    <a href="' . esc_url($link_url) . '" class="bcbf-sub-headings-wrapper">
-                                                    <div class="bcbf-span-achort-conaitner">
-                                                        <span> ' . $index . ' </span>
-                                                        <p> ' . esc_html($link_title) . ' </p>
-                                                    </div>
-                                                    <img src="' . $hyperlink_arrow . '" class="bcbf-img"
-                                                    alt="">
-                                                    </a>
-                                                   </li>';
-                                            $index++;
-                                        }
-                                    endif;
-                                endwhile;
-                                echo '</ul>';
-                                if (($index - 1)  > 3) {
-                                    echo '<div class="toggle-sub-headings"> SHOW ALL TOPICS 
-                                            <span class="show-all-topics"></span>
-                                         </div>';
-                                }
-                            }
-                            echo '</div></div>';
+            echo '<h2 id="' . sanitize_title($bcbf_heading) . '">' . $bcbf_heading . '</h2>';
+
+            if (!empty($bcbf_subheading_count) && !empty($bcbf_topic_hours)) {
+                echo '<ul class="bcbf-hour_topic">
+                        <li class="bcbf-topic bcbf-list-none bcbf-listing">' . $bcbf_subheading_count . ' ' . $bcbf_topics_lable . '</li>
+                        <li class="bcbf-hour bcbf-listing">' . $bcbf_topic_hours . '</li>
+                      </ul>';
+            }
+
+            if (have_rows('sub_headings')) {
+                echo '<div class="bcbf-sub-headings-container"><ul>';
+                $index = 1;
+                $hyperlink_arrow = get_template_directory_uri() . "/img/hyperlink-arrow.svg";
+
+                while (have_rows('sub_headings')) : the_row();
+                    $bcbf_sub_headings = get_sub_field('sub_headings');
+                    if (!empty($bcbf_sub_headings)) :
+                        $li_class = $index > 3 ? 'bcbf-hidden' : 'bcbf-visible';
+                        $link_url = isset($bcbf_sub_headings['url']) ? $bcbf_sub_headings['url'] : '';
+                        $link_title = isset($bcbf_sub_headings['title']) ? $bcbf_sub_headings['title'] : '';
+                        $link_target = (isset($bcbf_sub_headings['target']) && $bcbf_sub_headings['target'] === '_blank') ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+                        if (!empty($link_title)) {
+                            echo '<li class="' . esc_attr($li_class) . ' li-wrapper">
+                                    <a href="' . esc_url($link_url) . '" class="bcbf-sub-headings-wrapper"' . $link_target . '>
+                                        <div class="bcbf-span-achort-conaitner">
+                                            <span>' . $index . '</span>
+                                            <p>' . esc_html($link_title) . '</p>
+                                        </div>
+                                        <img src="' . esc_url($hyperlink_arrow) . '" class="bcbf-img" alt="">
+                                    </a>
+                                  </li>';
+                            $index++;
                         }
-                        $module_index++;
-                    endwhile;
-                } else {
+                    endif;
+                endwhile;
 
+                echo '</ul>';
+
+                if (($index - 1) > 3) {
+                    echo '<div class="toggle-sub-headings">SHOW ALL TOPICS 
+                            <span class="show-all-topics"></span>
+                          </div>';
                 }
 
-                ?>
+                echo '</div>'; // end .bcbf-sub-headings-container
+            }
+
+            echo '</div></div>'; // end module container
+        }
+
+        $module_index++;
+    endwhile;
+}
+?>
+
             </div>
             <div class="bcbf-table-contents bcbf-sidebar ">
                 <?php
