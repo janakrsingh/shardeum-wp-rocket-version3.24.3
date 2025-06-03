@@ -79,7 +79,9 @@ Author URI: http://www.jlern.com
 .gradbg5 {
   background: linear-gradient(0deg, #CAFFEF 13.46%, #FFFACE 41.35%, #FFFACE 53.13%, #FFDFCD 88.88%);
 }
-
+.single-post #sharing-module .post-sharing.side-content.mt-50 {
+  display: none;
+}
 /* widths/margins */
 /* fonts */
 /* text */
