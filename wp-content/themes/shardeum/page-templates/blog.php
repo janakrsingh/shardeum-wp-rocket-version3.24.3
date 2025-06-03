@@ -101,7 +101,8 @@ include('setup-categories.php');
 
 	<section id="blog-newsletter" class="pt-100 pb-100 has-open has-form played">
 		<div class="max-wrap max-14">
-			<?php include('newsletter-callout.php'); ?>
+			<?php $nl_which_place = 'home-middle'; 
+			include('newsletter-callout.php'); ?>
 		</div>		
 	</div>
 
