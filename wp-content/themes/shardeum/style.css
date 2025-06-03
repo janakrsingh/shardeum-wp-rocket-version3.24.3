@@ -64,10 +64,18 @@ Author URI: http://www.jlern.com
   background: linear-gradient(180deg, #CAFFEF 0%, #FFFACE 97.25%, #FFDFCD 177.83%);
 }
 
+#globalHeader.off .main-menu nav ul .has-sub {transform: none !important;opacity: 1 !important;}
 
 #page-blog #blog-discover {margin-top: 0;}
 #page-blog #blog-discover .of-wrap {display: none;}
 #page-blog #blog-discover .shard-contents.pad-wrap {margin-top: 0;}
+
+#page-blog .wrapper #bcfb-tier-hero {background: none;}
+#page-blog .news-grid .news-item .news-text h3 a {font-size: 24px;}
+#page-blog .news-grid .news-item .news-text h3 {line-height: 18px;}
+#page-blog .news-grid .news-item .news-byline {margin-top: 0;}
+
+
 .gradbg3 {
   background: linear-gradient(180deg, #FFDFCD -3.75%, #CAFFEF 22.3%, #FFFACE 46.91%, #FFDFCD 88.88%);
 }
