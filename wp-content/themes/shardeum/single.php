@@ -48,11 +48,11 @@ include('page-templates/post-sharing.php');
 <section id="article-body" class="pb-120 has-form">
 	<div class="max-wrap">
 
-		<!--<div class="post-sharing mob cn">
+		<div class="post-sharing mob cn">
 			<ul>
 				<?php include('page-templates/post-share-content.php'); ?>
 			</ul>
-		</div>-->
+		</div>
 
 		<div class="bodycopy content-block">
 			<div class="inner-wrap">
