@@ -62,6 +62,26 @@
    			 var siteUrl = '<?php echo get_site_url(); ?>';
 		  </script>
 
+<?php if (strpos($_SERVER['REQUEST_URI'], '/mica') !== false) : ?>
+	<!-- HTML Meta Tags -->
+	<title>Shardeum Secures MiCA Approval Pre-TGE</title>
+	<meta name="description" content="Shardeum, the autoscaling Layer 1 blockchain, secures MiCA approval and publishes its compliant whitepaper ahead of TGE—clearing the path for SHM listings across all 27 EU nations.">
+	<!-- Facebook Meta Tags -->
+	<meta property="og:url" content="https://shardeum.org/mica">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="Shardeum Secures MiCA Approval Pre-TGE">
+	<meta property="og:description" content="Shardeum, the autoscaling Layer 1 blockchain, secures MiCA approval and publishes its compliant whitepaper ahead of TGE—clearing the path for SHM listings across all 27 EU nations.">
+	<meta property="og:image" content="https://opengraph.b-cdn.net/production/images/1474f943-f536-4165-85f4-b782fe9bfbfb.jpg?token=aH-gruRlDaVFdDoFq9EC56KcJTVkM5f5zg7_cT4ME0s&height=630&width=1200&expires=33281506543">
+	<!-- Twitter Meta Tags -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta property="twitter:domain" content="shardeum.org">
+	<meta property="twitter:url" content="https://shardeum.org/mica">
+	<meta name="twitter:title" content="Shardeum Secures MiCA Approval Pre-TGE">
+	<meta name="twitter:description" content="Shardeum, the autoscaling Layer 1 blockchain, secures MiCA approval and publishes its compliant whitepaper ahead of TGE—clearing the path for SHM listings across all 27 EU nations.">
+	<meta name="twitter:image" content="https://opengraph.b-cdn.net/production/images/1474f943-f536-4165-85f4-b782fe9bfbfb.jpg?token=aH-gruRlDaVFdDoFq9EC56KcJTVkM5f5zg7_cT4ME0s&height=630&width=1200&expires=33281506543">
+<?php endif; ?>
+
+
 		<!---Quize style and script-->
 		<!--<link rel="stylesheet" href="https://sdk.bandit.network/quest/style.css"/>-->
 		<!--<script type="module" src="https://sdk.bandit.network/quest/index.js"></script>-->
@@ -78,7 +98,12 @@
 		}
 	?>
 
-	<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> <?php echo esc_attr(strtolower($GLOBALS['parentName'])); echo $shardeum_class_event_posts;  ?>" data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
+<body id="page-<?php echo esc_attr($GLOBALS['templateName']); ?>" 
+      class="<?php echo esc_attr($GLOBALS['formattedName']); ?><?php if ($GLOBALS['isHome']) {echo ' dark';} ?> 
+             <?php echo esc_attr(strtolower($GLOBALS['parentName'])); echo $shardeum_class_event_posts; ?> 
+             <?php echo esc_attr(join(' ', get_body_class())); ?>" 
+      data-parent="<?php echo esc_attr(strtolower($GLOBALS['parentName'])); ?>" 
+      data-page="<?php echo esc_attr(strtolower(get_the_title())); ?>">
 
 		<?php do_action('wp_body_open') ?>
 
@@ -91,7 +116,7 @@
 		<!-- GLOBAL: LOADER -->
 
 		<?php
-echo "test";
+
 		$bgcolors = ['#A4FF00', '#FF0098', '#1EFFFA', '#FF4C0F', '#FBFF1E'];
 		$rand = rand(0, count($bgcolors) - 1);
 		?>
