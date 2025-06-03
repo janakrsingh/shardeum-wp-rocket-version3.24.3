@@ -71,7 +71,7 @@ include('page-templates/post-sharing.php');
 			<p class="commonh3"><?php echo  esc_html('Sign up for The Shard community newsletter'); ?></p>
 			<p><?php echo esc_html('Stay updated on major developments about Shardeum.'); ?></p>
 		</div>
-		<div class="post-sharing side-content mt-50">
+		<!--<div class="post-sharing side-content mt-50">
 			<ul>
 				<li class="title">
 					<p class="commonh3">
@@ -80,7 +80,7 @@ include('page-templates/post-sharing.php');
 				</li>
 				<?php include('page-templates/post-share-content.php'); ?>
 			</ul>
-		</div>
+		</div>-->
 	</div>
 	<div class="end-pin"></div>
 </section>
