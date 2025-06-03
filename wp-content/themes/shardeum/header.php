@@ -91,7 +91,7 @@
 		<!-- GLOBAL: LOADER -->
 
 		<?php
-
+echo "test";
 		$bgcolors = ['#A4FF00', '#FF0098', '#1EFFFA', '#FF4C0F', '#FBFF1E'];
 		$rand = rand(0, count($bgcolors) - 1);
 		?>
