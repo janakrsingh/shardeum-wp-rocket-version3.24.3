@@ -38,7 +38,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 <!--! - COMPONENT: SHARING -->
 
 <?php $nl_which_place = esc_html("single");
-include('page-templates/post-sharing.php');
+//include('page-templates/post-sharing.php');
 ?>
 
 <!-- END SHARING -->
