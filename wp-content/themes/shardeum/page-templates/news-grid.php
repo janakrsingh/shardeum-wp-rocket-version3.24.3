@@ -20,7 +20,7 @@ $title = $titleraw;
 <time><?php echo get_the_date('F j, Y'); ?></time>
 <?php echo setupCategories(); ?>
 <h3><a href="<?php the_permalink(); ?>" class="title"><?=$title?></a></h3>
-<p class="sm"><?=esc_html($excerpt)?></p>
+<!--<p class="sm"><?=esc_html($excerpt)?></p>-->
 </div>
 <div class="news-byline">
 <p class="h5"><?php echo esc_html('Written By'); ?></p>
