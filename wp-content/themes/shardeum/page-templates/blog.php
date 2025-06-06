@@ -147,7 +147,7 @@ include('setup-categories.php');
 			<?php
 $args = array(
     'post_type' => 'post', // or your custom post type
-    'posts_per_page' => 3,
+    'posts_per_page' => 4,
 );
 $posts = get_posts($args);
 ?>

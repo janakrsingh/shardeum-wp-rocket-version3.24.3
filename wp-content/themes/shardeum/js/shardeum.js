@@ -1,3 +1,4 @@
+
 /* SETUP */
 $ = 'Jquery';
 jQuery(document).ready(function ($) {
@@ -1507,56 +1508,25 @@ function changeRoadmap(el, num) {
         return;
     }
 
-    // Desktop Animation
-    if (winW > 1024) {
-        let lastEls = el.find(`.rm-year[data-num="${curMod}"], .rm-slide[data-num="${curMod}"]`);
-        let nextEls = el.find(`.rm-year[data-num="${targetMod}"], .rm-slide[data-num="${targetMod}"]`);
+    // Unified animation logic (mobile-style for all viewports)
+    let gap = 12;
+    let modW = winW - 50;
+    let posX = -((modW + gap) * targetMod);
 
-        // Hide current
-        gsap.to(lastEls, {
-            duration: rmSp,
-            xPercent: -100 * dir,
-            ease: rmEaseIn,
-            onComplete: function () {
-                lastEls.hide();
-            }
-        });
+    // Stop ongoing tweens
+    gsap.killTweensOf(el.find('.slide-wrap'));
 
-        // Show next
-        nextEls.css('display', 'flex');
-        gsap.fromTo(nextEls, { xPercent: 100 * dir }, {
-            duration: rmSp,
-            delay: rmSp / 2,
-            xPercent: 0,
-            ease: rmEaseOut,
-            onComplete: function () {
-                el.data('cur', targetMod);
-                updateSlideNav(el);
-                el.data('animating', false);
-            }
-        });
-
-    } else {
-        // Mobile Animation
-        let gap = 12;
-        let modW = winW - 50;
-        let posX = -((modW + gap) * targetMod);
-
-        // Stop ongoing tweens
-        gsap.killTweensOf(el.find('.slide-wrap'));
-
-        // Animate to new position
-        gsap.to(el.find('.slide-wrap'), {
-            duration: 1,
-            x: posX,
-            ease: baseInOut,
-            onComplete: function () {
-                el.data('cur', targetMod);
-                updateSlideNav(el);
-                el.data('animating', false);
-            }
-        });
-    }
+    // Animate to new position
+    gsap.to(el.find('.slide-wrap'), {
+        duration: 1,
+        x: posX,
+        ease: baseInOut,
+        onComplete: function () {
+            el.data('cur', targetMod);
+            updateSlideNav(el);
+            el.data('animating', false);
+        }
+    });
 
     // Background logic
     rmShapeNum += dir;
@@ -1569,12 +1539,14 @@ function changeRoadmap(el, num) {
     }
 
     let rmBgPos = rmShapeStops[rmShapeNum];
-    let rmBgSp = winW <= 1024 ? 1 : 1.4;
-    if (winW <= 1024) rmBgPos /= 2;
+    let rmBgSp = 1; // Always mobile-style speed
+
+    rmBgPos /= 2; // Consistent with mobile logic
 
     gsap.killTweensOf(el.find('.background'));
     gsap.to(el.find('.background'), { duration: rmBgSp, x: rmBgPos, ease: baseInOut });
 }
+
 
 function updateRoadmap(el) {
     // Switch to desktop
@@ -1615,7 +1587,7 @@ function resetRoadmap(el) {
 }
 
 jQuery('.has-roadmap').each(function () {
-    initRoadmap(jQuery(this));
+   // initRoadmap(jQuery(this));
 })
 
 // - GLOBAL: FORM SUBMIT
