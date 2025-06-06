@@ -152,7 +152,7 @@ $args = array(
 $posts = get_posts($args);
 ?>
 
-<div class="swiper-container">
+<div class="swiper-container" style="display: none;">
   <div class="swiper-wrapper">
 
     <?php
