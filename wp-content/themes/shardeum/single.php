@@ -100,7 +100,7 @@ foreach ($response as $key => $row) {
 }
 ?>
 <section id="blog-related" class="gradbg3 rounded pt-65 pb-120">
-
+<div class="of-wrap">
 		<?php
 		$args = array(
 			'posts_per_page'    => 3,
@@ -116,6 +116,7 @@ foreach ($response as $key => $row) {
 		}
 	
 		?>
+		</div>
 
 	<div class="news-contents pad-wrap shard-contents">
 		<div class="max-wrap max-14">
