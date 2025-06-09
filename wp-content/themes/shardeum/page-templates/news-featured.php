@@ -8,11 +8,10 @@ $GLOBALS['templateName'] = esc_html($GLOBALS['templateName']);
 
 <div class="article-feature news-item <?php if($GLOBALS['templateName'] == 'article'){echo esc_attr(' header');} ?>" data-type="<?= esc_attr($post_type); ?>">
 
-    <?php if (is_single()): ?>
-        <h1><?php the_title(); ?></h1>
-    <?php endif; ?>
-
     <div class="col left thumb-photo">
+        <?php if (is_single()): ?>
+            <h1><?php the_title(); ?></h1>
+        <?php endif; ?>
         <img src="<?php the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" title="<?php the_title(); ?>" style="border-radius: 20px;">
     </div>
 
@@ -20,7 +19,7 @@ $GLOBALS['templateName'] = esc_html($GLOBALS['templateName']);
         <div class="news-text">
             <time><?php echo get_the_date('F j, Y'); ?></time>
             <?php echo setupCategories(); ?>
-            
+
             <?php if (!is_single()): ?>
                 <?php if($GLOBALS['templateName'] == 'article'): ?>
                     <h1><?php the_title(); ?></h1>
