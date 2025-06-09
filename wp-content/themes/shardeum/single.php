@@ -137,7 +137,21 @@ foreach ($response as $key => $row) {
 		</div>
 	</div>
 </section>
-
+<script>
+	jQuery(document).ready(function ($) {
+    $('#breadcrumbs > span').contents().each(function (i, el) {
+        if (el.nodeType === 3) { // text node
+            var trimmed = $(el).text().trim();
+            if (trimmed === '»') {
+                // Check if the next sibling is the breadcrumb_last span
+                if ($(el).next('.breadcrumb_last').length > 0) {
+                    $(el).remove();
+                }
+            }
+        }
+    });
+});
+</script>
 <!-- END RELATED -->
 
 <?php get_footer(); ?>
