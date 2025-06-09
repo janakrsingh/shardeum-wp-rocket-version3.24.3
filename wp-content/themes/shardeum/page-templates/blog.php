@@ -126,7 +126,7 @@ include('setup-categories.php');
 			?>
 		</div>
 
-		<div class="news-grid mt-50 max-wrap max-14 modules mod-grid has-swipe" data-cur="0" data-total="3" data-modw="0" data-gaps="40,15,7" data-gap="0" data-max="768" data-swipe-max="768">
+		<div class="news-grid mt-50 max-wrap max-14 modules mod-grid has-swipe only-desktop" data-cur="0" data-total="3" data-modw="0" data-gaps="40,15,7" data-gap="0" data-max="768" data-swipe-max="768">
 
 			<?php
 
@@ -144,63 +144,46 @@ include('setup-categories.php');
 
 			?>
 
-			<?php
-$args = array(
-    'post_type' => 'post', // or your custom post type
-    'posts_per_page' => 4,
-);
-$posts = get_posts($args);
-?>
 
-<div class="swiper-container" style="display: none;">
-  <div class="swiper-wrapper">
-
-    <?php
-    foreach ($posts as $post) :
-        setup_postdata($post);
-
-        // shorten titles
-        $maxchar = 60;
-        $titleraw = get_the_title();
-        $title = (strlen($titleraw) > $maxchar)
-            ? preg_replace('/\s+?(\S+)?$/', '', substr($titleraw, 0, $maxchar)) . ' [...]'
-            : $titleraw;
-
-        $post_type = get_post_type();
-    ?>
-
-    <div class="swiper-slide">
-      <div class="news-item module" data-type="<?= $post_type ?>">
-        <?php include('post-img.php'); ?>
-        <div class="news-text">
-          <time><?php echo get_the_date('F j, Y'); ?></time>
-          <?php echo setupCategories(); ?>
-          <h3><a href="<?php the_permalink(); ?>" class="title"><?= $title ?></a></h3>
-        </div>
-        <div class="news-byline">
-          <p class="h5"><?php echo esc_html('Written By'); ?></p>
-          <p class="mt0">
-            <a href="<?php echo get_author_posts_url(get_the_author_meta('ID')); ?>">
-              <?php the_author(); ?>
-            </a>
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <?php endforeach; wp_reset_postdata(); ?>
-
-  </div>
-
-  <!-- Swiper Controls -->
-  <div class="swiper-button-next"></div>
-  <div class="swiper-button-prev"></div>
-  <div class="swiper-pagination"></div>
-</div>
 		</div>
+
+		<!-- Mobile view (slider layout same as Related Posts) -->
+<div class="news-contents pad-wrap shard-contents only-mobile">
+    <div class="max-wrap max-14">
+        <div class="text-center">
+            <h2><?php echo esc_html('Featured Posts'); ?></h2>
+        </div>
+        <div class="news-grid mt-60 mod-grid modules has-swipe" 
+             data-cur="0" 
+             data-total="<?= count($posts); ?>" 
+             data-modw="0" 
+             data-gaps="40,15,15" 
+             data-gap="0" 
+             data-max="2600" 
+             data-swipe-max="768">
+            <?php include('news-grid.php'); ?>
+        </div>
+        <div class="slide-arrows cn mob sm">
+            <div>
+                <a class="back slide-arrow off"><img src="<?= $GLOBALS['path'] ?>/img/global/arrow.svg" alt="arrow back"></a>
+                <a class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>/img/global/arrow.svg" alt="arrow next"></a>
+            </div>
+        </div>
+    </div>
+</div>
 	</div>
 
 </section>
+<style>
+	.only-mobile { display: none; }
+.only-desktop { display: block; }
+
+@media (max-width: 768px) {
+  .only-mobile { display: block; }
+  .only-desktop { display: none; }
+}
+
+</style>
 
 <!-- END DISCOVER -->
 
