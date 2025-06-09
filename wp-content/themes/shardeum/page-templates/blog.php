@@ -106,7 +106,7 @@ include('setup-categories.php');
 
 <!-- SECTION: DISCOVER -->
 
-<section id="blog-discover" class="gradbg3 nopad pb-120 vis has-ticker">
+<section id="blog-discover" class="gradbg3 nopad pb-120 vis has-ticker only-desktop">
 
 	<div class="of-wrap">
 		<?php $ticker_data = get_field('ticker_blog');
@@ -126,7 +126,7 @@ include('setup-categories.php');
 			?>
 		</div>
 
-		<div class="news-grid mt-50 max-wrap max-14 modules mod-grid has-swipe only-desktop" data-cur="0" data-total="3" data-modw="0" data-gaps="40,15,7" data-gap="0" data-max="768" data-swipe-max="768">
+		<div class="news-grid mt-50 max-wrap max-14 modules mod-grid has-swipe " data-cur="0" data-total="3" data-modw="0" data-gaps="40,15,7" data-gap="0" data-max="768" data-swipe-max="768">
 
 			<?php
 
@@ -147,8 +147,35 @@ include('setup-categories.php');
 
 		</div>
 
+	
+	</div>
+
+</section>
+
+
+<section id="blog-discover" class="gradbg3 nopad pb-120 vis has-ticker only-mobile">
+
+	<div class="of-wrap">
+		<?php $ticker_data = get_field('ticker_blog');
+		if (!empty($ticker_data)):
+			$darkticker = true;
+			include('ticker.php');
+		endif;
+		?>
+	</div>
+
+	<div class="shard-contents pad-wrap">
+		<div class="text-center">
+			<?php  $featured_headline = get_field('featured_headline'); 
+				if(!empty($featured_headline)):
+				printf('<h2>'. $featured_headline .'</h2>');
+				endif;
+			?>
+		</div>
+
+	
 		<!-- Mobile view (slider layout same as Related Posts) -->
-<div class="news-contents pad-wrap shard-contents only-mobile">
+<div class="news-contents pad-wrap shard-contents ">
     <div class="max-wrap max-14">
         <div class="text-center">
             <h2><?php echo esc_html('Featured Posts'); ?></h2>
