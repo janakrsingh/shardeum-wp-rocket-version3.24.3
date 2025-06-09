@@ -1816,3 +1816,11 @@ function prevent_negative_like_count($check, $post_id, $meta_key, $meta_value) {
 add_filter('pre_update_post_meta', 'prevent_negative_like_count', 10, 4);
 
 
+add_filter('wpseo_breadcrumb_single_link_info', 'remove_post_title_from_breadcrumb', 10, 2);
+
+function remove_post_title_from_breadcrumb($link_info, $link) {
+    if (is_single() && get_the_ID() === $link['id']) {
+        return false; // Remove the current post title
+    }
+    return $link_info;
+}
