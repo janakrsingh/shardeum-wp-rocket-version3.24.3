@@ -7,7 +7,11 @@ $GLOBALS['templateName'] = esc_html($GLOBALS['templateName']);
 ?>
 
 <div class="article-feature news-item <?php if($GLOBALS['templateName'] == 'article'){echo esc_attr(' header');} ?>" data-type="<?= esc_attr($post_type); ?>">
-    <div class="col left thumb-photo">
+   <div class="max-wrap pad-wrap back"><?php
+									if (function_exists('yoast_breadcrumb')) {
+										yoast_breadcrumb('<p id="breadcrumbs">', '</p>');
+									} ?></div>
+<div class="col left thumb-photo">
         <img src="<?php the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" title="<?php the_title(); ?>" style="border-radius: 20px;">
     </div>
     <div class="col right">

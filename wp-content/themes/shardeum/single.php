@@ -26,10 +26,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	</div>
 </section>
 
-<div class="max-wrap pad-wrap back"><?php
-									if (function_exists('yoast_breadcrumb')) {
-										yoast_breadcrumb('<p id="breadcrumbs">', '</p>');
-									} ?></div>
+
 <div class="backtotop"><a href="#" class="cta-btn scroll-to" data-sec="tier-hero"> <?php echo esc_html('Back to top') ?> </a></div>
 
 
