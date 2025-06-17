@@ -1813,6 +1813,6 @@ function prevent_negative_like_count($check, $post_id, $meta_key, $meta_value) {
     }
     return $meta_value;
 }
-add_filter('pre_update_post_meta', 'prevent_negative_like_count', priority: 10, 4);
+add_filter('pre_update_post_meta', 'prevent_negative_like_count', 10, 4);
 
 
