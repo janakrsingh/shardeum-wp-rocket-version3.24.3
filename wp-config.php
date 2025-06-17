@@ -83,9 +83,9 @@ $table_prefix = 'wp_';
  * @link https://wordpress.org/documentation/article/debugging-in-wordpress/
  */
 define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', false);
-@ini_set('display_errors', 0);
+//define('WP_DEBUG_LOG', true);
+//define('WP_DEBUG_DISPLAY', false);
+//@ini_set('display_errors', 0);
 define('BREVO_API_KEY', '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');
 
 
