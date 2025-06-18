@@ -4,7 +4,7 @@
  *
  * @package    wsal
  * @subpackage utils
- * @copyright  2024 Melapress
+ * @copyright  2025 Melapress
  * @license    https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
  * @link       https://wordpress.org/plugins/wp-2fa/
  */
@@ -13,17 +13,20 @@ namespace WSAL\Utils;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
-use WSAL_Ext_MirrorLogger;
 use WSAL\Helpers\WP_Helper;
-use WSAL\Controllers\Connection;
+use WSAL\Views\Notifications;
 use WSAL\Controllers\Cron_Jobs;
+use WSAL\Controllers\Connection;
+use WSAL\Entities\Options_Entity;
 use WSAL\Entities\Reports_Entity;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Entities\Metadata_Entity;
 use WSAL\Entities\Occurrences_Entity;
 use WSAL\Controllers\Plugin_Extensions;
+use WSAL\Loggers\WSAL_Ext_MirrorLogger;
 use WSAL\Helpers\Plugin_Settings_Helper;
 use WSAL\Entities\Generated_Reports_Entity;
+use WSAL\Entities\Custom_Notifications_Entity;
 use WSAL\Reports\Controllers\Statistic_Reports;
 
 /**
@@ -85,30 +88,44 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			self::$_442_started = true;
 
 			// If the legacy table exists, lets extract the options and remove it.
-			if ( \WSAL\Entities\Options_Entity::check_table_exists( \WSAL\Entities\Options_Entity::get_table_name() ) ) {
-				\WSAL\Entities\Options_Entity::transfer_options();
-				\WSAL\Entities\Options_Entity::drop_table();
+			if ( Options_Entity::check_table_exists( Options_Entity::get_table_name() ) ) {
+				Options_Entity::transfer_options();
+				Options_Entity::drop_table();
 				// That will reread the connection, as from the import above that might be changed to external.
-				\WSAL\Entities\Options_Entity::destroy_connection();
+				Options_Entity::destroy_connection();
 			}
 
-			$wsal = \WpSecurityAuditLog::get_instance();
+			global $wsal_class;
+
+			$wsal = $wsal_class;
 			$wsal::load_freemius();
 			$wsal::load_defaults();
 
 			$disabled_alerts = WP_Helper::get_global_option( 'disabled-alerts', false );
 
-			$always_disabled_alerts = implode( ',', Settings_Helper::get_default_always_disabled_alerts() );
+			if ( ! \is_array( $disabled_alerts ) ) {
+				$disabled_alerts = \explode( ',', $disabled_alerts );
 
-			$disabled_alerts = implode( ',', \array_merge( \explode( ',', $disabled_alerts ), \explode( ',', $always_disabled_alerts ) ) );
+				\array_walk( $disabled_alerts, 'trim' );
+			}
+
+			$always_disabled_alerts = Settings_Helper::get_default_always_disabled_alerts();
+
+			if ( ! \is_array( $always_disabled_alerts ) ) {
+				$always_disabled_alerts = \explode( ',', $always_disabled_alerts );
+
+				\array_walk( $always_disabled_alerts, 'trim' );
+			}
+
+			$disabled_alerts = \array_merge( $disabled_alerts, $always_disabled_alerts );
 
 			/**
 			 * That is split only for clarity
 			 */
 			if ( false === $disabled_alerts ) {
-				WP_Helper::set_global_option( 'disabled-alerts', $always_disabled_alerts );
+				Settings_Helper::set_disabled_alerts( $always_disabled_alerts );
 			} elseif ( $disabled_alerts !== $always_disabled_alerts ) {
-				WP_Helper::update_global_option( 'disabled-alerts', $disabled_alerts );
+				Settings_Helper::set_disabled_alerts( $disabled_alerts );
 			}
 
 			self::remove_notice( 'wsal-notice-wsal-privacy-notice-3.2' );
@@ -131,7 +148,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 			// Removes old file scanning options.
 			global $wpdb;
-			$plugin_options = $wpdb->get_results( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'wsal_local_files_%'" ); // phpcs:ignore
+			$plugin_options = $wpdb->get_results( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'wsal_local_files_%'" );
 			if ( ! empty( $plugin_options ) ) {
 				foreach ( $plugin_options as $option ) {
 					WP_Helper::delete_global_option( $option->option_name );
@@ -160,7 +177,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			}
 
 			// Remove cron job for purging 404 logs.
-			WP_Helper::un_schedule_event( 'wsal_log_files_pruning' );
+			Cron_Jobs::un_schedule_event( 'wsal_log_files_pruning' );
 
 			// Delete custom logging dir path from the settings.
 			WP_Helper::delete_global_option( 'custom-logging-dir' );
@@ -171,7 +188,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			// phpcs:disable
 			// phpcs:enable
 
-			if ( class_exists( '\WSAL_Extension_Manager' ) ) {
+			if ( \class_exists( '\WSAL_Extension_Manager' ) ) {
 				\WSAL_Extension_Manager::include_extension( 'external-db' );
 
 				// Delete cron jobs related to mirror scheduling.
@@ -240,11 +257,11 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 			// If AWS SDK is not available and an AWS CLoudWatch connection is present, let's create
 			// a notice to nudge the user.
-			if ( ! class_exists( '\Aws\CloudWatchLogs\CloudWatchLogsClient' ) && ( ! defined( 'WSAL_LOAD_AWS_SDK' ) || ! \WSAL_LOAD_AWS_SDK ) ) {
+			if ( ! \class_exists( '\Aws\CloudWatchLogs\CloudWatchLogsClient' ) && ( ! defined( 'WSAL_LOAD_AWS_SDK' ) || ! \WSAL_LOAD_AWS_SDK ) ) {
 
-				if ( class_exists( '\WSAL\Extensions\ExternalDB\Mirrors\WSAL_Ext_Mirrors_AWSCloudWatchConnection' ) ) {
+				if ( \class_exists( '\WSAL\Extensions\ExternalDB\Mirrors\WSAL_Ext_Mirrors_AWSCloudWatchConnection' ) ) {
 
-					$connections = Settings_Helper::get_all_connections();
+					$connections = Connection::get_all_connections();
 					if ( ! empty( $connections ) ) {
 						foreach ( $connections as $connection ) {
 							if ( \WSAL\Extensions\ExternalDB\Mirrors\WSAL_Ext_Mirrors_AWSCloudWatchConnection::get_type() === $connection['type'] ) {
@@ -401,7 +418,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			}
 
 			// Extension manager will be available only if the license is already active.
-			if ( class_exists( '\WSAL_Extension_Manager' ) ) {
+			if ( \class_exists( '\WSAL_Extension_Manager' ) ) {
 				if ( ! \WSAL_Extension_Manager::is_messaging_available() || ! \WSAL_Extension_Manager::is_mirroring_available() ) {
 					// Check if SMS notifications or any external mirrors are setup + force plugin to show a notice.
 					$mirrors_in_use = false;
@@ -409,8 +426,26 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 					$mirrors_in_use = ! empty( $mirrors );
 
 					$notifications_in_use = false;
-					if ( ! $mirrors_in_use && ! is_null( $wsal->notifications_util ) ) {
-						$notifications = $wsal->notifications_util->get_notifications();
+
+					global $wpdb;
+
+					if ( ! \defined( 'WSAL_OPT_PREFIX' ) ) {
+						/**
+						 * Holds the option prefix
+						 */
+						define( 'WSAL_OPT_PREFIX', 'notification-' );
+					}
+
+					$opt_prefix     = WSAL_PREFIX . WSAL_OPT_PREFIX;
+					$prepared_query = $wpdb->prepare( // phpcs:ignore
+						"SELECT * FROM {$wpdb->base_prefix}options WHERE option_name LIKE %s;",
+						$opt_prefix . '%%'
+					);
+
+					$notifications = $wpdb->get_results( $prepared_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+					if ( ! $mirrors_in_use && ! empty( $notifications ) ) {
+
 						if ( ! empty( $notifications ) ) {
 							foreach ( $notifications as $notification ) {
 								$item = maybe_unserialize( $notification->option_value );
@@ -434,9 +469,9 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			 * Premium or not does not matter. User can had premium but in time of the upgrade, their license could be expired,
 			 * that does not mean that they will never switch back to the premium version.
 			 */
-			$table_exists = \WSAL\Entities\Occurrences_Entity::check_table_exists( $wpdb->base_prefix . 'wsal_sessions' );
+			$table_exists = Occurrences_Entity::check_table_exists( $wpdb->base_prefix . 'wsal_sessions' );
 			if ( $table_exists ) {
-				$column_exists = \WSAL\Entities\Occurrences_Entity::check_column(
+				$column_exists = Occurrences_Entity::check_column(
 					$wpdb->base_prefix . 'wsal_sessions',
 					'session_token',
 					'varchar( 255 )'
@@ -450,26 +485,26 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 				}
 			}
 
-			\WSAL\Entities\Occurrences_Entity::destroy_connection();
+			Occurrences_Entity::destroy_connection();
 
 			// First check if the table exists, if not then we can execute the migration process.
-			if ( ! \WSAL\Entities\Occurrences_Entity::check_table_exists() ) {
-				\WSAL\Entities\Occurrences_Entity::create_table();
+			if ( ! Occurrences_Entity::check_table_exists() ) {
+				Occurrences_Entity::create_table();
 				// Remove metatdata table if one exists and recreate it.
 				Metadata_Entity::drop_table();
 				Metadata_Entity::create_table();
 			} else {
 
 				// If one of the new columns exists there is no need to alter the table.
-				$column_exists = \WSAL\Entities\Occurrences_Entity::check_column(
-					\WSAL\Entities\Occurrences_Entity::get_table_name(),
+				$column_exists = Occurrences_Entity::check_column(
+					Occurrences_Entity::get_table_name(),
 					'client_ip',
 					'varchar( 255 )'
 				);
 
 				if ( ! $column_exists ) {
-					$upgrade_sql = \WSAL\Entities\Occurrences_Entity::get_upgrade_query();
-					\WSAL\Entities\Occurrences_Entity::get_connection()->query( $upgrade_sql );
+					$upgrade_sql = Occurrences_Entity::get_upgrade_query();
+					Occurrences_Entity::get_connection()->query( $upgrade_sql );
 
 					$connection = WP_Helper::get_global_option( 'adapter-connection' );
 					if ( empty( $connection ) ) {
@@ -478,10 +513,10 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 					// Create a background job to migrate the metadata.
 					$job_info = array(
-						'start_time'             => current_time( 'timestamp' ), // phpcs:ignore
-						'processed_events_count' => 0,
-						'batch_size'             => 50,
-						'connection'             => $connection,
+					'start_time'             => current_time( 'timestamp' ), // phpcs:ignore
+					'processed_events_count' => 0,
+					'batch_size'             => 50,
+					'connection'             => $connection,
 					);
 
 					// Create and dispatch the background process itself.
@@ -498,27 +533,27 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			// Archive is in use.
 			$connection = WP_Helper::get_global_option( 'archive-connection' );
 			if ( ! empty( $connection ) ) {
-				\WSAL\Entities\Occurrences_Entity::set_connection(
+				Occurrences_Entity::set_connection(
 					Connection::get_connection( $connection )
 				);
 
 				// First check if the table exists, if not then we can execute the migration process.
-				if ( ! \WSAL\Entities\Occurrences_Entity::check_table_exists() ) {
-					\WSAL\Entities\Occurrences_Entity::create_table();
+				if ( ! Occurrences_Entity::check_table_exists() ) {
+					Occurrences_Entity::create_table();
 					// Remove metatdata table if one exists and recreate it.
 					Metadata_Entity::drop_table();
 					Metadata_Entity::create_table();
 				} else {
 
 					// If one of the new columns exists there is no need to alter the table.
-					$column_exists = \WSAL\Entities\Occurrences_Entity::check_column(
-						\WSAL\Entities\Occurrences_Entity::get_table_name(),
+					$column_exists = Occurrences_Entity::check_column(
+						Occurrences_Entity::get_table_name(),
 						'client_ip',
 						'varchar( 255 )'
 					);
 					if ( ! $column_exists ) {
-						$upgrade_sql = \WSAL\Entities\Occurrences_Entity::get_upgrade_query();
-						\WSAL\Entities\Occurrences_Entity::get_connection()->query( $upgrade_sql );
+						$upgrade_sql = Occurrences_Entity::get_upgrade_query();
+						Occurrences_Entity::get_connection()->query( $upgrade_sql );
 
 						// Create a background job to migrate the metadata.
 						$job_info = array(
@@ -564,14 +599,14 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			 * Premium or not does not matter. User can had premium but in time of the upgrade, their license could be expired,
 			 * that does not mean that they will never switch back to the premium version.
 			 */
-			$table_exists = \WSAL\Entities\Occurrences_Entity::check_table_exists( $wpdb->base_prefix . 'wsal_sessions' );
+			$table_exists = Occurrences_Entity::check_table_exists( $wpdb->base_prefix . 'wsal_sessions' );
 			if ( $table_exists ) {
-				$column_exists    = \WSAL\Entities\Occurrences_Entity::check_column(
+				$column_exists    = Occurrences_Entity::check_column(
 					$wpdb->base_prefix . 'wsal_sessions',
 					'sites',
 					'longtext'
 				);
-				$column_exists_id = \WSAL\Entities\Occurrences_Entity::check_column(
+				$column_exists_id = Occurrences_Entity::check_column(
 					$wpdb->base_prefix . 'wsal_sessions',
 					'id',
 					'bigint'
@@ -582,7 +617,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 					$wpdb->query( $alter_query ); // phpcs:ignore
 
-					if ( class_exists( '\WSAL\Adapter\User_Sessions' ) ) {
+					if ( \class_exists( '\WSAL\Adapter\User_Sessions' ) ) {
 						\WSAL\Adapter\User_Sessions::create_table();
 					}
 				}
@@ -603,11 +638,11 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			// phpcs:disable
 			// phpcs:enable
 
-			if ( class_exists( 'WSAL_Ext_MirrorLogger' ) && method_exists( '\WSAL\Helpers\Settings_Helper', 'get_working_dir_path_static' ) ) {
+			if ( \class_exists( '\WSAL\Loggers\WSAL_Ext_MirrorLogger' ) && method_exists( '\WSAL\Helpers\Settings_Helper', 'get_working_dir_path_static' ) ) {
 
 				$working_dir_path = Settings_Helper::get_working_dir_path_static();
 
-				if ( file_exists( $working_dir_path . WSAL_Ext_MirrorLogger::FILE_NAME_FAILED_LOGS . '.json' ) ) {
+				if ( file_exists( $working_dir_path . \WSAL\Loggers\WSAL_Ext_MirrorLogger::FILE_NAME_FAILED_LOGS . '.json' ) ) {
 					rename( $working_dir_path . WSAL_Ext_MirrorLogger::FILE_NAME_FAILED_LOGS . '.json', $working_dir_path . WSAL_Ext_MirrorLogger::FILE_NAME_FAILED_LOGS . '.php' );
 
 					$line = fgets(
@@ -640,7 +675,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 		 */
 		protected static function migrate_up_to_4500() {
 			Metadata_Entity::create_indexes();
-			\WSAL\Entities\Occurrences_Entity::create_indexes();
+			Occurrences_Entity::create_indexes();
 		}
 
 		/**
@@ -723,7 +758,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 			self::migrate_users();
 
-			if ( \class_exists( Generated_Reports_Entity::class, false ) ) {
+			if ( \class_exists( Generated_Reports_Entity::class ) ) {
 				/**
 				 * Migrate generated reports - if there are any.
 				 */
@@ -986,13 +1021,229 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 		}
 
 		/**
+		 * Migration for version upto 5.1.1
+		 *
+		 * Removes some redundant options
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.1.1
+		 */
+		protected static function migrate_up_to_5110() {
+			Cron_Jobs::un_schedule_event( 'wsal_delete_logins' );
+			Cron_Jobs::un_schedule_event( 'wsal_cleanup' );
+
+			$disabled_alerts = WP_Helper::get_global_option( 'disabled-alerts', false );
+
+			if ( ! is_array( $disabled_alerts ) ) {
+				$disabled_alerts = \explode( ',', $disabled_alerts );
+
+				\array_walk( $disabled_alerts, 'trim' );
+
+				WP_Helper::update_global_option( 'disabled-alerts', $disabled_alerts );
+			}
+		}
+
+		/**
+		 * Migration for version upto 5.3.0
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.0
+		 */
+		public static function migrate_up_to_5300() {
+			Migrate_53::migrate_up_to_5300();
+
+			if ( 'free' === \WpSecurityAuditLog::get_plugin_version() ) {
+				$options = Settings_Helper::get_option_value( Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME, array() );
+
+				$options['daily_summary_notification']  = false;
+				$options['weekly_summary_notification'] = false;
+
+				Settings_Helper::set_option_value( Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME, $options );
+			}
+		}
+
+		/**
+		 * Migration for version upto 5.3.2
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.2
+		 */
+		public static function migrate_up_to_5320() {
+			// Code from here is moved to 5300 migration method.
+		}
+
+		/**
+		 * Migration for version upto 5.3.3
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.3
+		 */
+		public static function migrate_up_to_5330() {
+
+			Cron_Jobs::remove_cron_option( 'wsal_daily_summary_report' );
+		}
+		/**
+		 * Migration for version upto 5.3.4
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.4
+		 */
+		public static function migrate_up_to_5340() {
+			$disabled_alerts = (array) Settings_Helper::get_option_value( 'disabled-alerts', array() );
+
+			$disabled_alerts[] = 6066;
+			$disabled_alerts[] = 6067;
+			$disabled_alerts[] = 6068;
+			$disabled_alerts[] = 6069;
+			$disabled_alerts[] = 6070;
+			$disabled_alerts[] = 6071;
+			$disabled_alerts[] = 6072;
+
+			$disabled_alerts = \array_unique( $disabled_alerts );
+
+			Settings_Helper::set_disabled_alerts( $disabled_alerts );
+
+			if ( \class_exists( '\WSAL\Entities\Custom_Notifications_Entity' ) && \method_exists( Custom_Notifications_Entity::class, 'get_upgrade_query_slack_template' ) ) {
+
+				// If one of the new columns exists there is no need to alter the table.
+				$column_exists = Custom_Notifications_Entity::check_column(
+					Custom_Notifications_Entity::get_table_name(),
+					'notification_slack_template',
+					'longtext'
+				);
+
+				if ( ! $column_exists ) {
+					$upgrade_sql = Custom_Notifications_Entity::get_upgrade_query_slack_template();
+					Custom_Notifications_Entity::get_connection()->query( $upgrade_sql );
+				}
+			}
+
+			$settings = Notifications::get_global_notifications_setting();
+
+			if ( isset( $settings['notification_summary_number_of_events_included'] ) && $settings['notification_summary_number_of_events_included'] ) {
+				$settings['notification_events_included']                   = true;
+				$settings['notification_summary_number_of_events_included'] = 10;
+				Notifications::set_global_notifications_setting( $settings );
+			}
+		}
+
+		/**
+		 * Migration for version upto 5.3.4.1
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.4.1
+		 */
+		public static function migrate_up_to_5341() {
+			self::remove_old_data();
+		}
+
+		/**
+		 * Migration for version upto 5.4.0
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.4.0
+		 */
+		public static function migrate_up_to_5400() {
+
+			if ( \class_exists( '\WSAL\Entities\Custom_Notifications_Entity' ) && \method_exists( Custom_Notifications_Entity::class, 'get_upgrade_query_settings_field' ) ) {
+				// If one of the new columns exists there is no need to alter the table.
+				$column_exists = Custom_Notifications_Entity::check_column(
+					Custom_Notifications_Entity::get_table_name(),
+					'notification_settings',
+					'longtext'
+				);
+
+				if ( ! $column_exists ) {
+					$upgrade_sql = Custom_Notifications_Entity::get_upgrade_query_settings_field();
+					Custom_Notifications_Entity::get_connection()->query( $upgrade_sql );
+				}
+			}
+		}
+
+		/**
+		 * Migration for version upto 5.3.5.0
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.5
+		 */
+		public static function migrate_up_to_5350() {
+			self::remove_old_data();
+		}
+
+		/**
+		 * Remove some very old data from the database.
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.4.1
+		 */
+		public static function remove_old_data(): void {
+			WP_Helper::delete_global_option( 'admin-blocking-plugins-support' );
+			WP_Helper::delete_global_option( 'archiving-date-e' );
+			WP_Helper::delete_global_option( 'wsal_columns' );
+			WP_Helper::delete_global_option( 'filter-internal-ip' );
+			WP_Helper::delete_global_option( 'log-404-limit' );
+			WP_Helper::delete_global_option( 'log-visitor-404-limit' );
+			WP_Helper::delete_global_option( 'scan-file-changes' );
+			WP_Helper::delete_global_option( 'site_content' );
+			WP_Helper::delete_global_option( 'usersessions_policy_administrator' );
+
+			$connections = Connection::get_all_connections();
+			foreach ( $connections as $connection ) {
+				if ( $connection instanceof \stdClass ) {
+					$connection = (array) $connection;
+
+					Connection::save_connection( $connection );
+				}
+			}
+		}
+
+		/**
 		 * Previous version of the plugin do not store username or user_id consistently, that method fixed that (in the best way possible) - if there is no user with that username 0 is stored as user_id, if user with that id does not exist anymore 'Deleted' is stored as username (check update_user_name_and_user_id method)
 		 *
 		 * @return void
 		 *
 		 * @since 5.0.0
 		 */
-		public static function migrate_users() {
+		private static function migrate_users() {
 			$updated_records = self::update_user_name_and_user_id( Occurrences_Entity::get_connection() );
 
 			$hooks_array = array(
@@ -1156,9 +1407,9 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 					$index             = array_search( 'codes', $report->viewState, true ); // phpcs:ignore
 					$codes             = $report->triggers[ $index ]['alert_id'];
 					$report->alert_ids = $codes;
-				} elseif ( count( $report->viewState ) < 20 ) { // phpcs:ignore
+					} elseif ( count( $report->viewState ) < 20 ) { // phpcs:ignore
 					// Specific groups were selected.
-					$report->alert_ids = $report->viewState; // phpcs:ignore
+				$report->alert_ids = $report->viewState; // phpcs:ignore
 				}
 			}
 

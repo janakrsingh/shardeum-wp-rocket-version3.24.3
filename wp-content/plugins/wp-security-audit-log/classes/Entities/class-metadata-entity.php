@@ -5,6 +5,8 @@
  * User Sessions class.
  *
  * @package wsal
+ *
+ * @since 4.4.2.1
  */
 
 declare(strict_types=1);
@@ -25,6 +27,8 @@ if ( ! class_exists( '\WSAL\Entities\Metadata_Entity' ) ) {
 		 * Contains the table name.
 		 *
 		 * @var string
+		 *
+		 * @since 4.4.2.1
 		 */
 		protected static $table = 'wsal_metadata';
 
@@ -76,9 +80,9 @@ if ( ! class_exists( '\WSAL\Entities\Metadata_Entity' ) ) {
 			$table_name    = self::get_table_name( $connection );
 			$wp_entity_sql = '
 				CREATE TABLE `' . $table_name . '` (
-					`id` bigint(20) NOT NULL AUTO_INCREMENT,
+					`id` bigint NOT NULL AUTO_INCREMENT,
 					`occurrence_id` bigint(20) NOT NULL,
-					`name` varchar(100) NOT NULL,
+					`name` varchar(60) NOT NULL,
 					`value` longtext NOT NULL,
 				PRIMARY KEY (`id`),
 				KEY `occurrence_name` (`occurrence_id`,`name`),
@@ -159,7 +163,7 @@ if ( ! class_exists( '\WSAL\Entities\Metadata_Entity' ) ) {
 				$_wpdb = self::get_connection();
 			}
 			if ( ! empty( $occurrence_ids ) ) {
-				$sql = 'DELETE FROM ' . self::get_table_name( $_wpdb ) . ' WHERE occurrence_id IN (' . implode( ',', $occurrence_ids ) . ')';
+				$sql = 'DELETE FROM ' . self::get_table_name( $_wpdb ) . ' WHERE occurrence_id IN (' . implode( ',', \array_map( 'intval', $occurrence_ids ) ) . ')';
 				// Execute query.
 				self::delete_query( $sql, array(), $_wpdb );
 			}

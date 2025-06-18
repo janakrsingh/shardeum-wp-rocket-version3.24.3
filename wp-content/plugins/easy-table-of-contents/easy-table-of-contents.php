@@ -3,7 +3,7 @@
  * Plugin Name: Easy Table of Contents
  * Plugin URI: https://tocwp.com/
  * Description: Adds a user friendly and fully automatic way to create and display a table of contents generated from the page content.
- * Version: 2.0.68.1
+ * Version: 2.0.74
  * Author: Magazine3
  * Author URI: https://tocwp.com/
  * Text Domain: easy-table-of-contents
@@ -28,7 +28,7 @@
  * @package  Easy Table of Contents
  * @category Plugin
  * @author   Magazine3
- * @version  2.0.68.1
+ * @version  2.0.74
  */
 
 use Easy_Plugins\Table_Of_Contents\Debug;
@@ -52,7 +52,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since 1.0
 		 * @var string
 		 */
-		const VERSION = '2.0.68.1';
+		const VERSION = '2.0.74';
 
 		/**
 		 * Stores the instance of this class.
@@ -92,11 +92,11 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 				self::$instance = new self;
 
-				self::defineConstants();
+				self::define_constants();
 				self::includes();
 				self::hooks();
 
-				self::loadTextdomain();
+				self::load_text_domain();
 			}
 
 			return self::$instance;
@@ -109,7 +109,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since  1.0
 		 * @static
 		 */
-		private static function defineConstants() {
+		private static function define_constants() {
 
 			define( 'EZ_TOC_DIR_NAME', plugin_basename( dirname( __FILE__ ) ) );
 			define( 'EZ_TOC_BASE_NAME', plugin_basename( __FILE__ ) );
@@ -127,24 +127,26 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		private static function includes() {
 
 			require_once( EZ_TOC_PATH . '/includes/class-eztoc-option.php' );
-			require_once(EZ_TOC_PATH. "/includes/public-helper-function.php" );
+			require_once( EZ_TOC_PATH. '/includes/public-helper-function.php' );
 
 			if ( is_admin() ) {
 
 				// This must be included after `class.options.php` because it depends on it methods.
 				require_once( EZ_TOC_PATH . '/includes/class-eztoc-admin.php' );
-				require_once(EZ_TOC_PATH. "/includes/helper-function.php" );
+				require_once( EZ_TOC_PATH. '/includes/helper-function.php' );
 				require_once( EZ_TOC_PATH . '/includes/class-eztoc-pointers.php' );
+
 			}
 
+			require_once( EZ_TOC_PATH . '/includes/inc.functions.php' );
 			require_once( EZ_TOC_PATH . '/includes/class-eztoc-post.php' );
             require_once( EZ_TOC_PATH . '/includes/class-eztoc-widget.php' );
 			require_once( EZ_TOC_PATH . '/includes/class-eztoc-widgetsticky.php' );
-			require_once( EZ_TOC_PATH . '/includes/class-debug.php' );
-			require_once( EZ_TOC_PATH . '/includes/inc.functions.php' );
+			require_once( EZ_TOC_PATH . '/includes/class-debug.php' );			
 			require_once( EZ_TOC_PATH . '/includes/inc.cord-functions.php' );
-
 			require_once( EZ_TOC_PATH . '/includes/inc.plugin-compatibility.php' );
+			require_once( EZ_TOC_PATH . '/includes/class-eztoc-sitemap.php' );
+			
 		}
 
 		/**
@@ -156,24 +158,20 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 */
 		private static function hooks() {
 
-			add_action('admin_head', array( __CLASS__, 'addEditorButton' ));
-			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueueScripts' ) );
-			add_action( 'wp_head', array( __CLASS__, 'ez_toc_inline_styles' ) );
-			add_action( 'wp_head', array( __CLASS__, 'ez_toc_schema_sitenav_creator' ) );			
-
-			if ( in_array( 'divi-machine/divi-machine.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) || 'Fortunato Pro' == apply_filters( 'current_theme', get_option( 'current_theme' ) ) ) {
-				add_option( 'ez-toc-post-content-core-level', false );
-			}
-						
-			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueueScriptsforExcludeCSS' ) );
+			add_action( 'admin_head', array( __CLASS__, 'add_editor_button' ) );
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts' ) );
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'ez_toc_inline_styles' ) );
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'ez_toc_inline_sticky_styles' ) );
+			add_action( 'wp_head', array( __CLASS__, 'ez_toc_schema_sitenav_creator' ) );												
+			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts_for_exclude_css' ) );
 			
-			if( !self::checkBeaverBuilderPluginActive() ) {
+			if ( !self::check_beaver_builder_plugin_active() ) {
+
 				add_filter( 'the_content', array( __CLASS__, 'the_content' ), 100 );
 				/*
-				* Fix for toc not showing / links not working for StoreHub theme custom post types
-				* https://github.com/ahmedkaludi/Easy-Table-of-Contents/issues/760
+				* Fix for toc not showing / links not working for StoreHub theme custom post types				
 				*/
-				add_filter('ilj_get_the_content',array( __CLASS__, 'the_content_storehub' ), 100 ); 
+				add_filter( 'ilj_get_the_content', array( __CLASS__, 'the_content_storehub' ), 100 ); 
 				
 				if( defined('EASY_TOC_AMP_VERSION') ){
 					add_filter( 'ampforwp_modify_the_content', array( __CLASS__, 'the_content' ) );
@@ -183,7 +181,9 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				add_shortcode( 'ez-toc', array( __CLASS__, 'shortcode' ) );                                    
 				add_shortcode( apply_filters( 'ez_toc_shortcode', 'toc' ), array( __CLASS__, 'shortcode' ) );
 				add_shortcode( 'ez-toc-widget-sticky', array( __CLASS__, 'ez_toc_widget_sticky_shortcode' ) );
-				add_action('wp_footer', array(__CLASS__, 'stickyToggleContent'));
+				add_action( 'wp_footer', array(__CLASS__, 'sticky_toggle_content' ) );
+				add_filter( 'wpseo_schema_graph', array( __CLASS__, 'ez_toc_schema_sitenav_yoast_compat'), 10, 1 );
+				add_filter( 'get_the_archive_description', array( __CLASS__, 'toc_get_the_archive_description' ), 10,1);
 
 			}
 		}
@@ -231,33 +231,33 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 			}
 			
-			return apply_filters('ez_toc_sidebar_has_toc_filter', $status);
+			return apply_filters( 'ez_toc_sidebar_has_toc_filter', $status );
 		}
                 
         /**
-	 * enqueueScriptsforExcludeCSS Method
+	 * enqueue_scripts_for_exclude_css Method
 	 * for adding toggle css on loading as CSS
 	 * @access public
 	 * @since  2.0.40
          * @static
 	 */
-        public static function enqueueScriptsforExcludeCSS()
+        public static function enqueue_scripts_for_exclude_css()
         {
 			if ( ezTOC_Option::get( 'exclude_css' ) && 'css' == ezTOC_Option::get( 'toc_loading' ) ) {
                                 
 				$cssChecked = '#ez-toc-container input[type="checkbox"]:checked + nav, #ez-toc-widget-container input[type="checkbox"]:checked + nav {opacity: 0;max-height: 0;border: none;display: none;}';
-				wp_register_style( 'ez-toc-exclude-toggle-css', '', array(), ezTOC::VERSION );
-				wp_enqueue_style( 'ez-toc-exclude-toggle-css', '', array(), ezTOC::VERSION );
+				wp_register_style( 'ez-toc-exclude-toggle-css', false, array(), ezTOC::VERSION );
+				wp_enqueue_style( 'ez-toc-exclude-toggle-css', false, array(), ezTOC::VERSION );
 				wp_add_inline_style( 'ez-toc-exclude-toggle-css', $cssChecked );
 			}
         }
         
 		/**
-         * checkBeaverBuilderPluginActive Method
+         * check_beaver_builder_plugin_active Method
          * @since 2.0.34
 		 * @return bool
 		 */
-		private static function checkBeaverBuilderPluginActive() {
+		private static function check_beaver_builder_plugin_active() {
 			//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason : Nonce verification is not required here.
 			if( has_action( 'the_content' ) && isset($_REQUEST['fl_builder'])) {
 				return true;
@@ -280,7 +280,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 *
 		 * @return void
 		 */
-		public static function loadTextdomain() {
+		public static function load_text_domain() {
 
 			// Plugin textdomain. This should match the one set in the plugin header.
 			$domain = 'easy-table-of-contents';
@@ -313,52 +313,169 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			}
 		}
 
-		public static function ez_toc_inline_styles() {
+		public static function ez_toc_inline_sticky_styles() {
 
 			if ( ezTOC_Option::get( 'inline_css' ) ) {
 
-				if ( self::is_enqueue_scripts_eligible() && function_exists('eztoc_read_file_contents')) {
-					
-					$screen_css = eztoc_read_file_contents( EZ_TOC_PATH . '/assets/css/screen.min.css' );				
-					$screen_css .= self::InlineCountingCSS( ezTOC_Option::get( 'heading-text-direction', 'ltr' ) );
-					$screen_css .= self::InlineCountingCSS( ezTOC_Option::get( 'heading-text-direction', 'ltr' ),'ez-toc-widget-direction','ez-toc-widget-container', 'counter', 'ez-toc-widget-container' );
-					$screen_css .= self::inlineCSS();
-					echo '<style id="ez-toc-inline-css">'.esc_html($screen_css).'</style>';
+				if ( self::is_enqueue_scripts_sticky_eligible() && function_exists('eztoc_read_file_contents') ) {
+
+					$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';				
+
+					$inline_css  = eztoc_read_file_contents( EZ_TOC_PATH . "/assets/css/ez-toc-sticky{$min}.css" );					
+					$inline_css .= self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ), 'ez-toc-sticky-toggle-direction', 'ez-toc-sticky-toggle-counter', 'counter', 'ez-toc-sticky-container' );
+					$inline_css .= self::inline_sticky_toggle_css();
+
+					wp_register_style( 'ez-toc-sticky-style', false, array(), ezTOC::VERSION );
+					wp_enqueue_style( 'ez-toc-sticky-style', false, array(), ezTOC::VERSION );
+					wp_add_inline_style( 'ez-toc-sticky-style', $inline_css );
 
 				}
 				
 			}
 		}
 
-		public static function ez_toc_schema_sitenav_creator(){
+		public static function ez_toc_inline_styles() {
+
+			if ( ezTOC_Option::get( 'inline_css' ) ) {
+
+				if ( self::is_enqueue_scripts_eligible() && function_exists('eztoc_read_file_contents') ) {
+
+					$min = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
+
+					$inline_css  = eztoc_read_file_contents( EZ_TOC_PATH . "/assets/css/screen{$min}.css" );
+					$inline_css .= self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ) );
+					$inline_css .= self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ),'ez-toc-widget-direction','ez-toc-widget-container', 'counter', 'ez-toc-widget-container' );
+					$inline_css .= self::inline_css();
+
+					wp_register_style( 'ez-toc-style', false, array(), ezTOC::VERSION );
+					wp_enqueue_style( 'ez-toc-style', false, array(), ezTOC::VERSION );
+					wp_add_inline_style( 'ez-toc-style', $inline_css );
+
+				}
+				
+			}
+		}
+
+		public static function ez_toc_schema_sitenav_creator() {
+
 			global $eztoc_disable_the_content;
-			if(ezTOC_Option::get( 'schema_sitenav_checkbox' ) == true){
-				$eztoc_disable_the_content = true;
-				$post = ezTOC::get( get_the_ID() );
-				if($post){
-					$items = $post->getTocTitleId();
-					if(!empty($items)){
-						$output_array = array();
-						foreach($items as $item){
-							$output_array[] = array(
-								"@context" => "https://schema.org",
-								"@type"    => "SiteNavigationElement",
-								'@id'      => '#ez-toc',
-								"name"     => wp_strip_all_tags($item['title']),
-								"url"      => get_permalink() ."#". $item['id'],
-							);
+			if ( ezTOC_Option::get( 'schema_sitenav_checkbox' ) == true  &&  ! ezTOC_Option::get( 'schema_sitenav_yoast_compat' , false ) ) {
+				if ( ( self::is_enqueue_scripts_eligible() || self::is_enqueue_scripts_sticky_eligible() ) ) {
+
+					$eztoc_disable_the_content = true;
+
+					$post = ezTOC::get( get_the_ID() );
+
+					if ( $post ) {
+
+						$items = $post->getTocTitleId();
+
+						if ( ! empty( $items ) ) {
+
+							$output_array = array();
+
+							foreach ( $items as $item ) {
+
+								$output_array[] = array(
+									"@context" => "https://schema.org",
+									"@type"    => "SiteNavigationElement",
+									'@id'      => '#ez-toc',
+									"name"     => wp_strip_all_tags( $item['title'] ),
+									"url"      => get_permalink() ."#". $item['id'],
+								);
+
+							}
+							
+							if ( ! empty($output_array) ) {
+
+								$schema_opt = array();	
+								$schema_opt['@context'] = "https://schema.org"; 
+								$schema_opt['@graph']   = $output_array; 
+								echo '<script type="application/ld+json" class="ez-toc-schema-markup-output">';
+								echo wp_json_encode( $schema_opt );
+								echo '</script>';
+
+							}
+							
 						}
-						if(!empty($output_array)){
-							$schema_opt = array();	
-							$schema_opt['@context'] = "https://schema.org"; 
-							$schema_opt['@graph']   = $output_array; 
-							echo '<script type="application/ld+json" class="ez-toc-schema-markup-output">'.wp_json_encode( $schema_opt ).'</script>';
-						}
-						
-					}
-				}							
+					}	
+				}
+										
 			}			
 		}
+
+		public static function ez_toc_schema_sitenav_yoast_compat( $graph ) {
+		
+			// Check if the TOC schema is enabled in your plugin options.
+			if ( ! ezTOC_Option::get( 'schema_sitenav_checkbox' ) || ! ezTOC_Option::get( 'schema_sitenav_yoast_compat', false ) ) {
+				return $graph;
+			}
+			if ( ( !self::is_enqueue_scripts_eligible() && !self::is_enqueue_scripts_sticky_eligible() ) ) {
+				return $graph;
+			}
+
+			// Get the TOC for the current post.
+			$post = ezTOC::get( get_the_ID() );
+			if ( ! $post ) {
+				return $graph;
+			}
+
+			$items = $post->getTocTitleId();
+			if ( empty( $items ) ) {
+				return $graph;
+			}
+
+			  foreach ( $graph as &$piece ) {
+				if ( isset( $piece['@type'] ) ) {
+					
+						$position = 1;
+					 // Create the top-level TOC as a SiteNavigationElement
+					 $top_level_navigation = [
+						'@type' => 'SiteNavigationElement',
+						'name'  => 'Table of Contents',
+						'url'   => get_permalink() . '#ez-toc',
+						'position' => $position,
+						'hasPart' => []
+					];
+					// Add TOC items as child elements (nested if necessary)
+					foreach ( $items as $item ) {
+						$position++;
+						// Check if this item has nested sub-items (e.g., subsections)
+						if ( isset( $item['subitems'] ) && ! empty( $item['subitems'] ) ) {
+							$top_level_navigation['hasPart'][] = [
+								'@type' => 'SiteNavigationElement',
+								'name'  => wp_strip_all_tags( $item['title'] ),
+								'url'   => get_permalink() . '#' . $item['id'],
+								'position' => $position,
+								'hasPart' => array_map( function( $sub_item ) use ( &$position ) {
+									return [
+										'@type' => 'SiteNavigationElement',
+										'name'  => wp_strip_all_tags( $sub_item['title'] ),
+										'url'   => get_permalink() . '#' . $sub_item['id'],
+										'position' => $position, 
+									];
+								}, $item['subitems'] )
+							];
+						} else {
+							// If no sub-items, just add the main TOC item
+							$top_level_navigation['hasPart'][] = [
+								'@type' => 'SiteNavigationElement',
+								'name'  => wp_strip_all_tags( $item['title'] ),
+								'url'   => get_permalink() . '#' . $item['id'],
+								'position' => $position, 
+							];
+						}
+					}
+	
+					// Add the full navigation structure to the WebPage schema
+					$piece['hasPart'][] = $top_level_navigation;
+					break;
+				}
+			}
+
+			return $graph;
+		}
+
 		
 		/**
 		 * Call back for the `wp_enqueue_scripts` action.
@@ -369,7 +486,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since  1.0
 		 * @static
 		 */
-		public static function enqueueScripts() {
+		public static function enqueue_scripts() {
 
 				$eztoc_post_id = get_the_ID();								
 				// If SCRIPT_DEBUG is set and TRUE load the non-minified JS files, otherwise, load the minified files.
@@ -401,19 +518,18 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				if ( self::is_enqueue_scripts_eligible() ) {
 					self::enqueue_registered_script();	
 					self::enqueue_registered_style();	
-					self::inlineMainCountingCSS();
+					self::inline_main_counting_css();
 					if ( in_array( 'js_composer/js_composer.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
-						self::inlineWPBakeryJS();
+						self::inline_wp_bakery_js();
 					}												
 				}											
 				
-				if ( ezTOC_Option::get( 'sticky-toggle' ) ) {
-					wp_enqueue_script( 'ez-toc-sticky');					
+				if ( self::is_enqueue_scripts_sticky_eligible() ){
+					self::enqueue_registered_sticky_script();
+					self::enqueue_registered_sticky_style();
+					self::inline_main_counting_sticky_css();					
 				}
-				if ( ezTOC_Option::get( 'sticky-toggle' ) ) {
-					wp_enqueue_style( 'ez-toc-sticky' );
-					self::inlineStickyToggleCSS();				                				
-				}
+				
 
 				/**
 				 * Foodie Pro Theme Compatibility
@@ -492,7 +608,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				}
 
 				if (ezTOC_Option::get( 'toc_loading' ) != 'css') {
-					$icon = ezTOC::getTOCToggleIcon();
+					$icon = ezTOC::get_toc_toggle_icon();
 					if( function_exists( 'ez_toc_pro_activation_link' ) ) {
 							$icon = apply_filters('ez_toc_modify_icon',$icon);
 					}
@@ -511,6 +627,16 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					$js_vars['visibility_hide_by_default'] = false;
 				}
 
+				if(isset($js_vars['visibility_hide_by_default']) && $js_vars['visibility_hide_by_default'] == true){
+					$visibility_hide_by_device = ezTOC_Option::get( 'visibility_hide_by_device' ,['mobile','desktop']);
+						if( function_exists('wp_is_mobile') &&  wp_is_mobile() ){
+							$visiblity = (in_array('mobile', $visibility_hide_by_device)) ? "1" : "0";
+						}else{
+							$visiblity = (in_array('desktop', $visibility_hide_by_device)) ? "1" : "0";
+						}		
+					$js_vars['visibility_hide_by_device'] =$visiblity;
+
+				}
 				/** 
 				 * If Chamomile theme is active then remove hamburger div from content
 				 * @since 2.0.53
@@ -527,6 +653,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					$js_scroll = array();
 					$js_scroll['scroll_offset'] = esc_js( $offset );					
 					$js_scroll['add_request_uri'] = ezTOC_Option::get( 'add_request_uri' ) ? true : false;
+					$js_scroll['add_self_reference_link'] = ezTOC_Option::get( 'add_self_reference_link' ) ? true : false;
 					
 					if(ezTOC_Option::get( 'smooth_scroll' ) && ezTOC_Option::get( 'avoid_anch_jump' )){
 						$js_scroll['JumpJsLinks'] = true;
@@ -556,12 +683,33 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * @return void
          *
          */
-		public static function enqueue_registered_style(){
+		public static function enqueue_registered_sticky_style() {
 			
-			if(!ezTOC_Option::get( 'exclude_css' )){
+			if ( ! ezTOC_Option::get( 'exclude_css' )){
+				if ( ! ezTOC_Option::get( 'inline_css' ) ) {
+					wp_enqueue_style( 'ez-toc-sticky' );
+					$css = self::inline_sticky_toggle_css();
+					wp_add_inline_style( 'ez-toc-sticky', $css );
+				}
+			}
+												
+		}
+		/**
+         * enqueue_registered_style_and_script Method
+         * Enqueue styles and scripts later after registered
+         *
+         * @since  2.0.52
+         * @static
+         * @uses wp_enqueue_style() & wp_enqueue_script()
+         * @return void
+         *
+         */
+		public static function enqueue_registered_style() {
+			
+			if( ! ezTOC_Option::get( 'exclude_css' ) ) {
 				if ( ! ezTOC_Option::get( 'inline_css' ) ) {
 					wp_enqueue_style( 'ez-toc' );
-					$css = self::inlineCSS();
+					$css = self::inline_css();
 					wp_add_inline_style( 'ez-toc', $css );
 				}
 			}
@@ -587,9 +735,25 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			}
 
 		}
+
+		/**
+         * enqueue_registered_style_and_script Method
+         * Enqueue styles and scripts later after registered
+         *
+         * @since  2.0.52
+         * @static
+         * @uses wp_enqueue_style() & wp_enqueue_script()
+         * @return void
+         *
+         */
+		public static function enqueue_registered_sticky_script(){
+
+			wp_enqueue_script( 'ez-toc-sticky');
+
+		}
                         
         /**
-         * inlineWPBakeryJS Method
+         * inline_wp_bakery_js Method
          * Javascript code for WP Bakery Plugin issue for mobile screen
          *
          * @since  2.0.35
@@ -600,7 +764,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * ez-toc-list ez-toc-link
          * ez-toc-section
          */
-        private static function inlineWPBakeryJS()
+        private static function inline_wp_bakery_js()
         {
 			$sticky_js = '';
         
@@ -644,7 +808,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since  1.0
 		 * @static
 		 */
-		public static function inlineCSS() {
+		public static function inline_css() {
 
 			$css = '';
 
@@ -660,8 +824,8 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 				$css .= 'div#ez-toc-container .ez-toc-title {font-size: ' . esc_attr( ezTOC_Option::get( 'title_font_size', 120 ) ) . esc_attr( ezTOC_Option::get( 'title_font_size_units', '%' ) ) . ';}';
 				$css .= 'div#ez-toc-container .ez-toc-title {font-weight: ' . esc_attr( ezTOC_Option::get( 'title_font_weight', 500 ) ) . ';}';
-				$css .= 'div#ez-toc-container ul li {font-size: ' . esc_attr(ezTOC_Option::get( 'font_size', 95 )) . esc_attr(ezTOC_Option::get( 'font_size_units', '%' )) . ';}';
-				$css .= 'div#ez-toc-container ul li {font-weight: ' . esc_attr( ezTOC_Option::get( 'font_weight', 500 ) ) . ';}';
+				$css .= 'div#ez-toc-container ul li , div#ez-toc-container ul li a {font-size: ' . esc_attr(ezTOC_Option::get( 'font_size', 95 )) . esc_attr(ezTOC_Option::get( 'font_size_units', '%' )) . ';}';
+				$css .= 'div#ez-toc-container ul li , div#ez-toc-container ul li a {font-weight: ' . esc_attr( ezTOC_Option::get( 'font_weight', 500 ) ) . ';}';
 				$css .= 'div#ez-toc-container nav ul ul li {font-size: ' . esc_attr( ezTOC_Option::get( 'child_font_size', 90 ) . esc_attr(ezTOC_Option::get( 'child_font_size_units', '%' ) )) . ';}';
 
 				if ( ezTOC_Option::get( 'theme' ) === 'custom' || ezTOC_Option::get( 'width' ) != 'auto' ) {
@@ -702,7 +866,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				}
 
 				if(ezTOC_Option::get( 'headings-padding' )){
-					$css .= self::inlineHeadingsPaddingCSS();	
+					$css .= self::inline_headings_padding_css();	
 				}
                                 
 			}
@@ -711,35 +875,47 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			
 		}
 
-        /**
-         * inlineMainCountingCSS Method
+		/**
+         * inline_main_counting_css Method
          * for adding inlineCounting CSS
          * in wp_head in last
          * @since 2.0.37
          * @return void
         */
-        public static function inlineMainCountingCSS() {
-            $css = '';
-            /**
-             * RTL Direction
-             * @since 2.0.33
-            */
-            $css .= self::InlineCountingCSS( ezTOC_Option::get( 'heading-text-direction', 'ltr' ) );
-            $css .= self::InlineCountingCSS( ezTOC_Option::get( 'heading-text-direction', 'ltr' ),'ez-toc-widget-direction','ez-toc-widget-container', 'counter', 'ez-toc-widget-container' );
+        public static function inline_main_counting_sticky_css() {
 
-            if( ezTOC_Option::get( 'sticky-toggle' ) ) {
-                $cssSticky = self::InlineCountingCSS( ezTOC_Option::get( 'heading-text-direction', 'ltr' ), 'ez-toc-sticky-toggle-direction', 'ez-toc-sticky-toggle-counter', 'counter', 'ez-toc-sticky-container' );
-                wp_add_inline_style( 'ez-toc-sticky', $cssSticky );
-            }
-            /* End rtl direction */
+			if ( ! ezTOC_Option::get( 'exclude_css' )) {
+				if ( ! ezTOC_Option::get( 'inline_css' ) ) {
+					$css = '';
+					$css = self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ), 'ez-toc-sticky-toggle-direction', 'ez-toc-sticky-toggle-counter', 'counter', 'ez-toc-sticky-container' ); 
+					wp_add_inline_style( 'ez-toc-sticky', $css );
+				}
+			}            	                                               
 
-            if ( ! ezTOC_Option::get( 'exclude_css' ) ) {
-                  wp_add_inline_style( 'ez-toc', $css );
-            }
         }
 
         /**
-         * InlineCountingCSS Method
+         * inline_main_counting_css Method
+         * for adding inlineCounting CSS
+         * in wp_head in last
+         * @since 2.0.37
+         * @return void
+        */
+        public static function inline_main_counting_css() {
+
+			if ( ! ezTOC_Option::get( 'exclude_css' )){
+				if ( ! ezTOC_Option::get( 'inline_css' ) ) {
+					$css = '';
+					$css .= self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ) );
+					$css .= self::inline_counting_css( ezTOC_Option::get( 'heading-text-direction', 'ltr' ),'ez-toc-widget-direction','ez-toc-widget-container', 'counter', 'ez-toc-widget-container' );            		
+					wp_add_inline_style( 'ez-toc', $css );
+				}
+			}
+                        
+        }
+
+        /**
+         * inline_counting_css Method
          * @since 2.0.33
          * @scope private
          * @static
@@ -750,13 +926,13 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * @param string $containerId
          * @return string
         */
-		public static function InlineCountingCSS( $direction = 'ltr', $directionClass = 'ez-toc-container-direction', $class = 'ez-toc-counter',  $counter = 'counter', $containerId = 'ez-toc-container' ) {
+		public static function inline_counting_css( $direction = 'ltr', $directionClass = 'ez-toc-container-direction', $class = 'ez-toc-counter',  $counter = 'counter', $containerId = 'ez-toc-container' ) {
 			$list_type = ezTOC_Option::get( $counter, 'decimal' );
 			if( $list_type != 'none' ) {
-				$inlineCSS = '';
+				$inline_css = '';
 				$counterListAll = array_merge( ezTOC_Option::getCounterListDecimal(), ezTOC_Option::getCounterList_i18n() );
 				$listTypesForCounting = array_keys( $counterListAll );
-				$inlineCSS .= ".$directionClass {direction: $direction;}";
+				$inline_css .= ".$directionClass {direction: $direction;}";
 		
 				$listAnchorPosition = 'before';
 				$marginCSS = 'margin-right: .2em;';
@@ -775,18 +951,18 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				if( in_array( $list_type, $listTypesForCounting ) ) {
 					if( $direction == 'rtl' ) {
 						$length = 6;
-						$counterRTLCSS = self::rtlCounterResetCSS( $length, $class );
-						$counterRTLCSS .= self::rtlCounterIncrementCSS( $length, $class );
-						$counterRTLCSS .= self::rtlCounterContentCSS( $length, $list_type, $class );
-						$inlineCSS .= $counterRTLCSS;
+						$counterRTLCSS = self::rtl_counter_reset_css( $length, $class );
+						$counterRTLCSS .= self::rtl_counter_increment_css( $length, $class );
+						$counterRTLCSS .= self::rtl_counter_content_css( $length, $list_type, $class );
+						$inline_css .= $counterRTLCSS;
 					}
 					if( $direction == 'ltr' ) {
 						$counterPositionCSS = "";
 						if( 'outside' == ezTOC_Option::get( 'counter-position' ) )
 							$counterPositionCSS = "min-width: 22px;width: auto;";
 		
-						$inlineCSS .= ".$class ul{counter-reset: item $importantItem;}";
-						$inlineCSS .= ".$class nav ul li a::$listAnchorPosition {content: counters(item, '.', $list_type) '. ';display: inline-block;counter-increment: item;flex-grow: 0;flex-shrink: 0;$marginCSS $floatPosition $counterPositionCSS}";
+						$inline_css .= ".$class ul{counter-reset: item $importantItem;}";
+						$inline_css .= ".$class nav ul li a::$listAnchorPosition {content: counters(item, '.', $list_type) '. ';display: inline-block;counter-increment: item;flex-grow: 0;flex-shrink: 0;$marginCSS $floatPosition $counterPositionCSS}";
 					}
 				} else {
 					$content = "  ";
@@ -805,15 +981,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					if( $list_type == '- ' )
 						$counterContent = 'counter(item, none) "- "';
 		
-					$inlineCSS .= ".$class ul {direction: $direction;counter-reset: item $importantItem;}";
-					$inlineCSS .= ".$class nav ul li a::$listAnchorPosition {content: $counterContent;$marginCSS counter-increment: item;flex-grow: 0;flex-shrink: 0;$floatPosition $counterPositionCSS}";
+					$inline_css .= ".$class ul {direction: $direction;counter-reset: item $importantItem;}";
+					$inline_css .= ".$class nav ul li a::$listAnchorPosition {content: $counterContent;$marginCSS counter-increment: item;flex-grow: 0;flex-shrink: 0;$floatPosition $counterPositionCSS}";
 				}
-				return $inlineCSS;
+				return $inline_css;
 			}
 		}		
 
         /**
-         * rtlCounterResetCSS Method
+         * rtl_counter_reset_css Method
          * @since 2.0.33
          * @scope private
          * @static
@@ -821,7 +997,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * @param string $class
          * @return string
         */
-        private static function rtlCounterResetCSS( $length = 6, $class = 'ez-toc-counter-rtl' )
+        private static function rtl_counter_reset_css( $length = 6, $class = 'ez-toc-counter-rtl' )
         {
             if ($length < 6) {
                 $length = 6;
@@ -844,7 +1020,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
         }
 
         /**
-         * rtlCounterIncrementCSS Method
+         * rtl_counter_increment_css Method
          * @since 2.0.33
          * @scope private
          * @static
@@ -852,7 +1028,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * @param string $class
          * @return string
         */
-        private static function rtlCounterIncrementCSS( $length = 6, $class = 'ez-toc-counter-rtl' )
+        private static function rtl_counter_increment_css( $length = 6, $class = 'ez-toc-counter-rtl' )
         {
             if ($length < 6) {
                 $length = 6;
@@ -871,7 +1047,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
         }
 
         /**
-         * rtlCounterContentCSS Method
+         * rtl_counter_content_css Method
          * @since 2.0.33
          * @scope private
          * @static
@@ -880,7 +1056,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
          * @param string $class
          * @return string
         */
-        private static function rtlCounterContentCSS( $length = 6, $list_type = 'decimal', $class = 'ez-toc-counter-rtl' )
+        private static function rtl_counter_content_css( $length = 6, $list_type = 'decimal', $class = 'ez-toc-counter-rtl' )
         {
 			$counterPositionCSS = "";
 			if( 'outside' == ezTOC_Option::get( 'counter-position' ) )
@@ -909,12 +1085,12 @@ if ( ! class_exists( 'ezTOC' ) ) {
         }
 
 		/**
-         * inlineHeadingsPaddingCSS Method
+         * inline_headings_padding_css Method
          *
          * @since  2.0.48
          * @static
          */
-		private static function inlineHeadingsPaddingCSS() 
+		private static function inline_headings_padding_css() 
 		{
 			$padding_top = ezTOC_Option::get( 'headings-padding-top' );
 			$padding_bottom = ezTOC_Option::get( 'headings-padding-bottom' );
@@ -937,13 +1113,13 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		
 
         /**
-         * inlineStickyToggleCSS Method
+         * inline_sticky_toggle_css Method
          * Prints out inline Sticky Toggle CSS after the core CSS file to allow overriding core styles via options.
          *
          * @since  2.0.32
          * @static
          */
-        private static function inlineStickyToggleCSS()
+        private static function inline_sticky_toggle_css()
         {
             $custom_width = 'width: auto;';
             if (ezTOC_Option::get('sticky-toggle-width') == 'custom' && !empty(ezTOC_Option::get(
@@ -971,6 +1147,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
                     $topMarginStickyContainer = '90px';
                 }
             }
+			
 			$stickyToggleAlignTop="8%";
 			$stickyToggleAlignChk = ezTOC_Option::get( 'sticky-toggle-alignment' ); 
 			if ( !empty($stickyToggleAlignChk) ) {
@@ -992,16 +1169,22 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			$stickyHeadTxtSize =18;
 		
 			$stickyAddlCss = apply_filters('ez_toc_sticky_pro_css', $stickyAddlCss );
-		
-            $inlineStickyToggleCSS = ".ez-toc-sticky-fixed{position: fixed;top: 0;left: 0;z-index: 999999;width: auto;max-width: 100%;} .ez-toc-sticky-fixed .ez-toc-sidebar {position: relative;top: auto;{$custom_width};box-shadow: 1px 1px 10px 3px rgb(0 0 0 / 20%);box-sizing: border-box;padding: 20px 30px;background: {$stickyBgColor};margin-left: 0 !important; {$custom_height} overflow-y: auto;overflow-x: hidden;} .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { padding: 0px;border: none;margin-bottom: 0;margin-top: {$topMarginStickyContainer};} #ez-toc-sticky-container a { color: #000;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container {border-bottom-color: #EEEEEE;background-color: {$stickyHeadBgColor};padding:15px;border-bottom: 1px solid #e5e5e5;width: 100%;position: absolute;height: auto;top: 0;left: 0;z-index: 99999999;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container .ez-toc-sticky-title {font-weight: {$stickyHeadTxtWeight};font-size: {$stickyHeadTxtSize}px;color: {$stickyHeadTxtColor};} .ez-toc-sticky-fixed .ez-toc-close-icon {-webkit-appearance: none;padding: 0;cursor: pointer;background: 0 0;border: 0;float: right;font-size: 30px;font-weight: 600;line-height: 1;position: relative;color: {$stickyHeadTxtColor};top: -2px;text-decoration: none;} .ez-toc-open-icon {position: fixed;left: 0px;top:{$stickyToggleAlignTop};text-decoration: none;font-weight: bold;padding: 5px 10px 15px 10px;box-shadow: 1px -5px 10px 5px rgb(0 0 0 / 10%);background-color: {$stickyHeadBgColor};color:{$stickyHeadTxtColor};display: inline-grid;line-height: 1.4;border-radius: 0px 10px 10px 0px;z-index: 999999;} .ez-toc-sticky-fixed.hide {-webkit-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);-ms-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);-o-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);left: -100%;} .ez-toc-sticky-fixed.show {-webkit-transition: left 0.3s linear, left 0.3s easy-out;-moz-transition: left 0.3s linear;-o-transition: left 0.3s linear;transition: left 0.3s linear;left: 0;} .ez-toc-open-icon span.arrow { font-size: 18px; } .ez-toc-open-icon span.text {font-size: 13px;writing-mode: vertical-rl;text-orientation: mixed;} @media screen  and (max-device-width: 640px) {.ez-toc-sticky-fixed .ez-toc-sidebar {min-width: auto;} .ez-toc-sticky-fixed .ez-toc-sidebar.show { padding-top: 35px; } .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { min-width: 100%; } }{$stickyAddlCss}";
 
+            $inline_sticky_css = ".ez-toc-sticky-fixed{position: fixed;top: 0;left: 0;z-index: 999999;width: auto;max-width: 100%;} .ez-toc-sticky-fixed .ez-toc-sidebar {position: relative;top: auto;{$custom_width};box-shadow: 1px 1px 10px 3px rgb(0 0 0 / 20%);box-sizing: border-box;padding: 20px 30px;background: {$stickyBgColor};margin-left: 0 !important; {$custom_height} overflow-y: auto;overflow-x: hidden;} .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { padding: 0px;border: none;margin-bottom: 0;margin-top: {$topMarginStickyContainer};} #ez-toc-sticky-container a { color: #000;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container {border-bottom-color: #EEEEEE;background-color: {$stickyHeadBgColor};padding:15px;border-bottom: 1px solid #e5e5e5;width: 100%;position: absolute;height: auto;top: 0;left: 0;z-index: 99999999;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container .ez-toc-sticky-title {font-weight: {$stickyHeadTxtWeight};font-size: {$stickyHeadTxtSize}px;color: {$stickyHeadTxtColor};} .ez-toc-sticky-fixed .ez-toc-close-icon {-webkit-appearance: none;padding: 0;cursor: pointer;background: 0 0;border: 0;float: right;font-size: 30px;font-weight: 600;line-height: 1;position: relative;color: {$stickyHeadTxtColor};top: -2px;text-decoration: none;} .ez-toc-open-icon {position: fixed;left: 0px;top:{$stickyToggleAlignTop};text-decoration: none;font-weight: bold;padding: 5px 10px 15px 10px;box-shadow: 1px -5px 10px 5px rgb(0 0 0 / 10%);background-color: {$stickyHeadBgColor};color:{$stickyHeadTxtColor};display: inline-grid;line-height: 1.4;border-radius: 0px 10px 10px 0px;z-index: 999999;} .ez-toc-sticky-fixed.hide {-webkit-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);-ms-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);-o-transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);transition: opacity 0.3s linear, left 0.3s cubic-bezier(0.4, 0, 1, 1);left: -100%;} .ez-toc-sticky-fixed.show {-webkit-transition: left 0.3s linear, left 0.3s easy-out;-moz-transition: left 0.3s linear;-o-transition: left 0.3s linear;transition: left 0.3s linear;left: 0;} .ez-toc-open-icon span.arrow { font-size: 18px; } .ez-toc-open-icon span.text {font-size: 13px;writing-mode: vertical-rl;text-orientation: mixed;} @media screen  and (max-device-width: 640px) {.ez-toc-sticky-fixed .ez-toc-sidebar {min-width: auto;} .ez-toc-sticky-fixed .ez-toc-sidebar.show { padding-top: 35px; } .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { min-width: 100%; } }{$stickyAddlCss}";
+			
 			if( 'right' == ezTOC_Option::get( 'sticky-toggle-position', 'left') ) {
-				$inlineStickyToggleCSS = ".ez-toc-sticky-fixed { position: fixed;top: 0;right: 0;z-index: 999999;width: auto;max-width: 100%;} .ez-toc-sticky-fixed .ez-toc-sidebar { position: relative;top: auto;width: auto !important;height: 100%;box-shadow: 1px 1px 10px 3px rgb(0 0 0 / 20%);box-sizing: border-box;padding: 20px 30px;background: {$stickyBgColor};margin-left: 0 !important;height: auto;overflow-y: auto;overflow-x: hidden; {$custom_height} } .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { {$custom_width};padding: 0px;border: none;margin-bottom: 0;margin-top: {$topMarginStickyContainer};} #ez-toc-sticky-container a { color: #000; } .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container {border-bottom-color: #EEEEEE;background-color: {$stickyHeadBgColor};padding:15px;border-bottom: 1px solid #e5e5e5;width: 100%;position: absolute;height: auto;top: 0;left: 0;z-index: 99999999;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container .ez-toc-sticky-title { font-weight: {$stickyHeadTxtWeight}; font-size: {$stickyHeadTxtSize}px; color: {$stickyHeadTxtColor}; } .ez-toc-sticky-fixed .ez-toc-close-icon{-webkit-appearance:none;padding:0;cursor:pointer;background:0 0;border:0;float:right;font-size:30px;font-weight:600;line-height:1;position:relative;color:{$stickyHeadTxtColor};top:-2px;text-decoration:none}.ez-toc-open-icon{position:fixed;right:0;top:{$stickyToggleAlignTop};text-decoration:none;font-weight:700;padding:5px 10px 15px;box-shadow:1px -5px 10px 5px rgb(0 0 0 / 10%);background-color:{$stickyHeadBgColor};color:{$stickyHeadTxtColor};display:inline-grid;line-height:1.4;border-radius:10px 0 0 10px;z-index:999999}.ez-toc-sticky-fixed.hide{-webkit-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);-ms-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);-o-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);right:-100%}.ez-toc-sticky-fixed.show{-moz-transition:right .3s linear;-o-transition:right .3s linear;transition:right .3s linear;right:0}.ez-toc-open-icon span.arrow{font-size:18px}.ez-toc-open-icon span.text{font-size:13px;writing-mode:vertical-lr;text-orientation:mixed;-webkit-transform:rotate(180deg);-moz-transform:rotate(180deg);-ms-transform:rotate(180deg);-o-transform:rotate(180deg);transform:rotate(180deg)}@media screen and (max-device-width:640px){.ez-toc-sticky-fixed .ez-toc-sidebar{min-width:auto}.ez-toc-sticky-fixed .ez-toc-sidebar.show{padding-top:35px}.ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container{min-width:100%}}{$stickyAddlCss}";
+				$inline_sticky_css = ".ez-toc-sticky-fixed { position: fixed;top: 0;right: 0;z-index: 999999;width: auto;max-width: 100%;} .ez-toc-sticky-fixed .ez-toc-sidebar { position: relative;top: auto;width: auto !important;height: 100%;box-shadow: 1px 1px 10px 3px rgb(0 0 0 / 20%);box-sizing: border-box;padding: 20px 30px;background: {$stickyBgColor};margin-left: 0 !important;height: auto;overflow-y: auto;overflow-x: hidden; {$custom_height} } .ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container { {$custom_width};padding: 0px;border: none;margin-bottom: 0;margin-top: {$topMarginStickyContainer};} #ez-toc-sticky-container a { color: #000; } .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container {border-bottom-color: #EEEEEE;background-color: {$stickyHeadBgColor};padding:15px;border-bottom: 1px solid #e5e5e5;width: 100%;position: absolute;height: auto;top: 0;left: 0;z-index: 99999999;} .ez-toc-sticky-fixed .ez-toc-sidebar .ez-toc-sticky-title-container .ez-toc-sticky-title { font-weight: {$stickyHeadTxtWeight}; font-size: {$stickyHeadTxtSize}px; color: {$stickyHeadTxtColor}; } .ez-toc-sticky-fixed .ez-toc-close-icon{-webkit-appearance:none;padding:0;cursor:pointer;background:0 0;border:0;float:right;font-size:30px;font-weight:600;line-height:1;position:relative;color:{$stickyHeadTxtColor};top:-2px;text-decoration:none}.ez-toc-open-icon{position:fixed;right:0;top:{$stickyToggleAlignTop};text-decoration:none;font-weight:700;padding:5px 10px 15px;box-shadow:1px -5px 10px 5px rgb(0 0 0 / 10%);background-color:{$stickyHeadBgColor};color:{$stickyHeadTxtColor};display:inline-grid;line-height:1.4;border-radius:10px 0 0 10px;z-index:999999}.ez-toc-sticky-fixed.hide{-webkit-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);-ms-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);-o-transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);transition:opacity .3s linear,right .3s cubic-bezier(.4, 0, 1, 1);right:-100%}.ez-toc-sticky-fixed.show{-moz-transition:right .3s linear;-o-transition:right .3s linear;transition:right .3s linear;right:0}.ez-toc-open-icon span.arrow{font-size:18px}.ez-toc-open-icon span.text{font-size:13px;writing-mode:vertical-lr;text-orientation:mixed;-webkit-transform:rotate(180deg);-moz-transform:rotate(180deg);-ms-transform:rotate(180deg);-o-transform:rotate(180deg);transform:rotate(180deg)}@media screen and (max-device-width:640px){.ez-toc-sticky-fixed .ez-toc-sidebar{min-width:auto}.ez-toc-sticky-fixed .ez-toc-sidebar.show{padding-top:35px}.ez-toc-sticky-fixed .ez-toc-sidebar #ez-toc-sticky-container{min-width:100%}}{$stickyAddlCss}";
 			}
-			wp_add_inline_style( 'ez-toc-sticky', $inlineStickyToggleCSS );
+			
+			return $inline_sticky_css;
 		}
 				
-		public static function is_enqueue_scripts_eligible( ) {
+		public static function is_enqueue_scripts_sticky_eligible() {
+
+			return ez_toc_stikcy_enable_support_status();
+
+		}
+		public static function is_enqueue_scripts_eligible() {
 
 			$isEligible = self::is_eligible( get_post() );
 
@@ -1083,6 +1266,11 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 			$enabled = in_array( $type, ezTOC_Option::get( 'enabled_post_types', array() ), true );
 			$insert  = in_array( $type, ezTOC_Option::get( 'auto_insert_post_types', array() ), true );
+
+			$is_product_category_enabled = ezTOC_Option::get( 'include_product_category', false );
+			if( $is_product_category_enabled && function_exists('is_product_category') && is_product_category() ){
+				$insert = true;
+			}
 
 			Debug::log( 'is_supported_post_type', 'Is supported post type?', $enabled );
 			Debug::log( 'is_auto_insert_post_type', 'Is auto insert for post types?', $insert );
@@ -1183,7 +1371,9 @@ if ( ! class_exists( 'ezTOC' ) ) {
          *
          * @return string
          */
-        public static function ez_toc_widget_sticky_shortcode( $atts, $content, $tag ) {             global $wp_widget_factory;
+        public static function ez_toc_widget_sticky_shortcode( $atts, $content, $tag ) {
+			             
+			global $wp_widget_factory;
 
             if ( 'ez-toc-widget-sticky' == $tag ) {
     
@@ -1199,12 +1389,22 @@ if ( ! class_exists( 'ezTOC' ) ) {
                     'navigation_scroll_bar' => 'on',
                     'scroll_max_height' => 'auto',
                     'scroll_max_height_size_unit' => 'none',
+					'title_font_size' => '120',
+					'title_font_size_unit' => '%',
+					'title_font_weight' => '600',
+					'title_font_color' => '',
+					'text_font_size' => '100',
+					'text_font_size_unit' => '%',
+					'text_font_weight' => '400',
+					'text_font_color' => '',
                     'ez_toc_widget_sticky_before_widget_container' => '',
                     'ez_toc_widget_sticky_before_widget' => '',
                     'ez_toc_widget_sticky_before' => '',
                     'ez_toc_widget_sticky_after' => '',
                     'ez_toc_widget_sticky_after_widget' => '',
                     'ez_toc_widget_sticky_after_widget_container' => '',
+					'show_toggle'=> 'true',
+					'device_target'=> ''
                 ), $atts ) );
 
                 $widget_name = esc_html( 'ezTOC_WidgetSticky' );
@@ -1222,6 +1422,16 @@ if ( ! class_exists( 'ezTOC' ) ) {
                     'navigation_scroll_bar' => ( ! empty ( $navigation_scroll_bar ) ) ? $navigation_scroll_bar : 'on',
                     'scroll_max_height' => ( ! empty ( $scroll_max_height ) ) ? ( 'auto' == $scroll_max_height ) ? $scroll_max_height : ( int ) wp_strip_all_tags ( $scroll_max_height ) : 'auto',
                     'scroll_max_height_size_unit' => ( ! empty ( $scroll_max_height_size_unit ) ) ? $scroll_max_height_size_unit : 'none',
+					'sidebar_sticky_title_size' => ( ! empty ( $title_font_size ) ) ? ( 'auto' == $title_font_size ) ? $title_font_size : ( int ) wp_strip_all_tags ( $title_font_size ) : '120',
+					'sidebar_sticky_title_size_unit' => ( ! empty ( $title_font_size_unit ) ) ? $title_font_size_unit : '%',
+					'sidebar_sticky_title_weight' => ( ! empty ( $title_font_weight ) ) ? $title_font_weight : '600',
+					'sidebar_sticky_title_color' => ( ! empty ( $title_font_color ) ) ? $title_font_color : '',
+					'sidebar_sticky_size' => ( ! empty ( $text_font_size ) ) ? ( 'auto' == $text_font_size ) ? $text_font_size : ( int ) wp_strip_all_tags ( $text_font_size ) : '100',
+					'sidebar_sticky_size_unit' => ( ! empty ( $text_font_size_unit ) ) ? $text_font_size_unit : '%',
+					'sidebar_sticky_weight' => ( ! empty ( $text_font_weight ) ) ? $text_font_weight : '400',
+					'sidebar_sticky_color' => ( ! empty ( $text_font_color ) ) ? $text_font_color : '',
+					'show_toggle' => ( ! empty ( $show_toggle ) ) ? $show_toggle : '',
+					'device_target' => ( ! empty ( $device_target ) ) ? $device_target : ''
                 );
                 
                 if ( !is_a( $wp_widget_factory->widgets[ $widget_name ], 'WP_Widget' ) ):
@@ -1281,12 +1491,41 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				//Enqueue css and styles if that has not been added by wp_enqueue_scripts			
 				self::enqueue_registered_script();	
 				self::enqueue_registered_style();	
-				self::inlineMainCountingCSS();		
+				self::inline_main_counting_css();		
 				$pid = (function_exists('get_queried_object_id') && class_exists('Storyhub'))?get_queried_object_id():get_the_ID();		
 
-				$post_id = isset( $atts['post_id'] ) ? (int) $atts['post_id'] : $pid;																					
+				$post_id = isset( $atts['post_id'] ) ? (int) $atts['post_id'] : $pid;
+				
+				$post_exclude = get_post_meta( $post_id, '_ez-toc-exclude', true );
+				$heading_levels = get_post_meta( $post_id, '_ez-toc-heading-levels', true );
+				
+				/* Update post meta if exclude and heading levels are set in shortcode temporarily
+				* so that  self::get( $post_id ); takes the values and then remove them after
+				* the post object is created.
+				*/
+
+				// Updating post meta for exclude and heading levels	
+
+				if ( isset ( $atts['exclude'] ) && $atts['exclude'] != '' ) {
+					update_post_meta( $post_id, '_ez-toc-exclude', $atts['exclude'] );	
+				}
+
+				if (isset($atts["heading_levels"]) && $atts["heading_levels"] != '') {
+					$headings = explode(',', $atts["heading_levels"]);
+					update_post_meta( $post_id, '_ez-toc-heading-levels', $headings );
+				}
 																				
 				$post = self::get( $post_id );
+
+				// setting original post meta for exclude and heading levels	
+				
+				if ( isset ( $atts['exclude'] ) && $atts['exclude'] != '' ) {
+					update_post_meta( $post_id, '_ez-toc-exclude', $post_exclude );		
+				}
+
+				if (isset($atts["heading_levels"]) && $atts["heading_levels"] != '') {
+					update_post_meta( $post_id, '_ez-toc-heading-levels', $heading_levels );
+				}
 
 				if ( ! $post instanceof ezTOC_Post ) {
 
@@ -1296,10 +1535,16 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				}
 									
 				$options =  array();
+				if (isset($atts["label"])) {
+					$options['header_label'] = $atts["label"];
+				}
 				if (isset($atts["header_label"])) {
 					$options['header_label'] = $atts["header_label"];
 				}
 				if (isset($atts["display_header_label"]) && $atts["display_header_label"] == "no") {
+					$options['no_label'] = true;
+				}
+				if(isset($atts["no_label"]) && $atts["no_label"] == "true") {
 					$options['no_label'] = true;
 				}
 				if (isset($atts["toggle_view"]) && $atts["toggle_view"] == "no") {
@@ -1317,8 +1562,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				if (isset($atts["view_more"]) && $atts["view_more"] > 0) {
 					$options['view_more'] = $atts["view_more"];
 				}
-				$html = count($options) > 0 ? $post->getTOC($options) : $post->getTOC();			
+				if (isset($atts["class"]) && $atts["class"] != '') {
+					$options['class'] = $atts["class"];
+				}
 				
+				if(isset($atts["wrapping"]) && $atts["wrapping"] != ''){
+					$options['wrapping'] = $atts["wrapping"];
+				}
+				$html = count($options) > 0 ? $post->getTOC($options) : $post->getTOC();	
+			
 				return apply_filters( 'eztoc_shortcode_final_toc_html', $html );
 		}
 
@@ -1329,7 +1581,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 *
 		 * @return bool
 		 */
-		private static function maybeApplyTheContentFilter() {
+		private static function maybe_apply_the_content_filter() {
 
 			$apply = true;
 
@@ -1400,16 +1652,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 */
 		public static function the_content( $content ) {
 				                    
-				if( function_exists( 'post_password_required' ) ) {
-					if( post_password_required() ) return Debug::log()->appendTo( $content );
-				}
-			
-				$maybeApplyFilter = self::maybeApplyTheContentFilter();													
-				$content = apply_filters('eztoc_modify_the_content',$content);
-				
-				if ( in_array( 'divi-machine/divi-machine.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) || 'Fortunato Pro' == apply_filters( 'current_theme', get_option( 'current_theme' ) ) ) {
-					update_option( 'ez-toc-post-content-core-level', $content );
+			if ( function_exists( 'post_password_required' ) ) {
+				if ( post_password_required() ) return Debug::log()->appendTo( $content );
 			}
+			if( ezTOC_Option::get( 'disable_toc_links' ,false ) ){
+				return Debug::log()->appendTo( $content );
+			}
+			$maybeApplyFilter = self::maybe_apply_the_content_filter();													
+			$content = apply_filters( 'eztoc_modify_the_content', $content );
+								
 			Debug::log( 'the_content_filter', 'The `the_content` filter applied.', $maybeApplyFilter );
 
 			if ( ! $maybeApplyFilter ) {
@@ -1420,7 +1671,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			$ez_toc_current_post_id = function_exists('get_queried_object_id')?get_queried_object_id():get_the_ID();
 
 			// Bail if post not eligible and widget is not active.
-			if(apply_filters( 'current_theme', get_option( 'current_theme' ) ) == 'MicrojobEngine Child'){
+			if(apply_filters( 'current_theme', get_option( 'current_theme' ) ) == 'MicrojobEngine Child' || class_exists( 'Timber' ) ){
 				$isEligible = self::is_eligible( get_post($ez_toc_current_post_id) );
 			}else{
 				$isEligible = self::is_eligible( get_post() );
@@ -1458,7 +1709,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				return Debug::log()->appendTo( $content );
 			}
 			
-			if(apply_filters( 'current_theme', get_option( 'current_theme' ) ) == 'MicrojobEngine Child'){
+			if(apply_filters( 'current_theme', get_option( 'current_theme' ) ) == 'MicrojobEngine Child'  || class_exists( 'Timber' ) ){
 				$post = self::get( $ez_toc_current_post_id );
 			}else{
 				$post = self::get( get_the_ID());
@@ -1536,7 +1787,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					break;
 				case 'afterpara':
 					$exc_blkqt  = get_post_meta( get_the_ID(), '_ez-toc-s_blockqoute_checkbox', true );
-					if ($exc_blkqt) {
+					if ( empty( $exc_blkqt ) ) {
 						$exc_blkqt = ezTOC_Option::get( 'blockqoute_checkbox' );
 					}
 					//blockqoute
@@ -1665,17 +1916,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		}
 
 		/**
-		 * stickyToggleContent Method
+		 * sticky_toggle_content Method
 		 * Call back for the `wp_footer` action.
 		 *
 		 * @since  2.0.32
 		 * @static
 		 */
-		public static function stickyToggleContent() {
-
-			if(ezTOC_Option::get('sticky-toggle')){
-			  
-			  if(ez_toc_stikcy_enable_support_status()){
+		public static function sticky_toggle_content() {
+					  
+			  if( self::is_enqueue_scripts_sticky_eligible() ){
 
 				if( function_exists( 'post_password_required' ) ) {
 					if(post_password_required() ) {
@@ -1690,7 +1939,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 				if ( null !== $post) {
 
-					$stickyToggleTOC = $post->getStickyToggleTOC();
+					$stickyToggleTOC = $post->get_sticky_toggle_toc();
 
 					if(!empty($stickyToggleTOC)){
 						$openButtonText = esc_html__( 'Index', 'easy-table-of-contents' );
@@ -1701,21 +1950,24 @@ if ( ! class_exists( 'ezTOC' ) ) {
 							$isTOCOpen = ezTOC_Option::get( 'sticky-toggle-open' );
 							if($isTOCOpen){
 								$toggleClass="show";
-								$linkZindex="style='z-index:-1;'";
+								$linkZindex="z-index:-1;";
 							}
 						}
-						
+						if( !empty( ezTOC_Option::get( 'sticky-design' )) ) {
+							$toggleClass="show";
+						}
 
+					$designClass = apply_filters( 'eztoc_sticky_design_class', "" );
 					$arrowSide = ( 'right' == ezTOC_Option::get( 'sticky-toggle-position', 'left') )?"&#8592;":"&#8594;"; 
 					
 					$themeClass = 'ez-toc-sticky-'.ezTOC_Option::get( 'sticky_theme', 'grey' );
 										
 					?>
-					<div class="ez-toc-sticky">
+					<div class="ez-toc-sticky <?php echo esc_attr($designClass);?>">
 						<div class="ez-toc-sticky-fixed <?php echo esc_attr($toggleClass); ?> <?php echo esc_attr($themeClass); ?>">
 							<div class='ez-toc-sidebar'><?php echo $stickyToggleTOC; //phpcs:ignore  ?></div>
 						</div>
-						<a class='ez-toc-open-icon' href='#' onclick='ezTOC_showBar(event)' <?php echo esc_attr($linkZindex); ?>>
+						<a class='ez-toc-open-icon' href='#' onclick='ezTOC_showBar(event)' <?php echo $linkZindex ?"style='".esc_attr($linkZindex)."'":''; ?>>
 							<span class="arrow"><?php echo esc_html($arrowSide); ?></span>
 							<span class="text"><?php echo esc_html($openButtonText); ?></span>
 						</a>
@@ -1724,7 +1976,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					}
 				}
 			  }
-			}			
+				
 		}
 
 		/**
@@ -1736,7 +1988,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since  1.0
 		 * @static
 		 */
-		public static function addEditorButton() {
+		public static function add_editor_button() {
 			
             if ( !current_user_can( 'edit_posts' ) &&  !current_user_can( 'edit_pages' ) ) {
                        return;
@@ -1782,13 +2034,13 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		}
 
 		/**
-         * getTOCToggleIcon Method
+         * get_toc_toggle_icon Method
          * @access public
    		 * @since  2.0.35
    		 * @static
 		 * @return string
 		 */
-		public static function getTOCToggleIcon( $type = '' )
+		public static function get_toc_toggle_icon( $type = '' )
 		{
 			$iconColor = '#000000';
 			if( ezTOC_Option::get( 'custom_title_colour' ) )
@@ -1848,7 +2100,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				if( post_password_required() ) return Debug::log()->appendTo( $content );
 			}
 		
-			$maybeApplyFilter = self::maybeApplyTheContentFilter();													
+			$maybeApplyFilter = self::maybe_apply_the_content_filter();													
 			$content = apply_filters('eztoc_modify_the_content',$content);
 			
 		Debug::log( 'the_content_filter', 'The `the_content` filter applied.', $maybeApplyFilter );
@@ -1898,6 +2150,23 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		
 		}
 
+		/**
+		 * Add TOC in product category description when using Kadence theme
+		 * @param mixed $description
+		 * @return mixed
+		 */
+		public static function toc_get_the_archive_description( $description ) {
+			$current_theme = wp_get_theme();
+			if (  ( $current_theme->get( 'Name' ) === 'Kadence' || $current_theme->get( 'Template' ) === 'kadence' ) && function_exists('is_product_category') && is_product_category() ) {
+				if( true == ezTOC_Option::get( 'include_product_category', false) ) {
+					if(!is_admin() && !empty($description)){
+						return self::the_content($description);
+					}
+				}
+			}
+			return $description;
+		}
+
 
 	}
 
@@ -1923,6 +2192,8 @@ if ( ! class_exists( 'ezTOC' ) ) {
 }
 
 register_activation_hook(__FILE__, 'ez_toc_activate');
-function ez_toc_activate() {
-    add_option('ez_toc_do_activation_redirect', true);
+function ez_toc_activate($network_wide) {
+	if ( !( is_multisite() && $network_wide ) ) {
+    	add_option('ez_toc_do_activation_redirect', true);
+	}
 }

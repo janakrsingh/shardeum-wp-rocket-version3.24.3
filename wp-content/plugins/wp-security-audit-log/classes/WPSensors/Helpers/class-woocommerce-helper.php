@@ -31,6 +31,25 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 	 * @since 4.6.0
 	 */
 	class Woocommerce_Helper {
+
+		/**
+		 * Class cache to store the state of the plugin.
+		 *
+		 * @var bool
+		 *
+		 * @since 5.3.0
+		 */
+		private static $plugin_active = null;
+
+		/**
+		 * Class cache to store the state of the plugin for sensors.
+		 *
+		 * @var bool
+		 *
+		 * @since 5.3.4.1
+		 */
+		private static $plugin_active_for_sensors = null;
+
 		/**
 		 * Ensures our appended setting gets saved when updating via ToggleEvents screen.
 		 *
@@ -99,7 +118,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 			}
 
 			if ( 9019 === $alert_id ) {
-				if ( class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
+				if ( \class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 					$wc_all_stock_changes = Settings_Helper::get_boolean_option_value( 'wc-all-stock-changes', true );
 				}
 
@@ -141,7 +160,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 		 */
 		public static function wsal_woocommerce_extension_add_custom_event_type( $types ) {
 			$new_types = array(
-				'downloaded' => __( 'Downloaded', 'wp-security-audit-log' ),
+				'downloaded'     => __( 'Downloaded', 'wp-security-audit-log' ),
+				'status_changed' => __( 'Status Changed', 'wp-security-audit-log' ),
 			);
 
 			// combine the two arrays.
@@ -163,12 +183,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 		 */
 		public static function wsal_woocommerce_extension_add_custom_event_objects( $objects ) {
 			$new_objects = array(
-				'woocommerce-product'  => __( 'WooCommerce Product', 'wp-security-audit-log' ),
-				'woocommerce-store'    => __( 'WooCommerce Store', 'wp-security-audit-log' ),
-				'woocommerce-coupon'   => __( 'WooCommerce Coupon', 'wp-security-audit-log' ),
-				'woocommerce-category' => __( 'WooCommerce Category', 'wp-security-audit-log' ),
-				'woocommerce-tag'      => __( 'WooCommerce Tag', 'wp-security-audit-log' ),
-				'woocommerce-order'    => __( 'WooCommerce Order', 'wp-security-audit-log' ),
+				'woocommerce-product'        => __( 'WooCommerce Product', 'wp-security-audit-log' ),
+				'woocommerce-product-review' => __( 'WooCommerce Product Review', 'wp-security-audit-log' ),
+				'woocommerce-store'          => __( 'WooCommerce Store', 'wp-security-audit-log' ),
+				'woocommerce-coupon'         => __( 'WooCommerce Coupon', 'wp-security-audit-log' ),
+				'woocommerce-category'       => __( 'WooCommerce Category', 'wp-security-audit-log' ),
+				'woocommerce-tag'            => __( 'WooCommerce Tag', 'wp-security-audit-log' ),
+				'woocommerce-order'          => __( 'WooCommerce Order', 'wp-security-audit-log' ),
 			);
 
 			// combine the two arrays.
@@ -213,14 +234,14 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 		 */
 		public static function wsal_woocommerce_extension_add_custom_meta_format( $value, $expression, $alert_formatter, $occurrence_id ) {
 			if ( '%StockOrderID%' === $expression ) {
-				$check_value = (string) $value;
-				if ( 'NULL' !== $check_value ) {
-					$new_order    = new \WC_Order( strip_tags( $value ) );
+				$check_value = \strip_tags( (string) $value );
+				if ( ! empty( $check_value ) && 'NULL' !== $check_value ) {
+					$new_order    = \wc_get_order( strip_tags( $value ) );
 					$editor_title = self::wsal_woocommerce_extension_get_order_title( $new_order );
 
 					return isset( $editor_title ) ? '<strong>' . $editor_title . '</strong>' : '';
 				} else {
-					return '';
+					return 'N/A';
 				}
 			}
 
@@ -318,12 +339,10 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 			if ( ! $order_id ) {
 				return false;
 			}
-			if ( is_a( $order_id, 'WC_Order' ) ) {
+			if ( is_a( $order_id, 'WC_Order' ) || is_a( $order_id, 'WC_Order_Refund' ) ) {
 				$order = $order_id;
-			} elseif ( is_int( $order_id ) ) {
-				$order = new \WC_Order( $order_id );
 			} else {
-				$order = wc_get_order( $order_id );
+				$order = \wc_get_order( $order_id );
 			}
 
 			// Final check.
@@ -505,8 +524,34 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Helpers\Woocommerce_Helper' ) ) {
 		 * @since 4.6.0
 		 */
 		public static function is_woocommerce_active() {
-			return WP_Helper::is_plugin_active( 'woocommerce/woocommerce.php' );
+			if ( null === self::$plugin_active ) {
+
+				if ( \function_exists( 'WC' ) ) {
+					self::$plugin_active = true;
+				} else {
+					self::$plugin_active = false;
+				}
+				// }
+			}
+
+			return self::$plugin_active;
 		}
+
+		/**
+		 * Shall we load custom alerts for sensors?
+		 *
+		 * @return boolean
+		 *
+		 * @since 5.3.4.1
+		 */
+		public static function load_alerts_for_sensor(): bool {
+			if ( null === self::$plugin_active_for_sensors ) {
+				self::$plugin_active_for_sensors = WP_Helper::is_plugin_active( 'woocommerce/woocommerce.php' );
+			}
+
+			return self::$plugin_active_for_sensors;
+		}
+
 
 		/**
 		 * Returns a list of custom post types associated with particular extension.

@@ -1,13 +1,13 @@
 === HurryTimer - An Scarcity and Urgency Countdown Timer for WordPress & WooCommerce ===
 Contributors: nlemsieh
 Donate link: https://www.paypal.me/nlemsieh
-Tags: countdown timer, evergreen countdown, woocommerce countdown timer, recurring countdown timer, hurry, shipping timer, elementor countdown, divi countdown, urgency timer, scarcity timer, beaver timer, webinar timer
+Tags: countdown timer, sales countdown timer, evergreen countdown, recurring countdown timer, flash sale timer, urgency timer, scarcity timer, limited time offer timer, FOMO plugin, WooCommerce countdown, WooCommerce sale timer, WordPress countdown timer
 Requires at least: 4.0
-Tested up to: 6.7
+Tested up to: 6.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 
 Create unlimited urgency and scarcity countdown timers for WordPress and WooCommerce to boost conversions and sales instantly.
 
@@ -89,6 +89,10 @@ For more info check out the following:
 * [Documention](https://docs.hurrytimer.com/).
 * Follow HurryTimer on [Twitter](https://twitter.com/wp_hurrytimer).
 
+### Explore Our Other plugins:
+* [Smart Image Resize](https://sirplugin.com) – Make all your WooCommerce product images the same size automatically — no manual work, no inconsistent layouts.
+* [ReThumbify](https://rethumbify.com) – Regenerate thumbnails in the background with features like pause/resume, selective regeneration, cleanup of old or unused thumbnails, and more.
+
 == Installation ==
 
 ### From within WordPress
@@ -145,6 +149,11 @@ We improve HurryTimer continuously to fit your needs, if you have a feature requ
 
 
 == Changelog ==
+
+= 2.13.0 =
+
+* Stability improvements
+* Minor compatibility & bugfixes
 
 = 2.12.0 =
 

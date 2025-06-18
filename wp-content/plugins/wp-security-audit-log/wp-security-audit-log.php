@@ -2,12 +2,12 @@
 /**
  * WP Activity Log.
  *
- * @copyright Copyright (C) 2013-2024, Melapress - support@melapress.com
+ * @copyright Copyright (C) 2013-2025, Melapress - support@melapress.com
  * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
  *
  * @wordpress-plugin
  * Plugin Name: WP Activity Log
- * Version:     5.1.0
+ * Version:     5.4.1
  * Plugin URI:  https://melapress.com/wordpress-activity-log/
  * Description: Identify WordPress security issues before they become a problem. Keep track of everything happening on your WordPress, including users activity. Similar to Linux Syslog, WP Activity Log generates an activity log with a record of everything that happens on your WordPress websites.
  * Author:      Melapress
@@ -15,8 +15,8 @@
  * Text Domain: wp-security-audit-log
  * Domain Path: /languages/
  * License:     GPL v3
- * Requires at least: 5.0
- * Requires PHP: 7.2
+ * Requires at least: 5.5
+ * Requires PHP: 7.4
  * Network: true
  *
  * @package wsal
@@ -47,9 +47,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( file_exists( plugin_dir_path( __FILE__ ) . 'vendor/autoload.php' ) ) {
 	require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 }
+if ( file_exists( plugin_dir_path( __FILE__ ) . 'third-party/vendor/autoload.php' ) ) {
+	require_once plugin_dir_path( __FILE__ ) . 'third-party/vendor/autoload.php';
+}
 
 if ( ! defined( 'WSAL_PREFIX' ) ) {
-	define( 'WSAL_VERSION', '5.1.0' );
+	define( 'WSAL_VERSION', '5.4.1' );
 	define( 'WSAL_PREFIX', 'wsal_' );
 	define( 'WSAL_PREFIX_PAGE', 'wsal-' );
 }
@@ -85,6 +88,46 @@ if ( ! defined( 'WSAL_CLASS_PREFIX' ) ) {
 }
 
 /**
+ * Debugging true|false
+ */
+if ( ! defined( 'WSAL_NOTIFICATIONS_DEBUG' ) ) {
+	define( 'WSAL_NOTIFICATIONS_DEBUG', false );
+}
+
+/**
+ * Remove these in lets say 3 major versions from 5.1.1 and
+ * switch to WpSecurityAuditLog:: ___ consts ___
+ */
+if ( ! defined( 'PREMIUM_VERSION_WHOLE_PLUGIN_NAME' ) ) {
+	/**
+	 * Premium version constant
+	 *
+	 * @var string
+	 *
+	 * @since 5.1.0
+	 */
+	define( 'PREMIUM_VERSION_WHOLE_PLUGIN_NAME', 'wp-security-audit-log-premium/wp-security-audit-log.php' );
+
+	/**
+	 * NOFS version constant
+	 *
+	 * @var string
+	 *
+	 * @since 5.1.0
+	 */
+	define( 'NOFS_VERSION_WHOLE_PLUGIN_NAME', 'wp-security-audit-log-nofs/wp-security-audit-log.php' );
+
+	/**
+	 * Free version constant
+	 *
+	 * @var string
+	 *
+	 * @since 5.1.0
+	 */
+	define( 'FREE_VERSION_WHOLE_PLUGIN_NAME', 'wp-security-audit-log/wp-security-audit-log.php' );
+}
+
+/**
  * Connections Prefix.
  */
 if ( ! defined( 'WSAL_CONN_PREFIX' ) ) {
@@ -93,6 +136,7 @@ if ( ! defined( 'WSAL_CONN_PREFIX' ) ) {
 if ( ! defined( 'WSAL_MIRROR_PREFIX' ) ) {
 	define( 'WSAL_MIRROR_PREFIX', 'mirror-' );
 }
+
 // phpcs:disable
 /* @free:start */
 // phpcs:enable
@@ -110,8 +154,8 @@ if ( ! function_exists( 'wsal_disable_freemius_on_free' ) ) {
 		return WSAL_Freemius::get_instance();
 	}
 }
-add_filter( 'wsal_freemius_sdk_object', 'wsal_disable_freemius_on_free' );
-add_filter( 'wsal_disable_freemius_sdk', '__return_true' );
+\add_filter( 'wsal_freemius_sdk_object', 'wsal_disable_freemius_on_free' );
+\add_filter( 'wsal_disable_freemius_sdk', '__return_true' );
 // phpcs:disable
 /* @free:end */
 // phpcs:enable
@@ -121,25 +165,28 @@ if ( ! function_exists( 'wsal_freemius' ) ) {
 	// phpcs:disable
 	// phpcs:enable
 
-	$prefixed_autoloader_file_path = WSAL_BASE_DIR . implode(
-		DIRECTORY_SEPARATOR,
-		array(
-			'third-party',
-			'vendor',
-			'autoload.php',
-		)
-	);
+	// Load action scheduler for event mirroring.
+	// $action_scheduler_file_path = WSAL_BASE_DIR . implode(
+	// 	DIRECTORY_SEPARATOR,
+	// 	array(
+	// 		'third-party',
+	// 		'woocommerce',
+	// 		'action-scheduler',
+	// 		'action-scheduler.php',
+	// 	)
+	// );
 
-	if ( file_exists( $prefixed_autoloader_file_path ) ) {
-		require_once $prefixed_autoloader_file_path;
-		// phpcs:disable
-		// phpcs:enable
+	// if ( file_exists( $action_scheduler_file_path ) ) {
+	// 	require_once $action_scheduler_file_path;
+	// }
+
+	// Main Plugin Class.
+	global $wsal_class;
+	if ( null === $wsal_class ) {
+		$wsal_class = WpSecurityAuditLog::get_instance();
 	}
 
-	// Begin load sequence.
-	WpSecurityAuditLog::get_instance();
-
-	if ( is_admin() && ! WP_Helper::is_plugin_active( WSAL_BASE_NAME ) ) {
+	if ( ! WP_Helper::is_plugin_active( WSAL_BASE_NAME ) ) {
 		WpSecurityAuditLog::load_freemius();
 
 		if ( ! apply_filters( 'wsal_disable_freemius_sdk', false ) ) {
@@ -166,20 +213,49 @@ if ( ! function_exists( 'wsal_free_on_plugin_activation' ) ) {
 	 * @since 4.3.2
 	 */
 	function wsal_free_on_plugin_activation() {
-		$premium_version_slug = 'wp-security-audit-log-premium/wp-security-audit-log.php';
-		if ( WP_Helper::is_plugin_active( $premium_version_slug ) ) {
-			deactivate_plugins( $premium_version_slug, true );
+		if ( WP_Helper::is_plugin_active( PREMIUM_VERSION_WHOLE_PLUGIN_NAME ) ) {
+			\deactivate_plugins( PREMIUM_VERSION_WHOLE_PLUGIN_NAME, true );
 		}
-		$premium_version_slug = 'wp-security-audit-log-nofs/wp-security-audit-log.php';
-		if ( WP_Helper::is_plugin_active( $premium_version_slug ) ) {
-			deactivate_plugins( $premium_version_slug, true );
+		if ( WP_Helper::is_plugin_active( NOFS_VERSION_WHOLE_PLUGIN_NAME ) ) {
+			\deactivate_plugins( NOFS_VERSION_WHOLE_PLUGIN_NAME, true );
 		}
 	}
 
-	register_activation_hook( __FILE__, 'wsal_free_on_plugin_activation' );
+	\register_activation_hook( __FILE__, 'wsal_free_on_plugin_activation' );
 }
 // phpcs:disable
 /* @free:end */
+
+\add_filter(
+	'fs_templates/connect.php_wp-security-audit-log',
+	'freemius_template_modification'
+);
+
+if ( ! function_exists( 'freemius_template_modification' ) ) {
+	/**
+	 * Modifies template of the Freemius licensing
+	 *
+	 * @param string $template_value - The HTML of the template.
+	 *
+	 * @return string
+	 *
+	 * @since 5.2.2
+	 */
+	function freemius_template_modification( $template_value ) {
+		$require_license_key = wsal_freemius()->is_only_premium() ||
+								(
+									wsal_freemius()->is_freemium() &&
+									( wsal_freemius()->is_premium() || ! wsal_freemius()->has_release_on_freemius() ) &&
+									fs_request_get_bool( 'require_license', ( wsal_freemius()->is_premium() || wsal_freemius()->has_release_on_freemius() ) )
+								);
+		if ( $require_license_key ) {
+			$template_value .= '<style>.fs-freemium-licensing{ display:none !important;}</style>';
+		}
+
+		return $template_value;
+	}
+}
+
 // phpcs:enable
 
 if ( ! function_exists( 'str_ends_with' ) ) {

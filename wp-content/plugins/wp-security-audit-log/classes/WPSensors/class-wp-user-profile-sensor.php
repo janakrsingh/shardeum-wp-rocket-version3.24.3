@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace WSAL\WP_Sensors;
 
 use WSAL\Helpers\WP_Helper;
+use WSAL\Helpers\User_Helper;
 use WSAL\Controllers\Alert_Manager;
 
 // Exit if accessed directly.
@@ -93,7 +94,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 			}
 
 			// Check the page which is performing this change.
-			$referer_check = pathinfo( $server_array['HTTP_REFERER'] );
+			$referer_check = pathinfo( \sanitize_text_field( \wp_unslash( $server_array['HTTP_REFERER'] ) ) );
 			$referer_check = $referer_check['filename'];
 			$referer_check = ( strpos( $referer_check, '.' ) !== false ) ? strstr( $referer_check, '.', true ) : $referer_check;
 
@@ -132,7 +133,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 							'firstname'     => ( empty( $current_user->user_firstname ) ) ? ' ' : $current_user->user_firstname,
 							'lastname'      => ( empty( $current_user->user_lastname ) ) ? ' ' : $current_user->user_lastname,
 							'CurrentUserID' => $current_user->ID,
-							'friendly_name' => sanitize_text_field( wp_unslash( $_POST['name'] ) ),
+							'friendly_name' => \sanitize_text_field( \wp_unslash( $_POST['name'] ) ),
 							'EventType'     => 'added',
 						)
 					);
@@ -168,7 +169,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 							'firstname'     => ( empty( $current_user->user_firstname ) ) ? ' ' : $current_user->user_firstname,
 							'lastname'      => ( empty( $current_user->user_lastname ) ) ? ' ' : $current_user->user_lastname,
 							'CurrentUserID' => $current_user->ID,
-							'friendly_name' => sanitize_text_field( $revoked_pw_name ),
+							'friendly_name' => \sanitize_text_field( $revoked_pw_name ),
 							'EventType'     => 'revoked',
 						)
 					);
@@ -223,6 +224,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'      => $new_userdata->user_firstname,
 						'LastName'       => $new_userdata->user_lastname,
 						'EditUserLink'   => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $new_userdata->user_login,
+							'FirstName' => $new_userdata->user_firstname,
+							'LastName'  => $new_userdata->user_lastname,
+							'Email'     => $new_userdata->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -240,6 +248,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'       => $new_userdata->user_firstname,
 						'LastName'        => $new_userdata->user_lastname,
 						'EditUserLink'    => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData'  => (object) array(
+							'Username'  => $new_userdata->user_login,
+							'FirstName' => $new_userdata->user_firstname,
+							'LastName'  => $new_userdata->user_lastname,
+							'Email'     => $new_userdata->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -257,6 +272,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'      => $new_userdata->user_firstname,
 						'LastName'       => $new_userdata->user_lastname,
 						'EditUserLink'   => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $new_userdata->user_login,
+							'FirstName' => $new_userdata->user_firstname,
+							'LastName'  => $new_userdata->user_lastname,
+							'Email'     => $new_userdata->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -309,6 +331,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'      => $user->user_firstname,
 						'LastName'       => $user->user_lastname,
 						'EditUserLink'   => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $user->user_login,
+							'FirstName' => $user->user_firstname,
+							'LastName'  => $user->user_lastname,
+							'Email'     => $user->user_email,
+							'Roles'     => $new_roles ? $new_roles : 'none',
+						),
 						'multisite_text' => WP_Helper::is_multisite() ? get_current_blog_id() : false,
 					),
 					array( __CLASS__, 'must_not_contain_user_changes' )
@@ -354,7 +383,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 				return;
 			}
 
-			$current_user = wp_get_current_user();
+			$current_user = User_Helper::get_current_user();
 			$updated      = isset( $_GET['updated'] ); // phpcs:ignore
 			if ( $current_user && ( $user->ID !== $current_user->ID ) && ! $updated ) {
 				$user_roles = implode( ', ', array_map( array( __CLASS__, 'filter_role_names' ), $user->roles ) );
@@ -367,6 +396,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'LastName'       => $user->user_lastname,
 						'Roles'          => $user_roles,
 						'EditUserLink'   => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $user->user_login,
+							'FirstName' => $user->user_firstname,
+							'LastName'  => $user->user_lastname,
+							'Email'     => $user->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -393,6 +429,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 		public static function event_super_access_granted( $user_id ) {
 			$user = get_userdata( $user_id );
 			if ( $user && ! in_array( $user->user_login, self::$old_superadmins, true ) ) {
+				$user_roles = implode( ', ', array_map( array( __CLASS__, 'filter_role_names' ), $user->roles ) );
 				Alert_Manager::trigger_event(
 					4008,
 					array(
@@ -402,6 +439,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'      => $user->user_firstname,
 						'LastName'       => $user->user_lastname,
 						'EditUserLink'   => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $user->user_login,
+							'FirstName' => $user->user_firstname,
+							'LastName'  => $user->user_lastname,
+							'Email'     => $user->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -419,6 +463,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 		public static function event_super_access_revoked( $user_id ) {
 			$user = get_userdata( $user_id );
 			if ( $user && in_array( $user->user_login, self::$old_superadmins, true ) ) {
+				$user_roles = implode( ', ', array_map( array( __CLASS__, 'filter_role_names' ), $user->roles ) );
 				Alert_Manager::trigger_event(
 					4009,
 					array(
@@ -428,6 +473,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 						'FirstName'      => $user->user_firstname,
 						'LastName'       => $user->user_lastname,
 						'EditUserLink'   => add_query_arg( 'user_id', $user_id, \network_admin_url( 'user-edit.php' ) ),
+						'TargetUserData' => (object) array(
+							'Username'  => $user->user_login,
+							'FirstName' => $user->user_firstname,
+							'LastName'  => $user->user_lastname,
+							'Email'     => $user->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -458,12 +510,19 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 				Alert_Manager::trigger_event(
 					4029,
 					array(
-						'roles'        => $user_roles,
-						'login'        => $user->user_login,
-						'firstname'    => ( empty( $user->user_firstname ) ) ? ' ' : $user->user_firstname,
-						'lastname'     => ( empty( $user->user_lastname ) ) ? ' ' : $user->user_lastname,
-						'EventType'    => 'submitted',
-						'TargetUserID' => $user->ID,
+						'roles'          => $user_roles,
+						'login'          => $user->user_login,
+						'firstname'      => ( empty( $user->user_firstname ) ) ? ' ' : $user->user_firstname,
+						'lastname'       => ( empty( $user->user_lastname ) ) ? ' ' : $user->user_lastname,
+						'EventType'      => 'submitted',
+						'TargetUserID'   => $user->ID,
+						'TargetUserData' => (object) array(
+							'Username'  => $user->user_login,
+							'FirstName' => $user->user_firstname,
+							'LastName'  => $user->user_lastname,
+							'Email'     => $user->user_email,
+							'Roles'     => $user_roles ? $user_roles : 'none',
+						),
 					)
 				);
 			}
@@ -534,16 +593,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_User_Profile_Sensor' ) ) {
 
 			$new_user_data = array(
 				'Username'  => $user->user_login,
+				'Email'     => $user->user_email,
 				'FirstName' => ! empty( $user->user_firstname ) ? $user->user_firstname : '',
 				'LastName'  => ! empty( $user->user_lastname ) ? $user->user_lastname : '',
+				'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 			);
 
 			$event_code = WP_Helper::is_multisite() ? 4012 : 4001;
-			if ( 4001 === $event_code ) {
-				$new_user_data['Roles'] = is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles;
-			} elseif ( 4012 === $event_code ) {
-				$new_user_data['Email'] = $user->user_email;
-			}
 
 			$event_data = array(
 				'NewUserID'    => $user_id,

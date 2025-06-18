@@ -265,7 +265,12 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 						*/
 						function () {
 							return ! Alert_Manager::will_or_has_triggered( 2131 )
-								&& ! Alert_Manager::will_or_has_triggered( 2132 );
+								&& ! Alert_Manager::will_or_has_triggered( 2132 )
+								&& ! Alert_Manager::will_or_has_triggered( 10702 )
+								&& ! Alert_Manager::will_or_has_triggered( 10703 )
+								&& ! Alert_Manager::will_or_has_triggered( 10704 )
+								&& ! Alert_Manager::will_or_has_triggered( 10705 )
+								&& ! Alert_Manager::will_or_has_triggered( 10714 );
 						}
 					);
 				}
@@ -393,6 +398,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 					'LastName'          => $user->user_lastname,
 					'Roles'             => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 					'EditUserLink'      => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+					'TargetUserData'    => (object) array(
+						'Username'  => $user->user_login,
+						'FirstName' => $user->user_firstname,
+						'LastName'  => $user->user_lastname,
+						'Email'     => $user->user_email,
+						'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
+					),
 				),
 				array( __CLASS__, 'must_not_contain_new_user_alert' )
 			);
@@ -460,6 +472,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 							'Roles'             => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 							'EditUserLink'      => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
 							'MetaLink'          => $meta_key,
+							'TargetUserData'    => (object) array(
+								'Username'  => $user->user_login,
+								'FirstName' => $user->user_firstname,
+								'LastName'  => $user->user_lastname,
+								'Email'     => $user->user_email,
+								'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
+							),
 						),
 						array( __CLASS__, 'must_not_contain_role_changes' )
 					);
@@ -482,6 +501,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 									'Roles'          => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 									'EditUserLink'   => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
 									'MetaLink'       => $meta_key,
+									'TargetUserData' => (object) array(
+										'Username'  => $user->user_login,
+										'FirstName' => $user->user_firstname,
+										'LastName'  => $user->user_lastname,
+										'Email'     => $user->user_email,
+										'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
+									),
 								)
 							);
 						}
@@ -499,6 +525,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 									'LastName'       => $user->user_lastname,
 									'Roles'          => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 									'EditUserLink'   => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+									'TargetUserData' => (object) array(
+										'Username'  => $user->user_login,
+										'FirstName' => $user->user_firstname,
+										'LastName'  => $user->user_lastname,
+										'Email'     => $user->user_email,
+										'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
+									),
 								)
 							);
 						}
@@ -516,6 +549,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 									'LastName'       => $user->user_lastname,
 									'Roles'          => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
 									'EditUserLink'   => add_query_arg( 'user_id', $user->ID, \network_admin_url( 'user-edit.php' ) ),
+									'TargetUserData' => (object) array(
+										'Username'  => $user->user_login,
+										'FirstName' => $user->user_firstname,
+										'LastName'  => $user->user_lastname,
+										'Email'     => $user->user_email,
+										'Roles'     => is_array( $user->roles ) ? implode( ', ', $user->roles ) : $user->roles,
+									),
 								)
 							);
 						}
@@ -636,21 +676,13 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Meta_Data_Sensor' ) ) {
 			}
 
 			foreach ( $custom_fields as $field ) {
-				if ( false !== strpos( $field, '*' ) ) {
+				if ( false !== \mb_strpos( $field, '*' ) ) {
 					// Wildcard str[any_character] when you enter (str*).
-					if ( '*' === substr( $field, - 1 ) ) {
-						$field = rtrim( $field, '*' );
-						if ( preg_match( "/^$field/", $custom ) ) {
-							return true;
-						}
-					}
 
-					// Wildcard [any_character]str when you enter (*str).
-					if ( '*' === substr( $field, 0, 1 ) ) {
-						$field = ltrim( $field, '*' );
-						if ( preg_match( "/$field$/", $custom ) ) {
-							return true;
-						}
+					$field = str_replace( '*', '.*', $field );
+
+					if ( preg_match( "/^$field/", $custom ) ) {
+						return true;
 					}
 				}
 			}

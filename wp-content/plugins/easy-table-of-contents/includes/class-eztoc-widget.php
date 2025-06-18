@@ -9,6 +9,7 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 	 */
 	class ezTOC_Widget extends WP_Widget {
 
+		private $allowed_tags = ['h2', 'h3', 'h4', 'h5', 'h6','span','div','p'];
 		/**
 		 * Setup and register the table of contents widget.
 		 *
@@ -240,10 +241,13 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 
 					?>
 
-					<?php //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason : Already escaped
-					echo $before_title; ?>
+					<?php 
+					if( isset($instance[ 'heading_label_tag' ]) && $instance[ 'heading_label_tag' ] != 'default' && in_array($instance[ 'heading_label_tag' ], $this->allowed_tags)){
+                        echo '<'.esc_attr($instance[ 'heading_label_tag' ]).' class="widget-title">';
+                    }else{
+                        echo $before_title;  //phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped -- Already escaped in the core
+                    } ?>
                                         <span class="ez-toc-title-container">
-
                                         <style>
                                     		#<?php echo esc_attr($this->id) ?> .ez-toc-title{
                                     		    font-size: <?php echo esc_attr ( $title_font_size ); ?>;
@@ -252,11 +256,20 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 												<?php if( isset($instance[ 'sidebar_title_color' ]) ){ ?>
     		                                    color: <?php echo esc_attr ( $instance[ 'sidebar_title_color' ] ); }?>;
                                     		}
+
+											#<?php echo esc_attr($this->id) ?> .ez-toc-widget-container ul.ez-toc-list li a{
+												<?php if( isset($instance[ 'sidebar_text_size' ]) && isset($instance[ 'sidebar_text_size_unit' ]) ){ ?>
+			                                    font-size: <?php echo esc_attr ( $instance[ 'sidebar_text_size' ].$instance[ 'sidebar_text_size_unit' ] ); } ?>;
+												<?php if( isset($instance[ 'sidebar_text_weight' ]) ){ ?>
+			                                    font-weight: <?php echo esc_attr ( $instance[ 'sidebar_text_weight' ] ); } ?>;
+												<?php if( isset($instance[ 'sidebar_text_color' ]) ){ ?>
+			                                    color: <?php echo esc_attr ( $instance[ 'sidebar_text_color' ] ); } ?>;
+
+											}
                                             #<?php echo esc_attr($this->id) ?> .ez-toc-widget-container ul.ez-toc-list li.active{
                                                     background-color: <?php echo esc_attr( $instance['highlight_color'] ); ?>;
                                             }
                                         </style>
-
 										<?php
 										$headerTextToggleClass = '';
 										$headerTextToggleStyle = '';
@@ -275,7 +288,7 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 													echo $header_label;
                                                     if ( ezTOC_Option::get( 'visibility' ) ) {
 
-														echo '<a href="#" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle" aria-label="Widget Easy TOC toggle icon"><span style="border: 0;padding: 0;margin: 0;position: absolute !important;height: 1px;width: 1px;overflow: hidden;clip: rect(1px 1px 1px 1px);clip: rect(1px, 1px, 1px, 1px);clip-path: inset(50%);white-space: nowrap;">Toggle Table of Content</span>' . wp_kses_post(ezTOC::getTOCToggleIcon()) . '</a>';
+														echo '<a href="#" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle" aria-label="'.esc_attr__('Widget Easy TOC toggle icon','easy-table-of-contents').'"><span style="border: 0;padding: 0;margin: 0;position: absolute !important;height: 1px;width: 1px;overflow: hidden;clip: rect(1px 1px 1px 1px);clip: rect(1px, 1px, 1px, 1px);clip-path: inset(50%);white-space: nowrap;">Toggle Table of Content</span>' . ezTOC::get_toc_toggle_icon() . '</a>'; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason : Already escaped
                                                     }
                                                     ?>
 
@@ -293,11 +306,11 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
                                                 }
                                                 $cssIconID = uniqid();
 												if ( ezTOC_Option::get( 'visibility_on_header_text' ) ) {
-                                                	$htmlCSSIcon = '<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" style="cursor:pointer">' . $header_label . '<span class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle">' . ezTOC::getTOCToggleIcon( 'widget-with-visibility_on_header_text' ) . '</span></label>';
+                                                	$htmlCSSIcon = '<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" style="cursor:pointer">' . $header_label . '<span class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle">' . ezTOC::get_toc_toggle_icon( 'widget-with-visibility_on_header_text' ) . '</span></label>';
 												} else {
 													//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason : Already escaped
 													echo $header_label;
-													$htmlCSSIcon = '<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle">' . ezTOC::getTOCToggleIcon( 'widget-with-visibility_on_header_text' ) . '</span></label>';
+													$htmlCSSIcon = '<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle">' . ezTOC::get_toc_toggle_icon( 'widget-with-visibility_on_header_text' ) . '</span></label>';
 												}
 												//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason : Already escaped
                                                 echo $htmlCSSIcon;
@@ -307,8 +320,12 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
                                             </span>
                                         </span>
 
-					<?php //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Reason : Already escaped
-					echo $after_title; ?>
+					<?php
+					if( isset($instance[ 'heading_label_tag' ]) && $instance[ 'heading_label_tag' ] != 'default' && in_array($instance[ 'heading_label_tag' ], $this->allowed_tags) ){
+						echo '</'.esc_attr($instance[ 'heading_label_tag' ]).'>';
+					}else{
+						echo $after_title;  //phpcs:ignore  WordPress.Security.EscapeOutput.OutputNotEscaped -- Already escaped in the core
+					} ?>
                                         <?php if ( 'css' == ezTOC_Option::get( 'toc_loading' ) ): ?>
                                             <label for="ez-toc-cssicon-toggle-item-count-<?php $cssIconID ?>" class="cssiconcheckbox">1</label><input type="checkbox" id="ez-toc-cssicon-toggle-item-<?php $cssIconID ?>" <?php $toggle_view?> style="display:none" />
                                         <?php endif; ?>
@@ -359,6 +376,18 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 			$instance[ 'sidebar_title_weight' ] = wp_strip_all_tags ( $new_instance[ 'sidebar_title_weight' ] );
 
 			$instance[ 'sidebar_title_color' ] = wp_strip_all_tags ( $new_instance[ 'sidebar_title_color' ] );
+
+			$instance[ 'sidebar_text_size' ] = ( int ) wp_strip_all_tags ( $new_instance[ 'sidebar_text_size' ] );
+
+			$instance[ 'sidebar_text_size_unit' ] = wp_strip_all_tags ( $new_instance[ 'sidebar_text_size_unit' ] );
+
+			$instance[ 'sidebar_text_weight' ] = wp_strip_all_tags ( $new_instance[ 'sidebar_text_weight' ] );
+
+			$instance[ 'sidebar_text_color' ] = wp_strip_all_tags ( $new_instance[ 'sidebar_text_color' ] );
+
+			$instance[ 'eztoc_appearance' ] = 'on';
+
+			$instance['heading_label_tag'] = wp_strip_all_tags( $new_instance['heading_label_tag'] );
 			
 			}else{
 
@@ -369,6 +398,18 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 			$instance[ 'sidebar_title_weight' ] = '500';
 
 			$instance[ 'sidebar_title_color' ] = '#000';
+
+			$instance[ 'sidebar_text_size' ] = 120;
+
+			$instance[ 'sidebar_text_size_unit' ] = '%';
+
+			$instance[ 'sidebar_text_weight' ] = '500';
+
+			$instance[ 'sidebar_text_color' ] = '#000';
+
+			$instance[ 'eztoc_appearance' ] = '';
+
+			$instance['heading_label_tag'] = 'default';
 
             }
 
@@ -398,6 +439,13 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 				'sidebar_title_size_unit' => '%',
 				'sidebar_title_weight' => '500',
 				'sidebar_title_color' => '#000',
+				'sidebar_text_size' => 120,
+				'sidebar_text_size_unit' => '%',
+				'sidebar_text_weight' => '400',
+				'sidebar_text_color' => '#000',
+				'hide_inline' => '0',
+				'heading_label_tag' => 'default',
+
 			);
 
 			$instance = wp_parse_args( (array) $instance, $defaults );
@@ -405,6 +453,7 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 			$highlight_color = esc_attr( $instance[ 'highlight_color' ] );
 
 			$title_color = esc_attr( $instance[ 'sidebar_title_color' ] );
+			$text_color = esc_attr( $instance[ 'sidebar_text_color' ] );
 
 			?>
 			<p>
@@ -416,7 +465,7 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
 
 			<div class="ez-toc-widget-appearance-title">
 
-			    <input type="checkbox" class="ez_toc_widget_appearance_options" id="<?php echo esc_attr($this->get_field_id('eztoc_appearance')); ?>" name="<?php echo esc_attr($this->get_field_name('eztoc_appearance')); ?>" <?php ( 'on' === $instance[ 'eztoc_appearance' ] ) ? 'checked="checked"' : ''; ?>/>
+			    <input type="checkbox" class="ez_toc_widget_appearance_options" id="<?php echo esc_attr($this->get_field_id('eztoc_appearance')); ?>" name="<?php echo esc_attr($this->get_field_name('eztoc_appearance')); ?>" <?php if( 'on' === $instance[ 'eztoc_appearance' ] ) { ?> checked="checked" <?php } ?>/>
 
 			    <label for="<?php echo esc_attr($this->get_field_id('eztoc_appearance')); ?>"><?php esc_html_e( 'Appearance', 'easy-table-of-contents' ); ?></label>
 
@@ -455,10 +504,62 @@ if ( ! class_exists( 'ezTOC_Widget' ) ) {
     	                </select>
     	            </div>
 
+					<p class="ez-toc-widget-form-group">
+    				    <label for="<?php echo esc_attr($this->get_field_id('sidebar_text_color')); ?>" style="margin-right: 12px;"><?php esc_html_e( 'Text Color:', 'easy-table-of-contents' ); ?></label><br>
+    				    <input type="text" name="<?php echo esc_attr($this->get_field_name('sidebar_text_color')); ?>" class="color-picker" id="<?php echo esc_attr($this->get_field_id('sidebar_text_color')); ?>" value="<?php echo esc_attr($text_color); ?>" data-default-color="<?php echo esc_attr($defaults[ 'sidebar_text_color' ]); ?>" />
+    				</p>
+
+    				<div class="ez-toc-widget-form-group">
+    	            	<label for="<?php echo esc_attr($this->get_field_id('sidebar_text_size')); ?>"><?php esc_html_e( 'Text Font Size', 'easy-table-of-contents' ); ?>:</label>
+    	            	<input type="text" id="<?php echo esc_attr($this->get_field_id('sidebar_text_size')); ?>" name="<?php echo esc_attr($this->get_field_name('sidebar_text_size')); ?>" value="<?php echo esc_attr($instance[ 'sidebar_text_size' ]); ?>"  style="width: 60px;"/>
+
+    	            	<select id="<?php echo esc_attr($this->get_field_id('sidebar_text_size_unit')); ?>" name="<?php echo esc_attr($this->get_field_name('sidebar_text_size_unit')); ?>" data-placeholder="" >
+    	                   <option value="%" <?php echo ( '%' == $instance[ 'sidebar_text_size_unit' ] ) ? 'selected' : ''; ?>><?php esc_html_e( '%', 'easy-table-of-contents' ); ?></option>
+    	                   <option value="pt" <?php echo ( 'pt' == $instance[ 'sidebar_text_size_unit' ] ) ? 'selected=' : ''; ?> ><?php esc_html_e( 'pt', 'easy-table-of-contents' ); ?></option>
+    	                   <option value="px" <?php echo ( 'px' == $instance[ 'sidebar_text_size_unit' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( 'px', 'easy-table-of-contents' ); ?></option>
+    	                   <option value="em" <?php echo ( 'em' == $instance[ 'sidebar_text_size_unit' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( 'em', 'easy-table-of-contents' ); ?></option>
+    	               	</select>
+    	           	</div>
+
+    	           	<div class="ez-toc-widget-form-group">
+    	                <label for="<?php echo esc_attr($this->get_field_id('sidebar_text_weight')); ?>"><?php esc_html_e( 'Text Font Weight', 'easy-table-of-contents' ); ?>:</label>
+
+    	                <select id="<?php echo esc_attr($this->get_field_id('sidebar_text_weight')); ?>" name="<?php echo esc_attr($this->get_field_name('sidebar_text_weight')); ?>" data-placeholder="" style=" width: 60px; ">
+    	                    <option value="100" <?php echo ( '100' == $instance[ 'sidebar_text_weight' ] ) ? 'selected' : ''; ?>><?php esc_html_e( '100', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="200" <?php echo ( '200' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?> ><?php esc_html_e( '200', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="300" <?php echo ( '300' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '300', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="400" <?php echo ( '400' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '400', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="500" <?php echo ( '500' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '500', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="600" <?php echo ( '600' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '600', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="700" <?php echo ( '700' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '700', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="800" <?php echo ( '800' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '800', 'easy-table-of-contents' ); ?></option>
+    	                    <option value="900" <?php echo ( '900' == $instance[ 'sidebar_text_weight' ] ) ? 'selected=' : ''; ?>><?php esc_html_e( '900', 'easy-table-of-contents' ); ?></option>
+    	                </select>
+    	            </div>
+
+
     	            <p class="ez-toc-widget-form-group">
     	            	<label for="<?php echo esc_attr($this->get_field_id('highlight_color')); ?>" style="margin-right: 12px;"><?php esc_html_e( 'Active Section Highlight Color:', 'easy-table-of-contents' ); ?></label><br>
     	            	<input type="text" name="<?php echo esc_attr($this->get_field_name('highlight_color')); ?>" class="color-picker" id="<?php echo esc_attr($this->get_field_id('highlight_color')); ?>" value="<?php echo esc_attr($highlight_color); ?>" data-default-color="<?php echo esc_attr($defaults['highlight_color']); ?>" />
     	            </p>
+
+					<div class="ez-toc-widget-form-group">
+                        <label for="<?php echo esc_attr($this -> get_field_id ( 'heading_label_tag' )); ?>"><?php esc_html_e ( 'Heading Label Tag', 'easy-table-of-contents' ); ?>:</label>
+
+                        <select id="<?php echo esc_attr($this -> get_field_id ( 'heading_label_tag' )); ?>" name="<?php echo esc_attr($this -> get_field_name ( 'heading_label_tag' )); ?>" style=" width: 100px; ">
+                        <option value="default" <?php echo ( '800' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'Default', 'easy-table-of-contents' ); ?></option>
+                            <option value="h2" <?php echo ( 'h2' == $instance[ 'heading_label_tag' ] ) ? 'selected' : ''; ?>><?php esc_html_e ( 'h2', 'easy-table-of-contents' ); ?></option>
+                            <option value="h3" <?php echo ( 'h3' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?> ><?php esc_html_e ( 'h3', 'easy-table-of-contents' ); ?></option>
+                            <option value="h4" <?php echo ( 'h4' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'h4', 'easy-table-of-contents' ); ?></option>
+                            <option value="h5" <?php echo ( 'h5' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'h5', 'easy-table-of-contents' ); ?></option>
+                            <option value="h6" <?php echo ( 'h6' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'h6', 'easy-table-of-contents' ); ?></option>
+                            <option value="p" <?php echo ( 'p' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'p', 'easy-table-of-contents' ); ?></option>
+                            <option value="span" <?php echo ( 'span' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'span', 'easy-table-of-contents' ); ?></option>
+                            <option value="div" <?php echo ( 'div' == $instance[ 'heading_label_tag' ] ) ? 'selected=' : ''; ?>><?php esc_html_e ( 'div', 'easy-table-of-contents' ); ?></option>
+                            
+                        </select>
+                    </div>
+
 
 			    </div>
 

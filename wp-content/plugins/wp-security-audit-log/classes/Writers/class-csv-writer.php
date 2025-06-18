@@ -8,7 +8,6 @@
  *
  * @package   wsal
  * @subpackage writers
- * @author Stoil Dobrev <stoil@melapress.com>
  */
 
 declare(strict_types=1);
@@ -19,6 +18,7 @@ use WSAL\Helpers\WP_Helper;
 use WSAL\Helpers\User_Helper;
 use WSAL\Controllers\Connection;
 use WSAL\Helpers\Settings_Helper;
+use WSAL\Extensions\Views\Reports;
 use WSAL\Entities\Occurrences_Entity;
 use WSAL\ListAdminEvents\List_Events;
 
@@ -69,8 +69,8 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function init() {
-			if ( \class_exists( '\WSAL\Extensions\Views\Reports', false ) ) {
-				\add_action( 'wp_ajax_wsal_report_download', array( '\WSAL\Extensions\Views\Reports', 'process_report_download' ) );
+			if ( \class_exists( '\WSAL\Extensions\Views\Reports' ) ) {
+				\add_action( 'wp_ajax_wsal_report_download', array( Reports::class, 'process_report_download' ) );
 			}
 		}
 
@@ -92,7 +92,7 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 				$output = fopen( self::get_file(), 'a+' );
 			}
 			if ( 1 === $step ) {
-				fputcsv( $output, self::prepare_header() );
+				fputcsv( $output, self::prepare_header(), ',', '"', '\\' );
 			}
 			$enclosure            = '"';
 			$csv_export_separator = ',';
@@ -146,7 +146,7 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 							);
 						}
 					}
-					fputcsv( $output, $current_row, $csv_export_separator, $enclosure );
+					fputcsv( $output, $current_row, $csv_export_separator, $enclosure, '\\' );
 				}
 			} else {
 
@@ -191,7 +191,7 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 							);
 						}
 					}
-					fputcsv( $output, $current_row, $csv_export_separator, $enclosure );
+					fputcsv( $output, $current_row, $csv_export_separator, $enclosure, '\\' );
 				}
 			}
 
@@ -199,23 +199,24 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 		}
 
 		/**
-		 * Extract link info from a given teext
+		 * Extract link info from a given text
 		 *
-		 * @param [type] $html
+		 * @param string $html - The text to parse.
 		 *
-		 * @return void
+		 * @return array
 		 *
 		 * @since 5.0.0
 		 */
 		private static function link_extractor( $html ) {
-				$link_array = array();
-				if ( preg_match_all( '/<a\s+.*?href=[\"\']?([^\"\' >]*)[\"\']?[^>]*>(.*?)<\/a>/i', $html, $matches, PREG_SET_ORDER ) ) {
-					foreach ( $matches as $match ) {
-									array_push( $link_array, array( $match[1], $match[2] ) );
-					}
+			$link_array = array();
+			if ( preg_match_all( '/<a\s+.*?href=[\"\']?([^\"\' >]*)[\"\']?[^>]*>(.*?)<\/a>/i', $html, $matches, PREG_SET_ORDER ) ) {
+				foreach ( $matches as $match ) {
+					array_push( $link_array, array( $match[1], $match[2] ) );
 				}
-				return $link_array;
 			}
+
+			return $link_array;
+		}
 
 		/**
 		 * Accepts the AJAX requests and checks the params then calls the main function of the class responsible for writing the file
@@ -234,7 +235,15 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 				wp_send_json_error( esc_html_e( 'query is not provided or incorrect', 'wp-security-audit-log' ) );
 				die();
 			} else {
-				$query = unserialize( \base64_decode( \sanitize_text_field( \wp_unslash( $_POST['query'] ) ) ) );
+				$query = \unserialize( \base64_decode( \sanitize_text_field( \wp_unslash( $_POST['query'] ) ) ), array( 'allowed_classes' => false ) );
+
+				if ( ! \is_array( $query ) ) {
+					wp_send_json_error( esc_html_e( 'Unrecognized format', 'wp-security-audit-log' ) );
+					die();
+				}
+
+				array_walk_recursive( $query, 'wp_unslash' );
+				array_walk_recursive( $query, 'sanitize_text_field' );
 			}
 
 			if ( ! array_key_exists( 'order', $_POST ) ) {
@@ -350,8 +359,8 @@ if ( ! class_exists( '\WSAL\Writers\CSV_Writer' ) ) {
 				// Switch to Archive DB.
 				$selected_db = WP_Helper::get_transient( 'wsal_wp_selected_db' );
 				if ( $selected_db && 'archive' === $selected_db ) {
-					if ( class_exists( '\WSAL_Extension_Manager' ) ) {
-						if ( class_exists( '\WSAL_Ext_Plugin' ) ) {
+					if ( \class_exists( '\WSAL_Extension_Manager' ) ) {
+						if ( \class_exists( '\WSAL_Ext_Plugin' ) ) {
 							$connection_name = Settings_Helper::get_option_value( 'archive-connection' );
 
 							$wsal_db = Connection::get_connection( $connection_name );

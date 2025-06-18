@@ -16,13 +16,15 @@ namespace WSAL\Controllers;
 
 use WSAL\Helpers\Logger;
 use WSAL\Helpers\WP_Helper;
-use WSAL\Helpers\User_Utils;
 use WSAL\Helpers\User_Helper;
 use WSAL\Controllers\Constants;
+use WSAL\Helpers\Classes_Helper;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Entities\Metadata_Entity;
 use WSAL\Entities\Occurrences_Entity;
-use WSAL\Helpers\DateTime_Formatter_Helper;
+use WSAL\Helpers\User_Sessions_Helper;
+use WSAL\WP_Sensors\Helpers\Yoast_SEO_Helper;
+use WSAL\WP_Sensors\Helpers\Woocommerce_Helper;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,6 +99,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * Contains an array of alerts that have been triggered for this request.
 		 *
 		 * @var int[]
+		 *
+		 * @since 4.5.0
 		 */
 		private static $triggered_types = array();
 
@@ -151,6 +155,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * Store WP Users for caching purposes.
 		 *
 		 * @var WP_User[]
+		 *
+		 * @since 4.5.0
 		 */
 		private static $wp_users = array();
 
@@ -160,6 +166,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * Store WP Users for caching purposes.
 		 *
 		 * @var bool
+		 *
+		 * @since 4.5.0
 		 */
 		private static $is_ip_disabled = null;
 
@@ -225,7 +233,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			}
 
 			// Figure out the username.
-			$username = wp_get_current_user()->user_login;
+			$username = User_Helper::get_current_user()->user_login;
 
 			// If user switching plugin class exists and filter is set to disable then try to get the old user.
 			if ( apply_filters( 'wsal_disable_user_switching_plugin_tracking', false ) && class_exists( '\user_switching' ) ) {
@@ -284,7 +292,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					foreach ( $excluded_ips as $excluded_ip ) {
 						if ( false !== strpos( $excluded_ip, '-' ) ) {
 							$ip_range = Settings_Helper::get_ipv4_by_range( $excluded_ip );
-							$ip_range = $ip_range->lower . '-' . $ip_range->upper;
+							$ip_range = $ip_range['lower'] . '-' . $ip_range['upper'];
 
 							if ( Settings_Helper::check_ipv4_in_range( $ip, $ip_range ) ) {
 								self::$is_ip_disabled = true;
@@ -405,6 +413,69 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		}
 
 		/**
+		 * Adds type to the ignored post types.
+		 *
+		 * @param string $post_type - The name of the post type to remove.
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.0
+		 */
+		public static function add_to_ignored_post_types( string $post_type ) {
+			if ( empty( self::$ignored_cpts ) ) {
+				self::get_ignored_post_types();
+			}
+
+			$key = array_search( $post_type, self::$ignored_cpts, true );
+
+			if ( false === $key ) {
+				self::$ignored_cpts[] = $post_type;
+			}
+		}
+
+		/**
+		 * Removes type from the ignored post types.
+		 *
+		 * @param string $post_type - The name of the post type to remove.
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.0
+		 */
+		public static function remove_from_all_ignored_post_types( string $post_type ) {
+			if ( empty( self::$all_post_types ) ) {
+				self::get_all_post_types();
+			}
+
+			$key = array_search( $post_type, self::$all_post_types, true );
+
+			if ( false !== $key ) {
+				unset( self::$all_post_types[ $key ] );
+			}
+		}
+
+		/**
+		 * Adds type to the ignored post types.
+		 *
+		 * @param string $post_type - The name of the post type to remove.
+		 *
+		 * @return void
+		 *
+		 * @since 5.3.0
+		 */
+		public static function add_to_all_ignored_post_types( string $post_type ) {
+			if ( empty( self::$all_post_types ) ) {
+				self::get_all_post_types();
+			}
+
+			$key = array_search( $post_type, self::$all_post_types, true );
+
+			if ( false === $key ) {
+				self::$all_post_types[] = $post_type;
+			}
+		}
+
+		/**
 		 * Check enable user and roles.
 		 *
 		 * @param string $user  - Username.
@@ -509,7 +580,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			$username = null;
 
 			// if user switching plugin class exists and filter is set to disable then try get the old user.
-			if ( apply_filters( 'wsal_disable_user_switching_plugin_tracking', false ) && class_exists( '\user_switching' ) ) {
+			if ( \apply_filters( 'wsal_disable_user_switching_plugin_tracking', false ) && class_exists( '\user_switching' ) ) {
 				$old_user = \user_switching::get_old_user();
 				if ( isset( $old_user->user_login ) ) {
 					// looks like this is a switched user so setup original user
@@ -532,7 +603,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 				$roles                    = User_Helper::get_user_roles( $old_user );
 				$data['CurrentUserRoles'] = $roles;
 			} else {
-				$username = wp_get_current_user()->user_login;
+				$username = User_Helper::get_current_user()->user_login;
 				$roles    = User_Helper::get_user_roles();
 			}
 
@@ -604,6 +675,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 *
 		 * @param array $groups - An array with group name as the index and an array of group items as the value.
 		 *                      Item values is an array of [type, code, description, message, object, event type] respectively.
+		 *
+		 * @since 5.1.1
 		 */
 		public static function register_group( $groups ) {
 			foreach ( $groups as $name => $group ) {
@@ -648,7 +721,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			}
 
 			if ( isset( self::$alerts[ $code ] ) ) {
-				add_action( 'admin_notices', array( __CLASS__, 'duplicate_event_notice' ) );
+				\add_action( 'admin_notices', array( __CLASS__, 'duplicate_event_notice' ) );
 				/* Translators: Event ID */
 				$error_message = sprintf( esc_html__( 'Event %s already registered with WP Activity Log.', 'wp-security-audit-log' ), $code );
 				Logger::log( $error_message );
@@ -667,7 +740,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			 *
 			 * @since 4.5.0
 			 */
-			$metadata = apply_filters( 'wsal_event_metadata_definition', $metadata, $code );
+			$metadata = \apply_filters( 'wsal_event_metadata_definition', $metadata, $code );
 
 			self::$alerts[ $code ] = array(
 				'code'        => $code,
@@ -693,11 +766,11 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			$message = __( 'You have custom events that are using the same ID or IDs which are already registered in the plugin, so they have been disabled.', 'wp-security-audit-log' );
 			printf(
 				/* Translators: 1.CSS classes, 2. Notice, 3. Contact us link */
-				'<div class="%1$s"><p>%2$s %3$s ' . esc_html__( '%4$s to help you solve this issue.', 'wp-security-audit-log' ) . '</p></div>',
-				esc_attr( $class ),
-				'<span style="color:#dc3232; font-weight:bold;">' . esc_html__( 'ERROR:', 'wp-security-audit-log' ) . '</span>',
-				esc_html( $message ),
-				'<a href="https://melapress.com/contact" target="_blank">' . esc_html__( 'Contact us', 'wp-security-audit-log' ) . '</a>'
+				'<div class="%1$s"><p>%2$s %3$s ' . \esc_html__( '%4$s to help you solve this issue.', 'wp-security-audit-log' ) . '</p></div>',
+				\esc_attr( $class ),
+				'<span style="color:#dc3232; font-weight:bold;">' . \esc_html__( 'ERROR:', 'wp-security-audit-log' ) . '</span>',
+				\esc_html( $message ),
+				'<a href="https://melapress.com/contact" target="_blank">' . \esc_html__( 'Contact us', 'wp-security-audit-log' ) . '</a>'
 			);
 		}
 
@@ -732,11 +805,18 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 				if ( function_exists( 'get_current_user_id' ) ) {
 					$event_data['CurrentUserID'] = \get_current_user_id();
 					if ( 0 !== $event_data['CurrentUserID'] ) {
-						$event_data['Username'] = \get_user_by( 'ID', $event_data['CurrentUserID'] )->user_login;
+						$user = \get_user_by( 'ID', $event_data['CurrentUserID'] );
+						if ( \is_a( $user, '\WP_User' ) ) {
+							$event_data['Username'] = $user->user_login;
+						} else {
+							$event_data['Username'] = 'Unknown User';
+						}
 					}
 					if ( 0 === $event_data['CurrentUserID'] ) {
 						if ( 'system' === \strtolower( $alert_obj['object'] ) ) {
 							$event_data['Username'] = 'System';
+						} elseif ( str_starts_with( \strtolower( $alert_obj['object'] ), 'woocommerce' ) && 9130 !== (int) $event_id ) {
+							$event_data['Username'] = 'WooCommerce System';
 						} else {
 							$event_data['Username'] = 'Unknown User';
 						}
@@ -747,6 +827,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 				if ( 0 === $event_data['CurrentUserID'] ) {
 					if ( 'system' === \strtolower( $alert_obj['object'] ) ) {
 						$event_data['Username'] = 'System';
+					} elseif ( str_starts_with( \strtolower( $alert_obj['object'] ), 'woocommerce' ) ) {
+						$event_data['Username'] = 'WooCommerce System';
 					} else {
 						$event_data['Username'] = 'Unknown User';
 					}
@@ -769,7 +851,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			// If the user sessions plugin is loaded try to attach the SessionID.
 			if ( ! isset( $event_data['SessionID'] ) && class_exists( '\WSAL\Helpers\User_Sessions_Helper' ) ) {
 				// Try to get the session id generated from logged in cookie.
-				$session_id = \WSAL\Helpers\User_Sessions_Helper::get_session_id_from_logged_in_user_cookie();
+				$session_id = User_Sessions_Helper::get_session_id_from_logged_in_user_cookie();
 				// If we have a SessionID then add it to event_data.
 				if ( ! empty( $session_id ) ) {
 					$event_data['SessionID'] = $session_id;
@@ -821,7 +903,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			 * @param int   $event_id   - Event ID.
 			 * @param array $event_data - Event data.
 			 */
-			$event_id = apply_filters( 'wsal_event_id_before_log', $event_id, $event_data );
+			$event_id = \apply_filters( 'wsal_event_id_before_log', $event_id, $event_data );
 
 			/**
 			 * WSAL Filter: `wsal_event_data_before_log`.
@@ -833,14 +915,18 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			 * @param array $event_data - Event data.
 			 * @param int   $event_id   - Event ID.
 			 */
-			$event_data = apply_filters( 'wsal_event_data_before_log', $event_data, $event_id );
+			$event_data = \apply_filters( 'wsal_event_data_before_log', $event_data, $event_id );
 
 			// phpcs:ignore
 
 			foreach ( self::get_loggers() as $logger ) {
 				// phpcs:disable
 				// phpcs:enable
-				$logger::log( $event_id, $event_data );
+				if ( $logger instanceof \WSAL\Loggers\WSAL_Ext_MirrorLogger ) {
+					$logger->log( $event_id, $event_data );
+				} else {
+					$logger::log( $event_id, $event_data );
+				}
 			}
 			// phpcs:disable
 		}
@@ -884,10 +970,10 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 */
 		public static function get_loggers(): array {
 			if ( empty( self::$loggers ) ) {
-				$loggers_list = \WSAL\Helpers\Classes_Helper::get_classes_by_namespace( '\WSAL\Loggers' );
+				$loggers_list = Classes_Helper::get_classes_by_namespace( '\WSAL\Loggers' );
 
 				foreach ( $loggers_list as $class_name ) {
-					self::$loggers[] = ( new $class_name( \WpSecurityAuditLog::get_instance() ) );
+					self::$loggers[] = ( new $class_name() );
 				}
 			}
 
@@ -899,6 +985,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * Method: Runs over triggered alerts in pipeline and passes them to loggers.
 		 *
 		 * @internal
+		 *
+		 * @since 5.1.1
 		 */
 		public static function commit_pipeline() {
 			foreach ( self::$pipeline as $key => $item ) {
@@ -983,13 +1071,9 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function get_alerts_by_category( $category ) {
-			if ( empty( self::$alerts ) ) {
-				self::get_alerts();
-			}
-
 			// Categorized alerts array.
 			$alerts = array();
-			foreach ( self::$alerts as $alert ) {
+			foreach ( self::get_alerts() as $alert ) {
 				if ( $category === $alert['category'] ) {
 					$alerts[ $alert['code'] ] = $alert;
 				}
@@ -1008,13 +1092,9 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function get_alerts_by_sub_category( $sub_category ) {
-			if ( empty( self::$alerts ) ) {
-				self::get_alerts();
-			}
-
 			// Sub-categorized alerts array.
 			$alerts = array();
-			foreach ( self::$alerts as $alert ) {
+			foreach ( self::get_alerts() as $alert ) {
 				if ( $sub_category === $alert['subcategory'] ) {
 					$alerts[ $alert['code'] ] = $alert;
 				}
@@ -1078,7 +1158,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					if ( $known_to_trigger ) {
 						break;
 					}
-					if ( ! empty( $last_occurrence ) && \is_array( ! empty( $last_occurrence ) ) && \key_exists( 'created_on', $last_occurrence ) && ( $last_occurrence['created_on'] + self::$seconds_to_check_back ) > time() ) {
+					if ( ! empty( $last_occurrence ) && \is_array( $last_occurrence ) && \key_exists( 'created_on', $last_occurrence ) && ( $last_occurrence['created_on'] + self::$seconds_to_check_back ) > time() ) {
 						if ( ! is_array( $alert_id ) && (int) $last_occurrence['alert_id'] === $alert_id ) {
 							$known_to_trigger = true;
 						} elseif ( is_array( $alert_id ) && in_array( (int) $last_occurrence[0]['alert_id'], $alert_id, true ) ) {
@@ -1126,7 +1206,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			$site_id = \apply_filters( 'wsal_alter_site_id', $site_id );
 
 			// if we have a blog id then add it.
-			if ( $site_id ) {
+			if ( $site_id && 0 < $site_id ) {
 				$query['AND'][] = array( ' site_id = %s ' => $site_id );
 			}
 
@@ -1176,6 +1256,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @param int    $type    - Type of alert.
 		 * @param string $message - Alert message.
 		 * @param mixed  $args    - Message arguments.
+		 *
+		 * @since 5.1.1
 		 */
 		public static function log_problem( $type, $message, $args ) {
 			self::trigger_event(
@@ -1268,6 +1350,8 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					'submitted'    => esc_html__( 'Submitted', 'wp-security-audit-log' ),
 					'revoked'      => esc_html__( 'Revoked', 'wp-security-audit-log' ),
 					'sent'         => esc_html__( 'Sent', 'wp-security-audit-log' ),
+					'executed'     => esc_html__( 'Executed', 'wp-security-audit-log' ),
+					'failed'       => esc_html__( 'Failed', 'wp-security-audit-log' ),
 				);
 				// sort the types alphabetically.
 				asort( self::$event_types );
@@ -1315,6 +1399,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					'comment'           => esc_html__( 'Comment', 'wp-security-audit-log' ),
 					'setting'           => esc_html__( 'Setting', 'wp-security-audit-log' ),
 					'system-setting'    => esc_html__( 'System Setting', 'wp-security-audit-log' ),
+					'cron-job'          => esc_html__( 'Cron Jobs', 'wp-security-audit-log' ),
 					'mainwp-network'    => esc_html__( 'MainWP Network', 'wp-security-audit-log' ),
 					'mainwp'            => esc_html__( 'MainWP', 'wp-security-audit-log' ),
 					'category'          => esc_html__( 'Category', 'wp-security-audit-log' ),
@@ -1419,73 +1504,6 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		}
 
 		/**
-		 * Get alert details.
-		 *
-		 * @param stdClass $entry   Raw entry from the occurrences table.
-		 * @param string   $context Display context.
-		 *
-		 * @return array|false Alert details.
-		 *
-		 * @since 4.5.0
-		 */
-		public static function get_alert_details( $entry, $context = 'default' ) {
-			$entry_id   = $entry->id;
-			$alert_id   = $entry->alert_id;
-			$site_id    = $entry->site_id;
-			$created_on = $entry->created_on;
-			$object     = $entry->object;
-			$event_type = $entry->event_type;
-			$user_id    = $entry->user_id;
-
-			$ip    = esc_html( $entry->ip );
-			$ua    = esc_html( $entry->ua );
-			$roles = $entry->roles;
-			if ( is_string( $roles ) ) {
-				$roles = str_replace( array( '"', '[', ']' ), ' ', $roles );
-			}
-
-			$user_id = ( ! is_numeric( $user_id ) && null !== $user_id ) ? User_Utils::swap_login_for_id( $user_id ) : $user_id;
-
-			// Get alert details.
-			$code = Alert::get_alert( $alert_id );
-			$code = $code ? $code['severity'] : 0;
-
-			$blog_info = WP_Helper::get_blog_info( $site_id );
-
-			$event_metadata = Occurrences_Entity::get_meta_array( (int) $entry_id );
-
-			if ( ! $user_id ) {
-				$username = __( 'System', 'wp-security-audit-log' );
-				$roles    = '';
-			} else {
-				$username = User_Utils::get_username( $event_metadata );
-			}
-
-			// Meta details.
-			return array(
-				'site_id'    => (int) $site_id,
-				'blog_name'  => $blog_info['name'],
-				'blog_url'   => $blog_info['url'],
-				'alert_id'   => (int) $alert_id,
-				'date'       => DateTime_Formatter_Helper::get_formatted_date_time( $created_on ),
-				// We need to keep the timestamp to be able to group entries by dates etc. The "date" field is not suitable
-				// as it is already translated, thus difficult to parse and process.
-				'timestamp'  => $created_on,
-				'code'       => $code,
-				// Fill variables in message.
-				'message'    => Alert::get_message( $event_metadata, null, $alert_id, $entry_id, $context ),
-				'user_id'    => $user_id,
-				'user_name'  => $username,
-				'user_data'  => $user_id ? self::get_event_user_data( $username ) : false,
-				'role'       => $roles,
-				'user_ip'    => $ip,
-				'object'     => self::get_event_objects_data( $object ),
-				'event_type' => self::get_event_type_data( $event_type ),
-				'user_agent' => $ua,
-			);
-		}
-
-		/**
 		 * Get event for WP-Admin bar.
 		 *
 		 * @param bool $from_db - Query from DB if set to true.
@@ -1520,13 +1538,10 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function get_categorized_alerts( $sorted = true ) {
-			if ( empty( self::$alerts ) ) {
-				self::get_alerts();
-			}
 
 			$result = array();
 
-			foreach ( self::$alerts as $alert ) {
+			foreach ( self::get_alerts() as $alert ) {
 				if ( ! isset( $result[ \html_entity_decode( $alert['category'] ) ] ) ) {
 					$result[ \html_entity_decode( $alert['category'] ) ] = array();
 				}
@@ -1554,15 +1569,153 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function get_alert_property( $alert_id, $property ) {
-			if ( empty( self::$alerts ) ) {
-				self::get_alerts();
-			}
 
-			if ( isset( self::$alerts[ $alert_id ] ) && isset( self::$alerts[ $alert_id ][ $property ] ) ) {
-				return self::$alerts[ $alert_id ][ $property ];
+			if ( isset( self::get_alerts()[ $alert_id ] ) && isset( self::get_alerts()[ $alert_id ][ $property ] ) ) {
+				return self::get_alerts()[ $alert_id ][ $property ];
 			}
 
 			return false;
+		}
+
+		/**
+		 * Disables the alert by its identifier
+		 *
+		 * @param string|array $alert - The array or comma separated string with the ids that needs to be set as disabled.
+		 *
+		 * @return false|void
+		 *
+		 * @since 5.2.2
+		 */
+		public static function disable_enable_alert( $alert ) {
+
+			if ( \is_array( $alert ) && ! empty( $alert ) ) {
+				$alert = array_unique( array_map( 'intval', $alert ) );
+			} elseif ( \is_array( $alert ) && empty( $alert ) ) {
+				return false;
+			}
+
+			if ( \is_string( $alert ) ) {
+				$alert = \explode( ',', $alert );
+				$alert = array_unique( array_map( 'intval', $alert ) );
+			}
+
+			if ( empty( $alert ) ) {
+				return false;
+			}
+
+			$currently_disabled = Settings_Helper::get_disabled_alerts();
+			$disabled           = \array_flip( $currently_disabled );
+			$enabled            = array();
+
+			foreach ( $alert as $alert_id ) {
+				if ( in_array( $alert_id, $currently_disabled, true ) ) {
+					$enabled[] = $alert_id;
+					unset( $disabled[ $alert_id ] );
+				} else {
+					$disabled[ $alert_id ] = '';
+				}
+			}
+
+			$disabled = \array_flip( $disabled );
+
+			$disabled = \apply_filters( 'wsal_save_settings_disabled_events', $disabled, self::get_alerts(), array(), $enabled );
+
+			// Report any changes as an event.
+			self::report_enabled_disabled_event( $enabled, $disabled );
+
+			// Save the disabled events.
+			Settings_Helper::set_disabled_alerts( $disabled ); // Save the disabled events.
+		}
+
+		/**
+		 * Reports an event if an alert has been disabled/enabled.
+		 *
+		 * @param array $enabled - Array of enabled event IDs prior to saving.
+		 * @param array $disabled - Array of disabled events prior to saving.
+		 * @param bool  $is_frontend - If set as frontend - check the frontend event codes.
+		 *
+		 * @return void
+		 *
+		 * @since 5.2.2
+		 */
+		public static function report_enabled_disabled_event( $enabled, $disabled, $is_frontend = false ) {
+
+			if ( $is_frontend ) {
+				$current_enabled = $enabled;
+				$fresh_enabled   = $disabled;
+				$frontend_labels = array(
+					'register'    => esc_html__( 'Keep a log when a visitor registers a user on the website. Only enable this if you allow visitors to register as users on your website. User registration is disabled by default in WordPress.', 'wp-security-audit-log' ),
+					'login'       => esc_html__( 'Keep a log of user log in activity on custom login forms (such as WooCommerce & membership plugins)', 'wp-security-audit-log' ),
+					'woocommerce' => esc_html__( 'Keep a log of visitor orders, stock changes and other public events?', 'wp-security-audit-log' ),
+				);
+
+				$frontend_codes = array(
+					'register'     => 4000,
+					'login'        => 1000,
+					'woocommerce'  => 9035,
+					'gravityforms' => 5709,
+				);
+
+				foreach ( $current_enabled as $frontend_event => $value ) {
+					if ( $value !== $fresh_enabled[ $frontend_event ] ) {
+						self::trigger_event(
+							6060,
+							array(
+								'ID'          => $frontend_codes[ $frontend_event ],
+								'description' => $frontend_labels[ $frontend_event ],
+								'EventType'   => ( $fresh_enabled[ $frontend_event ] ) ? 'enabled' : 'disabled',
+							)
+						);
+					}
+				}
+			} else {
+				// Grab currently saved list of disabled events for comparison.
+				$currently_disabled = Settings_Helper::get_disabled_alerts();
+
+				// Further remove items which are disabled in the UI but potentially not saved as disabled in the settings yet (for example fresh WSAL install).
+				$obsolete_events  = array( 9999, 2126, 99999, 0000, 0001, 0002, 0003, 0004, 0005, 0006 );
+				$obsolete_events  = apply_filters( 'wsal_togglealerts_obsolete_events', $obsolete_events );
+				$ms_alerts        = ( ! WP_Helper::is_multisite() ) ? array_keys( self::get_alerts_by_category( 'Multisite Network Sites' ) ) : array();
+				$ms_user_alerts   = ( ! WP_Helper::is_multisite() ) ? array_keys( self::get_alerts_by_sub_category( 'Multisite User Profiles' ) ) : array();
+				$wc_alerts        = ( ! Woocommerce_Helper::load_alerts_for_sensor() ) ? array_keys( self::get_alerts_by_category( 'WooCommerce' ) ) : array();
+				$yoast_alerts     = ( ! Yoast_SEO_Helper::load_alerts_for_sensor() ) ? array_keys( self::get_alerts_by_category( 'Yoast SEO' ) ) : array();
+				$deprecated_event = self::get_deprecated_events();
+				$always_disabled  = Settings_Helper::get_default_always_disabled_alerts();
+				$events_to_ignore = array_merge( $obsolete_events, $ms_alerts, $always_disabled, $deprecated_event, $ms_user_alerts, $wc_alerts, $yoast_alerts );
+
+				// Remove items we dont want to trigger alerts for here.
+				$disabled = array_diff( $disabled, $events_to_ignore );
+
+				// Check for events which are newly enabled.
+				foreach ( $enabled as $enabled_alert_id ) {
+					if ( in_array( $enabled_alert_id, $currently_disabled, true ) ) {
+						$alert_data = Alert::get_alert( $enabled_alert_id );
+						self::trigger_event(
+							6060,
+							array(
+								'ID'          => $enabled_alert_id,
+								'description' => $alert_data['desc'],
+								'EventType'   => 'enabled',
+							)
+						);
+					}
+				}
+
+				// Check for events which are newly disabled.
+				foreach ( $disabled as $disabled_alert_id ) {
+					if ( ! in_array( $disabled_alert_id, $currently_disabled, true ) ) {
+						$alert_data = Alert::get_alert( $disabled_alert_id );
+						self::trigger_event(
+							6060,
+							array(
+								'ID'          => $disabled_alert_id,
+								'description' => $alert_data['desc'],
+								'EventType'   => 'disabled',
+							)
+						);
+					}
+				}
+			}
 		}
 	}
 }

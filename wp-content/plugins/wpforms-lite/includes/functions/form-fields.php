@@ -639,3 +639,50 @@ function wpforms_get_multi_fields(): array {
 		'payment-checkbox',
 	];
 }
+
+/**
+ * Get column width.
+ *
+ * @since 1.9.3
+ *
+ * @param array $column Column data.
+ *
+ * @return float
+ */
+function wpforms_get_column_width( array $column ): float {
+
+	$preset_width = ! empty( $column['width_preset'] ) ? (int) $column['width_preset'] : 50;
+
+	if ( $preset_width === 33 ) {
+		$preset_width = 33.33333;
+	} elseif ( $preset_width === 67 ) {
+		$preset_width = 66.66666;
+	}
+
+	if ( ! empty( $column['width_custom'] ) ) {
+		$preset_width = $column['width_custom'];
+	}
+
+	return (float) $preset_width;
+}
+
+/**
+ * Parse a field ID into its components.
+ *
+ * @since 1.9.6
+ *
+ * @param string|int $field_id Field ID to parse.
+ *
+ * @return array Parsed field components.
+ */
+function wpforms_parse_field_id( $field_id ): array {
+
+	$field_parts = (array) explode( '.', (string) $field_id );
+	$field_id    = (int) $field_parts[0];
+	$field_key   = isset( $field_parts[1] ) && $field_parts[1] !== 'full' ? $field_parts[1] : 'value';
+
+	return [
+		'id'  => $field_id,
+		'key' => $field_key,
+	];
+}

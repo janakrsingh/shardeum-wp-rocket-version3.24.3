@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace WSAL\WP_Sensors;
 
 use WSAL\Helpers\WP_Helper;
+use WSAL\Helpers\Settings_Helper;
 use WSAL\Controllers\Alert_Manager;
 
 // Exit if accessed directly.
@@ -144,7 +145,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 
 			// Check if MainWP Child Plugin exists.
 			if ( \WpSecurityAuditLog::is_mainwp_active() ) {
-				add_action( 'mainwp_before_post_update', array( __CLASS__, 'event_mainwp_init' ), 10, 2 );
+				\add_action( 'mainwp_before_post_update', array( __CLASS__, 'event_mainwp_init' ), 10, 2 );
 			}
 		}
 
@@ -154,7 +155,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		 * Collect old post data before post update event.
 		 *
 		 * @param int $post_id - Post ID.
-		 * 
+		 *
 		 * @since 5.0.0
 		 */
 		public static function get_before_post_edit_data( $post_id ) {
@@ -199,6 +200,10 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 				if ( self::$old_post && 'auto-draft' === self::$old_post->post_status && 'draft' === $post->post_status ) {
 					self::check_post_creation( self::$old_post, $post );
 				}
+				return;
+			}
+
+			if ( Alert_Manager::is_disabled_post_type( $post->post_type ) ) {
 				return;
 			}
 
@@ -277,7 +282,6 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 			if ( null === $post ) {
 				return;
 			}
-
 			if ( 'auto-draft' === $post->post_status ) {
 				return;
 			}
@@ -289,6 +293,10 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 
 			if ( isset( $_POST['action'] ) && 'acp_editing_single_request' === sanitize_text_field( wp_unslash( $_POST['action'] ) ) ) {
 				return;
+			}
+
+			if ( null === self::$old_post && null === self::$old_tags && null === self::$old_cats ) {
+				self::get_before_post_edit_data( $post->ID );
 			}
 
 			if ( 'post_tag' === $taxonomy ) {
@@ -1085,6 +1093,9 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 						if ( array_key_exists( 'plugin', $request_params ) && ! empty( $request_params['plugin'] ) ) {
 							// Event initiated by a plugin.
 							$plugin_name = $request_params['plugin'];
+							if ( \is_wp_error( \validate_plugin( $plugin_name ) ) ) {
+								return;
+							}
 							$plugin_data = get_plugin_data( trailingslashit( WP_PLUGIN_DIR ) . $plugin_name );
 							$event_data  = array(
 								'PluginName'         => ( $plugin_data && isset( $plugin_data['Name'] ) ) ? $plugin_data['Name'] : false,
@@ -1354,12 +1365,12 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		 */
 		private static function check_date_change( $oldpost, $newpost ) {
 			$from = 0;
-			$to = 0;
+			$to   = 0;
 			if ( isset( $oldpost->post_date ) && null !== $oldpost->post_date ) {
 				$from = strtotime( $oldpost->post_date );
 			}
 			if ( isset( $newpost->post_date ) && null !== $newpost->post_date ) {
-				$to   = strtotime( $newpost->post_date );
+				$to = strtotime( $newpost->post_date );
 			}
 
 			if ( 'pending' === $oldpost->post_status ) {
@@ -1485,13 +1496,12 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		 */
 		private static function report_tags_change_event( $event_code, $post, $tags_changed ) {
 			$editor_link = self::get_editor_link( $post->ID );
-			$post_status = ( 'publish' === $post->post_status ) ? 'published' : $post->post_status;
 			Alert_Manager::trigger_event(
 				$event_code,
 				array(
 					'PostID'             => $post->ID,
 					'PostType'           => $post->post_type,
-					'PostStatus'         => $post_status,
+					'PostStatus'         => $post->post_status,
 					'PostTitle'          => $post->post_title,
 					'PostDate'           => $post->post_date,
 					'PostUrl'            => get_permalink( $post->ID ),
@@ -1585,7 +1595,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 					$event_data                         = self::get_post_event_data( $oldpost );
 					$editor_link                        = self::get_editor_link( $oldpost->ID );
 					$event_data[ $editor_link['name'] ] = $editor_link['value'];
-					$event_data['RevisionLink']         = self::get_post_revision( $post_id, $oldpost );
+					$event_data['RevisionLink']         = self::get_post_revision( $post_id, $oldpost, $event );
 
 					// Check excerpt change.
 					$old_post_excerpt = $oldpost->post_excerpt;
@@ -1645,6 +1655,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 
 			$post_events = array_merge( $post_events, array_keys( Alert_Manager::get_alerts_by_sub_category( 'Pages' ) ) );
 
+			$post_events[] = 9159;
+
 			foreach ( $post_events as $event ) {
 				if ( Alert_Manager::will_or_has_triggered( $event ) || Alert_Manager::was_triggered_recently( $event ) ) {
 					return false;
@@ -1694,8 +1706,16 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		 *
 		 * @since 4.5.0
 		 */
-		private static function get_post_revision( $post_id, $post ) {
-			$revisions = wp_get_post_revisions( $post_id );
+		public static function get_post_revision( $post_id, $post = null, $event = 0 ) {
+
+			if ( \defined( 'WP_POST_REVISIONS' ) && ! WP_POST_REVISIONS ) {
+				if ( 2065 === $event ) {
+					// If the content changed and WP_POST_REVISIONS is set to false, we don't have a revision link.
+					return '';
+				}
+			}
+
+			$revisions = \wp_get_post_revisions( $post_id );
 			if ( ! empty( $revisions ) ) {
 				$revision = array_shift( $revisions );
 				return self::get_revision_link( $revision->ID );
@@ -1712,7 +1732,12 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		 * @since 4.5.0
 		 */
 		private static function get_revision_link( $revision_id ) {
-			return ! empty( $revision_id ) ? add_query_arg( 'revision', $revision_id, \network_admin_url( 'revision.php' ) ) : null;
+
+			if ( WP_Helper::is_multisite() ) {
+				return ! empty( $revision_id ) ? \add_query_arg( 'revision', $revision_id, \get_admin_url( \get_current_blog_id(), 'revision.php' ) ) : null;
+
+			}
+			return ! empty( $revision_id ) ? \add_query_arg( 'revision', $revision_id, \network_admin_url( 'revision.php' ) ) : null;
 		}
 
 		/**
@@ -1751,7 +1776,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\WP_Content_Sensor' ) ) {
 		private static function check_auto_draft( $code, $title ) {
 			$ignore = 0;
 			if ( 2008 === $code && ( 'auto-draft' === $title || 'Auto Draft' === $title ) ) {
-				$ignore = ! \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'wp-backend' );
+				$ignore = ! Settings_Helper::get_boolean_option_value( 'wp-backend' );
 			}
 			return $ignore;
 		}

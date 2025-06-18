@@ -10,22 +10,13 @@ namespace WPForms\Frontend;
 class CSSVars {
 
 	/**
-	 * White color.
-	 *
-	 * @since 1.8.8
-	 *
-	 * @var string
-	 */
-	const WHITE = '#ffffff';
-
-	/**
 	 * Root vars and values.
 	 *
 	 * @since 1.8.1
 	 *
 	 * @var array
 	 */
-	const ROOT_VARS = [
+	public const ROOT_VARS = [
 		'field-border-radius'     => '3px',
 		'field-border-style'      => 'solid',
 		'field-border-size'       => '1px',
@@ -70,7 +61,7 @@ class CSSVars {
 	 *
 	 * @var array
 	 */
-	const CONTAINER_SHADOW_SIZE = [
+	public const CONTAINER_SHADOW_SIZE = [
 		'none'   => [
 			'box-shadow' => 'none',
 		],
@@ -92,7 +83,7 @@ class CSSVars {
 	 *
 	 * @var array
 	 */
-	const FIELD_SIZE = [
+	public const FIELD_SIZE = [
 		'small'  => [
 			'input-height'     => '31px',
 			'input-spacing'    => '10px',
@@ -132,7 +123,7 @@ class CSSVars {
 	 *
 	 * @var array
 	 */
-	const LABEL_SIZE = [
+	public const LABEL_SIZE = [
 		'small'  => [
 			'font-size'            => '14px',
 			'line-height'          => '17px',
@@ -160,7 +151,7 @@ class CSSVars {
 	 *
 	 * @var array
 	 */
-	const BUTTON_SIZE = [
+	public const BUTTON_SIZE = [
 		'small'  => [
 			'font-size'  => '14px',
 			'height'     => '37px',
@@ -188,7 +179,16 @@ class CSSVars {
 	 *
 	 * @var array
 	 */
-	const SPARE_VARS = [ 'field-border-color' ];
+	private const SPARE_VARS = [ 'field-border-color' ];
+
+	/**
+	 * White color.
+	 *
+	 * @since 1.8.8
+	 *
+	 * @var string
+	 */
+	private const WHITE = '#ffffff';
 
 	/**
 	 * Render engine.
@@ -225,17 +225,6 @@ class CSSVars {
 	public function init() {
 
 		$this->init_vars();
-		$this->hooks();
-	}
-
-	/**
-	 * Register hooks.
-	 *
-	 * @since 1.8.1
-	 */
-	private function hooks() {
-
-		add_action( 'wp_head', [ $this, 'output_root' ], PHP_INT_MAX );
 	}
 
 	/**
@@ -313,10 +302,13 @@ class CSSVars {
 	 *
 	 * @since 1.8.1
 	 * @since 1.8.1.2 Added $force argument.
+	 * @deprecated 1.9.3
 	 *
 	 * @param bool $force Force output root variables.
 	 */
 	public function output_root( $force = false ) {
+
+		_deprecated_function( __METHOD__, '1.9.3 of the WPForms plugin' );
 
 		if ( ! empty( $this->is_root_vars_displayed ) && empty( $force ) ) {
 			return;
@@ -325,6 +317,18 @@ class CSSVars {
 		$this->output_selector_vars( ':root', $this->css_vars[':root'] );
 
 		$this->is_root_vars_displayed = true;
+	}
+
+	/**
+	 * Get root variables CSS.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @return string
+	 */
+	public function get_root_vars_css(): string {
+
+		return $this->get_selector_vars_css( ':root', $this->css_vars[':root'] );
 	}
 
 	/**
@@ -351,13 +355,32 @@ class CSSVars {
 
 		printf(
 			'<style id="%1$s">
-				%2$s {
-					%3$s
-				}
+				%2$s
 			</style>',
 			sanitize_key( $style_id ),
+			$this->get_selector_vars_css( $selector, $vars, $form_id ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		);
+	}
+
+	/**
+	 * Get selector variables CSS.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @param string     $selector Selector.
+	 * @param array      $vars     Variables data.
+	 * @param string|int $form_id  Form ID. Optional. Default is empty string.
+	 *
+	 * @return string
+	 */
+	private function get_selector_vars_css( string $selector, array $vars, $form_id = '' ): string {
+
+		return sprintf(
+			'%1$s {
+				%2$s
+			}',
 			$selector, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
- 			esc_html( $this->get_vars_css( $vars, $form_id ) )
+			esc_html( $this->get_vars_css( $vars, $form_id ) )
 		);
 	}
 
@@ -403,6 +426,10 @@ class CSSVars {
 		$result = '';
 
 		foreach ( $vars as $name => $value ) {
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+
 			if ( $value === '0' ) {
 				$value = '0px';
 			}
@@ -581,7 +608,7 @@ class CSSVars {
 		$is_hex = preg_match( '/[0-9a-f]{6,8}$/', $rgba );
 
 		if ( $is_hex ) {
-			// Search and split HEX(A) color into an array of couples of chars.
+			// Search and split HEX(A) color into an array of char couples.
 			preg_match_all( '/\w\w/', $rgba, $rgb_array );
 
 			$rgb_array    = array_map(

@@ -24,7 +24,7 @@ use WSAL_Vendor\WP_Background_Process;
 /**
  * Migration class
  */
-if ( ! class_exists( '\WSAL\Migration\Metadata_Migration_440' ) ) {
+if ( ! class_exists( '\WSAL\Migration\Metadata_Migration_440' ) && class_exists( '\WSAL_Vendor\WP_Background_Process' ) ) {
 
 	/**
 	 * Background process for handling the migration of selected metadata from the meta table to the occurrences table. This
@@ -66,6 +66,16 @@ if ( ! class_exists( '\WSAL\Migration\Metadata_Migration_440' ) ) {
 			$this->action .= $action;
 
 			parent::__construct();
+
+			if ( ! wp_next_scheduled( $this->cron_hook_identifier ) ) {
+				$job_info = array(
+					'start_time'             => current_time( 'timestamp' ), // phpcs:ignore
+					'processed_events_count' => 0,
+					'batch_size'             => 50,
+					'connection'             => $action,
+				);
+					$this->task( $job_info );
+			}
 		}
 
 		/**
@@ -94,17 +104,17 @@ if ( ! class_exists( '\WSAL\Migration\Metadata_Migration_440' ) ) {
 				return;
 			}
 			?>
-		<div class="notice notice-info">
-			<div class="notice-content-wrapper">
-				<p>
-					<strong><?php esc_html_e( 'Activity log database update in progress.', 'wp-security-audit-log' ); ?></strong>
-					<br />
-					<?php
-					echo \__( '<strong>UPGRADE notice: </strong> WP Activity Log is updating the database tables where the activity log is stored. The duration of this process varies depending on the size of the activity log. The upgrade is running in the background and won\'t affect your website. For more information please refer to this <a href="https://melapress.com/support/kb/upgrade-database-process-442/" target="_blank">knowledge base entry</a>.', 'wp-security-audit-log' );
-					?>
-				</p>
+			<div class="notice notice-info">
+				<div class="notice-content-wrapper">
+					<p>
+						<strong><?php esc_html_e( 'Activity log database update in progress.', 'wp-security-audit-log' ); ?></strong>
+						<br />
+						<?php
+						echo \__( '<strong>UPGRADE notice: </strong> WP Activity Log is updating the database tables where the activity log is stored. The duration of this process varies depending on the size of the activity log. The upgrade is running in the background and won\'t affect your website. For more information please refer to this <a href="https://melapress.com/support/kb/upgrade-database-process-442/" target="_blank">knowledge base entry</a>.', 'wp-security-audit-log' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						?>
+					</p>
+				</div>
 			</div>
-		</div>
 			<?php
 		}
 
@@ -146,7 +156,6 @@ if ( ! class_exists( '\WSAL\Migration\Metadata_Migration_440' ) ) {
 		 * @return int
 		 */
 		public static function process_next_batch( $connection, $batch_size ) {
-			$plugin = \WpSecurityAuditLog::get_instance();
 			if ( 'local' !== $connection ) {
 				$connection = Connection::get_connection( $connection );
 				if ( false === $connection ) {

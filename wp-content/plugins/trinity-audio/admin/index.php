@@ -54,7 +54,6 @@
         'TRINITY_AUDIO_REGISTER'             => TRINITY_AUDIO_REGISTER,
         'TRINITY_AUDIO_RECOVER_INSTALLKEY'   => TRINITY_AUDIO_RECOVER_INSTALLKEY,
         'TRINITY_AUDIO_FIRST_CHANGES_SAVE'   => TRINITY_AUDIO_FIRST_CHANGES_SAVE,
-        'LANGUAGES'                          => trinity_get_voices(),
         'TRINITY_AUDIO_BULK_UPDATE_PROGRESS' => $bulk_progress,
         TRINITY_AUDIO_SKIP_TAGS              => implode(',', trinity_get_skip_tags()),
         TRINITY_AUDIO_ALLOW_SHORTCODES       => implode(',', trinity_get_allowed_shortcodes()),
@@ -62,7 +61,8 @@
         'TRINITY_AUDIO_UPDATE_UNIT_CONFIG'   => TRINITY_AUDIO_UPDATE_UNIT_CONFIG,
         'TRINITY_AUDIO_SEND_METRIC'          => TRINITY_AUDIO_SEND_METRIC,
         'TRINITY_AUDIO_REMOVE_POST_BANNER'   => TRINITY_AUDIO_REMOVE_POST_BANNER,
-        'TRINITY_AUDIO_PACKAGE_INFO'         => TRINITY_AUDIO_PACKAGE_INFO
+        'TRINITY_AUDIO_PACKAGE_INFO'         => TRINITY_AUDIO_PACKAGE_INFO,
+        'TRINITY_AUDIO_REGISTER_NONCE'       => wp_create_nonce('trinity_audio_register_nonce')
       ]
     );
   }
@@ -107,15 +107,12 @@
     add_option(TRINITY_AUDIO_SOURCE_LANGUAGE, 'en-US', '', true);
     add_option(TRINITY_AUDIO_POWERED_BY, 1, '', true);
     add_option(TRINITY_AUDIO_PRECONNECT, 1, '', true);
-    add_option(TRINITY_AUDIO_GENDER_ID, 'f', '', true);
-    add_option(TRINITY_AUDIO_VOICE_ID, 'Joanna', '', true);
     add_option(TRINITY_AUDIO_PLAYER_LABEL, '', '', true);
     add_option(TRINITY_AUDIO_SOURCE_NEW_POSTS_DEFAULT, 1, '', true);
     add_option(TRINITY_AUDIO_SKIP_TAGS, [], '', true);
     add_option(TRINITY_AUDIO_ALLOW_SHORTCODES, [], '', true);
     add_option(TRINITY_AUDIO_CHECK_FOR_LOOP, 0, '', true);
     add_option(TRINITY_AUDIO_ACTIVATE_ON_API_POST_CREATION, 0, '', true);
-    add_option(TRINITY_AUDIO_TRANSLATE, 0, '', true);
     add_option(TRINITY_AUDIO_FIRST_CHANGES_SAVE, 0, '', true);
   }
 
@@ -196,18 +193,11 @@
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO);
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_SOURCE_LANGUAGE);
 
-    // TODO: remove this setting after drop $_GET[postConfig]
-    register_setting(TRINITY_AUDIO, TRINITY_AUDIO_GENDER_ID);
-
     // allow to save to DB.
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_SOURCE_NEW_POSTS_DEFAULT);
-    register_setting(TRINITY_AUDIO, TRINITY_AUDIO_VOICE_ID);
-
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_PLAYER_LABEL);
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_POWERED_BY);
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_PRECONNECT);
-
-    register_setting(TRINITY_AUDIO, TRINITY_AUDIO_TRANSLATE);
 
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_FIRST_CHANGES_SAVE);
 
@@ -215,10 +205,7 @@
       TRINITY_AUDIO,
       TRINITY_AUDIO_SKIP_TAGS,
       [
-        'sanitize_callback' => function($value) {
-          // save into DB as array.
-          return array_map('trim', explode(',', $value));
-        },
+        'sanitize_callback' => 'trinity_admin_save_as_array'
       ]
     );
 
@@ -226,15 +213,20 @@
       TRINITY_AUDIO,
       TRINITY_AUDIO_ALLOW_SHORTCODES,
       [
-        'sanitize_callback' => function($value) {
-          // save into DB as array.
-          return array_map('trim', explode(',', $value));
-        },
+        'sanitize_callback' => 'trinity_admin_save_as_array'
       ]
     );
 
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_CHECK_FOR_LOOP);
     register_setting(TRINITY_AUDIO, TRINITY_AUDIO_ACTIVATE_ON_API_POST_CREATION);
+  }
+
+  function trinity_admin_save_as_array($value) {
+    // return an empty array if the input is empty
+    if (empty(trim($value))) return [];
+
+    // save into DB as array
+    return array_map('trim', explode(',', $value));
   }
 
   function trinity_admin_create_menu() {
@@ -274,6 +266,10 @@
   }
 
   function trinity_audio_ajax_register() {
+    if (!isset($_POST['_wpnonce']) || !check_ajax_referer('trinity_audio_register_nonce', '_wpnonce')) {
+        wp_send_json_error(array('message' => 'Nonce verification failed.'));
+        wp_die();
+    }
     trinity_register();
     wp_die();
   }

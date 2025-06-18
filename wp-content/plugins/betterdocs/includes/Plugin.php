@@ -3,448 +3,460 @@
 namespace WPDeveloper\BetterDocs;
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 }
 
+use WPDeveloper\BetterDocs\Admin\Analytics;
+use WPDeveloper\BetterDocs\Admin\Customizer\Customizer;
+use WPDeveloper\BetterDocs\Admin\HelpScoutMigration;
+use WPDeveloper\BetterDocs\Admin\ReportEmail;
 use WPDeveloper\BetterDocs\Core\Admin;
-use WPDeveloper\BetterDocs\Core\Query;
-use WPDeveloper\BetterDocs\Core\Roles;
-use WPDeveloper\BetterDocs\Utils\Views;
 use WPDeveloper\BetterDocs\Core\BaseAPI;
 use WPDeveloper\BetterDocs\Core\Install;
+use WPDeveloper\BetterDocs\Core\KBMigration;
+use WPDeveloper\BetterDocs\Core\Query;
 use WPDeveloper\BetterDocs\Core\Request;
 use WPDeveloper\BetterDocs\Core\Rewrite;
+use WPDeveloper\BetterDocs\Core\Roles;
 use WPDeveloper\BetterDocs\Core\Scripts;
-use WPDeveloper\BetterDocs\Utils\Helper;
 use WPDeveloper\BetterDocs\Core\Settings;
-use WPDeveloper\BetterDocs\Utils\Enqueue;
-use WPDeveloper\BetterDocs\Editors\Editor;
-use WPDeveloper\BetterDocs\Utils\Database;
-use WPDeveloper\BetterDocs\Admin\Analytics;
-use WPDeveloper\BetterDocs\Core\KBMigration;
-use WPDeveloper\BetterDocs\Core\WriteWithAI;
-use WPDeveloper\BetterDocs\Admin\ReportEmail;
-use WPDeveloper\BetterDocs\FrontEnd\FrontEnd;
 use WPDeveloper\BetterDocs\Core\ShortcodeFactory;
-use WPDeveloper\BetterDocs\FrontEnd\TemplateTags;
-use WPDeveloper\BetterDocs\Admin\HelpScoutMigration;
+use WPDeveloper\BetterDocs\Core\WriteWithAI;
 use WPDeveloper\BetterDocs\Dependencies\DI\Container;
-use WPDeveloper\BetterDocs\Admin\Customizer\Customizer;
 use WPDeveloper\BetterDocs\Dependencies\DI\ContainerBuilder;
+use WPDeveloper\BetterDocs\Editors\Editor;
+use WPDeveloper\BetterDocs\FrontEnd\FrontEnd;
+use WPDeveloper\BetterDocs\FrontEnd\TemplateTags;
 use WPDeveloper\BetterDocs\Modules\StyleHandler as ModulesStyleHandler;
+use WPDeveloper\BetterDocs\Utils\Database;
+use WPDeveloper\BetterDocs\Utils\Enqueue;
+use WPDeveloper\BetterDocs\Utils\Helper;
+use WPDeveloper\BetterDocs\Utils\Views;
 
 final class Plugin {
-    private static $_instance = null;
-    /**
-     * Assets manager
-     *
-     * @var Enqueue
-     */
-    public $assets;
-    /**
-     * View manager
-     *
-     * @var Views
-     */
-    public $views;
-    /**
-     * Container Manager
-     *
-     * @var Container
-     */
-    public $container;
-    /**
-     * Editor Manager
-     * @var Editor
-     */
-    public $editor;
-    /**
-     * Helper class
-     * @var Helper
-     */
-    public $helper;
-    /**
-     * KBMigration class
-     * @var KBMigration
-     */
-    public $kbmigration;
-    /**
-     * KBMigration class
-     * @var Admin
-     */
-    public $admin;
-    /**
-     * Helper class
-     * @var Database
-     */
-    public $database;
-    /**
-     * Helper class
-     * @var Settings
-     */
-    public $settings;
-    /**
-     * Helper class
-     * @var TemplateTags
-     */
-    public $template_helper;
-    /**
-     * Customizer class
-     * @var Customizer
-     */
-    public $customizer;
-    /**
-     * Query class
-     * @var Query
-     */
-    public $query;
-    /**
-     * Rewrite Class
-     * @var Rewrite
-     */
-    public $rewrite;
-    /**
-     * Request Class
-     * @var Request
-     */
-    public $request;
-    /**
-     * Analytics Class
-     * @var Analytics
-     */
-    public $analytics;
-    /**
-     * Plugin Version
-     * @var string
-     */
-    public $version = '3.6.5';
+	private static $_instance = null;
+	/**
+	 * Assets manager
+	 *
+	 * @var Enqueue
+	 */
+	public $assets;
+	/**
+	 * View manager
+	 *
+	 * @var Views
+	 */
+	public $views;
+	/**
+	 * Container Manager
+	 *
+	 * @var Container
+	 */
+	public $container;
+	/**
+	 * Editor Manager
+	 * @var Editor
+	 */
+	public $editor;
+	/**
+	 * Helper class
+	 * @var Helper
+	 */
+	public $helper;
+	/**
+	 * KBMigration class
+	 * @var KBMigration
+	 */
+	public $kbmigration;
+	/**
+	 * KBMigration class
+	 * @var Admin
+	 */
+	public $admin;
+	/**
+	 * Helper class
+	 * @var Database
+	 */
+	public $database;
+	/**
+	 * Helper class
+	 * @var Settings
+	 */
+	public $settings;
+	/**
+	 * Helper class
+	 * @var TemplateTags
+	 */
+	public $template_helper;
+	/**
+	 * Customizer class
+	 * @var Customizer
+	 */
+	public $customizer;
+	/**
+	 * Query class
+	 * @var Query
+	 */
+	public $query;
+	/**
+	 * Rewrite Class
+	 * @var Rewrite
+	 */
+	public $rewrite;
+	/**
+	 * Request Class
+	 * @var Request
+	 */
+	public $request;
+	/**
+	 * Analytics Class
+	 * @var Analytics
+	 */
+	public $analytics;
+	/**
+	 * Plugin Version
+	 * @var string
+	 */
+	public $version = '3.9.3';
 
-    /**
-     * WriteWithAI Class
-     * @var string
-     */
-    public $ai_autowrtie;
-    public $backgroundProccessor;
+	/**
+	 * WriteWithAI Class
+	 * @var string
+	 */
+	public $ai_autowrtie;
+	public $backgroundProccessor;
 
-    /**
-     * Plugin DB Version
-     * @var string
-     */
-    public $db_version = '1.0.1';
+	/**
+	 * Plugin DB Version
+	 * @var string
+	 */
+	public $db_version = '1.0.1';
 
-    public function __construct() {
-        $this->define_constants();
+	public function __construct() {
+		$this->define_constants();
 
-        do_action( 'betterdocs_init_before' );
-        $this->setup_container();
-        /**
-         * Register activation and deactivation hooks
-         * and version updates check
-         */
-        $this->container->get( Install::class );
+		do_action( 'betterdocs_init_before' );
 
-        $this->initialize();
+		$this->setup_container();
+		/**
+		 * Register activation and deactivation hooks
+		 * and version updates check
+		 */
+		$this->container->get( Install::class );
 
-        add_action( 'init', [$this, 'init'], 0 );
+		add_action( 'init', [ $this, 'initialize' ], 0 );
 
-        /**
-         * For admin only
-         */
-        add_action( 'admin_init', [$this, 'admin_init'], 0 );
+		/**
+		 * Initialize API
+		 */
+		add_action( 'rest_api_init', [ $this, 'api_initialization' ] );
 
-        /**
-         * For AJAX only
-         */
-        $this->ajax();
+		/**
+		 * For admin only
+		 */
+		add_action( 'admin_init', [ $this, 'admin_init' ], 0 );
 
-        /**
-         * Style Handler For Parsing and Saving Styles as file.
-         */
-        ModulesStyleHandler::init();
-    }
+		/**
+		 * For AJAX only
+		 */
+		$this->ajax();
 
-    private function define_constants() {
-        $this->define( 'BETTERDOCS_VERSION', $this->version );
-        $this->define( 'BETTERDOCS_DB_VERSION', $this->db_version );
-        $this->define( 'BETTERDOCS_ABSPATH', dirname( BETTERDOCS_PLUGIN_FILE ) . '/' );
-        $this->define( 'BETTERDOCS_ABSURL', plugin_dir_url( BETTERDOCS_PLUGIN_FILE ) );
-        $this->define( 'BETTERDOCS_PLUGIN_BASENAME', plugin_basename( BETTERDOCS_PLUGIN_FILE ) );
-        $this->define( 'BETTERDOCS_BLOCKS_DIRECTORY', BETTERDOCS_ABSPATH . 'assets/blocks/' );
-        $this->define( 'BETTERDOCS_ROOT_DIR_PATH', plugin_dir_path( BETTERDOCS_PLUGIN_FILE ) );
-        $this->define( 'BETTERDOCS_FSE_TEMPLATES_PATH', BETTERDOCS_ROOT_DIR_PATH . 'views/templates/fse' );
+		/**
+		 * Style Handler For Parsing and Saving Styles as file.
+		 */
+		ModulesStyleHandler::init();
+	}
 
-        /**
-         * Third Party Constants
-         * @since 2.5.0
-         *
-         * WPML compatibility with Polylang
-         */
-        if ( Helper::is_plugin_active( 'polylang/polylang.php' ) ) {
-            define( 'PLL_WPML_COMPAT', false );
-        }
-    }
+	private function define_constants() {
+		$this->define( 'BETTERDOCS_VERSION', $this->version );
+		$this->define( 'BETTERDOCS_DB_VERSION', $this->db_version );
+		$this->define( 'BETTERDOCS_ABSPATH', dirname( BETTERDOCS_PLUGIN_FILE ) . '/' );
+		$this->define( 'BETTERDOCS_ABSURL', plugin_dir_url( BETTERDOCS_PLUGIN_FILE ) );
+		$this->define( 'BETTERDOCS_PLUGIN_BASENAME', plugin_basename( BETTERDOCS_PLUGIN_FILE ) );
+		$this->define( 'BETTERDOCS_BLOCKS_DIRECTORY', BETTERDOCS_ABSPATH . 'assets/blocks/' );
+		$this->define( 'BETTERDOCS_ROOT_DIR_PATH', plugin_dir_path( BETTERDOCS_PLUGIN_FILE ) );
+		$this->define( 'BETTERDOCS_FSE_TEMPLATES_PATH', BETTERDOCS_ROOT_DIR_PATH . 'views/templates/fse' );
 
-    /**
-     * Define constant if not already set.
-     *
-     * @param string      $name Constant name.
-     * @param string|bool $value Constant value.
-     */
-    private function define( $name, $value ) {
-        if ( ! defined( $name ) ) {
-            define( $name, $value );
-        }
-    }
+		/**
+		 * Third Party Constants
+		 * @since 2.5.0
+		 *
+		 * WPML compatibility with Polylang
+		 */
+		if ( Helper::is_plugin_active( 'polylang/polylang.php' ) ) {
+			define( 'PLL_WPML_COMPAT', false );
+		}
+	}
 
-    public function setup_container() {
-        $config_array = require_once BETTERDOCS_ABSPATH . 'includes/config.php';
-        $config       = apply_filters( 'betterdocs_container_config', $config_array );
-        $builder      = new ContainerBuilder();
+	/**
+	 * Define constant if not already set.
+	 *
+	 * @param string      $name Constant name.
+	 * @param string|bool $value Constant value.
+	 */
+	private function define( $name, $value ) {
+		if ( ! defined( $name ) ) {
+			define( $name, $value );
+		}
+	}
 
-        $builder->addDefinitions( $config );
-        $this->container = $builder->build();
-    }
+	public function setup_container() {
+		$config_array = require_once BETTERDOCS_ABSPATH . 'includes/config.php';
+		$config       = apply_filters( 'betterdocs_container_config', $config_array );
+		$builder      = new ContainerBuilder();
 
-    public function initialize() {
-        $this->container->get( Scripts::class );
-        $this->rewrite = $this->container->get( Rewrite::class );
-        $this->request = $this->container->get( Request::class );
-        $this->query   = $this->container->get( Query::class );
-        // Initialize background process
-        $this->backgroundProccessor = $this->container->get( HelpScoutMigration::class );
+		$builder->addDefinitions( $config );
+		$this->container = $builder->build();
+	}
 
-        $this->rewrite->init();
-        $this->request->init();
+	public function initialize() {
 
-        $this->assets      = $this->container->get( Enqueue::class );
-        $this->views       = $this->container->get( Views::class );
-        $this->helper      = $this->container->get( Helper::class );
-        $this->kbmigration = $this->container->get( KBMigration::class );
-        $this->admin       = $this->container->get( Admin::class );
-        $this->database    = $this->container->get( Database::class );
-        $this->settings    = $this->container->get( Settings::class );
-        $this->analytics   = $this->container->get( Analytics::class );
+		/**
+		 * Setup localization.
+		 */
+		$this->load_plugin_textdomain();
 
-        $this->template_helper = $this->container->get( TemplateTags::class );
-        $this->customizer      = $this->container->get( Customizer::class );
-        $this->editor          = $this->container->get( Editor::class );
-        $this->ai_autowrtie    = $this->container->get( WriteWithAI::class );
+		$this->container->get( Scripts::class );
+		$this->rewrite = $this->container->get( Rewrite::class );
+		$this->request = $this->container->get( Request::class );
+		$this->query   = $this->container->get( Query::class );
 
-        /**
-         * Initialize all editors.
-         * Elementor, Gutenberg/BlockEditor
-         */
-        add_action( 'init', [$this->editor, 'init'] );
+		// Initialize background process
+		$this->backgroundProccessor = $this->container->get( HelpScoutMigration::class );
 
-        /**
-         * Initialize API
-         */
-        add_action( 'rest_api_init', [$this, 'api_initialization'] );
-    }
+		$this->rewrite->init();
+		$this->request->init();
 
-    /**
-     * Initialize the BetterDocs Plugin
-     *
-     * @return void
-     * @since 2.5.0
-     */
-    public function init() {
-        /**
-         * Setup localization.
-         */
-        $this->load_plugin_textdomain();
+		$this->assets      = $this->container->get( Enqueue::class );
+		$this->views       = $this->container->get( Views::class );
+		$this->helper      = $this->container->get( Helper::class );
+		$this->kbmigration = $this->container->get( KBMigration::class );
+		$this->admin       = $this->container->get( Admin::class );
+		$this->database    = $this->container->get( Database::class );
+		$this->settings    = $this->container->get( Settings::class );
+		$this->analytics   = $this->container->get( Analytics::class );
 
-        $this->container->get( Admin::class );
-        $this->container->get( Roles::class );
-        $this->container->get( ReportEmail::class );
+		$this->template_helper = $this->container->get( TemplateTags::class );
+		$this->customizer      = $this->container->get( Customizer::class );
+		$this->editor          = $this->container->get( Editor::class );
+		$this->ai_autowrtie    = $this->container->get( WriteWithAI::class );
 
-        /**
-         * Initialize Shortcode
-         * Make sure you have listed out all shortcode in shortcode factory.
-         */
-        $this->container->get( ShortcodeFactory::class )->init();
+		$this->container->get( Admin::class );
+		$this->container->get( Roles::class );
+		$this->container->get( ReportEmail::class );
 
-        $this->container->get( FrontEnd::class );
+		/**
+		 * Initialize Shortcode
+		 * Make sure you have listed out all shortcode in shortcode factory.
+		 */
+		$this->container->get( ShortcodeFactory::class )->init();
 
-        do_action( 'betterdocs_init' );
-    }
+		$this->container->get( FrontEnd::class );
 
-    /**
-     * Load plugins textdomain `betterdocs` into actions.
-     * @return void
-     */
-    public function load_plugin_textdomain( $textdomain = 'betterdocs', $plugin_file = BETTERDOCS_PLUGIN_FILE ) {
-        $locale = determine_locale();
+		do_action( 'betterdocs_init' );
 
-        /**
-         * Filter to adjust the BetterDocs locale to use for translations.
-         */
-        $locale = apply_filters( 'plugin_locale', $locale, $textdomain );
+		$this->editor->init();
+	}
 
-        unload_textdomain( $textdomain );
-        load_textdomain( $textdomain, WP_LANG_DIR . "/$textdomain-" . $locale . '.mo' );
-        load_plugin_textdomain( $textdomain, false, plugin_basename( dirname( $plugin_file ) ) . '/languages' );
-    }
+	/**
+	 * Load plugins textdomain `betterdocs` into actions.
+	 * @return void
+	 */
+	public function load_plugin_textdomain( $textdomain = 'betterdocs', $plugin_file = BETTERDOCS_PLUGIN_FILE ) {
+		$locale = determine_locale();
 
-    /**
-     * For AJAX Only
-     * @return void
-     */
-    public function ajax() {
-    }
+		/**
+		 * Filter to adjust the BetterDocs locale to use for translations.
+		 */
+		$locale = apply_filters( 'plugin_locale', $locale, $textdomain );
 
-    /**
-     * Create a plugin instance.
-     *
-     * @param mixed ...$args
-     *
-     * @return static
-     *
-     * @suppress PHP0441
-     * @since 2.5.0
-     */
-    public static function get_instance() {
-        if ( static::$_instance == null ) {
-            static::$_instance = new self();
+		if ( file_exists( WP_LANG_DIR . "/$textdomain-" . $locale . '.mo' ) ) {
+			unload_textdomain( $textdomain );
+			load_textdomain( $textdomain, WP_LANG_DIR . "/$textdomain-" . $locale . '.mo' );
+		}
 
-            do_action( 'betterdocs_loaded' );
-        }
+		load_plugin_textdomain( $textdomain, false, plugin_basename( dirname( $plugin_file ) ) . '/languages' );
+	}
 
-        return static::$_instance;
-    }
+	/**
+	 * For AJAX Only
+	 * @return void
+	 */
+	public function ajax() {
+	}
 
-    /**
-     * Hooked with `admin_init` action.
-     * @return void
-     */
-    public function admin_init() {
-        /**
-         * Maybe Redirect
-         * for setup related settings.
-         */
-        $this->maybe_redirect();
-    }
+	/**
+	 * Create a plugin instance.
+	 *
+	 * @param mixed ...$args
+	 *
+	 * @return static
+	 *
+	 * @suppress PHP0441
+	 * @since 2.5.0
+	 */
+	public static function get_instance() {
+		if ( self::$_instance == null ) {
+			self::$_instance = new self();
 
-    /**
-     * Summary of maybe_redirect
-     * @return void
-     */
-    public function maybe_redirect() {
-        // Bail if no activation transient is set.
-        if ( ! $this->database->get_transient( 'betterdocs_maybe_redirect' ) ) {
-            return;
-        }
+			do_action( 'betterdocs_loaded' );
+		}
 
-        // Delete the activation transient.
-        $this->database->delete_transient( 'betterdocs_maybe_redirect' );
+		return self::$_instance;
+	}
 
-        if ( ! is_multisite() ) {
-            $betterdocs_settings = get_option( 'betterdocs_settings' );
-            if ( $betterdocs_settings ) {
-                wp_safe_redirect( add_query_arg( ['page' => 'betterdocs-settings'], admin_url( 'admin.php' ) ) );
-            } else {
-                wp_safe_redirect( add_query_arg( ['page' => 'betterdocs-setup'], admin_url( 'admin.php' ) ) );
-            }
-        }
-    }
+	/**
+	 * Hooked with `admin_init` action.
+	 * @return void
+	 */
+	public function admin_init() {
+		/**
+		 * Maybe Redirect
+		 * for setup related settings.
+		 */
+		$this->maybe_redirect();
+	}
 
-    /**
-     * Is Pro Plugin Is Installed?
-     * @return bool
-     */
-    public function is_pro_installed() {
-        return $this->helper->get_plugins( 'betterdocs-pro/betterdocs-pro.php' );
-    }
+	/**
+	 * Summary of maybe_redirect
+	 * @return void
+	 */
+	public function maybe_redirect() {
+		// Bail if no activation transient is set.
+		if ( ! $this->database->get_transient( 'betterdocs_maybe_redirect' ) ) {
+			return;
+		}
 
-    /**
-     * Is Pro Plugin Is Active?
-     * @return bool
-     */
-    public function pro_file() {
-        return WP_PLUGIN_DIR . '/betterdocs-pro/betterdocs-pro.php';
-    }
+		// Delete the activation transient.
+		$this->database->delete_transient( 'betterdocs_maybe_redirect' );
 
-    public function is_pro_active() {
-        if ( file_exists( $this->pro_file() ) ) {
-            return $this->helper->is_plugin_active( 'betterdocs-pro/betterdocs-pro.php' );
-        }
+		if ( ! is_multisite() ) {
+			$betterdocs_settings = get_option( 'betterdocs_settings' );
+			if ( $betterdocs_settings ) {
+				wp_safe_redirect( add_query_arg( [ 'page' => 'betterdocs-settings' ], admin_url( 'admin.php' ) ) );
+			} else {
+				wp_safe_redirect( add_query_arg( [ 'page' => 'betterdocs-setup' ], admin_url( 'admin.php' ) ) );
+			}
+		}
+	}
 
-        return false;
-    }
+	/**
+	 * Is Pro Plugin Is Installed?
+	 * @return bool
+	 */
+	public function is_pro_installed() {
+		return $this->helper->get_plugins( 'betterdocs-pro/betterdocs-pro.php' );
+	}
 
-    public function pro_version() {
-        if ( ! $this->is_pro_active() ) {
-            return false;
-        }
+	/**
+	 * Is Pro Plugin Is Active?
+	 * @return bool
+	 */
+	public function pro_file() {
+		return WP_PLUGIN_DIR . '/betterdocs-pro/betterdocs-pro.php';
+	}
 
-        if ( ! function_exists( 'get_plugin_data' ) ) {
-            require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-        }
+	public function is_pro_active() {
+		if ( file_exists( $this->pro_file() ) ) {
+			return $this->helper->is_plugin_active( 'betterdocs-pro/betterdocs-pro.php' );
+		}
 
-        $plugin_data = get_plugin_data( $this->pro_file() );
+		return false;
+	}
 
-        return $plugin_data['Version'];
-    }
+	public function chatbot_file() {
+		return WP_PLUGIN_DIR . '/betterdocs-ai-chatbot/betterdocs-ai-chatbot.php';
+	}
 
-    /**
-     * Get all the API initialized.
-     * @return void
-     */
-    public function api_initialization() {
-        $_api_classes = scandir( __DIR__ . DIRECTORY_SEPARATOR . 'REST' );
+	public function is_chatbot_active() {
+		if ( file_exists( $this->chatbot_file() ) ) {
+			return $this->helper->is_plugin_active( 'betterdocs-ai-chatbot/betterdocs-ai-chatbot.php' );
+		}
 
-        if ( ! empty( $_api_classes ) && is_array( $_api_classes ) ) {
-            foreach ( $_api_classes as $class ) {
-                if ( $class == '.' || $class == '..' || strpos( $class, '.' ) === 0 ) {
-                    continue;
-                }
+		return false;
+	}
 
-                $classname  = basename( $class, '.php' );
-                $classname  = '\\' . __NAMESPACE__ . "\\REST\\$classname";
-                $_api_class = $this->container->get( $classname );
+	public function pro_version() {
+		if ( ! $this->is_pro_active() ) {
+			return false;
+		}
 
-                if ( $_api_class instanceof BaseAPI ) {
-                    $_api_class->register();
-                }
-            }
-        }
-    }
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
 
-    public function is_betterdocs_screen( $hook, $admin_check = true ): bool {
-        $screens = [
-            'betterdocs_page_betterdocs-settings',
-            'toplevel_page_betterdocs-admin',
-            'betterdocs_page_betterdocs-analytics',
-            'betterdocs_page_betterdocs-faq',
-            'betterdocs_page_betterdocs-glossaries'
-        ];
+		$plugin_data = get_plugin_data( $this->pro_file() );
 
-        if ( $admin_check ) {
-            if ( in_array( $hook, $screens ) ) {
-                return true;
-            }
+		return $plugin_data['Version'];
+	}
 
-            return false;
-        }
+	/**
+	 * Get all the API initialized.
+	 * @return void
+	 */
+	public function api_initialization() {
+		$_api_classes = scandir( __DIR__ . DIRECTORY_SEPARATOR . 'REST' );
 
-        return false;
-    }
+		if ( ! empty( $_api_classes ) && is_array( $_api_classes ) ) {
+			foreach ( $_api_classes as $class ) {
+				if ( $class == '.' || $class == '..' || strpos( $class, '.' ) === 0 ) {
+					continue;
+				}
 
-    public function get_betterdocs_screen() {
-        $registered_screens = [
-            'toplevel_page_betterdocs-admin',
-            'betterdocs_page_betterdocs-settings',
-            'betterdocs_page_betterdocs-analytics',
-            'betterdocs_page_betterdocs-faq',
-            'betterdocs_page_betterdocs-glossaries'
-        ];
+				$classname  = basename( $class, '.php' );
+				$classname  = '\\' . __NAMESPACE__ . "\\REST\\$classname";
+				$_api_class = $this->container->get( $classname );
 
-        $current_screen_id  = get_current_screen() != null ? get_current_screen()->id : '';
+				if ( $_api_class instanceof BaseAPI ) {
+					$_api_class->register();
+				}
+			}
+		}
+	}
 
-        if ( in_array( $current_screen_id, $registered_screens ) ) {
-            return $current_screen_id;
-        }
+	public function is_betterdocs_screen( $hook, $admin_check = true ): bool {
+		$screens = [
+			'toplevel_page_betterdocs-dashboard',
+			'toplevel_page_betterdocs-admin',
+			'admin_page_betterdocs-admin',
+			'betterdocs_page_betterdocs-admin',
+			'betterdocs_page_betterdocs-analytics',
+			'betterdocs_page_betterdocs-settings',
+			'betterdocs_page_betterdocs-faq',
+			'betterdocs_page_betterdocs-glossaries',
+            'betterdocs_page_betterdocs-ai-chatbot',
+		];
 
-        return false;
-    }
+		if ( $admin_check ) {
+			if ( in_array( $hook, $screens ) ) {
+				return true;
+			}
+
+			return false;
+		}
+
+		return false;
+	}
+
+	public function get_betterdocs_screen() {
+		$registered_screens = [
+			'toplevel_page_betterdocs-dashboard',
+			'admin_page_betterdocs-admin',
+			'betterdocs_page_betterdocs-admin',
+			'betterdocs_page_betterdocs-settings',
+			'betterdocs_page_betterdocs-analytics',
+			'betterdocs_page_betterdocs-faq',
+			'betterdocs_page_betterdocs-glossaries',
+            'betterdocs_page_betterdocs-ai-chatbot',
+			'edit-docs',
+		];
+
+		$current_screen_id = get_current_screen() != null ? get_current_screen()->id : '';
+
+		if ( in_array( $current_screen_id, $registered_screens ) ) {
+			return $current_screen_id;
+		}
+
+		return false;
+	}
 }

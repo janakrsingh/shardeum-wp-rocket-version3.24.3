@@ -37,7 +37,7 @@ if ( ! class_exists( '\WSAL\Helpers\Email_Helper' ) ) {
 			$home_url        = home_url();
 			$safe_url        = str_replace( array( 'http://', 'https://' ), '', $home_url );
 			$type_name       = Settings_Helper::get_option_value( 'type_username', 'display_name' ); // Get the data to display.
-			$user            = _wp_get_current_user();
+			$user            = User_Helper::get_current_user();
 			$datetime_format = Settings_Helper::get_datetime_format( false );
 			$now             = current_time( 'timestamp' ); // phpcs:ignore
 			$date_time       = str_replace(
@@ -139,7 +139,7 @@ if ( ! class_exists( '\WSAL\Helpers\Email_Helper' ) ) {
 		 */
 		public static function get_emails( $input_email ) {
 			$emails_arr        = array();
-			$input_email       = trim( $input_email );
+			$input_email       = trim( (string) $input_email );
 			$email_or_username = explode( ',', $input_email );
 
 			foreach ( $email_or_username as $token ) {
@@ -177,13 +177,7 @@ if ( ! class_exists( '\WSAL\Helpers\Email_Helper' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function custom_wp_mail_from( $original_email_from ) {
-			$use_email  = Settings_Helper::get_option_value( 'use-email', 'default_email' );
-			$email_from = Settings_Helper::get_option_value( 'from-email' );
-			if ( ! empty( $email_from ) && 'custom_email' === $use_email ) {
-				return $email_from;
-			} else {
-				return $original_email_from;
-			}
+			return self::get_default_email_address();
 		}
 
 		/**
@@ -200,13 +194,19 @@ if ( ! class_exists( '\WSAL\Helpers\Email_Helper' ) ) {
 			$email_from_name = Settings_Helper::get_option_value( 'display-name' );
 			if ( ! empty( $email_from_name ) && 'custom_email' === $use_email ) {
 				return $email_from_name;
-			} else {
-				if ( ! empty( self::get_default_email_address() ) ) {
-					return self::get_default_email_address();
-				}
-
-				return $original_email_from_name;
 			}
+		}
+
+		/**
+		 * Return the default eail address used for the "to" email address when email is send.
+		 *
+		 * @return string
+		 *
+		 * @since 5.4.0
+		 */
+		public static function get_default_email_to() {
+
+			return \get_bloginfo( 'admin_email' );
 		}
 
 		/**
@@ -217,17 +217,23 @@ if ( ! class_exists( '\WSAL\Helpers\Email_Helper' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function get_default_email_address(): string {
-			$sitename = \wp_parse_url( \network_home_url(), PHP_URL_HOST );
+			$use_email = Settings_Helper::get_option_value( 'use-email', 'default_email' );
 
-			$from_email = '';
+			if ( 'default_email' === $use_email ) {
+				$sitename = \wp_parse_url( \network_home_url(), PHP_URL_HOST );
 
-			if ( null !== $sitename ) {
-				$from_email = 'wsal@';
-				if ( \str_starts_with( $sitename, 'www.' ) ) {
-					$sitename = substr( $sitename, 4 );
+				$from_email = '';
+
+				if ( null !== $sitename ) {
+					$from_email = 'wp-activity-log@';
+					if ( \str_starts_with( $sitename, 'www.' ) ) {
+						$sitename = substr( $sitename, 4 );
+					}
+
+					$from_email .= $sitename;
 				}
-
-				$from_email .= $sitename;
+			} else {
+				$from_email = \get_bloginfo( 'admin_email' );
 			}
 
 			return $from_email;

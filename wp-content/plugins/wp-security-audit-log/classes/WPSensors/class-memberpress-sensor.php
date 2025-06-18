@@ -237,30 +237,29 @@ if ( ! class_exists( '\WSAL\Plugin_Sensors\MemberPress_Sensor' ) ) {
 		 * @since 4.6.0
 		 */
 		public static function early_init() {
-			add_filter(
+			\add_filter(
 				'wsal_event_objects',
-				array( '\WSAL\WP_Sensors\Helpers\MemberPress_Helper', 'wsal_memberpress_add_custom_event_objects' ),
+				array( MemberPress_Helper::class, 'wsal_memberpress_add_custom_event_objects' ),
 				10,
 				2
 			);
-			if ( MemberPress_Helper::is_memberpress_active() ) {
-				add_filter(
-					'wsal_ignored_custom_post_types',
-					array( '\WSAL\WP_Sensors\Helpers\MemberPress_Helper', 'wsal_memberpress_add_custom_ignored_cpt' )
-				);
-				add_filter(
-					'wsal_truncate_alert_value',
-					array( '\WSAL\WP_Sensors\Helpers\MemberPress_Helper', 'data_truncate' ),
-					10,
-					4
-				);
-				add_filter(
-					'wsal_event_type_data',
-					array( '\WSAL\WP_Sensors\Helpers\MemberPress_Helper', 'wsal_memberpress_add_custom_event_type' ),
-					10,
-					2
-				);
-			}
+
+			\add_filter(
+				'wsal_ignored_custom_post_types',
+				array( MemberPress_Helper::class, 'wsal_memberpress_add_custom_ignored_cpt' )
+			);
+			\add_filter(
+				'wsal_truncate_alert_value',
+				array( MemberPress_Helper::class, 'data_truncate' ),
+				10,
+				4
+			);
+			\add_filter(
+				'wsal_event_type_data',
+				array( MemberPress_Helper::class, 'wsal_memberpress_add_custom_event_type' ),
+				10,
+				2
+			);
 		}
 
 		/**
@@ -542,8 +541,8 @@ if ( ! class_exists( '\WSAL\Plugin_Sensors\MemberPress_Sensor' ) ) {
 				'_mepr_product_limit_cycles'               => esc_html__( 'Membership Terms: Limit payment cycles', 'wp-security-audit-log' ),
 				'_mepr_product_limit_cycles_num'           => esc_html__( 'Membership Terms: Max number of payment Cycle', 'wp-security-audit-log' ),
 				'_mepr_product_limit_cycles_action'        => esc_html__( 'Membership Terms: Access After Last Cycle', 'wp-security-audit-log' ),
-				'_mepr_product_limit_cycles_expires_after' => esc_html__( 'Cyles Limit Expires After', 'wp-security-audit-log' ),
-				'_mepr_product_limit_cycles_expires_type'  => esc_html__( 'Cyles Limit Expires Denominator', 'wp-security-audit-log' ),
+				'_mepr_product_limit_cycles_expires_after' => esc_html__( 'Cycles Limit Expires After', 'wp-security-audit-log' ),
+				'_mepr_product_limit_cycles_expires_type'  => esc_html__( 'Cycles Limit Expires Denominator', 'wp-security-audit-log' ),
 				'_mepr_product_trial'                      => esc_html__( 'Membership Terms: Trial', 'wp-security-audit-log' ),
 				'_mepr_product_trial_days'                 => esc_html__( 'Membership Terms: Trial length', 'wp-security-audit-log' ),
 				'_mepr_product_trial_amount'               => esc_html__( 'Membership Terms: Trial price', 'wp-security-audit-log' ),

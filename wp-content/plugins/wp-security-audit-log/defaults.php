@@ -10,6 +10,7 @@
 // phpcs:disable WordPress.WP.I18n.MissingTranslatorsComment
 // phpcs:disable WordPress.WP.I18n.UnorderedPlaceholdersText
 
+use WSAL\Controllers\Constants;
 use WSAL\Helpers\Classes_Helper;
 use WSAL\Controllers\Alert_Manager;
 
@@ -51,9 +52,14 @@ function wsal_load_include_custom_files() {
  *
  * @param string[] $link_aliases Link aliases.
  *
+ * @deprecated latest Use {@see 'Constants::wsaldefaults_build_links'} instead.
+ *
  * @return array
  */
 function wsaldefaults_build_links( $link_aliases = array() ) {
+
+	// _deprecated_function( __METHOD__, '5.3.0', 'Constants::wsaldefaults_build_links()' );
+
 	$result = array();
 
 	if ( ! empty( $link_aliases ) ) {
@@ -121,7 +127,11 @@ function wsaldefaults_build_links( $link_aliases = array() ) {
 					break;
 
 				case 'RevisionLink':
-					$result[ esc_html__( 'View the content changes', 'wp-security-audit-log' ) ] = '%RevisionLink%';
+					// if ( defined( 'WP_POST_REVISIONS' ) && ! WP_POST_REVISIONS ) {
+					// 	$result[ esc_html__( 'revisions are not enabled', 'wp-security-audit-log' ) ] = '';
+					// } else {
+						$result[ esc_html__( 'View the content changes', 'wp-security-audit-log' ) ] = '%RevisionLink%';
+					// }
 					break;
 
 				case 'TagLink':
@@ -196,7 +206,7 @@ function set_wsal_alerts() {
 					esc_html__( 'Failed login attempt with username %Users%.', 'wp-security-audit-log' ),
 					array(),
 					array(),
-					// wsaldefaults_build_links( array( 'LogFileText' ) ),
+					// Constants::wsaldefaults_build_links( array( 'LogFileText' ) ),
 					'system',
 					'failed-login',
 				),
@@ -273,30 +283,6 @@ function set_wsal_alerts() {
 					'logout',
 				),
 				array(
-					2010,
-					WSAL_MEDIUM,
-					esc_html__( 'User uploaded file to the Uploads directory', 'wp-security-audit-log' ),
-					esc_html__( 'Uploaded a file called %FileName%.', 'wp-security-audit-log' ),
-					array(
-						esc_html__( 'Directory', 'wp-security-audit-log' ) => '%FilePath%',
-					),
-					wsaldefaults_build_links( array( 'AttachmentUrl' ) ),
-					'file',
-					'uploaded',
-				),
-				array(
-					2011,
-					WSAL_LOW,
-					esc_html__( 'User deleted file from Uploads directory', 'wp-security-audit-log' ),
-					esc_html__( 'Deleted the file %FileName%.', 'wp-security-audit-log' ),
-					array(
-						esc_html__( 'Directory', 'wp-security-audit-log' ) => '%FilePath%',
-					),
-					array(),
-					'file',
-					'deleted',
-				),
-				array(
 					1010,
 					WSAL_INFORMATIONAL,
 					esc_html__( 'User requested a password reset', 'wp-security-audit-log' ),
@@ -321,7 +307,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'created',
 				),
@@ -335,7 +321,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'published',
 				),
@@ -349,7 +335,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -368,6 +354,30 @@ function set_wsal_alerts() {
 					'deleted',
 				),
 				array(
+					2010,
+					WSAL_MEDIUM,
+					esc_html__( 'User uploaded file to the Uploads directory', 'wp-security-audit-log' ),
+					esc_html__( 'Uploaded a file called %FileName%.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Directory', 'wp-security-audit-log' ) => '%FilePath%',
+					),
+					Constants::wsaldefaults_build_links( array( 'AttachmentUrl' ) ),
+					'file',
+					'uploaded',
+				),
+				array(
+					2011,
+					WSAL_LOW,
+					esc_html__( 'User deleted file from Uploads directory', 'wp-security-audit-log' ),
+					esc_html__( 'Deleted the file %FileName%.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Directory', 'wp-security-audit-log' ) => '%FilePath%',
+					),
+					array(),
+					'file',
+					'deleted',
+				),
+				array(
 					2012,
 					WSAL_MEDIUM,
 					esc_html__( 'User moved a post to the trash', 'wp-security-audit-log' ),
@@ -377,7 +387,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
 					'post',
 					'deleted',
 				),
@@ -391,7 +401,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'restored',
 				),
@@ -407,7 +417,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous URL', 'wp-security-audit-log' ) => '%OldUrl%',
 						esc_html__( 'New URL', 'wp-security-audit-log' )      => '%NewUrl%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost' ) ),
 					'post',
 					'modified',
 				),
@@ -422,7 +432,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )     => '%PostStatus%',
 						esc_html__( 'Previous author', 'wp-security-audit-log' ) => '%OldAuthor%',
 					),
-					wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -436,7 +446,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )       => '%PostType%',
 						esc_html__( 'Previous status', 'wp-security-audit-log' ) => '%OldStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -451,7 +461,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )                => '%PostStatus%',
 						esc_html__( 'Previous visibility status', 'wp-security-audit-log' ) => '%OldVisibility%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -466,7 +476,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )   => '%PostStatus%',
 						esc_html__( 'Previous date', 'wp-security-audit-log' ) => '%OldDate%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -481,7 +491,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )     => '%PostStatus%',
 						esc_html__( 'Previous parent', 'wp-security-audit-log' ) => '%OldParentName%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -496,7 +506,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )       => '%PostStatus%',
 						esc_html__( 'Previous template', 'wp-security-audit-log' ) => '%OldTemplate%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -510,7 +520,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -524,7 +534,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -538,7 +548,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'RevisionLink', 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'RevisionLink', 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -552,7 +562,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -566,7 +576,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -580,7 +590,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -594,7 +604,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'opened',
 				),
@@ -608,7 +618,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'PostUrl', 'EditorLinkPost' ) ),
+					Constants::wsaldefaults_build_links( array( 'PostUrl', 'EditorLinkPost' ) ),
 					'post',
 					'viewed',
 				),
@@ -622,7 +632,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'enabled',
 				),
@@ -636,7 +646,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'enabled',
 				),
@@ -652,7 +662,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous excerpt entry', 'wp-security-audit-log' ) => '%old_post_excerpt%',
 						esc_html__( 'New excerpt entry', 'wp-security-audit-log' )      => '%post_excerpt%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -668,7 +678,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous image', 'wp-security-audit-log' ) => '%previous_image%',
 						esc_html__( 'New image', 'wp-security-audit-log' )      => '%new_image%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -682,7 +692,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )      => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' )    => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -700,7 +710,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Status', 'wp-security-audit-log' )       => '%PostStatus%',
 						esc_html__( 'Added tag(s)', 'wp-security-audit-log' ) => '%tag%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost' ) ),
 					'post',
 					'modified',
 				),
@@ -715,7 +725,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Status', 'wp-security-audit-log' )         => '%PostStatus%',
 						esc_html__( 'Removed tag(s)', 'wp-security-audit-log' ) => '%tag%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -727,7 +737,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Slug', 'wp-security-audit-log' ) => 'Slug',
 					),
-					wsaldefaults_build_links( array( 'TagLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'TagLink' ) ),
 					'tag',
 					'created',
 				),
@@ -751,7 +761,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Slug', 'wp-security-audit-log' ) => '%Slug%',
 					),
-					wsaldefaults_build_links( array( 'TagLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'TagLink' ) ),
 					'tag',
 					'renamed',
 				),
@@ -763,7 +773,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Previous slug', 'wp-security-audit-log' ) => '%old_slug%',
 					),
-					wsaldefaults_build_links( array( 'TagLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'TagLink' ) ),
 					'tag',
 					'modified',
 				),
@@ -777,7 +787,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous description', 'wp-security-audit-log' ) => '%old_desc%',
 						esc_html__( 'New description', 'wp-security-audit-log' )      => '%new_desc%',
 					),
-					wsaldefaults_build_links( array( 'TagLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'TagLink' ) ),
 					'tag',
 					'modified',
 				),
@@ -796,7 +806,7 @@ function set_wsal_alerts() {
 						esc_html__( 'New category(ies)', 'wp-security-audit-log' )      => '%NewCategories%',
 						esc_html__( 'Previous category(ies)', 'wp-security-audit-log' ) => '%OldCategories%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -808,7 +818,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Slug', 'wp-security-audit-log' ) => 'Slug',
 					),
-					wsaldefaults_build_links( array( 'CategoryLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'CategoryLink' ) ),
 					'category',
 					'created',
 				),
@@ -833,7 +843,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Slug', 'wp-security-audit-log' )            => '%Slug%',
 						esc_html__( 'Previous parent', 'wp-security-audit-log' ) => '%OldParent%',
 					),
-					wsaldefaults_build_links( array( 'CategoryLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'CategoryLink' ) ),
 					'category',
 					'modified',
 				),
@@ -845,7 +855,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Slug', 'wp-security-audit-log' )          => '%slug%',
 					),
-					wsaldefaults_build_links( array( 'cat_link' ) ),
+					Constants::wsaldefaults_build_links( array( 'cat_link' ) ),
 					'category',
 					'renamed',
 				),
@@ -857,7 +867,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Previous slug', 'wp-security-audit-log' ) => '%old_slug%',
 					),
-					wsaldefaults_build_links( array( 'cat_link' ) ),
+					Constants::wsaldefaults_build_links( array( 'cat_link' ) ),
 					'category',
 					'modified',
 				),
@@ -875,7 +885,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )        => '%PostStatus%',
 						esc_html__( 'Custom field value', 'wp-security-audit-log' ) => '%MetaValue%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink', 'PostUrlIfPublished' ) ),
 					'post',
 					'modified',
 				),
@@ -891,7 +901,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous custom field value', 'wp-security-audit-log' ) => '%MetaValueOld%',
 						esc_html__( 'New custom field value', 'wp-security-audit-log' )      => '%MetaValueNew%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink', 'PostUrlIfPublished' ) ),
 					'custom-field',
 					'modified',
 				),
@@ -905,7 +915,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )   => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'custom-field',
 					'deleted',
 				),
@@ -920,7 +930,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post type', 'wp-security-audit-log' )                  => '%PostType%',
 						esc_html__( 'Post status', 'wp-security-audit-log' )                => '%PostStatus%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'PostUrlIfPublished' ) ),
 					'custom-field',
 					'renamed',
 				),
@@ -938,7 +948,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )       => '%PostStatus%',
 						esc_html__( 'New relationships', 'wp-security-audit-log' ) => '%Relationships%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink' ) ),
 					'custom-field',
 					'modified',
 				),
@@ -953,7 +963,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' )           => '%PostStatus%',
 						esc_html__( 'Removed relationships', 'wp-security-audit-log' ) => '%Relationships%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPost', 'MetaLink' ) ),
 					'custom-field',
 					'modified',
 				),
@@ -974,7 +984,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'approved',
 				),
@@ -989,7 +999,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'unapproved',
 				),
@@ -1004,7 +1014,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'created',
 				),
@@ -1019,7 +1029,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'modified',
 				),
@@ -1034,7 +1044,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'unapproved',
 				),
@@ -1049,7 +1059,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'approved',
 				),
@@ -1064,7 +1074,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'deleted',
 				),
@@ -1079,7 +1089,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'restored',
 				),
@@ -1094,7 +1104,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'PostUrlIfPublished' ) ),
 					'comment',
 					'deleted',
 				),
@@ -1109,7 +1119,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'created',
 				),
@@ -1128,7 +1138,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Comment ID', 'wp-security-audit-log' )  => '%CommentID%',
 					),
-					wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
+					Constants::wsaldefaults_build_links( array( 'CommentLink', 'PostUrlIfPublished' ) ),
 					'comment',
 					'created',
 				),
@@ -1203,7 +1213,7 @@ function set_wsal_alerts() {
 					esc_html__( 'User created new menu', 'wp-security-audit-log' ),
 					esc_html__( 'New menu called %MenuName%.', 'wp-security-audit-log' ),
 					array(),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'created',
 				),
@@ -1215,7 +1225,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Item type', 'wp-security-audit-log' ) => '%ContentType%',
 					),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'modified',
 				),
@@ -1227,7 +1237,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Item type', 'wp-security-audit-log' ) => '%ContentType%',
 					),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'modified',
 				),
@@ -1247,7 +1257,7 @@ function set_wsal_alerts() {
 					esc_html__( 'User changed menu setting', 'wp-security-audit-log' ),
 					esc_html__( 'The setting %MenuSetting% in the menu %MenuName%.', 'wp-security-audit-log' ),
 					array(),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'enabled',
 				),
@@ -1259,7 +1269,7 @@ function set_wsal_alerts() {
 					array(
 						esc_html__( 'Item type', 'wp-security-audit-log' ) => '%ContentType%',
 					),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'modified',
 				),
@@ -1269,7 +1279,7 @@ function set_wsal_alerts() {
 					esc_html__( 'User changed name of a menu', 'wp-security-audit-log' ),
 					esc_html__( 'Renamed the menu %OldMenuName% to %MenuName%.', 'wp-security-audit-log' ),
 					array(),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'renamed',
 				),
@@ -1279,7 +1289,7 @@ function set_wsal_alerts() {
 					esc_html__( 'User changed order of the objects in a menu', 'wp-security-audit-log' ),
 					esc_html__( 'Changed the order of the items in the menu %MenuName%.', 'wp-security-audit-log' ),
 					array(),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'modified',
 				),
@@ -1292,7 +1302,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Moved item', 'wp-security-audit-log' )       => '%ItemName%',
 						esc_html__( 'as a sub-item of', 'wp-security-audit-log' ) => '%ParentName%',
 					),
-					wsaldefaults_build_links( array( 'MenuUrl' ) ),
+					Constants::wsaldefaults_build_links( array( 'MenuUrl' ) ),
 					'menu',
 					'modified',
 				),
@@ -1690,8 +1700,9 @@ function set_wsal_alerts() {
 					__( 'A new user %NewUserData->Username% is created via registration.', 'wp-security-audit-log' ),
 					array(
 						esc_html__( 'User', 'wp-security-audit-log' ) => '%NewUserData->Username%',
+						esc_html__( 'Email', 'wp-security-audit-log' )  => '%NewUserData->Email%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'created',
 				),
@@ -1704,8 +1715,9 @@ function set_wsal_alerts() {
 						esc_html__( 'Role', 'wp-security-audit-log' )       => '%NewUserData->Roles%',
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%NewUserData->FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%NewUserData->LastName%',
+						esc_html__( 'Email', 'wp-security-audit-log' )  => '%NewUserData->Email%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'created',
 				),
@@ -1719,7 +1731,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' )    => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )     => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1733,7 +1745,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%TargetUserData->FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%TargetUserData->LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1747,7 +1759,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%TargetUserData->FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%TargetUserData->LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1762,7 +1774,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Last name', 'wp-security-audit-log' )              => '%LastName%',
 						esc_html__( 'Previous email address', 'wp-security-audit-log' ) => '%OldEmail%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1777,7 +1789,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Last name', 'wp-security-audit-log' )              => '%LastName%',
 						esc_html__( 'Previous email address', 'wp-security-audit-log' ) => '%OldEmail%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1805,7 +1817,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'opened',
 				),
@@ -1821,7 +1833,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous value', 'wp-security-audit-log' ) => '%old_value%',
 						esc_html__( 'New value', 'wp-security-audit-log' )      => '%new_value%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink', 'MetaLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink', 'MetaLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1836,7 +1848,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Last name', 'wp-security-audit-log' )          => '%LastName%',
 						esc_html__( 'Custom field value', 'wp-security-audit-log' ) => '%new_value%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink', 'MetaLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink', 'MetaLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1850,7 +1862,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous name', 'wp-security-audit-log' ) => '%old_firstname%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )     => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1864,7 +1876,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' )         => '%FirstName%',
 						esc_html__( 'Previous last name', 'wp-security-audit-log' ) => '%old_lastname%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1879,7 +1891,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Last name', 'wp-security-audit-log' )         => '%LastName%',
 						esc_html__( 'Previous nickname', 'wp-security-audit-log' ) => '%old_nickname%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1894,7 +1906,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Last name', 'wp-security-audit-log' )             => '%LastName%',
 						esc_html__( 'Previous display name', 'wp-security-audit-log' ) => '%old_displayname%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1910,7 +1922,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Previous website URL', 'wp-security-audit-log' )             => '%old_url%',
 
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -1999,7 +2011,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -2013,7 +2025,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -2027,7 +2039,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -2041,7 +2053,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'modified',
 				),
@@ -2054,7 +2066,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%NewUserData->FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%NewUserData->LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'created',
 				),
@@ -2068,7 +2080,7 @@ function set_wsal_alerts() {
 						esc_html__( 'First name', 'wp-security-audit-log' ) => '%NewUserData->FirstName%',
 						esc_html__( 'Last name', 'wp-security-audit-log' )  => '%NewUserData->LastName%',
 					),
-					wsaldefaults_build_links( array( 'EditUserLink' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditUserLink' ) ),
 					'user',
 					'activated',
 				),
@@ -2166,7 +2178,7 @@ function set_wsal_alerts() {
 						esc_html__( 'Post status', 'wp-security-audit-log' ) => '%PostStatus%',
 						esc_html__( 'Plugin', 'wp-security-audit-log' )      => '%PluginName%',
 					),
-					wsaldefaults_build_links( array( 'EditorLinkPage' ) ),
+					Constants::wsaldefaults_build_links( array( 'EditorLinkPage' ) ),
 					'post',
 					'created',
 				),
@@ -2211,7 +2223,18 @@ function set_wsal_alerts() {
 					'theme',
 					'enabled',
 				),
-
+				array(
+					5030,
+					WSAL_HIGH,
+					esc_html__( 'A plugin failed to install', 'wp-security-audit-log' ),
+					esc_html__( 'The plugin %name% failed to install.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Install location', 'wp-security-audit-log' )     => '%install_directory%',
+					),
+					array(),
+					'plugin',
+					'failed',
+				),
 				array(
 					2051,
 					WSAL_HIGH,
@@ -2319,71 +2342,7 @@ function set_wsal_alerts() {
 			),
 		),
 
-		esc_html__( 'WordPress & System', 'wp-security-audit-log' ) => array(
-			esc_html__( 'System', 'wp-security-audit-log' ) => array(
-				array(
-					0000,
-					E_CRITICAL,
-					esc_html__( 'Unknown Error', 'wp-security-audit-log' ),
-					esc_html__( 'An unexpected error has occurred.', 'wp-security-audit-log' ),
-				),
-				array(
-					0001,
-					E_CRITICAL,
-					esc_html__( 'PHP error', 'wp-security-audit-log' ),
-					esc_html__( '%Message%.', 'wp-security-audit-log' ),
-				),
-				array(
-					0002,
-					E_WARNING,
-					esc_html__( 'PHP warning', 'wp-security-audit-log' ),
-					esc_html__( '%Message%.', 'wp-security-audit-log' ),
-				),
-				array(
-					0003,
-					E_NOTICE,
-					esc_html__( 'PHP notice', 'wp-security-audit-log' ),
-					esc_html__( '%Message%.', 'wp-security-audit-log' ),
-				),
-				array(
-					0004,
-					E_CRITICAL,
-					esc_html__( 'PHP exception', 'wp-security-audit-log' ),
-					esc_html__( '%Message%.', 'wp-security-audit-log' ),
-				),
-				array(
-					0005,
-					E_CRITICAL,
-					esc_html__( 'PHP shutdown error', 'wp-security-audit-log' ),
-					esc_html__( '%Message%.', 'wp-security-audit-log' ),
-				),
-				array(
-					6004,
-					WSAL_MEDIUM,
-					esc_html__( 'WordPress was updated', 'wp-security-audit-log' ),
-					esc_html__( 'Updated WordPress.', 'wp-security-audit-log' ),
-					array(
-						esc_html__( 'Previous version', 'wp-security-audit-log' ) => '%OldVersion%',
-						esc_html__( 'New version', 'wp-security-audit-log' )      => '%NewVersion%',
-					),
-					array(),
-					'system',
-					'updated',
-				),
-				/**
-				 * Alerts: Advertising Extensions
-				 *
-				 * IMPORTANT: This alert should not be removed from here for backwards compatibility.
-				 *
-				 * @deprecated 4.2.0
-				 */
-				array(
-					9999,
-					E_CRITICAL,
-					esc_html__( 'Advertising Extensions', 'wp-security-audit-log' ),
-					esc_html__( '%PromoName% %PromoMessage%', 'wp-security-audit-log' ),
-				),
-			),
+		esc_html__( 'Activity Logs', 'wp-security-audit-log' ) => array(
 
 			esc_html__( 'Activity log plugin', 'wp-security-audit-log' ) => array(
 				array(
@@ -2436,7 +2395,9 @@ function set_wsal_alerts() {
 					WSAL_CRITICAL,
 					esc_html__( 'Deleted all the data of a specific type from the activity log.', 'wp-security-audit-log' ),
 					esc_html__( 'Deleted all the data about the %deleted_data_type% %deleted_data% from the activity log.', 'wp-security-audit-log' ),
-					array(),
+					array(
+						esc_html__( 'Number of events deleted', 'wp-security-audit-log' ) => '%sum_deleted_events%',
+					),
 					array(),
 					'wp-activity-log',
 					'deleted',
@@ -2478,7 +2439,11 @@ function set_wsal_alerts() {
 					WSAL_LOW,
 					esc_html__( 'Changed the status of the Reverse proxy / firewall option', 'wp-security-audit-log' ),
 					__( 'Changed the status of the <strong>Reverse proxy / firewall option.</strong>', 'wp-security-audit-log' ),
-					array(),
+					array(
+						esc_html__( 'Old header', 'wp-security-audit-log' ) => '%old_header%',
+						esc_html__( 'New header', 'wp-security-audit-log' ) => '%new_header%',
+						esc_html__( 'Status', 'wp-security-audit-log' ) => '%EventValue%',
+					),
 					array(),
 					'wp-activity-log',
 					'enabled',
@@ -2578,18 +2543,6 @@ function set_wsal_alerts() {
 					'added',
 				),
 				array(
-					6062,
-					WSAL_LOW,
-					esc_html__( 'A post status was added to / from the list of excluded post statuses from the activity log', 'wp-security-audit-log' ),
-					esc_html__( 'The post status %post_status% to / from the list of excluded post statuses fields from the activity log.', 'wp-security-audit-log' ),
-					array(
-						esc_html__( 'Previous list of user profile Custom fields', 'wp-security-audit-log' ) => '%previous_status%',
-					),
-					array(),
-					'wp-activity-log',
-					'added',
-				),
-				array(
 					6057,
 					WSAL_LOW,
 					esc_html__( 'A custom field was added to / from the list of excluded custom fields from the activity log', 'wp-security-audit-log' ),
@@ -2624,6 +2577,18 @@ function set_wsal_alerts() {
 					array(),
 					'wp-activity-log',
 					'enabled',
+				),
+				array(
+					6062,
+					WSAL_LOW,
+					esc_html__( 'A post status was added to / from the list of excluded post statuses from the activity log', 'wp-security-audit-log' ),
+					esc_html__( 'The post status %post_status% to / from the list of excluded post statuses fields from the activity log.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Previous list of user profile Custom fields', 'wp-security-audit-log' ) => '%previous_status%',
+					),
+					array(),
+					'wp-activity-log',
+					'added',
 				),
 			),
 
@@ -2728,6 +2693,29 @@ function set_wsal_alerts() {
 					'wp-activity-log',
 					'modified',
 				),
+				array(
+					6319,
+					WSAL_LOW,
+					esc_html__( 'Changed the status of the Weekly Summary of Activity Log', 'wp-security-audit-log' ),
+					__( 'Changed the status of the <strong>Weekly Summary of Activity Log.</strong>.', 'wp-security-audit-log' ),
+					array(),
+					array(),
+					'wp-activity-log',
+					'enabled',
+				),
+				array(
+					6328,
+					WSAL_LOW,
+					esc_html__( 'Modified the recipients of the Weekly Summary of Activity Log.', 'wp-security-audit-log' ),
+					__( 'Modified the recipients of the <strong>Weekly Summary of Activity Log</strong>.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'New recipient', 'wp-security-audit-log' ) => '%recipient%',
+						esc_html__( 'Previous recipient', 'wp-security-audit-log' ) => '%previous_recipient%',
+					),
+					array(),
+					'wp-activity-log',
+					'modified',
+				),
 
 				// Integrations.
 				array(
@@ -2819,6 +2807,73 @@ function set_wsal_alerts() {
 					array(),
 					'wp-activity-log',
 					'enabled',
+				),
+			),
+		),
+
+		esc_html__( 'WordPress & System', 'wp-security-audit-log' ) => array(
+			esc_html__( 'System', 'wp-security-audit-log' ) => array(
+				// array(
+				// 0000,
+				// E_CRITICAL,
+				// esc_html__( 'Unknown Error', 'wp-security-audit-log' ),
+				// esc_html__( 'An unexpected error has occurred.', 'wp-security-audit-log' ),
+				// ),
+				// array(
+				// 0001,
+				// E_CRITICAL,
+				// esc_html__( 'PHP error', 'wp-security-audit-log' ),
+				// esc_html__( '%Message%.', 'wp-security-audit-log' ),
+				// ),
+				// array(
+				// 0002,
+				// E_WARNING,
+				// esc_html__( 'PHP warning', 'wp-security-audit-log' ),
+				// esc_html__( '%Message%.', 'wp-security-audit-log' ),
+				// ),
+				// array(
+				// 0003,
+				// E_NOTICE,
+				// esc_html__( 'PHP notice', 'wp-security-audit-log' ),
+				// esc_html__( '%Message%.', 'wp-security-audit-log' ),
+				// ),
+				// array(
+				// 0004,
+				// E_CRITICAL,
+				// esc_html__( 'PHP exception', 'wp-security-audit-log' ),
+				// esc_html__( '%Message%.', 'wp-security-audit-log' ),
+				// ),
+				// array(
+				// 0005,
+				// E_CRITICAL,
+				// esc_html__( 'PHP shutdown error', 'wp-security-audit-log' ),
+				// esc_html__( '%Message%.', 'wp-security-audit-log' ),
+				// ),
+				array(
+					6004,
+					WSAL_MEDIUM,
+					esc_html__( 'WordPress was updated', 'wp-security-audit-log' ),
+					esc_html__( 'Updated WordPress.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Previous version', 'wp-security-audit-log' ) => '%OldVersion%',
+						esc_html__( 'New version', 'wp-security-audit-log' )      => '%NewVersion%',
+					),
+					array(),
+					'system',
+					'updated',
+				),
+				/**
+				 * Alerts: Advertising Extensions
+				 *
+				 * IMPORTANT: This alert should not be removed from here for backwards compatibility.
+				 *
+				 * @deprecated 4.2.0
+				 */
+				array(
+					9999,
+					E_CRITICAL,
+					esc_html__( 'Advertising Extensions', 'wp-security-audit-log' ),
+					esc_html__( '%PromoName% %PromoMessage%', 'wp-security-audit-log' ),
 				),
 			),
 
@@ -2991,7 +3046,7 @@ function set_wsal_alerts() {
 					6024,
 					WSAL_CRITICAL,
 					esc_html__( 'Option WordPress Address (URL) in WordPress settings changed', 'wp-security-audit-log' ),
-					__( 'Changed the <strong>WordPress address (URL)</strong> tp %new_url%.', 'wp-security-audit-log' ),
+					__( 'Changed the <strong>WordPress address (URL)</strong> to %new_url%.', 'wp-security-audit-log' ),
 					array(
 						esc_html__( 'Previous URL', 'wp-security-audit-log' ) => '%old_url%',
 					),
@@ -3122,6 +3177,130 @@ function set_wsal_alerts() {
 					array(),
 					'system-setting',
 					'modified',
+				),
+
+				array(
+					6063,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'Added Site Icon', 'wp-security-audit-log' ),
+					__( 'Added a new website Site Icon %filename%.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'New directory', 'wp-security-audit-log' ) => '%new_path%',
+					),
+					array(),
+					'system-setting',
+					'added',
+				),
+
+				array(
+					6064,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'Changed the Site Icon', 'wp-security-audit-log' ),
+					__( 'Changed the Site Icon from %old_filename% to %filename%.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Old directory', 'wp-security-audit-log' ) => '%old_path%',
+						esc_html__( 'New directory', 'wp-security-audit-log' ) => '%new_path%',
+					),
+					array(),
+					'system-setting',
+					'modified',
+				),
+
+				array(
+					6065,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'Removed the Site Icon', 'wp-security-audit-log' ),
+					__( 'Removed site icon %old_filename%.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Old directory', 'wp-security-audit-log' ) => '%old_path%',
+					),
+					array(),
+					'system-setting',
+					'deleted',
+				),
+				array(
+					6066,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'New one time task (cron job) created', 'wp-security-audit-log' ),
+					__( 'A new one-time task called %task_name% has been scheduled.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'The task is scheduled to run on', 'wp-security-audit-log' ) => '%timestamp%',
+					),
+					array(),
+					'cron-job',
+					'created',
+				),
+				array(
+					6067,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'New recurring task (cron job) created', 'wp-security-audit-log' ),
+					__( 'A new recurring task (cron job) called %task_name% has been created.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Task\'s first run: ', 'wp-security-audit-log' ) => '%timestamp%',
+						esc_html__( 'Task\'s interval: ', 'wp-security-audit-log' ) => '%display_name%',
+					),
+					array(),
+					'cron-job',
+					'created',
+				),
+				array(
+					6068,
+					WSAL_LOW,
+					esc_html__( 'Recurring task (cron job) modified', 'wp-security-audit-log' ),
+					__( 'The schedule of recurring task (cron job) called %task_name% has changed.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Task\'s old schedule: ', 'wp-security-audit-log' ) => '%old_display_name%',
+						esc_html__( 'Task\'s new schedule: ', 'wp-security-audit-log' ) => '%new_display_name%',
+					),
+					array(),
+					'cron-job',
+					'modified',
+				),
+				array(
+					6069,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'One time task (cron job) executed', 'wp-security-audit-log' ),
+					__( 'The one-time task called %task_name% has been executed.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Task\'s schedule was: ', 'wp-security-audit-log' ) => '%timestamp%',
+					),
+					array(),
+					'cron-job',
+					'executed',
+				),
+				array(
+					6070,
+					WSAL_INFORMATIONAL,
+					esc_html__( 'Recurring task (cron job) executed', 'wp-security-audit-log' ),
+					__( ' The recurring task (cron job) called %task_name% has been executed.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Task\'s schedule was: ', 'wp-security-audit-log' ) => '%display_name%',
+					),
+					array(),
+					'cron-job',
+					'executed',
+				),
+				array(
+					6071,
+					WSAL_MEDIUM,
+					esc_html__( 'Deleted one-time task (cron job)', 'wp-security-audit-log' ),
+					__( 'The one-time task  (cron job) called %task_name% has been deleted.', 'wp-security-audit-log' ),
+					array(),
+					array(),
+					'cron-job',
+					'deleted',
+				),
+				array(
+					6072,
+					WSAL_MEDIUM,
+					esc_html__( 'Deleted recurring task (cron job)', 'wp-security-audit-log' ),
+					__( 'The recurring task (cron job) called %task_name% has been deleted.', 'wp-security-audit-log' ),
+					array(
+						esc_html__( 'Task\'s schedule was: ', 'wp-security-audit-log' ) => '%display_name%',
+					),
+					array(),
+					'cron-job',
+					'deleted',
 				),
 			),
 
@@ -3295,25 +3474,25 @@ function set_wsal_alerts() {
 	);
 
 	// Dummy item to hold WFCM installer.
-	if ( function_exists( 'is_plugin_active' ) && ! defined( 'WFCM_PLUGIN_FILE' ) ) {
-		$file_changes_tab = array(
-			esc_html__( 'File Changes', 'wp-security-audit-log' ) => array(
-				esc_html__( 'Monitor File Changes', 'wp-security-audit-log' ) => array(
-					array(
-						99999,
-						WSAL_HIGH,
-						esc_html__( 'Dummy', 'wp-security-audit-log' ),
-						'',
-						array(),
-						array(),
-						'file',
-						'modified',
-					),
-				),
-			),
-		);
-		Alert_Manager::register_group( $file_changes_tab );
-	}
+	// if ( function_exists( 'is_plugin_active' ) && ! defined( 'WFCM_PLUGIN_FILE' ) ) {
+	// $file_changes_tab = array(
+	// esc_html__( 'File Changes', 'wp-security-audit-log' ) => array(
+	// esc_html__( 'Monitor File Changes', 'wp-security-audit-log' ) => array(
+	// array(
+	// 99999,
+	// WSAL_HIGH,
+	// esc_html__( 'Dummy', 'wp-security-audit-log' ),
+	// '',
+	// array(),
+	// array(),
+	// 'file',
+	// 'modified',
+	// ),
+	// ),
+	// ),
+	// );
+	// Alert_Manager::register_group( $file_changes_tab );
+	// }
 
 	// Load Custom alerts.
 	wsal_load_include_custom_files();

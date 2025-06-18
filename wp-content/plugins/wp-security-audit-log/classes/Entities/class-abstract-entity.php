@@ -3,6 +3,8 @@
  * Entity: Abstract.
  *
  * @package wsal
+ *
+ * @since 4.4.2.1
  */
 
 declare(strict_types=1);
@@ -13,6 +15,7 @@ use WSAL\Helpers\Logger;
 use WSAL\Helpers\Validator;
 use WSAL\Helpers\PHP_Helper;
 use WSAL\Controllers\Connection;
+use WSAL\WP_Sensors\WP_Database_Sensor;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,6 +33,8 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 		 * Contains the table name.
 		 *
 		 * @var string
+		 *
+		 * @since 4.4.2.1
 		 */
 		private static $table = '';
 
@@ -137,6 +142,11 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 					return true;
 				}
 			}
+
+			if ( WP_Database_Sensor::is_sensor_enabled() ) {
+				\remove_filter( 'query', array( WP_Database_Sensor::class, 'event_drop_query' ) );
+			}
+
 			// Didn't find it, so try to create it.
 			$_wpdb->query( $create_ddl );
 
@@ -182,7 +192,7 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 			string $table_name,
 			string $col_name,
 			string $col_type,
-			bool $is_null = null,
+			?bool $is_null = null,
 			$key = null,
 			$default = null,
 			$extra = null
@@ -193,23 +203,22 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 
 			foreach ( $results as $row ) {
 
-				// phpcs:disable
-				if ( $row->Field === $col_name ) { // phpcs:ignore
+				if ( $row->Field === $col_name ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
 					// Got our column, check the params.
-					if ( ( null !== $col_type ) && ( strtolower( str_replace( ' ', '', $row->Type ) ) !== strtolower( str_replace( ' ', '', $col_type ) ) ) ) { // phpcs:ignore
+					if ( ( null !== $col_type ) && ( strtolower( str_replace( ' ', '', $row->Type ) ) !== strtolower( str_replace( ' ', '', $col_type ) ) ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 						++$diffs;
 					}
-					if ( ( null !== $is_null ) && ( $row->Null !== $is_null ) ) { // phpcs:ignore
+					if ( ( null !== $is_null ) && ( $row->Null !== $is_null ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 						++$diffs;
 					}
-					if ( ( null !== $key ) && ( $row->Key !== $key ) ) { // phpcs:ignore
+					if ( ( null !== $key ) && ( $row->Key !== $key ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 						++$diffs;
 					}
-					if ( ( null !== $default ) && ( $row->Default !== $default ) ) { // phpcs:ignore
+					if ( ( null !== $default ) && ( $row->Default !== $default ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 						++$diffs;
 					}
-					if ( ( null !== $extra ) && ( $row->Extra !== $extra ) ) { // phpcs:ignore
+					if ( ( null !== $extra ) && ( $row->Extra !== $extra ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 						++$diffs;
 					}
 
@@ -219,7 +228,29 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 
 					return true;
 				} // End if found our column.
-				// phpcs:enable
+			}
+
+			return false;
+		}
+
+		/**
+		 * Checks if the given index exists in the table
+		 *
+		 * @param string $index - The index to check for (text).
+		 *
+		 * @return boolean
+		 *
+		 * @since 5.3.4
+		 */
+		public static function check_index_exists( string $index ): bool {
+			$index = \sanitize_text_field( $index );
+
+			$results = static::get_connection()->get_results( 'SHOW INDEX FROM ' . self::get_table_name(), \ARRAY_A );
+
+			foreach ( $results as $row ) {
+				if ( isset( $row['Key_name'] ) && $row['Key_name'] === $index ) {
+					return true;
+				}
 			}
 
 			return false;
@@ -237,13 +268,12 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 		public static function get_last_sql_error( $_wpdb ): int {
 			$code = 0;
 			if ( $_wpdb->dbh instanceof \mysqli ) {
-				$code = \mysqli_errno( $_wpdb->dbh ); // phpcs:ignore
+				$code = \mysqli_errno( $_wpdb->dbh ); // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysqli_errno
 			}
 
 			if ( is_resource( $_wpdb->dbh ) ) {
 				// Please do not report this code as a PHP 7 incompatibility. Observe the surrounding logic.
-				// phpcs:ignore
-				$code = mysql_errno( $_wpdb->dbh );
+				$code = mysql_errno( $_wpdb->dbh ); // phpcs:ignore WordPress.DB.RestrictedFunctions.mysql_mysql_errno
 			}
 			return $code;
 		}
@@ -267,9 +297,39 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 			}
 
 			$table_name = self::get_table_name( $_wpdb );
-			static::get_connection()->query( 'DROP TABLE IF EXISTS ' . $table_name ); // phpcs:ignore
+			static::get_connection()->query( 'DROP TABLE IF EXISTS ' . $table_name );
 
 			return true;
+		}
+
+		/**
+		 * Truncate the table.
+		 *
+		 * @param \wpdb $connection - \wpdb connection to be used for name extraction.
+		 *
+		 * @return bool
+		 *
+		 * @since 5.1.1
+		 */
+		public static function truncate_table( $connection = null ) {
+			if ( null !== $connection ) {
+				if ( $connection instanceof \wpdb ) {
+					$_wpdb = $connection;
+				}
+			} else {
+				$_wpdb = static::get_connection();
+			}
+
+			$table_name = self::get_table_name( $_wpdb );
+
+			if ( self::check_table_exists( $table_name, $connection ) ) {
+
+				static::get_connection()->query( 'TRUNCATE ' . $table_name );
+
+				return true;
+			}
+
+			return false;
 		}
 
 		/**
@@ -283,7 +343,7 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 		 * @since 4.4.2.1
 		 * @since 4.6.0 - added $connection parameter
 		 */
-		public static function check_table_exists( string $table_name = null, $connection = null ): bool {
+		public static function check_table_exists( ?string $table_name = null, $connection = null ): bool {
 			if ( null !== $connection ) {
 				if ( $connection instanceof \wpdb ) {
 					$_wpdb = $connection;
@@ -787,10 +847,8 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 			$_wpdb->check_current_query = false;
 
 			$sql = $_wpdb->prepare(
-				// phpcs:disable
 				'SELECT * FROM `' . self::get_table_name( $_wpdb ) . '` WHERE ' . $conditions,
 				$values
-				// phpcs:enable
 			);
 
 			$_wpdb->suppress_errors( true );
@@ -1182,7 +1240,7 @@ if ( ! class_exists( '\WSAL\Entities\Abstract_Entity' ) ) {
 					$logic_join = $clause;
 				}
 				$string_clause = \rtrim( $string_clause, $logic_join . ' ' );
-				if ( ! \is_int( $sub_clause ) ) {
+				if ( isset( $sub_clause ) && ! \is_int( $sub_clause ) ) {
 					$sub_join_clause = $sub_clause;
 					$string_clause  .= ' ) ';
 				}
