@@ -47,7 +47,10 @@ class Scripts extends Base {
 		$assets->register( 'betterdocs-doc_category', 'public/css/tax-doc_category.css', [ 'betterdocs-breadcrumb', 'betterdocs-pagination' ] );
 		$assets->register( 'betterdocs-category-archive-header', 'public/css/archive-header.css' );
 		$assets->register( 'betterdocs-category-archive-doc-list', 'public/css/archive-doc-list.css' );
+<<<<<<< HEAD
 		$assets->register( 'betterdocs-article-summary', 'public/css/article-summary.css' );
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 		$assets->register( 'betterdocs-author', 'public/css/author.css' );
 
 		$assets->register( 'betterdocs-category-grid', 'public/css/category-grid.css', [ 'simplebar' ] );
@@ -79,9 +82,13 @@ class Scripts extends Base {
 			[
 				'ajax_url'          => admin_url( 'admin-ajax.php' ),
 				'copy_text'         => __( 'Copied', 'betterdocs' ),
+<<<<<<< HEAD
 				'sticky_toc_offset' => $this->settings->get( 'sticky_toc_offset' ),
 				'summary_nonce'     => wp_create_nonce( 'betterdocs_article_summary_nonce' ),
 				'summary_error'     => __( 'Failed to generate doc summary. Please try again.', 'betterdocs' )
+=======
+				'sticky_toc_offset' => $this->settings->get( 'sticky_toc_offset' )
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 			]
 		);
 
@@ -127,8 +134,11 @@ class Scripts extends Base {
 		return $assets;
 	}
 
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	public function blocks( $assets ) {
 		$assets->register( 'betterdocs-fontawesome', 'vendor/css/font-awesome5.css' );
 		$assets->register( 'betterdocs-blocks-category-box', 'blocks/categorybox/default.css' );

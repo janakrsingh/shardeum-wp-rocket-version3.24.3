@@ -44,9 +44,13 @@ global $post_id;
             </td>
         </tr>
         <?php
+<<<<<<< HEAD
 
     $saved_timezone = $campaign->timezone;
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
+    $saved_timezone = $campaign->timezone;
     $current_offset = get_option('gmt_offset');
     $tzstring       = get_option('timezone_string');
 
@@ -65,6 +69,14 @@ global $post_id;
             $tzstring = 'UTC+' . $current_offset;
         }
     }
+<<<<<<< HEAD
+=======
+
+    // If no saved timezone yet, use WordPress's timezone setting.
+    // if (!empty($saved_timezone)) {
+    //     $saved_timezone = $tzstring;
+    // }
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 ?>
 
       

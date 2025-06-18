@@ -72,8 +72,48 @@ class AWS_CloudFront_Pro extends AWS_CloudFront {
 	 */
 	public static function signed_urls_option_description(): string {
 		return sprintf(
-			__( 'Prevents public access to certain media files by ensuring they are only accessible via signed URLs that expire shortly after delivery. <a href="%1$s" target="_blank">How to configure private media in CloudFront</a>', 'amazon-s3-and-cloudfront' ),
+			__(
+				'Prevents public access to certain media files by ensuring they are only accessible via signed URLs that expire shortly after delivery. <a href="%1$s" target="_blank">How to configure private media in CloudFront</a>',
+				'amazon-s3-and-cloudfront'
+			),
 			static::get_signed_urls_setup_doc_url()
+		);
+	}
+
+	/**
+	 * Notice text for when a private file can't be accessed using a signed private URL.
+	 *
+	 * @param string $error_message
+	 *
+	 * @return string
+	 */
+	public static function get_cannot_access_private_file_desc( string $error_message ): string {
+		if ( false !== stripos( $error_message, 'routines::invalid digest' ) ) {
+			return static::get_signing_algorithm_not_available_desc();
+		}
+
+		return parent::get_cannot_access_private_file_desc( $error_message );
+	}
+
+	/**
+	 * Notice text for when the algorithm needed for signing CloudFront URLs is missing.
+	 *
+	 * @return string
+	 */
+	public static function get_signing_algorithm_not_available_desc(): string {
+		global $as3cf;
+
+		$url = $as3cf::dbrains_url(
+			'/wp-offload-media/doc/unsupported-cloudfront-signing-algorithm/',
+			array( 'utm_campaign' => 'support+docs' )
+		);
+
+		return sprintf(
+			__(
+				'It is currently not possible to serve private media from CloudFront because the server does not support the required signing algorithm. <a href="%1$s" target="_blank">Unsupported CloudFront signing algorithm</a>',
+				'amazon-s3-and-cloudfront'
+			),
+			$url
 		);
 	}
 
@@ -108,7 +148,10 @@ class AWS_CloudFront_Pro extends AWS_CloudFront {
 	 * @return string
 	 */
 	public static function signed_urls_key_id_description() {
-		return __( "Any files set to private need a signed URL that includes the Public Key ID from a Public Key that has been added to a CloudFront distribution's Trusted Key Group.", 'amazon-s3-and-cloudfront' );
+		return __(
+			"Any files set to private need a signed URL that includes the Public Key ID from a Public Key that has been added to a CloudFront distribution's Trusted Key Group.",
+			'amazon-s3-and-cloudfront'
+		);
 	}
 
 	/**
@@ -126,7 +169,10 @@ class AWS_CloudFront_Pro extends AWS_CloudFront {
 	 * @return string
 	 */
 	public static function signed_urls_key_file_path_description() {
-		return __( "Any files set to private need to have their URLs signed with the Private Key File whose Public Key has been uploaded to CloudFront and added to a distribution's Trusted Key Group.", 'amazon-s3-and-cloudfront' );
+		return __(
+			"Any files set to private need to have their URLs signed with the Private Key File whose Public Key has been uploaded to CloudFront and added to a distribution's Trusted Key Group.",
+			'amazon-s3-and-cloudfront'
+		);
 	}
 
 	/**
@@ -135,7 +181,10 @@ class AWS_CloudFront_Pro extends AWS_CloudFront {
 	 * @return string
 	 */
 	public static function signed_urls_object_prefix_description() {
-		return __( 'Any files set to private will be stored with this path prepended to the configured bucket path. An Amazon CloudFront behaviour must then be set up to restrict public access to the files at this path.', 'amazon-s3-and-cloudfront' );
+		return __(
+			'Any files set to private will be stored with this path prepended to the configured bucket path. An Amazon CloudFront behaviour must then be set up to restrict public access to the files at this path.',
+			'amazon-s3-and-cloudfront'
+		);
 	}
 
 	/**

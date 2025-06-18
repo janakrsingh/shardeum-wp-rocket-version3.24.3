@@ -28,8 +28,12 @@ class FontLoader extends Base {
 		'betterdocs/multiple-kb-tab',
 		'betterdocs/categoryhandbook',
 		'betterdocs/popular-docs',
+<<<<<<< HEAD
 		'betterdocs/related-categories',
 		'betterdocs/article-summary'
+=======
+		'betterdocs/related-categories'
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	];
 
 	public static $retrieved_fonts = [];

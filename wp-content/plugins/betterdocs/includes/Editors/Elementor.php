@@ -724,7 +724,10 @@ class Elementor extends BaseEditor {
             'betterdocs-elementor-doc-share'                    => DocShare::class,
             'betterdocs-elementor-feedback'                     => Feedback::class,
             'betterdocs-elementor-reactions'                    => Reactions::class,
+<<<<<<< HEAD
             'betterdocs-article-summary'                        => ArticleSummary::class,
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
             'betterdocs-elementor-navigation'                   => Navigation::class,
             'betterdocs-elementor-breadcrumbs'                  => Breadcrumbs::class,
             'betterdocs-elementor-category-archive-list'        => ArchiveList::class,

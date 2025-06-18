@@ -137,30 +137,6 @@ function sep_the_event_start_date($post = NULL) {
  * @param   object  $post         Post Object
  * @return  string  $start_date   Start Date
  */
-/*
-function sep_get_the_event_start_date($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_start_date_time = get_post_meta(get_the_ID(), 'event_start_date_time', TRUE);
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
-    $event_date = isset($xml_object->event_date) ? $xml_object->event_date : '';
-    if (isset($start_date) && '' != $start_date && 'checked' != $event_date) {
-        $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
-        $sep_event_options = get_option('sep_event_options');
-        $date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
-        $start_date = date_i18n($date_settings, $event_start_date_time);
-    } else {
-        $start_date = '';
-    }
-
-    return apply_filters('sep_the_event_start_date', $start_date, $post);
-}
-*/
-
 function sep_get_the_event_start_date($post = NULL) {
     $post = get_post($post);
 
@@ -227,34 +203,7 @@ function sep_the_event_start_time($post = NULL) {
  * @param   object  $post       Post Object
  * @return  string  $start_time Start Time
  */
-/*
-function sep_get_the_event_start_time($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $start_time = isset($xml_object->start_time) ? $xml_object->start_time : '';
-    $event_time = isset($xml_object->event_time) ? $xml_object->event_time : '';
-    if (isset($start_time) && '' <> $start_time && 'checked' <> $event_time) {
-        $start_time = isset($xml_object->start_time) ? $xml_object->start_time : '';
-        $start_time = new DateTime($start_time);
-        $sep_event_options = get_option('sep_event_options');
-        $time_settings = isset($sep_event_options['sep_time_format']) ? $sep_event_options['sep_time_format'] : '24-hours';
-        if ('12-hours' === $time_settings) {
-            $start_time = date_format($start_time, 'h:i a');
-        } else {
-            $start_time = date_format($start_time, 'G:i');
-        }
-    } else {
-        $start_time = '';
-    }
 
-    return apply_filters('sep_the_event_start_time', $start_time, $post);
-}
-
-*/
 
 function sep_get_the_event_start_time($post = NULL) {
     $post = get_post($post);
@@ -325,28 +274,7 @@ function sep_the_event_end_date($post = NULL) {
  * @param   object  $post       Post Object
  * @return  string  $end_date   End Date
  */
-/*
-function sep_get_the_event_end_date($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $end_date = isset($xml_object->end_date) ? $xml_object->end_date : '';
-    $event_date = isset($xml_object->event_date) ? $xml_object->event_date : '';
-    if (isset($end_date) && '' != $end_date && 'checked' <> $event_date) {
-        $end_date = isset($xml_object->end_date) ? $xml_object->end_date : '';
-        $end_date = strtotime($end_date);
-        $sep_event_options = get_option('sep_event_options');
-        $date_settings = isset($sep_event_options['sep_date_format']) ? $sep_event_options['sep_date_format'] : 'F j, Y';
-        $end_date = date_i18n($date_settings, $end_date);
-    } else {
-        $end_date = '';
-    }
-    return apply_filters('sep_the_event_end_date', $end_date, $post);
-}
-*/
+
 
 function sep_get_the_event_end_date($post = NULL) {
     $post = get_post($post);
@@ -413,33 +341,7 @@ function sep_the_event_end_time($post = NULL) {
  * @param   object  $post       Post Object
  * @return  string  $end_time   End Time
  */
-/*
-function sep_get_the_event_end_time($post = NULL) {
-    $post = get_post($post);
 
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $end_time = isset($xml_object->end_time) ? $xml_object->end_time : '';
-    $event_time = isset($xml_object->event_time) ? $xml_object->event_time : '';
-    if (isset($end_time) && '' <> $end_time && 'checked' <> $event_time) {
-        $end_time = isset($xml_object->end_time) ? $xml_object->end_time : '';
-        $end_time = new DateTime($end_time);
-        $sep_event_options = get_option('sep_event_options');
-        $time_settings = isset($sep_event_options['sep_time_format']) ? $sep_event_options['sep_time_format'] : '24-hours';
-        if ('12-hours' === $time_settings) {
-            $end_time = date_format($end_time, 'h:i a');
-        } else {
-            $end_time = date_format($end_time, 'G:i');
-        }
-    } else {
-        $end_time = '';
-    }
-    return apply_filters('sep_the_event_end_time', $end_time, $post);
-}
-*/
 
 function sep_get_the_event_end_time($post = NULL) {
     $post = get_post($post);
@@ -550,21 +452,7 @@ function sep_the_event_venue($post = NULL) {
  * @return  string  $event_address  Event Address
  */
 
-/* 
-function sep_get_the_event_venue($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $event_address = isset($xml_object->event_address) ? $xml_object->event_address : '';
-    $event_loc = isset($xml_object->event_loc) ? $xml_object->event_loc : '';
-    $event_address = (isset($event_address) and '' <> $event_address and 'checked' <> $event_loc) ?
-            (isset($xml_object->event_address) ? $xml_object->event_address : '') : '';
 
-    return apply_filters('sep_the_event_venue', $event_address, $post);
-}*/
 
 function sep_get_the_event_venue($post = NULL) {
     $post = get_post($post);
@@ -624,29 +512,7 @@ function sep_the_event_seg($post = NULL) {
  * @param   object  $post       Post Object
  * @return  string  $seg_array  Segments Serialized Array
  */
-/*
-function sep_get_event_segment($post = NULL) {
-    
-    $post = get_post($post);
-    
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $seg_array = get_post_meta(get_the_ID(), 'add_segment', TRUE);
-    $seg_array = unserialize($seg_array);
-    $event_segment = isset($xml_object->event_segment) ? $xml_object->event_segment : '';
-    if (isset($seg_array) and '' <> $seg_array and 'checked' <> $event_segment) {
-        $seg_array = get_post_meta(get_the_ID(), 'add_segment', TRUE);
-        $seg_array = unserialize($seg_array);
-    } else {
-        $seg_array = '';
-    }
-    return apply_filters('sep_the_event_segments', $seg_array, $post);
-}
-*/
+
 
 function sep_get_event_segment($post = NULL) {
     $post = get_post($post);
@@ -713,19 +579,7 @@ function sep_the_event_venue_google_map_link($post = NULL) {
  * @param   mixed   $post (default: null)
  * @return  string  $event_map_link Event Map Link
  */
-/*
-function sep_get_the_event_venue_google_map_link($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $event_address = isset($xml_object->event_address) ? $xml_object->event_address : '';
-    $event_map_link = 'https://www.google.com/maps?f=q&source=s_q&hl=en&geocode&q=' . str_replace(" ", "+", $event_address);
-    return apply_filters('sep_the_event_venue_google_map_link', $event_map_link, $post);
-}
-*/
+
 
 function sep_get_the_event_venue_google_map_link($post = NULL) {
     $post = get_post($post);
@@ -783,33 +637,7 @@ function sep_the_event_venue_map( $post = NULL ) {
  * @param   mixed   $post (default: null)
  * @return  html    $event_map  Event Map
  */
-/*
-function sep_get_the_event_venue_map($post = NULL) {
-    
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
 
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $event_address = isset($xml_object->event_address) ? $xml_object->event_address : '';
-    $loc_lat = isset($xml_object->loc_lat) ? $xml_object->loc_lat : '';
-    $loc_long = isset($xml_object->loc_long) ? $xml_object->loc_long : '';
-    $loc_zoom = isset($xml_object->loc_zoom) ? $xml_object->loc_zoom : '16';
-    $loc_map = isset($xml_object->loc_map) ? $xml_object->loc_map : '';
-
-    if (isset($event_address) and '' <> $event_address and 'checked' <> $loc_map) {
-
-        if (shortcode_exists('event_map'))
-            $event_map = do_shortcode('[event_map map_height="300" map_lat="' . $loc_lat . '" map_lon="' . $loc_long . '" map_zoom="15" map_info="' . $event_address . '"]');
-    }
-    else {
-        $event_map = '';
-    }
-    return apply_filters('sep_the_event_venue_map', $event_map, $post);
-}
-*/
 
 function sep_get_the_event_venue_map($post = NULL) {
     $post = get_post($post);
@@ -916,24 +744,7 @@ function sep_the_event_organizer($post = NULL) {
  * @param   mixed   $post (default: null) 
  * @return  string  $event_organizer    Organizer Name
  */
-/*
-function sep_get_the_event_organizer($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
 
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $event_organizer = isset($xml_object->event_organiser) ? $xml_object->event_organiser : '';
-    $event_org = isset($xml_object->event_org) ? $xml_object->event_org : '';
-
-    $event_organizer = (isset($event_organizer) and '' <> $event_organizer and 'checked' <> $event_org) ?
-            ( isset($xml_object->event_organiser) ? $xml_object->event_organiser : '' ) : '';
-
-    return apply_filters('sep_the_event_organizer', $event_organizer, $post);
-}
-    */
 
     function sep_get_the_event_organizer($post = NULL) {
         $post = get_post($post);
@@ -991,25 +802,7 @@ function sep_the_organizer_contact($post = NULL) {
  * @param   mixed   $post (default: null)
  * @return  string  $organizer_contact  Organizer Contact Number
  */
-/*
-function sep_get_the_organizer_contact($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $organizer_contact = isset($xml_object->organiser_contact) ? $xml_object->organiser_contact : '';
-    $org_contact = isset($xml_object->org_contact) ? $xml_object->org_contact : '';
-    if (isset($organizer_contact) and '' <> $organizer_contact and 'checked' <> $org_contact) {
-        $organizer_contact = isset($xml_object->organiser_contact) ? $xml_object->organiser_contact : '';
-    } else {
-        $organizer_contact = '';
-    }
 
-    return apply_filters('sep_the_organizer_contact', $organizer_contact, $post);
-}
-    */
     function sep_get_the_organizer_contact($post = NULL) {
         $post = get_post($post);
     
@@ -1065,26 +858,7 @@ function sep_the_organizer_email($post = NULL) {
  * @param   mixed   $post (default: null)
  * @return  string  $organizer_email    Organizer Email
  */
-/*
-function sep_get_the_organizer_email($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $organizer_email = isset($xml_object->organiser_email) ? $xml_object->organiser_email : '';
-    $event_email = isset($xml_object->event_email) ? $xml_object->event_email : '';
 
-    if (isset($organizer_email) and '' <> $organizer_email and 'checked' <> $event_email) {
-        $organizer_email = isset($xml_object->organiser_email) ? $xml_object->organiser_email : '';
-    } else {
-        $organizer_email = '';
-    }
-
-    return apply_filters('sep_the_organizer_email', $organizer_email, $post);
-}
-*/
 
 function sep_get_the_organizer_email($post = NULL) {
     $post = get_post($post);
@@ -1182,41 +956,7 @@ function sep_get_the_excerpt($charlength = '255', $readmore = 'true', $readmore_
  * 
  * @since 1.1.0
  */
-/*
-function sep_event_counter_script_localization() {
 
-    $plugin_name = new Simple_Event_Planner();
-    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-jquery-plugin');
-    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-jquery-countdown');
-
-    // Event Start Date & Time 
-    global $post;
-    $event_xml = get_post_meta($post->ID, 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
-    $start_time = isset($xml_object->start_time) ? $xml_object->start_time : '';
-    $year = date("Y", strtotime($start_date));
-    $month = date_i18n("m", strtotime($start_date));
-    $day = date_i18n("d", strtotime($start_date));
-    $hours = date_i18n("H", strtotime($start_time));
-    $minutes = date_i18n("i", strtotime($start_time));
-
-    // Localize the script with event data
-    $event_date_time = array(
-        'year' => esc_js($year),
-        'month' => esc_js($month),
-        'day' => esc_js($day),
-        'hours' => esc_js($hours),
-        'minutes' => esc_js($minutes),
-    );
-
-    // Enqueued script with localized data.
-    wp_enqueue_script($plugin_name->get_simple_event_planner() . '-frontend');
-    wp_localize_script($plugin_name->get_simple_event_planner() . '-frontend', 'event', $event_date_time);
-}
-
-add_action('single_event_listing_start', 'sep_event_counter_script_localization', 20);
-*/
 
 function sep_event_counter_script_localization() {
     // Ensure that the global post variable is available
@@ -1316,55 +1056,7 @@ function sep_the_event_two_dates_diff($post = NULL) {
  * @param    mixed  $post (default: null)
  * @return   int    $even_count_days  Total Event Days
  */
-/*
-function sep_get_the_event_two_dates_diff($post = NULL) {
-    $post = get_post($post);
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
 
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $start_date = isset($xml_object->start_date) ? $xml_object->start_date : '';
-    $start_date = new DateTime($start_date);
-    $start_date = date_format($start_date, 'F d, Y');
-
-    $start_time = isset($xml_object->start_time) ? $xml_object->start_time : '';
-    $end_time = isset($xml_object->end_time) ? $xml_object->end_time : '';
-
-    $end_date = isset($xml_object->end_date) ? $xml_object->end_date : '';
-    $end_date = new DateTime($end_date);
-    $end_date = date_format($end_date, 'F d, Y');
-
-    $start_datetime = new DateTime($start_date . $start_time);
-    $end_datetime = new DateTime($end_date . $end_time);
-    $interval = $start_datetime->diff($end_datetime);
-
-    $even_count_days = '';
-    $months = ( 1 == $interval->format('%m') || 0 == $interval->format('%m') ) ? esc_html__('month', 'simple-event-planner') : esc_html__('months', 'simple-event-planner');
-    $days = ( 1 == $interval->format('%d') || 0 == $interval->format('%d') ) ? esc_html__('day', 'simple-event-planner') : esc_html__('days', 'simple-event-planner');
-
-    $hours = ( 1 == $interval->format('%h') || 0 == $interval->format('%h') ) ? esc_html__('hour', 'simple-event-planner') : esc_html__('hours', 'simple-event-planner');
-    $years = ( 1 == $interval->format('%y') || 0 == $interval->format('%y') ) ? esc_html__('year', 'simple-event-planner') : esc_html__('years', 'simple-event-planner');
-    if (0 < $interval->format('%y')) {
-        $even_count_days = ' (' . $interval->format('%y') . ' ' . $years;
-        $even_count_days .= ' ' . $interval->format('%m') . ' ' . $months;
-        $even_count_days .= ' ' . $interval->format('%d') . ' ' . $days;
-        $even_count_days .= ' ' . $interval->format('%h') . ' ' . $hours . ')';
-    } elseif (0 == $interval->format('%d') && 0 < $interval->format('%h')) {
-        $even_count_days = ' (' . $interval->format('%h') . ' ' . $hours . ')';
-    } elseif (0 < $interval->format('%d') && 0 == $interval->format('%m')) {
-        $even_count_days = ' (' . $interval->format('%d') . ' ' . $days;
-        $even_count_days .= ' ' . $interval->format('%h') . ' ' . $hours . ')';
-    } elseif (0 < $interval->format('%m')) {
-        $even_count_days = ' (' . $interval->format('%m') . ' ' . $months;
-        $even_count_days .= ' ' . $interval->format('%d') . ' ' . $days;
-        $even_count_days .= ' ' . $interval->format('%h') . ' ' . $hours . ')';
-    }
-
-    return apply_filters('sep_the_event_days_count', $even_count_days, $post);
-}
-    */
     function sep_get_the_event_two_dates_diff($post = NULL) {
         $post = get_post($post);
         if ($post->post_type !== 'event_listing') {
@@ -1652,20 +1344,7 @@ function sep_maybe_get_tz_name($timezone) {
  *
  * @return string
  */
-/*
-function sep_get_timezone_string() {
-    global $post;
-    if ($post->post_type !== 'event_listing') {
-        return;
-    }
-    $gmt_offset = get_option('gmt_offset');
-    $timezone_string = get_option('timezone_string');
-    $event_xml = get_post_meta(get_the_ID(), 'event_meta', TRUE);
-    $xml_object = new SimpleXMLElement($event_xml);
-    $timezone_string = $xml_object->timezone_string;
-    return $timezone_string;
-}
-*/
+
 
 function sep_get_timezone_string($post = NULL) {
     // Get the current post object

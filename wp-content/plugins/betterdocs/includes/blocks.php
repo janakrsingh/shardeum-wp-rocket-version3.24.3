@@ -19,7 +19,10 @@ use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\ReadingTime;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\SocialShare;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\CategoryGrid;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\FeedbackForm;
+<<<<<<< HEAD
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\ArticleSummary;
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\ArchiveHeader;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\BetterdocsPrint;
 use WPDeveloper\BetterDocs\Editors\BlockEditor\Blocks\DocAuthor;
@@ -130,6 +133,7 @@ return [
 		'demo'       => '',
 		'docs'       => ''
 	],
+<<<<<<< HEAD
 	'article-summary'   => [
 		'label'      => __( 'AI Doc Summarizer', 'betterdocs' ),
 		'value'      => 'article-summary',
@@ -138,6 +142,8 @@ return [
 		'demo'       => '',
 		'docs'       => ''
 	],
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	'feedback-form'     => [
 		'label'      => __( 'Feedback Form', 'betterdocs' ),
 		'value'      => 'feedback-form',

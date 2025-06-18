@@ -1,8 +1,12 @@
 <?php $reading_text    = betterdocs()->settings->get( 'estimated_reading_time_text' );
 $singular_reading_text = betterdocs()->settings->get( 'singular_estimated_reading_time_text' );
+<<<<<<< HEAD
 $reading_title         = betterdocs()->settings->get( 'estimated_reading_time_title' );
 $article_summary 	   = betterdocs()->settings->get( 'enable_article_summary', false );
 ?>
+=======
+$reading_title         = betterdocs()->settings->get( 'estimated_reading_time_title' ); ?>
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 <?php echo betterdocs()->settings->get( 'enable_estimated_reading_time' ) ? do_shortcode( '[betterdocs_reading_time singular_reading_text="' . $singular_reading_text . '" reading_text="' . $reading_text . '" reading_title="' . $reading_title . '"]' ) : ''; ?>
 <div class="betterdocs-entry-content">
 	<?php
@@ -22,6 +26,7 @@ $article_summary 	   = betterdocs()->settings->get( 'enable_article_summary', fa
 		$view_object->get( 'templates/parts/toc' );
 
 		/**
+<<<<<<< HEAD
 		 * Article Summary
 		 */
 		if ( $article_summary ) {
@@ -29,6 +34,8 @@ $article_summary 	   = betterdocs()->settings->get( 'enable_article_summary', fa
 		}
 
 		/**
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 		 * Content
 		 */
 		$view_object->get( 'templates/parts/content' );

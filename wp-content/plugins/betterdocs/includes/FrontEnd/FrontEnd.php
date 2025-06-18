@@ -247,7 +247,10 @@ class FrontEnd extends Base {
 	public function enqueue_scripts() {
 		if ( is_singular( 'docs' ) ) {
 			wp_enqueue_style( 'betterdocs-single' );
+<<<<<<< HEAD
 			wp_enqueue_style( 'betterdocs-article-summary' );
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 			wp_enqueue_style( 'betterdocs-encyclopedia' );
 			wp_enqueue_style( 'betterdocs-glossaries' );
 			wp_enqueue_script( 'clipboard' );

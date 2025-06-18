@@ -248,12 +248,17 @@ class Settings extends Base {
 			'reporting_email'                      => get_option( 'admin_email' ),
 			'enable_write_with_ai'                 => true,
 			'enable_faq_write_with_ai'             => true,
+<<<<<<< HEAD
 			'write_with_ai_model'             	   => 'gpt-4o-mini',
 			'ai_autowrite_api_key'                 => '',
 			'ai_autowrite_max_token'               => 1500,
 			'enable_article_summary'               => false,
 			'article_summary_model'                => 'gpt-4o-mini',
 			'article_summary_max_token'            => 1500,
+=======
+			'ai_autowrite_api_key'                 => '',
+			'ai_autowrite_max_token'               => 1500,
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 			'enable_estimated_reading_time'        => true,
 			'enable_encyclopedia'                  => false,
 			'enable_glossaries'                    => false,
@@ -2080,6 +2085,7 @@ class Settings extends Base {
 						]
 					]
 				] ),
+<<<<<<< HEAD
 				'tab-betterdocs-ai'     => [
 					'id'       => 'tab-betterdocs-ai',
 					'name'     => 'tab-betterdocs-ai',
@@ -2230,6 +2236,8 @@ class Settings extends Base {
 						]
 					],
 				],
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 				'tab-ai-chatbot'       => [
 					'id'       => 'tab-ai-chatbot',
 					'name'     => 'tab-ai-chatbot',
@@ -2269,6 +2277,61 @@ class Settings extends Base {
 						] ),
 					]
 				],
+<<<<<<< HEAD
+=======
+				'tab-ai-autowrite'     => [
+					'id'       => 'tab-ai-autowrite',
+					'name'     => 'tab-ai-autowrite',
+					'type'     => 'section',
+					'label'    => __( 'Write with AI', 'betterdocs' ),
+					'priority' => 75,
+					'fields'   => [
+						'title-ai-autowrite' => apply_filters( 'betterdocs_settings_ai_autowrite_fields', [
+							'name'     => 'title-ai-autowrite-tab',
+							'type'     => 'section',
+							'label'    => __( 'Write with AI', 'betterdocs' ),
+							'priority' => 60,
+							'fields'   => [
+								'enable_write_with_ai'     => [
+									'name'                       => 'enable_write_with_ai',
+									'type'                       => 'toggle',
+									'priority'                   => 0,
+									'label'                      => __( 'Write Docs with AI', 'betterdocs' ),
+									'label_subtitle'             => __( 'Generate AI based Documentation in your Gutenberg Editor', 'betterdocs' ),
+									'enable_disable_text_active' => true,
+									'default'                    => true
+								],
+								'enable_faq_write_with_ai' => [
+									'name'                       => 'enable_faq_write_with_ai',
+									'type'                       => 'toggle',
+									'priority'                   => 5,
+									'label'                      => __( 'Write FAQ with AI', 'betterdocs' ),
+									'label_subtitle'             => __( 'Generate AI based FAQ in your Editor', 'betterdocs' ),
+									'enable_disable_text_active' => true,
+									'default'                    => true
+								],
+								'ai_autowrite_api_key'     => [
+									'name'           => 'ai_autowrite_api_key',
+									'type'           => 'text',
+									'label'          => __( 'API Key', 'betterdocs' ),
+									'label_subtitle' => sprintf( /* translators: %s is a link to the documentation about generating an OpenAI API key. */ __( 'Check out this <a target="_blank" href="%s">documentation</a> to find out how to generate your OpenAI API Key.', 'betterdocs' ), esc_url( 'https://betterdocs.co/docs/write-with-ai/' ) ),
+									'default'        => '',
+									'priority'       => 10
+								],
+								'ai_autowrite_max_token'   => [
+									'name'           => 'ai_autowrite_max_token',
+									'type'           => 'number',
+									'label'          => __( 'Set Max Tokens', 'betterdocs' ),
+									'label_subtitle' => sprintf( // translators: %s is a link to more information about token limits.
+										__( 'Documentation will be generated based on the Token Limits you have set. For more information on Token Limits, you can check out this <a target="_blank" href="%s">link</a>.', 'betterdocs' ), esc_url( 'https://platform.openai.com/account/limits' ) ),
+									'default'        => 1500,
+									'priority'       => 15
+								]
+							]
+						] )
+					]
+				]
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 			] ),
 			'TAB_AI_CHATBOT'  => get_option( 'enable_ai_chatbot' ),
 			'CHATBOT_LICENSE' => get_option( 'betterdocs_chatbot_software__license_status' ),

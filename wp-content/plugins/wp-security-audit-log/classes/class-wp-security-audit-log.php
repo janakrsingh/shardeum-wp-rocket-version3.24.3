@@ -13,18 +13,20 @@ use WSAL\Helpers\Notices;
 use WSAL\Utils\Migration;
 use WSAL\Helpers\WP_Helper;
 use WSAL\MainWP\MainWP_Addon;
+use WSAL\Views\Notifications;
 use WSAL\Helpers\Email_Helper;
 use WSAL\Helpers\View_Manager;
 use WSAL\Controllers\Constants;
+use WSAL\Controllers\Cron_Jobs;
 use WSAL\Controllers\Connection;
 use WSAL\Helpers\Plugins_Helper;
+use WSAL\Helpers\Upgrade_Notice;
 use WSAL\Helpers\Widget_Manager;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Actions\Plugin_Installer;
-use WSAL\Entities\Metadata_Entity;
+use WSAL\Helpers\Uninstall_Helper;
 use WSAL\Controllers\Alert_Manager;
-use WSAL\Controllers\Cron_Jobs;
-use WSAL\Entities\Occurrences_Entity;
+use WSAL\ListAdminEvents\List_Events;
 use WSAL\Controllers\Plugin_Extensions;
 use WSAL\WP_Sensors\WP_Database_Sensor;
 use WSAL\Helpers\Plugin_Settings_Helper;
@@ -51,7 +53,34 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 5.0.0
 		 */
-		const MIN_PHP_VERSION = '7.2.0';
+		const MIN_PHP_VERSION = '7.4.0';
+
+		/**
+		 * Premium version constant
+		 *
+		 * @var string
+		 *
+		 * @since 5.1.0
+		 */
+		const PREMIUM_VERSION_WHOLE_PLUGIN_NAME = 'wp-security-audit-log-premium/wp-security-audit-log.php';
+
+		/**
+		 * NOFS version constant
+		 *
+		 * @var string
+		 *
+		 * @since 5.1.0
+		 */
+		const NOFS_VERSION_WHOLE_PLUGIN_NAME = 'wp-security-audit-log-nofs/wp-security-audit-log.php';
+
+		/**
+		 * Free version constant
+		 *
+		 * @var string
+		 *
+		 * @since 5.1.0
+		 */
+		const FREE_VERSION_WHOLE_PLUGIN_NAME = 'wp-security-audit-log/wp-security-audit-log.php';
 
 		/**
 		 * Contains a list of cleanup callbacks.
@@ -62,17 +91,14 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		protected static $cleanup_hooks = array();
 
-		// phpcs:disable
-		// phpcs:enable
-
 		/**
-		 * Utility class for settings.
+		 * Keeps an instance of the class, for temporary purposes - before switching to entirely static methods
 		 *
-		 * @var WSAL_Settings
+		 * @var WpSecurityAuditLog
 		 *
-		 * @since 5.0.0
+		 * @since 5.1.0
 		 */
-		public $settings;
+		private static $instance = null;
 
 		/**
 		 * Standard singleton pattern.
@@ -85,11 +111,16 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function get_instance() {
-			static $instance = null;
-			if ( ! $instance ) {
-				$instance = new self();
+			if ( ! self::$instance ) {
+				global $wsal_class;
+				if ( null !== $wsal_class ) {
+					self::$instance = $wsal_class;
+
+				} else {
+					self::$instance = new self();
+				}
 			}
-			return $instance;
+			return self::$instance;
 		}
 
 		/**
@@ -119,22 +150,23 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public function __construct() {
+
 			$bootstrap_hook = array( 'plugins_loaded', 9 );
 
-			Sensors_Load_Manager::load_early_sensors();
+			\add_action( $bootstrap_hook[0], array( Sensors_Load_Manager::class, 'load_early_sensors' ), $bootstrap_hook[1] );
 
-			add_action( $bootstrap_hook[0], array( $this, 'setup' ), $bootstrap_hook[1] );
+			\add_action( $bootstrap_hook[0], array( __CLASS__, 'setup' ), $bootstrap_hook[1] );
 
 			// Register plugin specific activation hook.
-			register_activation_hook( __FILE__, array( $this, 'install' ) );
+			\register_activation_hook( WSAL_BASE_NAME, array( __CLASS__, 'install' ) );
 
 			// Plugin Deactivation Actions.
-			register_deactivation_hook( __FILE__, array( $this, 'deactivate_actions' ) );
+			\register_deactivation_hook( WSAL_BASE_NAME, array( __CLASS__, 'deactivate_actions' ) );
 
 			// phpcs:disable
 			/* @free:start */
 			// phpcs:enable
-			register_uninstall_hook( __FILE__, array( '\WSAL\Helpers\Uninstall_Helper', 'uninstall' ) );
+			\register_uninstall_hook( WSAL_BASE_NAME, array( Uninstall_Helper::class, 'uninstall' ) );
 			// phpcs:disable
 			/* @free:end */
 			// phpcs:enable
@@ -143,54 +175,27 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			// phpcs:enable
 
 			MainWP_Addon::init();
-
-			Cron_Jobs::init();
-
 			// Hide all unrelated to the plugin notices on the plugin admin pages.
-			add_action( 'admin_print_scripts', array( '\WSAL\Helpers\WP_Helper', 'hide_unrelated_notices' ) );
+			\add_action( 'admin_print_scripts', array( WP_Helper::class, 'hide_unrelated_notices' ) );
 
-			add_action(
-				'init',
+			\add_action(
+				'after_setup_theme',
 				function () {
+					Migration::migrate();
+
+					self::init_freemius();
+					self::init();
+
 					Alert_Manager::init();
 					Sensors_Load_Manager::load_sensors();
+					self::load_defaults();
 				},
-				$bootstrap_hook[1]
+				0
 			);
 
-			add_action( 'admin_init', array( __CLASS__, 'wsal_plugin_redirect' ) );
+			\add_action( 'admin_init', array( __CLASS__, 'wsal_plugin_redirect' ) );
 
-			add_action( 'admin_init', array( __CLASS__, 'maybe_sync_premium_freemius' ) );
-		}
-
-		/**
-		 * PHP magic __get function to get class properties.
-		 *
-		 * @param string $property - Class property.
-		 *
-		 * @return object
-		 *
-		 * @since 5.0.0
-		 */
-		public function __get( $property ) {
-			if ( 'settings' === $property ) {
-				return $this->settings();
-			}
-		}
-
-		/**
-		 * Return the settings object, lazily instantiating, if needed.
-		 *
-		 * @return WSAL_Settings
-		 *
-		 * @since 5.0.0
-		 */
-		public function settings() {
-			if ( ! isset( $this->settings ) ) {
-				$this->settings = new WSAL_Settings( $this );
-			}
-
-			return $this->settings;
+			\add_action( 'admin_init', array( __CLASS__, 'maybe_sync_premium_freemius' ) );
 		}
 
 		/**
@@ -201,24 +206,30 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function is_rest_api() {
-			$is_rest = false;
-
-			if ( ! empty( $_SERVER['REQUEST_URI'] ) ) {
-				$rest_url_path = trim( parse_url( home_url( '/wp-json/' ), PHP_URL_PATH ), '/' );
-				$request_path  = trim( \sanitize_text_field( \wp_unslash( $_SERVER['REQUEST_URI'] ) ), '/' );
-
-				/*
-				 * If we have both a url and a request patch check if this is
-				 * a rest request.
-				 *
-				 * @since 4.0.3
-				 */
-				if ( $rest_url_path && $request_path ) {
-					$is_rest = ( strpos( $request_path, $rest_url_path ) === 0 ) || isset( $_GET['rest_route'] );
-				}
+			if (
+				( defined( 'REST_REQUEST' ) && REST_REQUEST )
+				|| ! empty( $_GET['rest_route'] ) // phpcs:ignore
+				) {
+					return true;
 			}
 
-			return $is_rest;
+			if ( ! get_option( 'permalink_structure' ) ) {
+				return false;
+			}
+
+			/*
+			* This is needed because, if called early, global $wp_rewrite is not defined but required
+			* by get_rest_url(). WP will reuse what we set here, or in worst case will replace, but no
+			* consequences for us in any case.
+			*/
+			if ( empty( $GLOBALS['wp_rewrite'] ) ) {
+				$GLOBALS['wp_rewrite'] = new \WP_Rewrite(); // phpcs:ignore -- WordPress.WP.GlobalVariablesOverride.Prohibited
+			}
+
+			$current_path = trim( (string) parse_url( (string) add_query_arg( array() ), PHP_URL_PATH ), '/' ) . '/'; // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+			$rest_path    = trim( (string) parse_url( (string) get_rest_url(), PHP_URL_PATH ), '/' ) . '/'; // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+
+			return strpos( $current_path, $rest_path ) === 0;
 		}
 
 		/**
@@ -238,31 +249,20 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		}
 
 		/**
-		 * Whether the current request is a frontend request.
-		 *
-		 * @return bool
-		 *
-		 * @since 5.0.0
-		 */
-		public static function is_frontend_page() {
-			return self::is_frontend();
-		}
-
-		/**
 		 * Decides if the plugin should run, sets up constants, includes, inits hooks, etc.
 		 *
 		 * @return bool
 		 *
 		 * @since 5.0.0
 		 */
-		public function setup() {
+		public static function setup() {
 			if ( ! self::should_load() ) {
 				return;
 			}
 
 			self::includes();
 
-			if ( class_exists( 'WSAL\Migration\Metadata_Migration_440' ) && ! empty( WP_Helper::get_global_option( Metadata_Migration_440::OPTION_NAME_MIGRATION_INFO, array() ) ) ) {
+			if ( \class_exists( 'WSAL\Migration\Metadata_Migration_440' ) && ! empty( WP_Helper::get_global_option( Metadata_Migration_440::OPTION_NAME_MIGRATION_INFO, array() ) ) ) {
 
 				// ( new Metadata_Migration_440( 'local' ) )->task(['connection'=>'local','batch_size'=>50,'processed_events_count'=>0]);
 				new Metadata_Migration_440( 'local' );
@@ -270,13 +270,22 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 				new Metadata_Migration_440( 'external' );
 				new Metadata_Migration_440( 'archive' );
 
-				add_action( 'all_admin_notices', array( 'WSAL\Migration\Metadata_Migration_440', 'maybe_display_progress_admin_notice' ) );
+				$get_migration_connections = (array) WP_Helper::get_global_option( Metadata_Migration_440::OPTION_NAME_MIGRATION_INFO, array() );
+
+				foreach ( array_keys( $get_migration_connections ) as $connection_name ) {
+					if ( true === in_array( $connection_name, array( 'local', 'external', 'archive' ), true ) ) {
+						continue;
+					}
+
+					new Metadata_Migration_440( $connection_name );
+				}
+
+				\add_action( 'all_admin_notices', array( Metadata_Migration_440::class, 'maybe_display_progress_admin_notice' ) );
 			}
 
-			$this->init_hooks();
-			self::load_defaults();
-			$this->load_wsal();
-			$this->init();
+			self::init_hooks();
+
+			\add_action( 'after_setup_theme', array( __CLASS__, 'load_wsal' ) );
 		}
 
 		/**
@@ -288,7 +297,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		private static function should_load() {
 			// Always load on the admin, except for the scenario when this plugin is being updated.
-			if ( is_admin() ) {
+			if ( \is_admin() ) {
 				$acceptable_slugs = array(
 					'wp-security-audit-log',
 					'wp-activity-log',
@@ -310,7 +319,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 					 * @see File_Upload_Upgrader::__construct()
 					 */
 					$post_id    = (int) $_REQUEST['package'];
-					$attachment = get_post( $post_id );
+					$attachment = \get_post( $post_id );
 					if ( ! empty( $attachment ) ) {
 						$filename = $attachment->post_title;
 						foreach ( $acceptable_slugs as $acceptable_slug ) {
@@ -334,19 +343,19 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 						}
 					}
 				}
-				// @codingStandardsIgnoreEnd
+
 				return true;
 			}
 
 			// Check conditions for frontend.
-			if ( self::is_frontend() && ! is_user_logged_in() && ! self::should_load_frontend() ) {
+			if ( self::is_frontend() && ! \is_user_logged_in() && ! self::should_load_frontend() ) {
 				// User isn't logged in, and we aren't logging visitor events on front-end.
 				return false;
 			}
 
 			// Other contexts/scenarios.
 			if ( self::is_rest_api() ) {
-				return is_user_logged_in();
+				return \is_user_logged_in();
 			}
 
 			return true;
@@ -374,45 +383,39 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 3.3
 		 */
-		public function init_hooks() {
+		private static function init_hooks() {
 
 			// Setup screen options. Needs to be here as admin_init hook it too late.
-			add_filter( 'set-screen-option', array( '\WSAL\ListAdminEvents\List_Events', 'set_screen_option' ), 10, 3 );
+			\add_filter( 'set-screen-option', array( List_Events::class, 'set_screen_option' ), 10, 3 );
 
-			add_action( 'current_screen', array( '\WSAL\Helpers\Upgrade_Notice', 'init' ) );
+			\add_action( 'current_screen', array( Upgrade_Notice::class, 'init' ) );
 
 			// Listen for cleanup event.
-			add_action( 'wsal_cleanup', array( __CLASS__, 'clean_up' ) );
+			\add_action( 'wsal_cleanup', array( __CLASS__, 'clean_up' ) );
 
-			add_action( 'shutdown', array( __CLASS__, 'close_external_connection' ), 999 );
+			\add_action( 'shutdown', array( __CLASS__, 'close_external_connection' ), 999 );
 
 			// Render wsal footer.
-			add_action( 'admin_footer', array( __CLASS__, 'render_footer' ) );
+			\add_action( 'admin_footer', array( __CLASS__, 'render_footer' ) );
 
 			// Handle admin Disable Custom Field.
-			add_action( 'wp_ajax_AjaxDisableCustomField', array( __CLASS__, 'ajax_disable_custom_field' ) );
+			\add_action( 'wp_ajax_AjaxDisableCustomField', array( __CLASS__, 'ajax_disable_custom_field' ) );
 
 			// Handle admin Disable Alerts.
-			add_action( 'wp_ajax_AjaxDisableByCode', array( __CLASS__, 'ajax_disable_by_code' ) );
+			\add_action( 'wp_ajax_AjaxDisableByCode', array( __CLASS__, 'ajax_disable_by_code' ) );
 
 			// Render Login Page Notification.
-			add_filter( 'login_message', array( __CLASS__, 'render_login_page_message' ), 10, 1 );
+			\add_filter( 'login_message', array( __CLASS__, 'render_login_page_message' ), 10, 1 );
 
-			// Cron job to delete alert 1003 for the last day.
-			add_action( 'wsal_delete_logins', array( __CLASS__, 'delete_failed_logins' ) );
-			if ( ! wp_next_scheduled( 'wsal_delete_logins' ) ) {
-				wp_schedule_event( time(), 'daily', 'wsal_delete_logins' );
-			}
-
-			add_filter( 'mainwp_child_extra_execution', array( '\WSAL\MainWP\MainWP_API', 'retrieve_info_call_back' ), 10, 2 );
+			\add_filter( 'mainwp_child_extra_execution', array( '\WSAL\MainWP\MainWP_API', 'retrieve_info_call_back' ), 10, 2 );
 			// add_filter( 'mainwp_child_extra_execution', array( new WSAL_MainWpApi( $this ), 'handle_callback' ), 10, 2 );
 
-			add_action( 'wsal_freemius_loaded', array( $this, 'adjust_freemius_strings' ) );
+			\add_action( 'wsal_freemius_loaded', array( __CLASS__, 'adjust_freemius_strings' ) );
 
-			self::init_freemius();
+			Cron_Jobs::init();
 
 			// Extensions which are only admin based.
-			if ( is_admin() ) {
+			if ( \is_admin() ) {
 				Plugin_Installer::init();
 			}
 
@@ -421,7 +424,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			Notices::init_ajax_hooks();
 
 			// Dequeue conflicting scripts.
-			add_action( 'wp_print_scripts', array( __CLASS__, 'dequeue_conflicting_scripts' ) );
+			\add_action( 'wp_print_scripts', array( __CLASS__, 'dequeue_conflicting_scripts' ) );
 
 			// phpcs:disable
 			// phpcs:enable
@@ -436,7 +439,9 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function load_freemius() {
-			require_once WSAL_BASE_DIR . '/sdk/wsal-freemius.php';
+			if ( file_exists( WSAL_BASE_DIR . '/sdk/wsal-freemius.php' ) ) {
+				require_once WSAL_BASE_DIR . '/sdk/wsal-freemius.php';
+			}
 		}
 
 		/**
@@ -447,18 +452,18 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function is_mainwp_active() {
-			return WP_Helper::is_plugin_active( 'mainwp-child/mainwp-child.php' );
-		}
+			$active = WP_Helper::is_plugin_active( 'mainwp-child/mainwp-child.php' );
 
-		/**
-		 * Check if MainWP Server plugin is active or not.
-		 *
-		 * @return boolean
-		 *
-		 * @since 5.0.0
-		 */
-		public static function is_mainwp_server_active() {
-			return WP_Helper::is_plugin_active( 'mainwp/mainwp.php' );
+			if ( WP_Helper::is_multisite() ) {
+				// Check if the plugin is active on the main site.
+				if ( ! defined( '\MAINWP_CHILD_URL' ) ) {
+					$active = false;
+				} else {
+					$active = true;
+				}
+			}
+
+			return $active;
 		}
 
 		/**
@@ -491,6 +496,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			if ( $is_admin_blocking_plugins_support_enabled || is_admin() || WP_Helper::is_login_screen() || self::is_rest_api() || ( defined( 'DOING_CRON' ) && DOING_CRON ) || ( defined( 'WP_CLI' ) && \WP_CLI ) ) {
 
 				self::load_freemius();
+
 				// phpcs:disable
 				// phpcs:enable
 				if ( ! apply_filters( 'wsal_disable_freemius_sdk', false ) ) {
@@ -536,9 +542,14 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function wsal_plugin_redirect() {
 			// Plugin redirect on activation.
+
+			if ( false === Settings_Helper::get_option_value( 'redirect_on_activate', false ) ) {
+				return;
+			}
+
 			$restrict_to = Settings_Helper::get_option_value( 'restrict-plugin-settings', 'only_admins' );
 
-			if ( current_user_can( 'manage_options' ) && 'only_me' === $restrict_to && (int) Settings_Helper::get_option_value( 'only-me-user-id' ) === (int) get_current_user_id() ) {
+			if ( ( 'only_admins' === $restrict_to && \current_user_can( 'manage_options' ) ) || ( 'only_me' === $restrict_to && (int) Settings_Helper::get_option_value( 'only-me-user-id' ) === (int) get_current_user_id() ) ) {
 				// WSAL State.
 				$wsal_state = Settings_Helper::get_option_value( 'freemius_state', 'anonymous' );
 
@@ -552,15 +563,23 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 					$redirect = '';
 
 					// Otherwise, redirect to main audit log view.
-					$redirect = add_query_arg( 'page', 'wsal-auditlog', \network_admin_url( 'admin.php' ) );
+					$redirect = self::get_plugin_admin_url_page();
 
-					wp_safe_redirect( $redirect );
+					\wp_safe_redirect( $redirect );
 					exit();
 				}
 			}
 		}
 
-		// phpcs:disable
+		/**
+		 * Method: Include extensions for premium version.
+		 *
+		 * @since 2.7.0
+		 */
+		private static function include_extensions__premium_only() {
+			// Initiate the extensions' manager.
+			\WSAL_Extension_Manager::init();
+		}
 
 		/**
 		 * Customize Freemius connect message for new users.
@@ -606,7 +625,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function wsal_freemius_update_connect_message( $message, $user_first_name, $plugin_title, $user_login, $site_link, $_freemius_link ) {
 			$result = sprintf(
-			/* translators: User's first name */
+			/* tranxslators: User's first name */
 				esc_html__( 'Hey %s', 'wp-security-audit-log' ),
 				$user_first_name
 			);
@@ -651,7 +670,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since  4.0.0
 		 */
-		public function adjust_freemius_strings() {
+		public static function adjust_freemius_strings() {
 			// only update these messages if using premium plugin.
 			if ( ( ! wsal_freemius()->is_premium() ) || ( ! method_exists( wsal_freemius(), 'override_il8n' ) ) ) {
 				return;
@@ -665,7 +684,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 						'You need to activate the license key to use WP Activity Log Premium. %s',
 						'wp-security-audit-log'
 					),
-					'optin-x-now'       => esc_html__( 'Activate the licence key now', 'wp-security-audit-log' ),
+					'optin-x-now'       => esc_html__( 'Activate the license key now', 'wp-security-audit-log' ),
 				)
 			);
 		}
@@ -707,15 +726,20 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 5.0.0
 		 */
-		public function init() {
+		private static function init() {
 
-			if ( is_admin() ) {
+			if ( \is_admin() ) {
 				View_Manager::init();
 
 				Widget_Manager::init();
 			}
 
-			if ( is_admin() ) {
+			// Reports.
+			if ( \class_exists( Notifications::class ) ) {
+				Notifications::init();
+			}
+
+			if ( \is_admin() ) {
 				// phpcs:disable
 
 				// Hide plugin.
@@ -725,7 +749,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 				}
 			}
 
-			Constants::init();
+			global $wsal_class;
 
 			/**
 			 * Action: `wsal_init`
@@ -734,12 +758,9 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			 *
 			 * @param WpSecurityAuditLog $this – Instance of main plugin class.
 			 */
-			do_action( 'wsal_init', $this );
+			\do_action( 'wsal_init', $wsal_class );
 
-			// Allow registration of custom alert formatters (must be called after wsal_init action).
-			WSAL_AlertFormatterFactory::bootstrap();
-
-			Migration::migrate();
+			// \add_action( 'init', array( Migration::class, 'migrate' ), PHP_INT_MAX );
 
 			if ( defined( '\WP_CLI' ) && \WP_CLI ) {
 				\WP_CLI::add_command( 'wsal_cli_commands', '\WSAL\Controllers\WP_CLI\WP_CLI_Commands' );
@@ -754,7 +775,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 3.3.1
 		 */
-		public function deactivate_actions() {
+		public static function deactivate_actions() {
 			/**
 			 * Allow short-circuiting of the deactivation email sending by using
 			 * this filter to return true here instead of default false.
@@ -768,7 +789,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			}
 
 			// Send deactivation email.
-			if ( class_exists( 'WSAL_Utilities_Emailer' ) ) {
+			if ( \class_exists( '\WSAL\Helpers\Email_Helper', false ) ) {
 				// Get email template.
 				Email_Helper::send_deactivation_email();
 			}
@@ -795,7 +816,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			$notice           = ( isset( $_POST['notice'] ) ) ? \sanitize_text_field( \wp_unslash( $_POST['notice'] ) ) : null;
 			$object_type_post = ( isset( $_POST['object_type'] ) ) ? \sanitize_text_field( \wp_unslash( $_POST['object_type'] ) ) : null;
 
-			if ( ! isset( $disable_nonce ) || ! wp_verify_nonce( $disable_nonce, 'disable-custom-nonce' . $notice ) ) {
+			if ( ! isset( $disable_nonce ) || ! \wp_verify_nonce( $disable_nonce, 'disable-custom-nonce' . $notice ) ) {
 				die();
 			}
 
@@ -811,7 +832,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 				$excluded_meta = Settings_Helper::get_excluded_user_meta_fields();
 			}
 
-			array_push( $excluded_meta, esc_html( $notice ) );
+			array_push( $excluded_meta, \esc_html( $notice ) );
 
 			if ( 'post' === $object_type ) {
 				$excluded_meta = Settings_Helper::set_excluded_post_meta_fields( $excluded_meta );
@@ -864,12 +885,16 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			}
 
 			$s_alerts = Settings_Helper::get_option_value( 'disabled-alerts' );
-			if ( isset( $s_alerts ) && '' !== $s_alerts ) {
-				$s_alerts .= ',' . esc_html( $code );
-			} else {
-				$s_alerts = esc_html( $code );
+
+			if ( is_string( $s_alerts ) ) {
+				$s_alerts = \array_filter( \array_map( 'trim', \explode( ',', $s_alerts ) ) );
 			}
-			Settings_Helper::set_option_value( 'disabled-alerts', $s_alerts );
+
+			if ( isset( $s_alerts ) && '' !== $s_alerts ) {
+				$s_alerts[] = (int) esc_html( $code );
+
+				Settings_Helper::set_disabled_alerts( $s_alerts );
+			}
 
 			echo wp_sprintf(
 				// translators: Alert code which is no longer monitored.
@@ -896,7 +921,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			// Register common script.
 			wp_register_script(
 				'wsal-common',
-				WSAL_BASE_URL . '/js/common.js',
+				WSAL_BASE_URL . 'js/common.js',
 				array( 'jquery' ),
 				WSAL_VERSION,
 				true
@@ -920,10 +945,10 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 
 			// phpcs:disable
 			// phpcs:enable
-			wp_localize_script( 'wsal-common', 'wsalCommonData', $script_data );
+			\wp_localize_script( 'wsal-common', 'wsalCommonData', $script_data );
 
 			// Enqueue script.
-			wp_enqueue_script( 'wsal-common' );
+			\wp_enqueue_script( 'wsal-common' );
 
 			// Dont want to add a css file to all admin for the of setting an icon opacity.
 			?>			
@@ -942,17 +967,13 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 5.0.0
 		 */
-		public function load_wsal() {
+		public static function load_wsal() {
 
-			if ( is_admin() ) {
-				// Initiate settings object if not set.
-				if ( ! $this->settings ) {
-					$this->settings = new WSAL_Settings( $this );
-				}
+			// if ( is_admin() ) {
 
 				// Load translations.
 				load_plugin_textdomain( 'wp-security-audit-log', false, WSAL_BASE_DIR . '/languages/' );
-			}
+			// }
 		}
 
 		/**
@@ -960,13 +981,13 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 *
 		 * @since 5.0.0
 		 */
-		public function install() {
+		public static function install() {
 			$installation_errors = false;
 
 			// Check for minimum PHP version.
 			if ( version_compare( PHP_VERSION, self::MIN_PHP_VERSION ) < 0 ) {
 				/* Translators: %s: PHP Version */
-				$installation_errors  = sprintf( esc_html__( 'You are using a version of PHP that is older than %s, which is no longer supported.', 'wp-security-audit-log' ), esc_html( self::MIN_PHP_VERSION ) );
+				$installation_errors  = sprintf( \esc_html__( 'You are using a version of PHP that is older than %s, which is no longer supported.', 'wp-security-audit-log' ), \esc_html( self::MIN_PHP_VERSION ) );
 				$installation_errors .= '<br />';
 				$installation_errors .= __( 'Contact us on <a href="mailto:plugins@melapress.com">plugins@melapress.com</a> to help you switch the version of PHP you are using.', 'wp-security-audit-log' );
 			}
@@ -975,14 +996,11 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 				?>
 			<html>
 				<head><style>body{margin:0;}.warn-icon-tri{top:7px;left:5px;position:absolute;border-left:16px solid #FFF;border-right:16px solid #FFF;border-bottom:28px solid #C33;height:3px;width:4px}.warn-icon-chr{top:10px;left:18px;position:absolute;color:#FFF;font:26px Georgia}.warn-icon-cir{top:4px;left:0;position:absolute;overflow:hidden;border:6px solid #FFF;border-radius:32px;width:34px;height:34px}.warn-wrap{position:relative;font-size:13px;font-family:sans-serif;padding:6px 48px;line-height:1.4;}</style></head>
-                <body><div class="warn-wrap"><div class="warn-icon-tri"></div><div class="warn-icon-chr">!</div><div class="warn-icon-cir"></div><span><?php echo $installation_errors; // @codingStandardsIgnoreLine ?></span></div></body>
+				<body><div class="warn-wrap"><div class="warn-icon-tri"></div><div class="warn-icon-chr">!</div><div class="warn-icon-cir"></div><span><?php echo $installation_errors; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span></div></body>
 			</html>
 				<?php
 				die( 1 );
 			}
-
-			// Fully set up the plugin.
-			$this->setup();
 
 			// Update licensing info in case we're swapping from free to premium or vice-versa.
 			self::sync_premium_freemius();
@@ -1017,9 +1035,9 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 					$selectr .= '.wp-list-table.plugins tr[data-slug="' . $value . '"], ';
 				}
 				?>
-			<style type="text/css">
-				<?php echo \esc_attr( rtrim( $selectr, ', ' ) ); ?> { display: none; }
-			</style>
+				<style type="text/css">
+					<?php echo \esc_attr( rtrim( $selectr, ', ' ) ); ?> { display: none; }
+				</style>
 				<?php
 			}
 		}
@@ -1032,42 +1050,6 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		public static function clean_up() {
 			foreach ( self::$cleanup_hooks as $hook ) {
 				call_user_func( $hook );
-			}
-		}
-
-		/**
-		 * Clear last 30 day's failed login alert usernames.
-		 *
-		 * @since 5.0.0
-		 */
-		public static function delete_failed_logins() {
-			// Set the dates.
-			list( $y, $m, $d ) = explode( '-', gmdate( 'Y-m-d' ) );
-
-			// Site id.
-			$site_id = function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 0;
-
-			$alerts = Occurrences_Entity::find(
-				array(
-
-					'data'    => array(
-						'alert_id'   => 1003,
-						'site_id'    => $site_id,
-						'created_on' => array(
-							mktime( 0, 0, 0, $m - 1, $d, $y ) + 1,
-							mktime( 0, 0, 0, $m, $d, $y ),
-						),
-					),
-					'formats' => array( '%d', '%d', '%d', '%d' ),
-				)
-			);
-
-			// Alerts exist then continue.
-			if ( ! empty( $alerts ) ) {
-				foreach ( $alerts as $alert ) {
-					// Flush the usernames metadata.
-					Metadata_Entity::update_by_name_and_occurrence_id( 'Users', array(), $alert['id'] );
-				}
 			}
 		}
 
@@ -1117,10 +1099,10 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function render_login_page_message( $message ) {
 			// Check if the option is enabled.
-			$login_message_enabled = \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'login_page_notification', false );
+			$login_message_enabled = Settings_Helper::get_boolean_option_value( 'login_page_notification', false );
 			if ( $login_message_enabled ) {
 				// Get login message.
-				$message = WSAL\Helpers\Settings_Helper::get_option_value( 'login_page_notification_text', false );
+				$message = Settings_Helper::get_option_value( 'login_page_notification_text', false );
 
 				// Default message.
 				if ( ! $message ) {
@@ -1142,7 +1124,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function maybe_sync_premium_freemius() {
 			// We don't want to slow down any AJAX requests.
-			if ( wp_doing_ajax() ) {
+			if ( \wp_doing_ajax() ) {
 				return;
 			}
 
@@ -1165,14 +1147,14 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function sync_premium_freemius() {
 			$option_name = 'fs_wsalp';
-			$old_value   = get_site_option( $option_name );
+			$old_value   = \get_site_option( $option_name );
 
 			// Determine new value via Freemius SDK.
 			$new_value = wsal_freemius()->has_active_valid_license() ? 'yes' : 'no';
 
 			// Update the db option only if the value changed.
 			if ( $new_value !== $old_value ) {
-				update_site_option( $option_name, $new_value );
+				\update_site_option( $option_name, $new_value );
 			}
 
 			// Always update the transient to extend the expiration window.
@@ -1192,7 +1174,7 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 * @since 5.0.0
 		 */
 		public static function is_premium_freemius() {
-			return 'yes' === get_site_option( 'fs_wsalp' );
+			return 'yes' === \get_site_option( 'fs_wsalp' );
 		}
 
 		/**
@@ -1217,18 +1199,49 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 			$predefined_plugins = Plugins_Helper::get_installable_plugins();
 
 			$main_plugins = array(
-				'premium' => 'wp-security-audit-log-premium/wp-security-audit-log.php',
-				'nofs'    => 'wp-security-audit-log-nofs/wp-security-audit-log.php',
-				'free'    => 'wp-security-audit-log/wp-security-audit-log.php',
+				'premium' => self::PREMIUM_VERSION_WHOLE_PLUGIN_NAME,
+				'nofs'    => self::NOFS_VERSION_WHOLE_PLUGIN_NAME,
+				'free'    => self::FREE_VERSION_WHOLE_PLUGIN_NAME,
 			);
 
-			foreach ( $main_plugins as $slug ) {
+			foreach ( $main_plugins as $plugin_slug ) {
 				// Find WSAL by plugin basename.
-				if ( array_key_exists( $slug, $plugins ) ) {
+				if ( array_key_exists( $plugin_slug, $plugins ) ) {
 					// Remove WSAL plugin from plugin list page.
-					unset( $plugins[ $slug ] );
+
+					$current_version = $plugins[ $plugin_slug ]['Version'];
+					$latest_version  = $current_version;
+
+					$update_plugins = get_site_transient( 'update_plugins' );
+					if ( isset( $update_plugins->response ) ) {
+						$plugins_to_update = (array) $update_plugins->response;
+
+						if ( isset( $plugins_to_update[ $plugin_slug ] ) ) {
+							$latest_version = $plugins_to_update[ $plugin_slug ]->new_version;
+						}
+					}
+
+					if ( ! version_compare( $current_version, $latest_version, '<' ) ) {
+
+						unset( $plugins[ $plugin_slug ] );
+					} else {
+						$restrict_to = Settings_Helper::get_option_value( 'restrict-plugin-settings', 'only_admins' );
+
+						$must_hide = true;
+
+						if ( ( 'only_admins' === $restrict_to && \current_user_can( 'manage_options' ) ) || ( 'only_me' === $restrict_to && (int) Settings_Helper::get_option_value( 'only-me-user-id' ) === (int) get_current_user_id() ) ) {
+							$must_hide = false;
+						}
+
+						if ( $must_hide ) {
+							unset( $plugins[ $plugin_slug ] );
+						}
+					}
 				}
 			}
+
+			// Add the software libs to the plugins for hiding.
+			$predefined_plugins[] = array( 'plugin_slug' => 'wsal-external-libraries/wsal-external-libraries.php' );
 
 			// Find and hide addons.
 			foreach ( $predefined_plugins as $extension_plugin ) {
@@ -1289,9 +1302,6 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 				// Only intended if MainWP stealth mode is active.
 				return false;
 			}
-
-			// Allow if the admin blocking support settings is active.
-			return ( 'yes' === Settings_Helper::get_option_value( 'admin-blocking-plugins-support', 'no' ) );
 		}
 
 		/**
@@ -1331,10 +1341,106 @@ if ( ! class_exists( 'WpSecurityAuditLog' ) ) {
 		 */
 		public static function includes() {
 
-			if ( WP_Helper::is_multisite() ) {
-				$cpts_tracker = new \WSAL\Multisite\NetworkWide\CPTsTracker();
-				$cpts_tracker->setup();
+			// Require Composer autoloader if it exists.
+			if ( file_exists( plugin_dir_path( __FILE__ ) . 'vendor/autoload.php' ) ) {
+				require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 			}
+			if ( file_exists( plugin_dir_path( __FILE__ ) . 'third-party/vendor/autoload.php' ) ) {
+				require_once plugin_dir_path( __FILE__ ) . 'third-party/vendor/autoload.php';
+			}
+
+			// phpcs:disable
+			// phpcs:enable
+
+			// Load action scheduler for event mirroring.
+			$action_scheduler_file_path = WSAL_BASE_DIR . implode(
+				DIRECTORY_SEPARATOR,
+				array(
+					'third-party',
+					'woocommerce',
+					'action-scheduler',
+					'action-scheduler.php',
+				)
+			);
+
+			if ( file_exists( $action_scheduler_file_path ) ) {
+				require_once $action_scheduler_file_path;
+			}
+
+			if ( WP_Helper::is_multisite() ) {
+				if ( WP_Helper::conditions() ) {
+					/*
+					 * The option doesn't yet exist or it is not fresh so record CPTs
+					 * and fire off a late storage method.
+					 */
+					WP_Helper::actions();
+				}
+			}
+		}
+
+		/**
+		 * Returns the the URL for the plugin admin main view - log view.
+		 *
+		 * @return string
+		 *
+		 * @since 5.1.1
+		 */
+		public static function get_plugin_admin_url_page() {
+			return \add_query_arg( 'page', 'wsal-auditlog', \network_admin_url( 'admin.php' ) );
+		}
+
+		/**
+		 * This method tries to guess the version of the plugin based on different conditions.
+		 *
+		 * @return string
+		 *
+		 * @since 5.1.1
+		 */
+		public static function get_plugin_version(): string {
+			if ( defined( 'WSAL_NOFS_TOOL_PATH' ) ) {
+				return 'NOFS';
+			}
+			if ( function_exists( 'wsal_freemius' ) && wsal_freemius()->has_active_valid_license() ) {
+				return 'premium';
+			}
+
+			return 'free';
+		}
+
+		/**
+		 * Returns an array of all plugin screens (pages).
+		 *
+		 * @return array
+		 *
+		 * @since 5.1.1
+		 */
+		public static function get_plugin_screens_array(): array {
+			return array(
+				'toplevel_page_wsal-auditlog',
+				'wp-activity-log_page_wsal-usersessions-views',
+				'wp-activity-log_page_wsal-np-notifications',
+				'wp-activity-log_page_wsal-rep-views-main',
+				'toplevel_page_wsal-auditlog-network',
+				'wp-activity-log_page_wsal-usersessions-views-network',
+				'wp-activity-log_page_wsal-np-notifications-network',
+				'wp-activity-log_page_wsal-rep-views-main-network',
+				'wp-activity-log_page_wsal-settings',
+				'wp-activity-log_page_wsal-settings-network',
+				'wp-activity-log_page_wsal-togglealerts',
+				'wp-activity-log_page_wsal-togglealerts-network',
+				'wp-activity-log_page_wsal-help',
+				'wp-activity-log_page_wsal-help-network',
+				'wp-activity-log_page_wsal-wsal-views-premium-features',
+				'wp-activity-log_page_wsal-wsal-views-premium-features-network',
+				'wp-activity-log_page_wsal-reports-new',
+				'wp-activity-log_page_wsal-reports-new-network',
+				'wp-activity-log_page_wsal-ext-settings',
+				'wp-activity-log_page_wsal-ext-settings-network',
+				'wp-activity-log_page_wsal-nofs-license',
+				'wp-activity-log_page_wsal-nofs-license-network',
+				'wp-activity-log_page_wsal-notifications',
+				'wp-activity-log_page_wsal-notifications-network',
+			);
 		}
 	}
 }

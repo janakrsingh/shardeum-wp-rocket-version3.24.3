@@ -22,7 +22,10 @@ use WPDeveloper\BetterDocs\Core\Scripts;
 use WPDeveloper\BetterDocs\Core\Settings;
 use WPDeveloper\BetterDocs\Core\ShortcodeFactory;
 use WPDeveloper\BetterDocs\Core\WriteWithAI;
+<<<<<<< HEAD
 use WPDeveloper\BetterDocs\Core\ArticleSummary;
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 use WPDeveloper\BetterDocs\Dependencies\DI\Container;
 use WPDeveloper\BetterDocs\Dependencies\DI\ContainerBuilder;
 use WPDeveloper\BetterDocs\Editors\Editor;
@@ -90,11 +93,14 @@ final class Plugin {
 	 */
 	public $template_helper;
 	/**
+<<<<<<< HEAD
 	 * Article Summary class
 	 * @var ArticleSummary
 	 */
 	public $article_summary;
 	/**
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	 * Customizer class
 	 * @var Customizer
 	 */
@@ -123,7 +129,11 @@ final class Plugin {
 	 * Plugin Version
 	 * @var string
 	 */
+<<<<<<< HEAD
 	public $version = '4.0.0';
+=======
+	public $version = '3.9.3';
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 	/**
 	 * WriteWithAI Class
@@ -246,7 +256,10 @@ final class Plugin {
 		$this->customizer      = $this->container->get( Customizer::class );
 		$this->editor          = $this->container->get( Editor::class );
 		$this->ai_autowrtie    = $this->container->get( WriteWithAI::class );
+<<<<<<< HEAD
 		$this->article_summary = $this->container->get( ArticleSummary::class );
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 		$this->container->get( Admin::class );
 		$this->container->get( Roles::class );

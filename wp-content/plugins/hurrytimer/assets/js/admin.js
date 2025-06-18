@@ -1357,6 +1357,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     } else {
       $tzfield.insertAfter($regularAdjacent);
     }
+<<<<<<< HEAD
   }); // Handle evergreen end type
 
   jQuery('#hurrytimer-evergreen-end-type').on('change', function () {
@@ -1376,5 +1377,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   }); // Initialize end type selection
 
   jQuery('#hurrytimer-evergreen-end-type').trigger('change');
+=======
+  });
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 })(jQuery);
 //# sourceMappingURL=admin.js.map

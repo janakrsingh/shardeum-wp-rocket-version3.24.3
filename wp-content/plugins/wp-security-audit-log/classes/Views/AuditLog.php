@@ -109,10 +109,10 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		// Set adverts array.
 		$this->adverts = array(
-			0 => array(
-				'head' => esc_html__( 'Upgrade to Premium and enable search filters so you can find the events you need within seconds, get notified via email or SMS about critical website changes, see who is logged-in to your website in real time, manage user sessions, create detailed reports, and much more!', 'wp-security-audit-log' ),
-				'desc' => esc_html__( '', 'wp-security-audit-log' ),
-			),
+			// 0 => array(
+			// 	'head' => esc_html__( 'Upgrade to Premium and enable search filters so you can find the events you need within seconds, get notified via email or SMS about critical website changes, see who is logged-in to your website in real time, manage user sessions, create detailed reports, and much more!', 'wp-security-audit-log' ),
+			// 	'desc' => esc_html__( '', 'wp-security-audit-log' ),
+			// ),
 			1 => array(
 				'head' => esc_html__( 'Instant SMS & email alerts, search & filters, reports, users sessions management and much more!', 'wp-security-audit-log' ),
 				'desc' => esc_html__( 'Upgrade to premium to get more out of your activity logs!', 'wp-security-audit-log' ),
@@ -137,11 +137,9 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		// Check if any of the extensions are activated.
 		if (
-			! class_exists( 'WSAL_NP_Plugin' )
-			&& ! class_exists( 'WSAL_Ext_Plugin' )
-			&& ! class_exists( 'WSAL_Rep_Plugin' )
-			&& ! class_exists( 'WSAL_SearchExtension' )
-			&& ! class_exists( 'WSAL_UserSessions_Plugin' )
+			! \class_exists( 'WSAL_Ext_Plugin' )
+			&& ! \class_exists( 'WSAL_SearchExtension' )
+			&& ! \class_exists( 'WSAL_UserSessions_Plugin' )
 			&& ( 'anonymous' === \WSAL\Helpers\Settings_Helper::get_option_value( 'freemius_state', 'anonymous' ) || // Anonymous mode option.
 			'skipped' === \WSAL\Helpers\Settings_Helper::get_option_value( 'freemius_state', 'anonymous' ) )
 		) {
@@ -158,7 +156,9 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				'https://melapress.com/features/'
 			);
 
-			if ( current_user_can( 'manage_options' ) && $is_current_view ) : ?>
+			if ( current_user_can( 'manage_options' ) && $is_current_view ) : 
+
+				/* ?>
 				<div class="updated wsal_notice">
 					<div class="wsal_notice__wrapper">
 						<div class="wsal_notice__content">
@@ -198,7 +198,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 					</div>
 					<!-- /.wsal_notice__wrapper -->
 				</div>
-				<?php
+				<?php */
 			endif;
 		}
 
@@ -450,13 +450,16 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		<?php
 		if (
 			Settings_Helper::current_user_can( 'edit' )
-			&& ! \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'setup-complete', false )
-			&& ! \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'setup-modal-dismissed', false )
+			&& ! Settings_Helper::get_boolean_option_value( 'setup-complete', false )
+			&& ! Settings_Helper::get_boolean_option_value( 'setup-modal-dismissed', false )
 		) :
 			?>
 			<div data-remodal-id="wsal-setup-modal">
 				<button data-remodal-action="close" class="remodal-close"></button>
-				<p><?php esc_html_e( 'Thank you for installing WP Activity Log. Do you want to run the wizard to configure the basic plugin settings?', 'wp-security-audit-log' ); ?></p>
+				<p><?php esc_html_e( 'Thank you for installing WP Activity Log! To help you get started, we’ve prepared a setup wizard to guide you through configuring the plugin’s basic settings. Would you like to run the setup wizard now?', 'wp-security-audit-log' ); ?></p>
+				<div><em>
+					<?php esc_html_e( 'Note: You can adjust all the settings configured in the wizard later from the plugin\'s settings page.', 'wp-security-audit-log' ); ?></em>
+				</div>
 				<br>
 				<button data-remodal-action="confirm" class="remodal-confirm"><?php esc_html_e( 'Yes', 'wp-security-audit-log' ); ?></button>
 				<button data-remodal-action="cancel" class="remodal-cancel"><?php esc_html_e( 'No', 'wp-security-audit-log' ); ?></button>
@@ -480,7 +483,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			<?php
 		endif;
 
-		$is_search_view = class_exists( 'WSAL_SearchExtension' ) && ( ! empty( self::get_page_arguments()['search_filters'] ) || ! empty( self::get_page_arguments()['search_term'] ) );
+		$is_search_view = \class_exists( 'WSAL_SearchExtension' ) && ( ! empty( self::get_page_arguments()['search_filters'] ) || ! empty( self::get_page_arguments()['search_term'] ) );
 		?>
 		<script type="text/javascript">
 			jQuery( document ).ready( function() {
@@ -514,19 +517,14 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		unset( $alert_meta['ReportText'] );
 
-		// Set WSAL_Ref class scripts and styles.
-		// WSAL_Ref::config( 'stylePath', esc_url( WSAL_BASE_DIR ) . '/css/wsal-ref.css' );
-		// WSAL_Ref::config( 'scriptPath', esc_url( WSAL_BASE_DIR ) . '/js/wsal-ref.js' );
-
 		echo '<div class="event-content-wrapper">';
-		//wsal_r( $alert_meta );
 
 		foreach ( $alert_meta as $item => $value ) {
 			if ( $value ) {
 				if ( is_array( $value ) || is_object( $value ) ) {
 					$value = var_export( $value, true );
 				}
-				echo '<strong>' . $item . ':</strong> <span style="opacity: 0.7;">' . $value . '</span></br>';
+				echo '<strong>' . \esc_html( $item ) . ':</strong> <span style="opacity: 0.7;"><pre style="display:inline">' . \esc_html( $value ) . '</pre></span></br>';
 			}
 		}
 		echo '</div>';
@@ -644,7 +642,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				}
 
 				// Update Freemius state.
-				\WSAL\Helpers\Settings_Helper::set_option_value( 'freemius_state', 'in', true );
+				Settings_Helper::set_option_value( 'freemius_state', 'in', true );
 			} elseif ( 'no' === $choice ) {
 				if ( ! WP_Helper::is_multisite() ) {
 					wsal_freemius()->skip_connection(); // Opt out.
@@ -653,7 +651,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				}
 
 				// Update Freemius state.
-				\WSAL\Helpers\Settings_Helper::set_option_value( 'freemius_state', 'skipped', true );
+				Settings_Helper::set_option_value( 'freemius_state', 'skipped', true );
 			}
 
 			echo wp_json_encode(
@@ -682,19 +680,19 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Darktooltip styles.
 		wp_enqueue_style(
 			'darktooltip',
-			WSAL_BASE_URL . '/css/darktooltip.css',
+			WSAL_BASE_URL . 'css/darktooltip.css',
 			array(),
-			'0.4.0'
+			WSAL_VERSION
 		);
 
 		// Remodal styles.
-		wp_enqueue_style( 'wsal-remodal', WSAL_BASE_URL . '/css/remodal.css', array(), WSAL_VERSION );
-		wp_enqueue_style( 'wsal-remodal-theme', WSAL_BASE_URL . '/css/remodal-default-theme.css', array(), WSAL_VERSION );
+		wp_enqueue_style( 'wsal-remodal', WSAL_BASE_URL . 'css/remodal.css', array(), WSAL_VERSION );
+		wp_enqueue_style( 'wsal-remodal-theme', WSAL_BASE_URL . 'css/remodal-default-theme.css', array(), WSAL_VERSION );
 
 		// Audit log styles.
 		wp_enqueue_style(
 			'auditlog',
-			WSAL_BASE_URL . '/css/auditlog.css',
+			WSAL_BASE_URL . 'css/auditlog.css',
 			array(),
 			WSAL_VERSION
 		);
@@ -702,7 +700,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Admin notices styles.
 		wp_enqueue_style(
 			'wsal_admin_notices',
-			WSAL_BASE_URL . '/css/admin-notices.css',
+			WSAL_BASE_URL . 'css/admin-notices.css',
 			array(),
 			WSAL_VERSION
 		);
@@ -717,7 +715,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Darktooltip js.
 		wp_enqueue_script(
 			'darktooltip', // Identifier.
-			WSAL_BASE_URL . '/js/jquery.darktooltip.js', // Script location.
+			WSAL_BASE_URL . 'js/jquery.darktooltip.js', // Script location.
 			array( 'jquery' ), // Depends on jQuery.
 			WSAL_VERSION, // Script version.
 			true
@@ -726,7 +724,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Remodal script.
 		wp_enqueue_script(
 			'wsal-remodal-js',
-			WSAL_BASE_URL . '/js/remodal.min.js',
+			WSAL_BASE_URL . 'js/remodal.min.js',
 			array(),
 			WSAL_VERSION,
 			true
@@ -738,7 +736,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Audit log script.
 		wp_register_script(
 			'auditlog',
-			WSAL_BASE_URL . '/js/auditlog.js',
+			WSAL_BASE_URL . 'js/auditlog.js',
 			array(),
 			WSAL_VERSION,
 			true
@@ -780,8 +778,8 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		// Don't display notice if the wizard notice is showing.
 		if (
-			! \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'setup-complete', false )
-			&& ! \WSAL\Helpers\Settings_Helper::get_boolean_option_value( 'setup-modal-dismissed', false )
+			! Settings_Helper::get_boolean_option_value( 'setup-complete', false )
+			&& ! Settings_Helper::get_boolean_option_value( 'setup-modal-dismissed', false )
 		) {
 			return;
 		}
@@ -798,7 +796,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		}
 
 		// Get dismissed pointers.
-		$dismissed      = explode( ',', (string) \WSAL\Helpers\Settings_Helper::get_option_value( 'dismissed-privacy-notice', true ) );
+		$dismissed      = explode( ',', (string) Settings_Helper::get_option_value( 'dismissed-privacy-notice', true ) );
 		$valid_pointers = array();
 
 		// Check pointers and remove dismissed ones.
@@ -830,7 +828,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		// Add pointers script to queue. Add custom script.
 		wp_enqueue_script(
 			'auditlog-pointer',
-			WSAL_BASE_URL . '/js/auditlog-pointer.js',
+			WSAL_BASE_URL . 'js/auditlog-pointer.js',
 			array( 'wp-pointer' ),
 			WSAL_VERSION,
 			true
@@ -882,7 +880,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				wp_die( 0 );
 			}
 
-			$dismissed = array_filter( explode( ',', (string) \WSAL\Helpers\Settings_Helper::get_option_value( 'dismissed-privacy-notice', true ) ) );
+			$dismissed = array_filter( explode( ',', (string) Settings_Helper::get_option_value( 'dismissed-privacy-notice', true ) ) );
 
 			if ( in_array( $pointer, $dismissed, true ) ) {
 				wp_die( 0 );
@@ -891,7 +889,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			$dismissed[] = $pointer;
 			$dismissed   = implode( ',', $dismissed );
 
-			\WSAL\Helpers\Settings_Helper::set_option_value( 'dismissed-privacy-notice', $dismissed );
+			Settings_Helper::set_option_value( 'dismissed-privacy-notice', $dismissed );
 			wp_die( 1 );
 		}
 	}
@@ -927,7 +925,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			die();
 		}
 
-		\WSAL\Helpers\Settings_Helper::set_boolean_option_value( 'setup-modal-dismissed', true, true );
+		Settings_Helper::set_boolean_option_value( 'setup-modal-dismissed', true, true );
 		wp_send_json_success();
 	}
 

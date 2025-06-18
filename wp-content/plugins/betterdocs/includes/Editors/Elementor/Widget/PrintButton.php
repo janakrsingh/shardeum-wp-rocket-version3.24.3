@@ -26,7 +26,11 @@ class PrintButton extends BaseWidget {
 	}
 
 	public function get_icon() {
+<<<<<<< HEAD
 		return 'betterdocs-icon-printer';
+=======
+		return 'eicon-post-list betterdocs-eicon-post-list';
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	}
 
 	protected function register_controls() {

@@ -838,7 +838,11 @@ class Campaign
     }
     public function setTimezone($timezone, $timezone_type)
     {
+<<<<<<< HEAD
         if($timezone_type === 'site') {
+=======
+        if($this->timezoneType === 'site') {
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
            $timezone = '';
         }
 

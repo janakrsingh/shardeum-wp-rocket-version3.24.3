@@ -12,7 +12,11 @@
  * Plugin Name:       HurryTimer
  * Plugin URI:        https://hurrytimer.com
  * Description:       A Scarcity and Urgency Countdown Timer for WordPress & WooCommerce with recurring and evergreen mode.
+<<<<<<< HEAD
  * Version:          2.13.1
+=======
+ * Version:          2.13.0
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
  * Author:            Nabil Lemsieh
  * Author URI:        https://hurrytimer.com
  * License:           GPLv3
@@ -20,7 +24,11 @@
  * Text Domain:       hurrytimer
  * Domain Path:       /languages
  * WC requires at least: 3.0.0
+<<<<<<< HEAD
  * WC tested up to: 9.9
+=======
+ * WC tested up to: 9.8
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
  */
 
 
@@ -47,7 +55,11 @@ if ( defined( 'HURRYT_IS_PRO' ) ) {
 
 endif;
 
+<<<<<<< HEAD
 define('HURRYT_VERSION', '2.13.1');
+=======
+define('HURRYT_VERSION', '2.13.0');
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 define('HURRYT_DIR', plugin_dir_path(__FILE__));
 define('HURRYT_URL', plugin_dir_url(__FILE__));

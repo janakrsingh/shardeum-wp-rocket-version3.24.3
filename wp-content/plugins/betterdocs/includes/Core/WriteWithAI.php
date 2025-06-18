@@ -29,7 +29,10 @@ class WriteWithAI extends Base {
 			add_action( 'admin_footer', [ $this, 'ai_autowrite_button' ] );
 		}
 		add_action( 'wp_ajax_generate_openai_content', [ $this, 'generate_openai_content_callback' ] );
+<<<<<<< HEAD
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	}
 
 	public function isEnabledWriteWithAI() {
@@ -89,7 +92,10 @@ class WriteWithAI extends Base {
 		try {
 			$api_key    = $this->settings->get( 'ai_autowrite_api_key', '' );
 			$max_tokens = $this->settings->get( 'ai_autowrite_max_token', 1500 );
+<<<<<<< HEAD
 			$model = $this->settings->get( 'write_with_ai_model', 'gpt-4o-mini' );
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 			$api_endpoint = 'https://api.openai.com/v1/chat/completions'; // Update the endpoint based on OpenAI API version
 
@@ -100,7 +106,11 @@ class WriteWithAI extends Base {
 				),
 				'body'    => json_encode(
 					array( //phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
+<<<<<<< HEAD
 					'model'      => $model, // Add the model parameter here
+=======
+					'model'      => 'gpt-4o-mini', // Add the model parameter here
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 					'messages'   => array(
 						array(
 					'role'    => 'system',
@@ -161,8 +171,11 @@ class WriteWithAI extends Base {
 		wp_die();
 	}
 
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	public function ai_autowrite_button() {
 
 		?>
@@ -212,6 +225,42 @@ class WriteWithAI extends Base {
 
 					docGenerateBtnTxt.innerHTML = "<?php echo esc_html__( 'Generating...', 'betterdocs' ); ?>";
 					jQuery('.generate-btn').prop('disabled', true);
+<<<<<<< HEAD
+
+					jQuery.post({
+						url: ajaxurl, // Make sure ajaxurl is defined in your script
+						type: 'POST',
+						data: {
+							action: 'generate_openai_content',
+							prompt: document.querySelector('#betterdocs-ai-content').value,
+							// numOfSections: numOfSections,
+							// numOfParagraphs: numOfParagraphs,
+							keywords: keywords,
+							ai_nonce: nonce, // Pass the nonce value
+						},
+						success: function(response) {
+							// Update the content in the textarea
+
+							if (response.success && (typeof response.data === 'string')) {
+								docGenerateBtnTxt.innerHTML = "<?php echo esc_html__( 'Generated', 'betterdocs' ); ?>";
+								setTimeout(() => {
+									insertContentToEditor(title, response.data, isOverwrite, keywords);
+									docGenerateBtnTxt.innerHTML = reGenerateDocLabel;
+									jQuery('.generate-btn').removeAttr('disabled');
+
+									// console.log(jQuery('.betterdocs-ai-autowrite-form-container').data('new-doc-page'));
+
+									// if(jQuery('.betterdocs-ai-autowrite-form-container')?.data('new-doc-page')) {
+									//     docGenerateBtnTxt.innerHTML = reGenerateDocLabel;
+									// }
+								}, 2000);
+							} else {
+								// alert(response.data.message);
+								jQuery('#betterdocs-ai-error-message').parent().removeClass('hidden');
+								jQuery('#betterdocs-ai-error-message').html(responseMessage(response.data.message));
+								docGenerateBtnTxt.innerHTML = generateDocLabel;
+								jQuery('.generate-btn').removeAttr('disabled');
+=======
 
 					jQuery.post({
 						url: ajaxurl, // Make sure ajaxurl is defined in your script
@@ -331,6 +380,93 @@ class WriteWithAI extends Base {
 					return '';
 				}
 			}
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
+
+							}
+						},
+						error: function(error) {
+							console.error(error);
+						},
+					});
+
+				}
+			}
+
+			// Function to update the textarea
+			function updateTextarea() {
+				const title = document.getElementById('betterdocs-ai-title').value;
+				const keywords = document.getElementById('betterdocs-ai-keyword').value;
+				const sectionOptions = document.getElementById('bd-autowrtite-content-section');
+				let language = 'English';
+
+				if (language === '') {
+					language = 'English';
+				}
+
+				let keywordsText = keywords !== '' ? ` and incorporate the keywords: ${keywords}` : '';
+
+				const contentTextArea = document.getElementById('betterdocs-ai-content');
+
+				if (!jQuery('#betterdocs-ai-error-message').parent().hasClass('hidden')) {
+					jQuery('#betterdocs-ai-error-message').parent().addClass('hidden');
+				}
+
+				contentTextArea.value = `Generate a documentation using HTML heading tags for '${title}'. Include relevant details on ${keywords} in the documentation. Ensure all content is enclosed with <p> tags and apply a <span> tag with the class 'highlight' to headings and topic tags for emphasis.`;
+			}
+
+			function convertMarkdownToHTML(markdownContent) {
+				// Simple Markdown to HTML conversion (you may need to enhance this based on your needs)
+				const htmlContent = markdownContent
+					.replace(/^# (.+)$/gm, '<h1>$1</h1>')
+					.replace(/^## (.+)$/gm, '<h2>$1</h2>')
+					.replace(/^### (.+)$/gm, '<h3>$1</h3>')
+					.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+					.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+				return htmlContent;
+			}
+
+			function replaceHeadingTitle(content, title, overviewTitle) {
+				let regex = new RegExp(title, 'g');
+				let updateContent = content.replace(regex, overviewTitle);
+				return updateContent;
+			}
+
+			function removeFirstHeading(htmlString) {
+				var newDiv = document.createElement('div');
+				newDiv.innerHTML = htmlString;
+				var firstHeading = newDiv.querySelector('h1');
+				if (firstHeading) {
+					firstHeading.parentNode.removeChild(firstHeading);
+				}
+				return newDiv.innerHTML;
+			}
+
+
+			function wrapwithHeighlight(inputString, keywords) {
+				let modifiedString = inputString.replace(/<(h\d)(.*?)>(.*?)<\/\1>/g, '<$1$2><span class="highlight">$3</span></$1>');
+
+				const keywordArray = keywords.split(',').map(keyword => keyword.trim());
+
+				keywordArray.forEach(keyword => {
+					modifiedString = modifiedString.replace(new RegExp(`\\b(${keyword})\\b`, 'gi'), '<span class="highlight">$1</span>');
+				});
+
+<<<<<<< HEAD
+				return modifiedString;
+			}
+
+			function getBodyContent(htmlString) {
+				var match = htmlString.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+
+				// Check if match is null before accessing match[1]
+				if (match) {
+					console.log(match[1].replace(/<p>\s+/g, '<p>'));
+					return match[1].replace(/<p>\s+/g, '<p>');
+				} else {
+					return '';
+				}
+			}
 
 
 
@@ -357,9 +493,58 @@ class WriteWithAI extends Base {
 				const selectedBlockClientId = select('core/block-editor').getSelectedBlockClientId();
 
 				const allBlocks = select('core/block-editor').getBlocks();
+=======
+			function insertContentToEditor(title, htmlContent, isOverwrite, keywords) {
+
+				const {
+					dispatch,
+					select
+				} = wp.data;
+
+				htmlContent = getBodyContent(htmlContent);
+				htmlContent = removeFirstHeading(htmlContent);
+				htmlContent = wrapwithHeighlight(htmlContent, keywords);
+                const isPostContent = `<?php echo isset($_GET['post']) ? esc_html(get_the_content($_GET['post'])) : ''; // phpcs:ignore ?>`;
+
+				const blocks = wp.blocks.rawHandler({
+					HTML: htmlContent
+				});
+
+				dispatch('core/editor').editPost({
+					title: title,
+				});
+
+				const selectedBlockClientId = select('core/block-editor').getSelectedBlockClientId();
+
+				const allBlocks = select('core/block-editor').getBlocks();
 
 				if (isOverwrite || isPostContent === '') {
 
+					allBlocks.forEach((block) => {
+						dispatch('core/block-editor').removeBlock(block.clientId);
+					});
+					dispatch('core/block-editor').insertBlocks(blocks);
+
+				} else if (selectedBlockClientId) {
+					const selectedIndex = select('core/block-editor').getBlockIndex(selectedBlockClientId);
+					dispatch('core/block-editor').insertBlocks(blocks, selectedIndex + 1);
+				} else {
+					dispatch('core/block-editor').insertBlocks(blocks);
+				}
+
+				closeWriteWithAIForm('afterInsertContent');
+			}
+
+			function closeWriteWithAIForm(after) {
+				jQuery('.betterdocs-ai-autowrite-form-container').addClass('hidden');
+				jQuery('#betterdocs-ai-autowrite-form-container-overlay').addClass('hidden');
+				jQuery('.betterdocs-ai-button').addClass('regenerate-btn');
+			}
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
+
+				if (isOverwrite || isPostContent === '') {
+
+<<<<<<< HEAD
 					allBlocks.forEach((block) => {
 						dispatch('core/block-editor').removeBlock(block.clientId);
 					});
@@ -407,6 +592,33 @@ class WriteWithAI extends Base {
 						previousDocsTitle = docsTitle;
 					}
 
+=======
+			document.addEventListener('DOMContentLoaded', function() {
+
+				// Subscribe to changes in the editor state
+				let previousDocsTitle = '';
+
+				wp.data.subscribe(() => {
+					// Get the updated post title
+					// const docsTitle = wp.data.select('core/editor').getEditedPostAttribute('title');
+
+					const docsTitle = wp.data.select('core/editor').getEditedPostAttribute('title');
+
+					// Check if the title has changed
+					if (docsTitle !== previousDocsTitle) {
+						let currentKeywords = jQuery('#betterdocs-ai-keyword').val();
+						if (!currentKeywords) {
+							currentKeywords = '{Documentation Keywords}';
+						}
+						const currentPrompt = `Generate documentation using HTML heading tags for '${docsTitle?docsTitle:'{Documentation title}'}'. Include relevant details on ${currentKeywords} in the documentation. Ensure all content is enclosed with <p> tags and apply a <span> tag with the class 'highlight' to headings and topic tags for emphasis.`;
+						jQuery('#betterdocs-ai-content').val(currentPrompt);
+
+						jQuery('#betterdocs-ai-title').val(docsTitle);
+
+						previousDocsTitle = docsTitle;
+					}
+
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 				});
 			});
@@ -1023,16 +1235,30 @@ class WriteWithAI extends Base {
 				font-weight: bold;
 				float: right;
 				position: absolute;
+<<<<<<< HEAD
 				top: -16px;
 				border-radius: 50%;
 				background: #ffffff;
 				width: 40px;
 				height: 40px;
+=======
+				right: 1px;
+				top: 1px;
+				padding: 10px;
+				background: #ffffff;
+				border-radius: 25px;
+				width: 20px;
+				height: 20px;
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 				display: flex;
 				align-items: center;
 				justify-content: center;
 				color: #281617;
+<<<<<<< HEAD
 				right: -42px;
+=======
+				right: -60px;
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 			}
 
 			div#betterdocs-ai-error-message,

@@ -1,4 +1,4 @@
-/* global wpforms_builder_providers, wpforms_builder, wpf */
+/* global wpforms_builder_providers, wpforms_builder, wpf, WPForms, WPFormsBuilder */
 
 ( function( $ ) {
 
@@ -69,14 +69,20 @@
 				WPFormsProviders.accountListSelect( this, e );
 			} );
 
+			// BC: Constant Contact v2, Aweber v1 and Campaign Monitor don't have JS logic for updating select fields with form fields options.
+			// That's why we have to refresh the form every time when change something in fields and visit the Marketing tab.
 			$( document ).on( 'wpformsPanelSwitch', function( e, targetPanel ) {
-				WPFormsProviders.providerPanelConfirm( targetPanel );
+				const legacyProviders = [ 'aweber', 'campaign-monitor', 'constant-contact' ];
+				const hasConfiguredLegacyProvider = legacyProviders.some( ( legacyProvider ) => $( `.wpforms-panel-content-section-${ legacyProvider } .wpforms-provider-connection` ).length > 0 );
+
+				if ( hasConfiguredLegacyProvider ) {
+					WPFormsProviders.providerPanelConfirm( targetPanel );
+				}
 			} );
 
 			// Alert users if they save a form and do not configure required
 			// fields.
-			$( document ).on( 'wpformsSaved', function() {
-
+			$( document ).on( 'wpformsSaved', function( e, data ) {
 				var providerAlerts = [];
 				var $connectionBlocks = $( '#wpforms-panel-providers' ).find( '.wpforms-connection-block' );
 
@@ -177,9 +183,10 @@
 				$connections = $this.parent().parent(),
 				$container   = $this.parent(),
 				provider     = $this.data( 'provider' ),
+				defaultValue = WPFormsProviders.getDefaultConnectionName( provider ).trim(),
 				type         = $this.data( 'type' ),
 				namePrompt   = wpforms_builder_providers.prompt_connection,
-				nameField    = '<input autofocus="" type="text" id="provider-connection-name" placeholder="' + wpforms_builder_providers.prompt_placeholder + '">',
+				nameField = '<input ' + ( defaultValue === '' ? ' autofocus=""' : '' ) + ' type="text" id="provider-connection-name" placeholder="' + wpforms_builder_providers.prompt_placeholder + '" value="' + defaultValue + '">',
 				nameError    = '<p class="error">' + wpforms_builder_providers.error_name + '</p>',
 				modalContent = namePrompt + nameField + nameError;
 
@@ -390,7 +397,7 @@
 
 			wpforms_panel_switch = true;
 			if ( targetPanel === 'providers' && ! s.form.data( 'revision' ) ) {
-				if ( wpf.savedState != wpf.getFormState( '#wpforms-builder-form' ) ) {
+				if ( ! WPFormsBuilder.formIsSaved() ) {
 					wpforms_panel_switch = false;
 					$.confirm( {
 						title: false,
@@ -405,7 +412,16 @@
 								action: function() {
 									$( '#wpforms-save' ).trigger( 'click' );
 									$( document ).on( 'wpformsSaved', function() {
-										window.location.href = wpforms_builder_providers.url;
+										let wpforms_builder_provider_url = wpforms_builder_providers.url;
+										const $section = $( `#wpforms-panel-${ targetPanel } .wpforms-panel-sidebar-section.active` );
+										const section = $section.length && $section.data( 'section' ) !== 'default' ? $section.data( 'section' ) : null;
+
+										// Adding an active section parameter.
+										if ( section ) {
+											wpforms_builder_provider_url += `&section=${ section }`;
+										}
+
+										window.location.href = wpforms_builder_provider_url;
 									} );
 								},
 							},
@@ -515,6 +531,62 @@
 				}
 			} );
 			return fields.serialize();
+		},
+
+		/**
+		 * Get the default name for a new connection.
+		 *
+		 * @since 1.9.3
+		 *
+		 * @param {string} provider Current provider slug.
+		 *
+		 * @return {string} Returns the default name for a new connection.
+		 */
+		getDefaultConnectionName( provider ) {
+			const providerName = $( `#${ provider }-provider` ).data( 'provider-name' );
+			const numberOfConnections = WPFormsProviders.getCountConnectionsOf( provider );
+			const defaultName = `${ providerName } ${ wpforms_builder.connection_label }`;
+
+			return numberOfConnections < 1 ? defaultName : '';
+		},
+
+		/**
+		 * Get the number of connections for the provider.
+		 *
+		 * @since 1.9.3
+		 *
+		 * @param {string} provider Current provider slug.
+		 *
+		 * @return {number} Returns the number of connections for the provider.
+		 */
+		getCountConnectionsOf( provider ) {
+			return $( `#${ provider }-provider .wpforms-provider-connection` ).length;
+		},
+
+		/**
+		 * Get a provider JS object.
+		 *
+		 * @since 1.9.3
+		 * @deprecated 1.9.5 Not used anymore.
+		 *
+		 * @param {string} provider Provider name.
+		 *
+		 * @return {Object|null} Return provider object or null.
+		 */
+		getProviderClass( provider ) {
+			// eslint-disable-next-line no-console
+			console.warn( 'WARNING! Function "WPFormsProviders.getProviderClass()" has been deprecated!' );
+
+			const upperProviderPart = ( providerPart ) => (
+				providerPart.charAt( 0 ).toUpperCase() + providerPart.slice( 1 )
+			);
+
+			const getClassName = provider.split( '-' ).map( upperProviderPart ).join( '' );
+
+			if ( typeof WPForms?.Admin?.Builder?.Providers?.[ getClassName ] === 'undefined' ) {
+				return null;
+			}
+			return WPForms.Admin.Builder.Providers[ getClassName ];
 		},
 	};
 

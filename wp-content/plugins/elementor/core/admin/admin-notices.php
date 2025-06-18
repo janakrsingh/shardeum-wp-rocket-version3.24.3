@@ -11,7 +11,6 @@ use Elementor\Tracker;
 use Elementor\User;
 use Elementor\Utils;
 use Elementor\Core\Admin\Notices\Base_Notice;
-use Elementor\Core\Admin\Notices\Elementor_Dev_Notice;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
@@ -28,8 +27,9 @@ class Admin_Notices extends Module {
 		'rate_us_feedback',
 		'role_manager_promote',
 		'experiment_promotion',
-		'design_not_appearing',
+		'site_mailer_promotion',
 		'plugin_image_optimization',
+		'ally_pages_promotion',
 	];
 
 	private $elementor_pages_count = null;
@@ -39,10 +39,6 @@ class Admin_Notices extends Module {
 	private $current_screen_id = null;
 
 	private function get_notices() {
-		$notices = [
-			new Elementor_Dev_Notice(),
-		];
-
 		/**
 		 * Admin notices.
 		 *
@@ -53,7 +49,7 @@ class Admin_Notices extends Module {
 		 *
 		 * @param array $notices A list of notice classes.
 		 */
-		$notices = apply_filters( 'elementor/core/admin/notices', $notices );
+		$notices = apply_filters( 'elementor/core/admin/notices', [] );
 
 		return $notices;
 	}
@@ -235,6 +231,7 @@ class Admin_Notices extends Module {
 		$options = [
 			'title' => esc_html__( 'Love using Elementor?', 'elementor' ),
 			'description' => $message,
+			'dismissible' => false,
 			'button' => [
 				'text' => esc_html__( 'Sure! I\'d love to help', 'elementor' ),
 				'url' => $optin_url,
@@ -271,6 +268,7 @@ class Admin_Notices extends Module {
 		$dismiss_url = add_query_arg( [
 			'action' => 'elementor_set_admin_notice_viewed',
 			'notice_id' => esc_attr( $notice_id ),
+			'_wpnonce' => wp_create_nonce( 'elementor_set_admin_notice_viewed' ),
 		], admin_url( 'admin-post.php' ) );
 
 		$options = [
@@ -350,8 +348,7 @@ class Admin_Notices extends Module {
 
 		$experiments = Plugin::$instance->experiments;
 		$is_all_performance_features_active = (
-			$experiments->is_feature_active( 'e_lazyload' ) &&
-			$experiments->is_feature_active( 'e_optimized_css_loading' ) &&
+			$experiments->is_feature_active( 'e_element_cache' ) &&
 			$experiments->is_feature_active( 'e_font_icon_svg' )
 		);
 
@@ -381,48 +378,160 @@ class Admin_Notices extends Module {
 		return true;
 	}
 
-	private function notice_design_not_appearing() {
-		$installs_history = get_option( 'elementor_install_history', [] );
-		$is_first_install = 1 === count( $installs_history );
+	private function site_has_forms_plugins() {
+		return defined( 'WPFORMS_VERSION' ) || defined( 'WPCF7_VERSION' ) || defined( 'FLUENTFORM_VERSION' ) || class_exists( '\GFCommon' ) || class_exists( '\Ninja_Forms' ) || function_exists( 'load_formidable_forms' );
+	}
 
-		if ( $is_first_install || ! current_user_can( 'update_plugins' ) ) {
+	private function site_has_woocommerce() {
+		return class_exists( 'WooCommerce' );
+	}
+
+	private function notice_ally_pages_promotion() {
+		global $pagenow;
+		$notice_id = 'ally_pages_promotion';
+
+		if ( 'edit.php' !== $pagenow || empty( $_GET['post_type'] ) || 'page' !== $_GET['post_type'] ) {
 			return false;
 		}
 
-		$notice_id          = 'design_not_appearing';
-		$notice             = User::get_user_notices()[ $notice_id ] ?? [];
-		$notice_version     = $notice['meta']['version'] ?? null;
-		$is_version_changed = $this->get_elementor_version() !== $notice_version;
-
-		if ( $is_version_changed ) {
-			User::set_user_notice( $notice_id, false, [ 'version' => $this->get_elementor_version() ] );
-		}
-
-		if ( ! in_array( $this->current_screen_id, [ 'toplevel_page_elementor', 'edit-elementor_library', 'elementor_page_elementor-system-info', 'dashboard', 'update-core', 'plugins' ], true ) ) {
+		if ( ! current_user_can( 'manage_options' ) || User::is_user_notice_viewed( $notice_id ) ) {
 			return false;
 		}
 
-		if ( User::is_user_notice_viewed( $notice_id ) ) {
+		$plugin_file_path = 'pojo-accessibility/pojo-accessibility.php';
+		$plugin_slug = 'pojo-accessibility';
+
+		$cta_data = $this->get_plugin_cta_data( $plugin_slug, $plugin_file_path );
+		if ( empty( $cta_data ) ) {
 			return false;
 		}
 
 		$options = [
-			'title' => esc_html__( 'The version was updated successfully!', 'elementor' ),
-			'description' => sprintf(
-				esc_html__( 'Encountering issues after updating the version? Don’t worry - we’ve collected all the fixes for troubleshooting common issues. %1$sFind a solution%2$s', 'elementor' ),
-				'<a href="https://go.elementor.com/wp-dash-changes-do-not-appear-online/" target="_blank">',
-				'</a>'
-			),
+			'title' => esc_html__( 'Make sure your site has an accessibility statement page', 'elementor' ),
+			'description' => esc_html__( 'Create a more inclusive site experience for all your visitors. With Ally, it\'s easy to add your statement page in just a few clicks.', 'elementor' ),
 			'id' => $notice_id,
+			'type' => 'cta',
+			'button' => [
+				'text' => $cta_data['text'],
+				'url' => self::add_plg_campaign_data( $cta_data['url'], [
+					'name' => 'elementor_ea11y_campaign',
+					'campaign' => 'acc-statement-plg-pages',
+					'source' => 'wp-pages',
+					'medium' => 'wp-dash',
+				] ),
+				'type' => 'cta',
+			],
+			'button_secondary' => [
+				'text' => esc_html__( 'Learn more', 'elementor' ),
+				'url' => 'https://go.elementor.com/acc-plg-learn-more',
+				'new_tab' => true,
+				'type' => 'cta',
+			],
 		];
 
-		$excluded_pages = [];
-		$this->print_admin_notice( $options, $excluded_pages );
+		$this->print_admin_notice( $options );
 
 		return true;
 	}
 
-	// For testing purposes
+	private function notice_site_mailer_promotion() {
+		$notice_id = 'site_mailer_promotion';
+		$has_forms = $this->site_has_forms_plugins();
+		$has_woocommerce = $this->site_has_woocommerce();
+
+		if ( ! $has_forms && ! $has_woocommerce ) {
+			return false;
+		}
+
+		if ( ! $this->is_elementor_page() && ! in_array( $this->current_screen_id, [ 'toplevel_page_elementor', 'edit-elementor_library', 'dashboard' ], true ) ) {
+			return false;
+		}
+
+		if ( ( Utils::has_pro() && ! $has_woocommerce ) || ! current_user_can( 'install_plugins' ) || User::is_user_notice_viewed( $notice_id ) ) {
+			return false;
+		}
+
+		$plugin_file_path = 'site-mailer/site-mailer.php';
+		$plugin_slug = 'site-mailer';
+
+		$cta_data = $this->get_plugin_cta_data( $plugin_slug, $plugin_file_path );
+		if ( empty( $cta_data ) ) {
+			return false;
+		}
+
+		$options = [
+			'title' => esc_html__( 'Ensure your form emails avoid the spam folder!', 'elementor' ),
+			'description' => esc_html__( 'Use Site Mailer for improved email deliverability, detailed email logs, and an easy setup.', 'elementor' ),
+			'id' => $notice_id,
+			'type' => 'cta',
+			'button' => [
+				'text' => $cta_data['text'],
+				'url' => $cta_data['url'],
+				'type' => 'cta',
+			],
+			'button_secondary' => [
+				'text' => esc_html__( 'Learn more', 'elementor' ),
+				'url' => 'https://go.elementor.com/sm-core-form/',
+				'new_tab' => true,
+				'type' => 'cta',
+			],
+		];
+
+		if ( $this->should_render_woocommerce_hint( $has_forms, $has_woocommerce ) ) {
+			// We include WP's default notice class so it will be properly handled by WP's js handler
+			// And add a new one to distinguish between the two types of notices
+			$options['classes'] = [ 'notice', 'e-notice', 'sm-notice-wc' ];
+			$options['title'] = esc_html__( 'Improve Transactional Email Deliverability', 'elementor' );
+			$options['description'] = esc_html__( 'Use Elementor\'s Site Mailer to ensure your store emails like purchase confirmations, shipping updates and more are reliably delivered.', 'elementor' );
+		}
+
+		$this->print_admin_notice( $options );
+
+		return true;
+	}
+
+	private function should_render_woocommerce_hint( $has_forms, $has_woocommerce ): bool {
+		if ( ! $has_forms && ! $has_woocommerce ) {
+			return false;
+		}
+
+		if ( ! $has_forms && $has_woocommerce ) {
+			return true;
+		}
+
+		if ( $has_forms && $has_woocommerce && Utils::has_pro() ) {
+			return true;
+		}
+
+		return (bool) wp_rand( 0, 1 );
+	}
+
+	private function is_elementor_page(): bool {
+		return 0 === strpos( $this->current_screen_id, 'elementor_page' );
+	}
+
+	private function get_plugin_cta_data( $plugin_slug, $plugin_file_path ) {
+		if ( is_plugin_active( $plugin_file_path ) ) {
+			return false;
+		}
+
+		if ( $this->is_plugin_installed( $plugin_file_path ) ) {
+			$url = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $plugin_file_path . '&amp;plugin_status=all&amp;paged=1&amp;s', 'activate-plugin_' . $plugin_file_path );
+			$cta_text = esc_html__( 'Activate Plugin', 'elementor' );
+		} else {
+			$url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . $plugin_slug ), 'install-plugin_' . $plugin_slug );
+			$cta_text = esc_html__( 'Install Plugin', 'elementor' );
+		}
+
+		return [
+			'url' => $url,
+			'text' => $cta_text,
+		];
+	}
+
+	/**
+	 * For testing purposes
+	 */
 	public function get_elementor_version() {
 		return ELEMENTOR_VERSION;
 	}
@@ -451,16 +560,10 @@ class Admin_Notices extends Module {
 		$plugin_file_path = 'image-optimization/image-optimization.php';
 		$plugin_slug = 'image-optimization';
 
-		if ( is_plugin_active( $plugin_file_path ) ) {
-			return false;
-		}
+		$cta_data = $this->get_plugin_cta_data( $plugin_slug, $plugin_file_path );
 
-		if ( $this->is_plugin_installed( $plugin_file_path ) ) {
-			$url = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $plugin_file_path . '&amp;plugin_status=all&amp;paged=1&amp;s', 'activate-plugin_' . $plugin_file_path );
-			$cta_text = esc_html__( 'Activate Plugin', 'elementor' );
-		} else {
-			$url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=' . $plugin_slug ), 'install-plugin_' . $plugin_slug );
-			$cta_text = esc_html__( 'Install Plugin', 'elementor' );
+		if ( empty( $cta_data ) ) {
+			return false;
 		}
 
 		$options = [
@@ -469,8 +572,8 @@ class Admin_Notices extends Module {
 			'id' => $notice_id,
 			'type' => 'cta',
 			'button_secondary' => [
-				'text' => $cta_text,
-				'url' => $url,
+				'text' => $cta_data['text'],
+				'url' => $cta_data['url'],
 				'type' => 'cta',
 			],
 		];
@@ -515,10 +618,14 @@ class Admin_Notices extends Module {
 			$notice_classes[] = 'e-notice--' . $options['type'];
 		}
 
+		$wrapper_attributes = [];
+
 		if ( $options['dismissible'] ) {
 			$label = esc_html__( 'Dismiss this notice.', 'elementor' );
 			$notice_classes[] = 'e-notice--dismissible';
 			$dismiss_button = '<i class="e-notice__dismiss" role="button" aria-label="' . $label . '" tabindex="0"></i>';
+
+			$wrapper_attributes['data-nonce'] = wp_create_nonce( 'elementor_set_admin_notice_viewed' );
 		}
 
 		if ( $options['icon'] ) {
@@ -526,9 +633,7 @@ class Admin_Notices extends Module {
 			$icon = '<div class="e-notice__icon-wrapper"><i class="' . esc_attr( $options['icon'] ) . '" aria-hidden="true"></i></div>';
 		}
 
-		$wrapper_attributes = [
-			'class' => $notice_classes,
-		];
+		$wrapper_attributes['class'] = $notice_classes;
 
 		if ( $options['id'] ) {
 			$wrapper_attributes['data-notice_id'] = $options['id'];
@@ -593,12 +698,66 @@ class Admin_Notices extends Module {
 		}
 	}
 
+	public function maybe_log_campaign() {
+		if ( empty( $_GET['plg_campaign'] ) || empty( $_GET['plg_campaign_name'] ) ) {
+			return;
+		}
+
+		$allowed_plgs = [
+			'elementor_image_optimization_campaign',
+			'elementor_ea11y_campaign',
+			'elementor_site_mailer_campaign',
+		];
+
+		if ( ! in_array( $_GET['plg_campaign_name'], $allowed_plgs, true ) ) {
+			return;
+		}
+
+		if ( ! isset( $_GET['plg_campaign_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_GET['plg_campaign_nonce'] ), sanitize_key( $_GET['plg_campaign_name'] ) ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( empty( $_GET['plg_source'] ) || empty( $_GET['plg_medium'] ) ) {
+			return;
+		}
+
+		$campaign_data = [
+			'source' => sanitize_key( $_GET['plg_source'] ),
+			'campaign' => sanitize_key( $_GET['plg_campaign'] ),
+			'medium' => sanitize_key( $_GET['plg_medium'] ),
+		];
+
+		set_transient( sanitize_key( $_GET['plg_campaign_name'] ), $campaign_data, 30 * DAY_IN_SECONDS );
+	}
+
+	private static function add_plg_campaign_data( $url, $campaign_data ) {
+
+		foreach ( [ 'name', 'campaign' ] as $key ) {
+			if ( empty( $campaign_data[ $key ] ) ) {
+				return $url;
+			}
+		}
+
+		return add_query_arg( [
+			'plg_campaign_name' => $campaign_data['name'],
+			'plg_campaign' => $campaign_data['campaign'],
+			'plg_source' => empty( $campaign_data['source'] ) ? '' : $campaign_data['source'],
+			'plg_medium' => empty( $campaign_data['medium'] ) ? '' : $campaign_data['medium'],
+			'plg_campaign_nonce' => wp_create_nonce( $campaign_data['name'] ),
+		], $url );
+	}
+
 	/**
 	 * @since 2.9.0
 	 * @access public
 	 */
 	public function __construct() {
 		add_action( 'admin_notices', [ $this, 'admin_notices' ], 20 );
+		add_action( 'admin_action_install-plugin', [ $this, 'maybe_log_campaign' ] );
 	}
 
 	/**

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace WSAL\Helpers;
 
+use WSAL\Utils\Migration;
 use WSAL\Controllers\Connection;
 use WSAL\Controllers\Alert_Manager;
 use WSAL\Helpers\Plugin_Settings_Helper;
@@ -126,7 +127,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 *
 		 * @since 4.5.0
 		 */
-		private static $default_always_disabled_alerts = array( 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5022, 5023, 5024 );
+		private static $default_always_disabled_alerts = array( 0000, 0001, 0002, 0003, 0004, 0005, 8825, 8845, 8847, 7013, 7014, 7015, 7016, 7017 );
 
 		/**
 		 * Holds the array with the disabled alerts codes.
@@ -268,6 +269,11 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 			$connections = self::get_options_by_prefix( WSAL_CONN_PREFIX, true );
 			foreach ( $connections as $key => &$connection ) {
 				$connection['option_value'] = \maybe_unserialize( $connection['option_value'] );
+				if ( ! is_array( $connection['option_value'] ) ) {
+					$connection = (array) $connection;
+
+					Connection::save_connection( $connection );
+				}
 				if ( 'mysql' !== $connection['option_value']['type'] ) {
 					unset( $connections[ $key ] );
 				}
@@ -281,6 +287,12 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 			if ( 'archive' === $type ) {
 				if ( ! empty( $external_connection ) ) {
 					foreach ( $connections as $key => &$connection ) {
+						if ( ! is_array( $connection['option_value'] ) ) {
+							$connection = (array) $connection;
+
+							Connection::save_connection( $connection );
+						}
+
 						if ( $external_connection['option_value'] === $connection['option_value']['name'] ) {
 							unset( $connections[ $key ] );
 						}
@@ -289,6 +301,11 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 				}
 			} elseif ( ! empty( $archive_connection ) ) {
 				foreach ( $connections as $key => &$connection ) {
+					if ( ! is_array( $connection['option_value'] ) ) {
+						$connection = (array) $connection;
+
+						Connection::save_connection( $connection );
+					}
 					if ( $archive_connection['option_value'] === $connection['option_value']['name'] ) {
 						unset( $connections[ $key ] );
 					}
@@ -348,25 +365,6 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		}
 
 		/**
-		 * Returns all the connections currently stored in the options.
-		 *
-		 * @return array
-		 *
-		 * @since 4.4.3
-		 */
-		public static function get_all_connections() {
-			$connections_options = self::get_options_by_prefix( WSAL_CONN_PREFIX, true );
-
-			$connections = array();
-
-			foreach ( $connections_options as $connection ) {
-				$connections[] = \maybe_unserialize( $connection['option_value'] );
-			}
-
-			return $connections;
-		}
-
-		/**
 		 * Returns all the connections currently not in use in mirrors.
 		 *
 		 * @param null|string $current_mirror - If is set, (string), that connection will be kept in the array of the connections.
@@ -376,7 +374,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * @since 4.6.0
 		 */
 		public static function get_all_not_used_as_mirrors_connections( $current_mirror = null ) {
-			$connections = self::get_all_connections();
+			$connections = Connection::get_all_connections();
 			$mirrors     = self::get_all_mirrors();
 
 			foreach ( $connections as $key => $connection ) {
@@ -403,7 +401,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * @since 4.4.3.2
 		 */
 		public static function get_connection_by_name( $connection_name ) {
-			$connections = self::get_all_connections();
+			$connections = Connection::get_all_connections();
 			foreach ( $connections as $connection ) {
 				if ( $connection['name'] === $connection_name ) {
 					return $connection;
@@ -673,11 +671,30 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 */
 		public static function get_main_client_ip() {
 			if ( '' === self::$main_client_ip ) {
-				if ( self::get_boolean_option_value( 'use-proxy-ip' ) ) {
+				if ( 2 === (int) self::get_option_value( 'use-proxy-ip' ) && '' !== trim( self::get_option_value( 'proxy-custom-header', '' ) ) ) {
+					$inner_server = array_change_key_case( $_SERVER, CASE_UPPER );
+					$key          = \strtoupper( self::get_option_value( 'proxy-custom-header' ) );
+					$ip           = 'Unknown'; // Default to 'Unknown' if no custom header is found or empty.
+					if ( isset( $inner_server[ $key ] ) ) {
+						$ip = \sanitize_text_field( \wp_unslash( $inner_server[ $key ] ) );
+					} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+						$ip = \sanitize_text_field( \wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+					}
+					self::$main_client_ip = self::normalize_ip( $ip );
+				} elseif ( self::get_boolean_option_value( 'use-proxy-ip' ) ) {
 					// TODO: The algorithm below just gets the first IP in the list...we might want to make this more intelligent somehow.
-					$ips                  = self::get_client_ips();
-					$ips                  = reset( $ips );
-					self::$main_client_ip = isset( $ips[0] ) ? $ips[0] : '';
+					$inner_server = array_change_key_case( $_SERVER, CASE_UPPER );
+					$key          = \strtoupper( self::get_option_value( 'custom-header', 'REMOTE_ADDR' ) );
+					$ip           = 'Unknown'; // Default to 'Unknown' if no custom header is found or empty.
+					if ( isset( $inner_server[ $key ] ) ) {
+						$ip = \sanitize_text_field( \wp_unslash( $inner_server[ $key ] ) );
+					} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+						$ip = \sanitize_text_field( \wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+					}
+					self::$main_client_ip = self::normalize_ip( $ip );
+					// $ips                  = self::get_client_ips();
+					// $ips                  = reset( $ips );
+					// self::$main_client_ip = isset( $ips[0] ) ? $ips[0] : '';
 				} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
 					$ip                   = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
 					self::$main_client_ip = self::normalize_ip( $ip );
@@ -710,14 +727,20 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 					'HTTP_FORWARDED',
 					'REMOTE_ADDR',
 					// Cloudflare.
-					'HTTP_CF-Connecting-IP',
+					'HTTP_CF-CONNECTING-IP',
+					'HTTP_CF_CONNECTING_IP',
 					'HTTP_TRUE_CLIENT_IP',
+					'CF-CONNECTING-IP',
+					'CF_CONNECTING_IP',
+					'TRUE_CLIENT_IP',
 				);
+				$inner_server  = array_change_key_case( $_SERVER, CASE_UPPER );
 				foreach ( $proxy_headers as $key ) {
-					if ( isset( $_SERVER[ $key ] ) ) {
+					$key = \strtoupper( $key );
+					if ( isset( $inner_server[ $key ] ) ) {
 						self::$client_ips[ $key ] = array();
 
-						foreach ( explode( ',', sanitize_text_field( \wp_unslash( $_SERVER[ $key ] ) ) ) as $ip ) {
+						foreach ( explode( ',', \sanitize_text_field( \wp_unslash( $inner_server[ $key ] ) ) ) as $ip ) {
 							$ip = self::normalize_ip( $ip );
 							if ( Validator::validate_ip( $ip ) ) {
 								self::$client_ips[ $key ][] = $ip;
@@ -789,9 +812,10 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 *
 		 * @param string $range - Range of IP address.
 		 *
-		 * @return object
+		 * @return array
 		 *
 		 * @since 4.5.0
+		 * @since 5.3.0 - Array is returned instead of an object.
 		 */
 		public static function get_ipv4_by_range( $range ) {
 			list($lower_ip, $upper_ip) = explode( '-', $range, 2 );
@@ -801,7 +825,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 			unset( $lower_arr[ $count - 1 ] );
 			$upper_ip = implode( '.', $lower_arr ) . '.' . $upper_ip;
 
-			return (object) array(
+			return array(
 				'lower' => $lower_ip,
 				'upper' => $upper_ip,
 			);
@@ -924,10 +948,12 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * Method: Set Disabled Alerts.
 		 *
 		 * @param array $types IDs alerts to disable.
+		 *
+		 * @since 5.1.1
 		 */
 		public static function set_disabled_alerts( $types ) {
 			self::$disabled_alerts = array_unique( array_map( 'intval', $types ) );
-			self::set_option_value( 'disabled-alerts', implode( ',', self::$disabled_alerts ) );
+			self::set_option_value( 'disabled-alerts', self::$disabled_alerts );
 		}
 
 		/**
@@ -939,10 +965,18 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 */
 		public static function get_disabled_alerts() {
 			if ( ! self::$disabled_alerts ) {
-				$disabled_defaults     = self::get_default_disabled_alerts() + self::get_default_always_disabled_alerts();
-				self::$disabled_alerts = implode( ',', $disabled_defaults );
+				$disabled_defaults = self::get_default_always_disabled_alerts();
+
 				self::$disabled_alerts = self::get_option_value( 'disabled-alerts', self::$disabled_alerts );
-				self::$disabled_alerts = ( '' === self::$disabled_alerts ) ? array() : explode( ',', self::$disabled_alerts );
+				if ( ! \is_array( self::$disabled_alerts ) ) {
+					self::$disabled_alerts = \explode( ',', self::$disabled_alerts );
+
+					\array_walk( self::$disabled_alerts, 'trim' );
+				}
+				self::$disabled_alerts = \array_merge( $disabled_defaults, self::$disabled_alerts );
+				if ( ! \is_array( self::$disabled_alerts ) ) {
+					self::$disabled_alerts = (array) self::$disabled_alerts;
+				}
 				self::$disabled_alerts = array_map( 'intval', self::$disabled_alerts );
 
 				self::$disabled_alerts = ( ! is_array( self::$disabled_alerts ) ) ? explode( ',', self::$disabled_alerts ) : self::$disabled_alerts;
@@ -963,7 +997,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function get_default_disabled_alerts() {
-			return array( 0000, 0001, 0002, 0003, 0004, 0005 );
+			return array( 5010, 5011, 5012, 5013, 5014, 5015, 5016, 5017, 5018, 5022, 5023, 5024, 6066, 6067, 6068, 6069, 6070, 6071, 6072 );
 		}
 
 		/**
@@ -990,8 +1024,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 
 				if ( ! $is_disabled ) {
 					// If the logging is enabled, we don't need to check mirrors.
-					if ( class_exists( 'WSAL_Extension_Manager' ) ) {
-						if ( class_exists( 'WSAL_Ext_Plugin' ) ) {
+					if ( \class_exists( 'WSAL_Extension_Manager' ) ) {
+						if ( \class_exists( 'WSAL_Ext_Plugin' ) ) {
 							self::$database_logging_enabled = true;
 
 							return self::$database_logging_enabled;
@@ -1075,7 +1109,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 */
 		public static function determine_added_and_removed_items( $old_value, $value ) {
 			$old_value         = ( ! is_array( $old_value ) ) ? explode( ',', $old_value ) : $old_value;
-			$value             = ( ! is_array( $value ) ) ? explode( ',', $value ) : $value;
+			$value             = ( ! is_array( $value ) ) ? explode( ',', \sanitize_text_field( \wp_unslash( $value ) ) ) : array_map( 'sanitize_text_field', $value );
 			$return            = array();
 			$return['removed'] = array_filter( array_diff( $old_value, $value ) );
 			$return['added']   = array_filter( array_diff( $value, $old_value ) );
@@ -1186,6 +1220,15 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function set_excluded_monitoring_users( $users ) {
+
+			$users = ( ! is_array( $users ) ) ? explode( ',', \sanitize_text_field( \wp_unslash( $users ) ) ) : array_map( 'sanitize_text_field', $users );
+
+			foreach ( $users as $key => $user ) {
+				if ( ! Validator::validate_username( $user ) ) {
+					unset( $users[ $key ] );
+				}
+			}
+
 			$old_value = self::get_option_value( 'excluded-users', array() );
 			$changes   = self::determine_added_and_removed_items( $old_value, $users );
 
@@ -1236,7 +1279,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 						6054,
 						array(
 							'role'           => $user,
-							'previous_users' => ( empty( $old_value ) ) ? self::tidy_blank_values( $old_value ) : str_replace( ',', ', ', $old_value ),
+							'previous_roles' => ( empty( $old_value ) ) ? self::tidy_blank_values( $old_value ) : str_replace( ',', ', ', $old_value ),
 							'EventType'      => 'added',
 						)
 					);
@@ -1248,7 +1291,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 						6054,
 						array(
 							'role'           => $user,
-							'previous_users' => empty( $old_value ) ? self::tidy_blank_values( $old_value ) : str_replace( ',', ', ', $old_value ),
+							'previous_roles' => empty( $old_value ) ? self::tidy_blank_values( $old_value ) : str_replace( ',', ', ', $old_value ),
 							'EventType'      => 'removed',
 						)
 					);
@@ -1376,6 +1419,28 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 			return true === $bool ? 'yes' : 'no';
 		}
 
+		/**
+		 * Create neat email/sms string to display in the event.
+		 *
+		 * @param string $email Email address.
+		 * @param string $sms   Phone number.
+		 *
+		 * @return string
+		 *
+		 * @since 4.5.0
+		 */
+		public static function create_recipient_string( $email, $sms ) {
+			$recipient = ( isset( $email ) ) ? $email : '';
+			if ( isset( $sms ) && ! empty( $sms ) ) {
+				// Only add separator if needed.
+				if ( ! empty( $recipient ) ) {
+					$recipient .= ' | ';
+				}
+				$recipient .= $sms;
+			}
+
+			return $recipient;
+		}
 
 		/**
 		 * Retrieves the full path to plugin's working directory. Returns a folder path with a trailing slash. It also
@@ -1511,6 +1576,18 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		}
 
 		/**
+		 * Helper method to get the stored setting to determine if url parameters
+		 * appear in the admin list view. This should always be a bool.
+		 *
+		 * @since 5.4.0
+		 *
+		 * @return bool
+		 */
+		public static function get_url_parameters() {
+			return self::get_boolean_option_value( 'url_parameters', true );
+		}
+
+		/**
 		 * Date format based on WordPress date settings. It can be optionally sanitized to get format compatible with
 		 * JavaScript date and time picker widgets.
 		 *
@@ -1538,8 +1615,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 *
 		 * @return string
 		 */
-		public static function get_time_format( $sanitize = false ) {
-			$result = get_option( 'time_format' );
+		public static function get_time_format( $sanitize = false ): string {
+			$result = (string) get_option( 'time_format' );
 			if ( $sanitize ) {
 				$search  = array( 'a', 'A', 'T', ' ' );
 				$replace = array( '', '', '', '' );
@@ -1604,7 +1681,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 * @since 4.6.0
 		 */
 		public static function current_user_can( $action ) {
-			return self::user_can( wp_get_current_user(), $action );
+			return self::user_can( User_Helper::get_current_user(), $action );
 		}
 
 		/**
@@ -1736,17 +1813,24 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 */
 		public static function delete_all_settings() {
 			global $wpdb;
-			$plugin_options = $wpdb->get_results( "SELECT option_name FROM $wpdb->options WHERE option_name LIKE 'wsal_%'" ); // phpcs:ignore
 
-			foreach ( $plugin_options as $option ) {
-				delete_site_option( $option->option_name );
+			$wpdb->query( "DELETE FROM $wpdb->options WHERE option_name LIKE 'wsal_%'" ); // phpcs:ignore
+
+			if ( is_multisite() ) {
+				$wpdb->query( "DELETE FROM $wpdb->sitemeta WHERE meta_key LIKE 'wsal_%'" );
 			}
 
+			\wp_cache_flush();
+
 			// Remove wsal specific Freemius entry.
-			delete_site_option( 'fs_wsalp' );
+			\delete_site_option( 'fs_wsalp' );
 
 			// Ensue entry is fully cleared.
-			delete_site_option( 'wsal_networkwide_tracker_cpts' );
+			\delete_site_option( 'wsal_networkwide_tracker_cpts' );
+
+			Migration::clear_stored_version();
+
+			Migration::migrate();
 		}
 
 		/**
@@ -1760,7 +1844,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 		 */
 		public static function set_pruning_date_settings( $enable, $new_date, $new_unit ) {
 			$was_enabled = self::get_boolean_option_value( 'pruning-date-e', false );
-			$old_period  = self::get_option_value( 'pruning-date', '6 months' );
+			$old_period  = self::get_option_value( 'pruning-date', '3 months' );
 
 			if ( ! $was_enabled && $enable ) {
 				// The retention period is being enabled.
@@ -1771,8 +1855,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 				Alert_Manager::trigger_event(
 					6052,
 					array(
-						'new_setting'      => 'Delete events older than ' . $old_period,
-						'previous_setting' => 'Keep all data',
+						'new_setting'      => esc_html__( 'Delete events older than ', 'wp-security-audit-log' ) . $new_date,
+						'previous_setting' => esc_html__( 'Keep all data', 'wp-security-audit-log' ),
 					)
 				);
 
@@ -1788,8 +1872,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 				Alert_Manager::trigger_event(
 					6052,
 					array(
-						'new_setting'      => 'Keep all data',
-						'previous_setting' => 'Delete events older than ' . $old_period,
+						'new_setting'      => esc_html__( 'Keep all data', 'wp-security-audit-log' ),
+						'previous_setting' => esc_html__( 'Delete events older than ', 'wp-security-audit-log' ) . $old_period,
 					)
 				);
 
@@ -1805,8 +1889,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings_Helper' ) ) {
 					Alert_Manager::trigger_event(
 						6052,
 						array(
-							'new_setting'      => 'Delete events older than ' . $new_date,
-							'previous_setting' => 'Delete events older than ' . $old_period,
+							'new_setting'      => esc_html__( 'Delete events older than ', 'wp-security-audit-log' ) . $new_date,
+							'previous_setting' => esc_html__( 'Delete events older than ', 'wp-security-audit-log' ) . $old_period,
 						)
 					);
 				}

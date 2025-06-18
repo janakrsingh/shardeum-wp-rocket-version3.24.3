@@ -11,6 +11,7 @@
 class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 
 	use WPCode_Revisions_Display_Lite;
+	use WPCode_My_Library_Markup_Lite;
 
 	/**
 	 * The page slug to be used when adding the submenu.
@@ -92,8 +93,8 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 * @return void
 	 */
 	public function load_snippet() {
-		if ( isset( $_GET['snippet_id'] ) ) {
-			$snippet_post = get_post( absint( $_GET['snippet_id'] ) );
+		if ( isset( $_GET['snippet_id'] ) ) {  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$snippet_post = get_post( absint( $_GET['snippet_id'] ) );  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( ! is_null( $snippet_post ) && $this->get_post_type() === $snippet_post->post_type ) {
 				$this->snippet_id = $snippet_post->ID;
 				$this->snippet    = wpcode_get_snippet( $snippet_post );
@@ -195,6 +196,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			3 => __( 'We encountered an error activating your snippet, please check the syntax and try again.', 'insert-headers-and-footers' ),
 			4 => __( 'Sorry, you are not allowed to change the status of the snippet.', 'insert-headers-and-footers' ),
 			5 => __( 'Snippet updated & executed.', 'insert-headers-and-footers' ),
+			6 => __( 'Your changes are saved but your snippet was deactivated due to an error, please check the syntax and try again.', 'insert-headers-and-footers' ),
 		);
 		$message  = absint( $_GET['message'] );
 		// phpcs:enable WordPress.Security.NonceVerification
@@ -203,7 +205,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			return;
 		}
 
-		if ( 3 === $message && ! empty( $error_details ) ) {
+		if ( in_array( $message, array( 3, 6 ), true ) && ! empty( $error_details ) ) {
 			$error_message = sprintf(
 			/* translators: %s: Error message. */
 				esc_html__( 'Error message: %s', 'insert-headers-and-footers' ),
@@ -213,7 +215,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			$messages[ $message ] .= ' ' . $error_message;
 		}
 
-		if ( $message > 2 && $message < 5 ) {
+		if ( $message > 2 && $message < 5 || 6 === $message ) {
 			$this->set_error_message( $messages[ $message ] );
 		} else {
 			$this->set_success_message( $messages[ $message ] );
@@ -223,7 +225,6 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			// The first time the user saves a snippet, if they did not activate it, highlight that and save a user meta to avoid the message from being displayed again.
 			add_action( 'wpcode_admin_notices', array( $this, 'maybe_show_saved_without_activation_notice' ), 5 );
 		}
-
 	}
 
 	/**
@@ -369,27 +370,113 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		);
 
 		?>
-		<div class="wpcode-add-snippet-description">
-			<?php
-			$custom_url = add_query_arg(
-				array(
-					'page'   => 'wpcode-snippet-manager',
-					'custom' => 1,
-				),
-				admin_url( 'admin.php' )
-			);
-			printf(
-			// Translators: The placeholders add links to create a new custom snippet or the suggest-a-snippet form.
-				esc_html__( 'To speed up the process you can select from one of our pre-made library, or you can start with a %1$sblank snippet%2$s and %1$screate your own%2$s. Have a suggestion for new snippet? %3$sWe’d love to hear it!%4$s', 'insert-headers-and-footers' ),
-				'<a href="' . esc_url( $custom_url ) . '">',
-				'</a>',
-				'<a href="' . esc_url( wpcode_utm_url( 'https://wpcode.com/suggestions/?wpf78_8=Snippet Request', 'add-new', 'suggestions' ) ) . '" target="_blank">',
-				'</a>'
-			);
-			?>
+		<div class="wpcode-library-tab-navigation">
+			<button class="wpcode-library-tab-button wpcode-library-tab-button-active" data-tab="library" role="button">
+				<?php esc_html_e( 'Snippet Library', 'insert-headers-and-footers' ); ?>
+			</button>
+			<button class="wpcode-library-tab-button " data-tab="generator" role="button">
+				<?php esc_html_e( 'Snippet Generators', 'insert-headers-and-footers' ); ?>
+			</button>
+			<button class="wpcode-library-tab-button" data-tab="plugin-snippets" role="button">
+				<?php esc_html_e( 'Plugin Snippets', 'insert-headers-and-footers' ); ?>
+			</button>
+			<button class="wpcode-library-tab-button" data-tab="my-library" role="button">
+				<?php esc_html_e( 'My Library', 'insert-headers-and-footers' ); ?>
+			</button>
+		</div>
+		<div class="wpcode-library-tabs">
+			<div class="wpcode-library-tab wpcode-library-tab-active" data-tab="library">
+				<div class="wpcode-add-snippet-description">
+					<?php
+					$custom_url = add_query_arg(
+						array(
+							'page'   => 'wpcode-snippet-manager',
+							'custom' => 1,
+						),
+						admin_url( 'admin.php' )
+					);
+					printf(
+					// Translators: The placeholders add links to create a new custom snippet or the suggest-a-snippet form.
+						esc_html__( 'To speed up the process you can select from one of our pre-made library, or you can start with a %1$sblank snippet%2$s and %1$screate your own%2$s. Have a suggestion for new snippet? %3$sWe’d love to hear it!%4$s', 'insert-headers-and-footers' ),
+						'<a href="' . esc_url( $custom_url ) . '">',
+						'</a>',
+						'<a href="' . esc_url( wpcode_utm_url( 'https://wpcode.com/suggestions/?wpf78_8=Snippet Request', 'add-new', 'suggestions' ) ) . '" target="_blank">',
+						'</a>'
+					);
+					?>
+				</div>
+				<?php $this->get_library_markup( $categories, $snippets ); ?>
+			</div>
+			<div class="wpcode-library-tab" data-tab="generator">
+				<?php $categories = wpcode()->generator()->get_categories(); ?>
+				<div class="wpcode-add-snippet-description">
+					<?php esc_html_e( 'Create custom snippets for your website easily by filling out a form. You can also use this form to update your snippets later, without having to write or edit any code.', 'insert-headers-and-footers' ); ?>
+				</div>
+				<div class="wpcode-items-metabox wpcode-metabox">
+					<?php $this->get_items_list_sidebar( $categories, __( 'All Generators', 'insert-headers-and-footers' ), __( 'Search Generators', 'insert-headers-and-footers' ) ); ?>
+					<div class="wpcode-items-list">
+						<ul class="wpcode-items-list-category">
+							<?php
+							$generators = wpcode()->generator()->get_all_generators();
+							foreach ( $generators as $generator ) {
+								$url      = add_query_arg(
+									array(
+										'page'      => 'wpcode-generator',
+										'generator' => $generator->get_name(),
+									),
+									admin_url( 'admin.php' )
+								);
+								$button_1 = array(
+									'tag'  => 'a',
+									'url'  => $url,
+									'text' => __( 'Generate', 'insert-headers-and-footers' ),
+								);
+								$this->get_list_item( $generator->get_name(), $generator->get_title(), $generator->get_description(), $button_1, array(), $generator->get_categories() );
+							}
+							?>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="wpcode-library-tab" data-tab="plugin-snippets">
+				<div class="wpcode-add-snippet-description">
+					<?php esc_html_e( 'Easily add code snippets that extend other plugins on your site from a library maintained by the plugin authors.', 'insert-headers-and-footers' ); ?>
+				</div>
+				<?php
+				$username_library    = wpcode()->library->get_username_snippets();
+				$username_categories = $username_library['categories'];
+				$username_snippets   = $username_library['snippets'];
+				if ( empty( $username_snippets ) ) {
+					$library_plugins = WPCode_Suggested_Plugins::get_library_plugins();
+					?>
+					<div class="wpcode-library-suggest-plugins wpcode-metabox">
+						<p class="wpcode-suggestions-title"><?php esc_html_e( 'You don\'t have any plugins installed that extend the WPCode library, install any of the plugins below to start expanding the WPCode snippet library:', 'insert-headers-and-footers' ); ?></p>
+						<div class="wpcode-plugin-suggestions">
+							<?php foreach ( $library_plugins as $slug => $plugin ) { ?>
+								<div class="wpcode-plugin-suggestion-plugin">
+									<div class="wpcode-plugin-suggestion-plugin-icon">
+										<img width="72" src="<?php echo esc_url( WPCODE_PLUGIN_URL . 'admin/images/' . $plugin['icon'] ); // phpcs:ignore PluginCheck.CodeAnalysis.ImageFunctions.NonEnqueuedImage?>" alt="<?php echo esc_attr( $plugin['name'] ); ?>"/>
+									</div>
+									<div class="wpcode-plugin-suggesion-plugin-text">
+										<h3><?php echo esc_html( $plugin['name'] ); ?></h3>
+										<p><?php echo esc_html( $plugin['description'] ); ?></p>
+										<button type=" button" class="wpcode-button wpcode-button-secondary wpcode-button-install-plugin" data-slug="<?php echo esc_attr( $slug ); ?>"><?php esc_html_e( 'Install Plugin', 'insert-headers-and-footers' ); ?></button>
+									</div>
+								</div>
+							<?php } ?>
+						</div>
+					</div>
+					<?php
+				} else {
+					$this->get_library_markup( $username_categories, $username_snippets );
+				}
+				?>
+			</div>
+			<div class="wpcode-library-tab" data-tab="my-library">
+				<?php $this->get_my_library_markup(); ?>
+			</div>
 		</div>
 		<?php
-		$this->get_library_markup( $categories, $snippets );
 		$this->library_preview_modal_content();
 		$this->library_connect_banner_template();
 	}
@@ -456,7 +543,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	public function field_code_type() {
 		$snippet_types = wpcode()->execute->get_options();
 		?>
-		<div class="wpcode-input-select">
+		<div class="wpcode-input-select" id="wpcode_snippet_type-holder">
 			<label for="wpcode_snippet_type"><?php esc_html_e( 'Code Type', 'insert-headers-and-footers' ); ?></label>
 			<select name="wpcode_snippet_type" id="wpcode_snippet_type">
 				<?php
@@ -468,6 +555,37 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 					</option>
 				<?php } ?>
 			</select>
+		</div>
+		<div class="wpcode-code-type-picker-backdrop" id="wpcode-code-type-picker-backdrop"></div>
+		<div class="wpcode-code-type-picker">
+			<div class="wpcode-code-type-picker-header">
+				<h2><?php esc_html_e( 'Select the code type for your snippet:', 'insert-headers-and-footers' ); ?></h2>
+				<button type="button" class="wpcode-button-just-icon" id="wpcode-close-code-type-picker">
+					<?php wpcode_icon( 'close', 19, 19 ); ?>
+				</button>
+			</div>
+			<div class="wpcode-code-types-list" id="wpcode-code-type-list">
+				<?php
+				$code_types = wpcode()->execute->get_code_types();
+				foreach ( $code_types as $key => $code_type ) {
+					$class = 'wpcode-code-type';
+					if ( $key === $this->code_type ) {
+						$class .= ' wpcode-code-type-selected';
+					}
+					?>
+					<div class="<?php echo esc_attr( $class ); ?>" data-code-type="<?php echo esc_attr( $key ); ?>">
+						<div class="wpcode-code-type-image">
+
+						</div>
+						<h3><?php echo esc_html( $code_type['label'] ); ?></h3>
+						<p class="wpcode-code-type-desc">
+							<?php echo wp_kses_post( $code_type['description'] ); ?>
+						</p>
+					</div>
+					<?php
+				}
+				?>
+			</div>
 		</div>
 		<?php
 	}
@@ -496,12 +614,14 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 				$this->metabox_row( __( 'Shortcode', 'insert-headers-and-footers' ), $shortcode_field, 'wpcode_shortcode' );
 				$this->get_input_row_custom_shortcode();
 				$this->get_input_row_shortcode_attributes();
+				$this->get_shortcode_locations();
 				?>
 			</div>
 		</div>
 		<?php $this->get_input_auto_insert_options(); ?>
 		<div class="wpcode-metabox-form">
 			<?php $this->get_input_row_as_file(); ?>
+			<?php $this->get_input_row_compress_output(); ?>
 			<?php $this->get_input_row_schedule(); ?>
 		</div>
 		<?php
@@ -717,7 +837,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 								<?php endif; ?>
 							</li>
 							<?php
-							$index ++;
+							++$index;
 
 							foreach ( $locations as $location_slug => $location ) {
 								$description    = '';
@@ -732,7 +852,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 								}
 								if ( 'all' !== $type->code_type && $type->code_type !== $code_type ) {
 									$style_class .= ' wpcode-list-item-disabled';
-									$tabindex    = '';
+									$tabindex     = '';
 
 									$input_disabled = true;
 								}
@@ -752,7 +872,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 									$style_class .= ' wpcode-list-item-selected';
 								}
 								?>
-								<li class="<?php echo esc_attr( $style_class ); ?>" data-index="<?php echo absint( $index ); ?>" data-id="<?php echo esc_attr( $location_slug ); ?>" data-categories='<?php echo wp_json_encode( array( $category_key ) ); ?>' data-code-type="<?php echo esc_attr( $type->code_type ); ?>" style="<?php echo esc_attr( $style ); ?>" <?php echo $tabindex; ?>>
+								<li class="<?php echo esc_attr( $style_class ); ?>" data-index="<?php echo absint( $index ); ?>" data-id="<?php echo esc_attr( $location_slug ); ?>" data-categories='<?php echo wp_json_encode( array( $category_key ) ); ?>' data-code-type="<?php echo esc_attr( $type->code_type ); ?>" style="<?php echo esc_attr( $style ); ?>" <?php echo $tabindex; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 									<label <?php echo $extra_data; // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 										<span class="wpcode-list-item-title" title="<?php echo esc_attr( $label ); ?>" data-selected-label="<?php echo esc_attr( $selected_label ); ?>">
 											<span class="wpcode-keywords">
@@ -772,7 +892,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 									</label>
 								</li>
 								<?php
-								$index ++;
+								++$index;
 							}
 						}
 					}
@@ -827,7 +947,6 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$markup .= '</div>';// End wpcode-extra-location-fields.
 
 		return $markup;
-
 	}
 
 	/**
@@ -897,12 +1016,30 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 * @return string
 	 */
 	public function get_input_textarea( $id, $value = '', $description = '' ) {
-		$input = '<textarea class="wpcode-input-textarea" id="' . esc_attr( $id ) . '" name="' . esc_attr( $id ) . '" rows="3">' . esc_html( $value ) . '</textarea>';
+		ob_start();
+		echo '<div class="wpcode-input-textarea">';
+		wp_editor(
+			wp_kses_post( $value ),
+			$id,
+			array(
+				'media_buttons' => false,
+				'textarea_rows' => 3,
+				'teeny'         => true,
+				'quicktags'     => false,
+				'tinymce'       => array(
+					'toolbar1' => 'bold,italic,underline,bullist,numlist,link',
+					'toolbar2' => '',
+					'toolbar3' => '',
+				),
+			)
+		);
+		echo '</div>';
+		
 		if ( ! empty( $description ) ) {
-			$input .= '<p>' . $description . '</p>';
+			echo '<p>' . esc_html( $description ) . '</p>';
 		}
-
-		return $input;
+		
+		return ob_get_clean();
 	}
 
 	/**
@@ -927,10 +1064,6 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$this->metabox_row( __( 'Tag', 'insert-headers-and-footers' ), $this->get_input_tag_picker() );
 		$this->metabox_row( __( 'Priority', 'insert-headers-and-footers' ), $this->get_input_number( 'wpcode_priority', $priority ), 'wpcode_priority' );
 		$this->metabox_row( __( 'Note', 'insert-headers-and-footers' ), $this->get_input_textarea( 'wpcode_note', $note ), 'wpcode_note' );
-
-		if ( isset( $this->snippet ) && $this->snippet->is_generated() ) {
-			$this->metabox_row( __( 'Generator', 'insert-headers-and-footers' ), $this->get_input_generator() );
-		}
 
 		$this->metabox(
 			__( 'Basic info', 'insert-headers-and-footers' ),
@@ -1094,6 +1227,9 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			<?php esc_html_e( 'Execute Snippet Now', 'insert-headers-and-footers' ); ?>
 		</button>
 		<?php
+		if ( isset( $this->snippet ) && $this->snippet->is_generated() ) {
+			echo $this->get_input_generator();
+		}
 		$this->update_button();
 	}
 
@@ -1140,9 +1276,8 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		if ( ! $this->can_edit ) {
 			return;
 		}
-
 		$code_type    = isset( $_POST['wpcode_snippet_type'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_snippet_type'] ) ) : 'html';
-		$snippet_code = isset( $_POST['wpcode_snippet_code'] ) ? $_POST['wpcode_snippet_code'] : '';
+		$snippet_code = isset( $_POST['wpcode_snippet_code'] ) ? $_POST['wpcode_snippet_code'] : '';  // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		if ( WPCode_Snippet_Execute::is_code_not_allowed( $snippet_code ) ) {
 			$title = esc_html__( 'Restricted Code Detected', 'insert-headers-and-footers' );
@@ -1150,7 +1285,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 				'<h2>' . $title . '</h2>' .
 				sprintf(
 				// Translators: %1$s is the opening link tag, %2$s is the closing link tag.
-					esc_html__( 'For your protection, we blocked the addition of certain types of code that could compromise your website\'s security. If you believe this is in error or need assistance, please %1$scontact our support team%2$s.', 'insert-headers-and-footer' ),
+					esc_html__( 'For your protection, we blocked the addition of certain types of code that could compromise your website\'s security. If you believe this is in error or need assistance, please %1$scontact our support team%2$s.', 'insert-headers-and-footers' ),
 					'<a href="' . wpcode_utm_url( 'https://wpcode.com/contact', 'error', 'restricted-code' ) . '" target="_blank" rel="noopener noreferrer">',
 					'</a>'
 				),
@@ -1197,10 +1332,13 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			// If we are executing now we should never save the snippet as active.
 			$active = false;
 		}
+		$snippet_id        = empty( $_REQUEST['id'] ) ? 0 : absint( $_REQUEST['id'] );
+		$previous_snippet  = wpcode_get_snippet( $snippet_id );
+		$previously_active = $previous_snippet->is_active();
 
 		$snippet = wpcode_get_snippet(
 			array(
-				'id'                   => empty( $_REQUEST['id'] ) ? 0 : absint( $_REQUEST['id'] ),
+				'id'                   => $snippet_id,
 				'title'                => isset( $_POST['wpcode_snippet_title'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_snippet_title'] ) ) : '',
 				'code'                 => $snippet_code,
 				'active'               => $active,
@@ -1212,7 +1350,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 				'use_rules'            => isset( $_POST['wpcode_conditional_logic_enable'] ),
 				'rules'                => $rules,
 				'priority'             => isset( $_POST['wpcode_priority'] ) ? intval( $_POST['wpcode_priority'] ) : 10,
-				'note'                 => isset( $_POST['wpcode_note'] ) ? sanitize_textarea_field( wp_unslash( $_POST['wpcode_note'] ) ) : '',
+				'note'                 => isset( $_POST['wpcode_note'] ) ? wp_kses_post( wp_unslash( $_POST['wpcode_note'] ) ) : '',
 				'location_extra'       => isset( $_POST['wpcode_auto_insert_location_extra'] ) ? sanitize_text_field( wp_unslash( $_POST['wpcode_auto_insert_location_extra'] ) ) : '',
 				'shortcode_attributes' => $attributes,
 			)
@@ -1234,12 +1372,19 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 
 		$id = $snippet->save();
 
+		// Save the last used code type.
+		update_user_meta( get_current_user_id(), 'wpcode_default_code_type', $code_type );
+
 		if ( $active_wanted !== $snippet->is_active() ) {
 			// If the snippet failed to change status display an error message.
 			$message_number = 3;
 			// If the current user is not allowed to change snippet status, display a different message.
 			if ( ! current_user_can( 'wpcode_activate_snippets' ) ) {
 				$message_number = 4;
+			}
+
+			if ( $previously_active ) {
+				$message_number = 6;
 			}
 		}
 
@@ -1303,6 +1448,10 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		if ( isset( $this->snippet ) ) {
 			$this->code_type = $this->snippet->get_code_type();
 		} else {
+			$user_code_type = get_user_meta( get_current_user_id(), 'wpcode_default_code_type', true );
+			if ( ! empty( $user_code_type ) ) {
+				$this->code_type = $user_code_type;
+			}
 			$this->code_type = apply_filters( 'wpcode_default_code_type', $this->code_type );
 			$snippet_types   = wpcode()->execute->get_options();
 			// If the selected code type is not in the available types, change the selected type to the first available type.
@@ -1386,14 +1535,24 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 				$type_options = $options[ $row['type'] ];
 				$value_option = $type_options['options'][ $row['option'] ];
 
-				$rows[] = $this->get_conditions_group_row_markup( $row['option'], $row['relation'], $this->get_input_markup_by_type( $value_option, $row['value'] ) );
+				// Construct the meta array.
+				$meta = array(
+					'post' => isset( $row['meta_key'] ) ? $row['meta_key'] : '',
+					'user' => isset( $row['user_meta_key'] ) ? $row['user_meta_key'] : '',
+				);
+
+				$rows[] = $this->get_conditions_group_row_markup(
+					$row['option'],
+					$row['relation'],
+					$this->get_input_markup_by_type( $value_option, $row['value'] ),
+					$meta
+				);
 			}
 
 			$form_groups[] = $this->get_conditions_group_markup( implode( '', $rows ) );
 		}
 
-		return implode( $form_groups );
-
+		return implode( '', $form_groups );
 	}
 
 	/**
@@ -1480,7 +1639,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 *
 	 * @return string
 	 */
-	private function get_conditions_group_row_markup( $type = '', $relation = '', $value = '' ) {
+	private function get_conditions_group_row_markup( $type = '', $relation = '', $value = '', $meta = array() ) {
 		$options = wpcode()->conditional_logic->get_all_admin_options();
 
 		$markup = '<div class="wpcode-cl-rules-row">';
@@ -1512,10 +1671,27 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		}
 		$markup .= '</select>';
 		$markup .= '</span>'; // wpcode-cl-rule-type-container.
+
+		// Display the appropriate input based on the type.
+		if ( 'user_meta' === $type || 'post_meta' === $type ) {
+			$meta_key = '';
+			if ( 'post_meta' === $type && isset( $meta['post'] ) ) {
+				$meta_key   = $meta['post'];
+				$identifier = 'wpcode-cl-rule-meta-key';
+			} elseif ( 'user_meta' === $type && isset( $meta['user'] ) ) {
+				$meta_key   = $meta['user'];
+				$identifier = 'wpcode-cl-rule-user-meta-key';
+			}
+
+			$markup .= '<div class="' . $identifier . '-container">';
+			$markup .= '<input type="text" class="' . $identifier . ' wpcode-input-text" name="' . $identifier . '" placeholder="Enter Meta Key" value="' . esc_attr( $meta_key ) . '">';
+			$markup .= '</div>';
+		}
+
 		$markup .= $this->get_conditions_relation_select( $relation );
-		$markup .= '<div class="wpcode-cl-rule-value">' . $value . '</div>';// This should be automatically populated based on the selected type.
+		$markup .= '<div class="wpcode-cl-rule-value">' . $value . '</div>';
 		$markup .= '</div>'; // rules-row-options.
-		$markup .= '<button class="wpcode-button-just-icon wpcode-cl-remove-row" type="button" title="' . esc_attr__( 'Remove Row', 'insert-headers-and-footers' ) . '">' . get_wpcode_icon( 'remove' ) . '</button>'; // rules-row-options.
+		$markup .= '<button class="wpcode-button-just-icon wpcode-cl-remove-row" type="button" title="' . esc_attr__( 'Remove Row', 'insert-headers-and-footers' ) . '">' . get_wpcode_icon( 'remove' ) . '</button>';
 		$markup .= '</div>'; // rules-row.
 
 		return $markup;
@@ -1585,10 +1761,17 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 		$data['blocks_text']            = __( 'Upgrade to PRO today and unlock building snippets using the Gutenberg Block Editor. Create templates using blocks and use the full power of WPCode to insert them in your site.', 'insert-headers-and-footers' );
 		$data['blocks_url']             = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'blocks', 'modal' );
 		$data['blocks_button']          = $data['save_to_library_button'];
+		$data['scss_title']             = __( 'SCSS snippets is a Pro Feature', 'insert-headers-and-footers' );
+		$data['scss_text']              = __( 'Upgrade to PRO today and unlock editing snippets using SCSS code with optimized compiling directly in the WordPress admin.', 'insert-headers-and-footers' );
+		$data['scss_url']               = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'scss', 'modal' );
+		$data['scss_button']            = $data['save_to_library_button'];
 		$data['shortcode_attributes']   = __( 'Shortcode Attributes', 'insert-headers-and-footers' );
 		$data['laf_title']              = __( 'Load as file is a Pro Feature', 'insert-headers-and-footers' );
 		$data['laf_text']               = __( 'Upgrade to PRO today and unlock loading your CSS and JS snippets as files for better performance and improved compatibility with caching plugins.', 'insert-headers-and-footers' );
 		$data['laf_url']                = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'laf', 'modal' );
+		$data['co_title']               = __( 'Compress Output is a Pro Feature', 'insert-headers-and-footers' );
+		$data['co_text']                = __( 'Upgrade to PRO today and unlock the ability to compress your code by removing comments and unnecessary spaces, ensuring enhanced performance.', 'insert-headers-and-footers' );
+		$data['co_url']                 = wpcode_utm_url( 'https://wpcode.com/lite/', 'snippet-editor', 'compress-output', 'modal' );
 		$data['php_cl_location_notice'] = sprintf(
 		// Translators: %1$s Opening anchor tag. %2$s Closing anchor tag.
 			__( 'For better results using conditional logic with PHP snippets we automatically switched the auto-insert location to "Frontend Conditional Logic" that runs later. If you want to run the snippet earlier please switch back to "Run Everywhere" but note not all conditional logic options will be available. %1$sRead more%2$s', 'insert-headers-and-footers' ),
@@ -1631,6 +1814,10 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 */
 	public function body_class_code_type( $body_class ) {
 		$body_class .= ' wpcode-code-type-' . $this->code_type;
+
+		if ( empty( $this->snippet ) ) {
+			$body_class .= ' wpcode-new-snippet';
+		}
 
 		return $body_class;
 	}
@@ -1829,6 +2016,15 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	}
 
 	/**
+	 * Get the description of the compress output option.
+	 *
+	 * @return string
+	 */
+	public function get_input_row_compress_output_description() {
+		return esc_html__( 'Compress code output by removing spaces and comments.', 'insert-headers-and-footers' );
+	}
+
+	/**
 	 * Get the markup for displaying an option to load the snippet as a file if the code type is CSS or JS.
 	 *
 	 * @return void
@@ -1846,6 +2042,28 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 			$this->get_input_row_as_file_description(),
 			true,
 			'wpcode_snippet_as_file_option'
+		);
+	}
+
+	/**
+	 * Get the markup for displaying an option to compress the output if the code type is CSS, HTML, or JS.
+	 *
+	 * @return void
+	 */
+	public function get_input_row_compress_output() {
+
+		$this->metabox_row(
+			esc_html__( 'Compress Output', 'insert-headers-and-footers' ),
+			$this->get_checkbox_toggle(
+				false,
+				'wpcode_compress_output'
+			),
+			'wpcode_compress_output',
+			'#wpcode_snippet_type',
+			'js,css,html',
+			$this->get_input_row_compress_output_description(),
+			true,
+			'wpcode_compress_output_option'
 		);
 	}
 
@@ -1949,6 +2167,38 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	}
 
 	/**
+	 * Markup for shortcode locations
+	 * 
+	 * @return void
+	 */
+	public function get_shortcode_locations() {
+		$button = sprintf(
+			'<button class="wpcode-button wpcode-button-secondary" id="wpcode-find-locations" type="button">
+				<span>%s</span>
+			</button>',
+			__('Find Where This Shortcode Is Used', 'insert-headers-and-footers')
+		);
+	
+		$help = $this->help_icon(
+			__( 'Click to search for any posts or pages where this shortcode is being used.', 'insert-headers-and-footers' ),
+			false
+		);
+	
+		$input = '<div id="wpcode-shortcode-locations-list" class="wpcode-shortcode-locations-list">';
+		$input .= '<div class="wpcode-button-row">' . $button . $help . '</div>';
+		$input .= '<div id="wpcode-locations-list"></div>';
+		$input .= '</div>';
+	
+		$this->metabox_row(
+			__( 'Locations Used', 'insert-headers-and-footers' ),
+			$input,
+			'wpcode-shortcode-locations',
+			'',
+			''
+		);
+	}
+
+	/**
 	 * Markup for the code revisions metabox.
 	 *
 	 * @return void
@@ -1994,7 +2244,7 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 * @return string
 	 */
 	public function device_type_picker() {
-		$html = '<div class="wpcode-device-type-picker wpcode-device-type-picker-lite">';
+		$html  = '<div class="wpcode-device-type-picker wpcode-device-type-picker-lite">';
 		$html .= $this->get_radio_field_icon( 'devices', __( 'Any device type', 'insert-headers-and-footers' ), 'any', '', true );
 		$html .= $this->get_radio_field_icon( 'desktop', __( 'Desktop only', 'insert-headers-and-footers' ), 'desktop', '', false, '', true );
 		$html .= $this->get_radio_field_icon( 'mobile', __( 'Mobile only', 'insert-headers-and-footers' ), 'mobile', '', false, '', true );
@@ -2018,8 +2268,8 @@ class WPCode_Admin_Page_Snippet_Manager extends WPCode_Admin_Page {
 	 */
 	public function get_radio_field_icon( $icon = '', $label = '', $value = '', $name = '', $checked = false, $id = '', $disabled = false ) {
 
-		$id   = empty( $id ) ? $name . '-' . $value : $id;
-		$html = '<div class="wpcode-input-radio">';
+		$id    = empty( $id ) ? $name . '-' . $value : $id;
+		$html  = '<div class="wpcode-input-radio">';
 		$html .= sprintf(
 			'<input type="radio" name="%1$s" id="%2$s" value="%3$s" %4$s %5$s />',
 			esc_attr( $name ),

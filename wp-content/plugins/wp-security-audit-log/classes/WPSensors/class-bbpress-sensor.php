@@ -65,16 +65,16 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 		public static function init() {
 
 			if ( BBPress_Helper::is_bbpress_active() ) {
-				if ( current_user_can( 'edit_posts' ) ) {
-					add_action( 'admin_init', array( __CLASS__, 'event_admin_init' ) );
+				if ( \current_user_can( 'edit_posts' ) ) {
+					\add_action( 'admin_init', array( __CLASS__, 'event_admin_init' ) );
 				}
-				add_action( 'post_updated', array( __CLASS__, 'check_forum_change' ), 10, 3 );
-				add_action( 'delete_post', array( __CLASS__, 'event_forum_deleted' ), 10, 1 );
-				add_action( 'wp_trash_post', array( __CLASS__, 'event_forum_trashed' ), 10, 1 );
-				add_action( 'untrash_post', array( __CLASS__, 'event_forum_untrashed' ) );
-				add_action( 'create_term', array( __CLASS__, 'check_tags_change' ), 10, 3 );
-				add_action( 'delete_topic-tag', array( __CLASS__, 'event_topic_tag_deleted' ), 10, 4 );
-				add_action( 'wp_update_term_data', array( __CLASS__, 'event_topic_tag_updated' ), 10, 4 );
+				\add_action( 'post_updated', array( __CLASS__, 'check_forum_change' ), 10, 3 );
+				\add_action( 'delete_post', array( __CLASS__, 'event_forum_deleted' ), 10, 1 );
+				\add_action( 'wp_trash_post', array( __CLASS__, 'event_forum_trashed' ), 10, 1 );
+				\add_action( 'untrash_post', array( __CLASS__, 'event_forum_untrashed' ) );
+				\add_action( 'create_term', array( __CLASS__, 'check_tags_change' ), 10, 3 );
+				\add_action( 'delete_topic-tag', array( __CLASS__, 'event_topic_tag_deleted' ), 10, 4 );
+				\add_action( 'wp_update_term_data', array( __CLASS__, 'event_topic_tag_updated' ), 10, 4 );
 			}
 		}
 
@@ -86,31 +86,29 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 		 * @since 4.6.0
 		 */
 		public static function early_init() {
-			add_filter(
+			\add_filter(
 				'wsal_event_objects',
 				array(
-					'\WSAL\WP_Sensors\Helpers\BBPress_Helper',
+					BBPress_Helper::class,
 					'wsal_bbpress_add_custom_event_objects',
 				),
 				10,
 				2
 			);
-			if ( BBPress_Helper::is_bbpress_active() ) {
-				add_filter(
-					'wsal_togglealerts_obsolete_events',
-					array(
-						'\WSAL\WP_Sensors\Helpers\BBPress_Helper',
-						'wsal_bbpress_extension_togglealerts_obsolete_events',
-					)
-				);
-				add_filter(
-					'wsal_ignored_custom_post_types',
-					array(
-						'\WSAL\WP_Sensors\Helpers\BBPress_Helper',
-						'wsal_bbpress_extension_add_custom_ignored_cpt',
-					)
-				);
-			}
+			\add_filter(
+				'wsal_togglealerts_obsolete_events',
+				array(
+					BBPress_Helper::class,
+					'wsal_bbpress_extension_togglealerts_obsolete_events',
+				)
+			);
+			\add_filter(
+				'wsal_ignored_custom_post_types',
+				array(
+					BBPress_Helper::class,
+					'wsal_bbpress_extension_add_custom_ignored_cpt',
+				)
+			);
 		}
 
 		/**
@@ -150,7 +148,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 		 *
 		 * @since 4.6.0
 		 */
-		public static function event_topic_tag_deleted( $term_id, $tt_id, $deleted_term, $object_ids ) {
+		public static function event_topic_tag_deleted( $term_id, $tt_id, $deleted_term, $object_ids ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 			if ( 'topic-tag' === $deleted_term->taxonomy ) {
 				Alert_Manager::trigger_event(
 					8025,
@@ -290,6 +288,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 		 * @param int      $post_id - Post ID.
 		 * @param stdClass $newpost - The new post.
 		 * @param stdClass $oldpost - The old post.
+		 *
+		 * @since 4.6.0
 		 */
 		public static function check_forum_change( $post_id, $newpost, $oldpost ) {
 			if ( self::check_bb_press( $oldpost ) ) {
@@ -416,7 +416,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 				return false;
 			}
 
-			$original = isset( $post_array['original_post_status'] ) ? $post_array['original_post_status'] : '';
+			$original = isset( $post_array['original_post_status'] ) ? \sanitize_text_field( \wp_unslash( $post_array['original_post_status'] ) ) : '';
 			if ( 'draft' === $old_post->post_status || 'auto-draft' === $original ) {
 				$editor_link = self::get_editor_link( $new_post );
 				if ( 'publish' === $new_post->post_status ) {
@@ -475,8 +475,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 			$editor_link = self::get_editor_link( $post );
 			switch ( $post->post_type ) {
 				case 'forum':
-					$old_visibility = ! empty( $post_array['visibility'] ) ? $post_array['visibility'] : '';
-					$new_visibility = ! empty( $post_array['bbp_forum_visibility'] ) ? $post_array['bbp_forum_visibility'] : '';
+					$old_visibility = ! empty( $post_array['visibility'] ) ? \sanitize_text_field( \wp_unslash( $post_array['visibility'] ) ) : '';
+					$new_visibility = ! empty( $post_array['bbp_forum_visibility'] ) ? \sanitize_text_field( \wp_unslash( $post_array['bbp_forum_visibility'] ) ) : '';
 					$new_visibility = ( 'publish' === $new_visibility ) ? 'public' : $new_visibility;
 
 					if ( ! empty( $new_visibility ) && 'auto-draft' !== $old_visibility && $old_visibility !== $new_visibility ) {
@@ -494,8 +494,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 
 					break;
 				case 'topic':
-					$old_visibility = ! empty( $post_array['hidden_post_visibility'] ) ? $post_array['hidden_post_visibility'] : '';
-					$new_visibility = ! empty( $post_array['visibility'] ) ? $post_array['visibility'] : '';
+					$old_visibility = ! empty( $post_array['hidden_post_visibility'] ) ? \sanitize_text_field( \wp_unslash( $post_array['hidden_post_visibility'] ) ) : '';
+					$new_visibility = ! empty( $post_array['visibility'] ) ? \sanitize_text_field( \wp_unslash( $post_array['visibility'] ) ) : '';
 					$new_visibility = ( 'password' === $new_visibility ) ? 'password protected' : $new_visibility;
 
 					if ( ! empty( $new_visibility ) && 'auto-draft' !== $old_visibility && $old_visibility !== $new_visibility ) {
@@ -542,7 +542,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 				case 'forum':
 					$bbp_forum_type = get_post_meta( $post->ID, '_bbp_forum_type', true );
 					$old_type       = ! empty( $bbp_forum_type ) ? $bbp_forum_type : 'forum';
-					$new_type       = ! empty( $post_array['bbp_forum_type'] ) ? $post_array['bbp_forum_type'] : '';
+					$new_type       = ! empty( $post_array['bbp_forum_type'] ) ? \sanitize_text_field( \wp_unslash( $post_array['bbp_forum_type'] ) ) : '';
 					if ( ! empty( $new_type ) && $old_type !== $new_type ) {
 						Alert_Manager::trigger_event(
 							8011,
@@ -559,7 +559,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 					break;
 				case 'topic':
 					if ( ! empty( $post_array['parent_id'] ) ) {
-						$post_id = $post_array['parent_id'];
+						$post_id = \intval( $post_array['parent_id'] );
 					} else {
 						$post_id = $post->ID;
 					}
@@ -573,7 +573,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 					} else {
 						$old_type = 'unstick';
 					}
-					$new_type = ! empty( $post_array['bbp_stick_topic'] ) ? $post_array['bbp_stick_topic'] : '';
+					$new_type = ! empty( $post_array['bbp_stick_topic'] ) ? \sanitize_text_field( \wp_unslash( $post_array['bbp_stick_topic'] ) ) : '';
 					if ( ! empty( $new_type ) && $old_type !== $new_type ) {
 						Alert_Manager::trigger_event(
 							8016,
@@ -619,7 +619,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 				case 'forum':
 					$bbp_status = get_post_meta( $post->ID, '_bbp_status', true );
 					$old_status = ! empty( $bbp_status ) ? $bbp_status : 'open';
-					$new_status = ! empty( $post_array['bbp_forum_status'] ) ? $post_array['bbp_forum_status'] : '';
+					$new_status = ! empty( $post_array['bbp_forum_status'] ) ? \sanitize_text_field( \wp_unslash( $post_array['bbp_forum_status'] ) ) : '';
 					if ( ! empty( $new_status ) && $old_status !== $new_status ) {
 						Alert_Manager::trigger_event(
 							8001,
@@ -635,8 +635,8 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 
 					break;
 				case 'topic':
-					$old_status = ! empty( $post_array['original_post_status'] ) ? $post_array['original_post_status'] : '';
-					$new_status = ! empty( $post_array['post_status'] ) ? $post_array['post_status'] : '';
+					$old_status = ! empty( $post_array['original_post_status'] ) ? \sanitize_text_field( \wp_unslash( $post_array['original_post_status'] ) ) : '';
+					$new_status = ! empty( $post_array['post_status'] ) ? \sanitize_text_field( \wp_unslash( $post_array['post_status'] ) ) : '';
 					// In case of Ajax request Spam/Not spam.
 					if ( isset( $get_array['action'] ) && 'bbp_toggle_topic_spam' === $get_array['action'] ) {
 						$old_status = $post->post_status;
@@ -826,7 +826,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 						if ( ! empty( $post->post_parent ) ) {
 							$post_id = $post->post_parent;
 						} else {
-							$post_id = $get_array['topic_id'];
+							$post_id = \sanitize_text_field( \wp_unslash( $get_array['topic_id'] ) );
 						}
 
 						$bbp_sticky_topics       = maybe_unserialize( get_post_meta( $post_id, '_bbp_sticky_topics', true ) );
@@ -881,7 +881,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\BBPress_Sensor' ) ) {
 						if ( ! empty( $post->post_parent ) ) {
 							$post_id = $post->post_parent;
 						} else {
-							$post_id = $get_array['forum_id'];
+							$post_id = \sanitize_text_field( \wp_unslash( $get_array['forum_id'] ) );
 						}
 
 						$editor_link = self::get_editor_link( $post );

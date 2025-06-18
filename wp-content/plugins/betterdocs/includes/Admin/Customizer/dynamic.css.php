@@ -5365,6 +5365,7 @@ $css->add_rule(
 	)
 );
 
+<<<<<<< HEAD
 //Article Summary Title Background Color
 $css->add_rule(
 	'.betterdocs-entry-content .betterdocs-article-summary .betterdocs-summary-header',
@@ -5459,6 +5460,8 @@ $css->add_rule(
 	)
 );
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 $css->add_rule(
 	'.betterdocs-wrapper.betterdocs-single-wrapper.betterdocs-single-layout-8 .betterdocs-content-wrapper .docs-content-full-main .betterdocs-content, .betterdocs-wrapper.betterdocs-single-wrapper.betterdocs-single-layout-9 .betterdocs-content-wrapper .docs-content-full-main .betterdocs-content',
 	$css->properties(

@@ -1,7 +1,11 @@
 <?php
 	/** @var \WPDeveloper\BetterDocs\Shortcodes\ToC $widget */
 if ( $post !== null ) {
+<<<<<<< HEAD
 	$toc_data = $widget->format_toc_data( apply_filters( 'the_content', $post->post_content ), $htags, $hierarchy );
+=======
+	$toc_data = $widget->format_toc_data( $post->post_content, $htags, $hierarchy );
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	if ( empty( $toc_data->items ) ) {
 		return;
 	}

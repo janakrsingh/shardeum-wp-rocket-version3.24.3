@@ -1251,6 +1251,7 @@ class Defaults extends Base {
 				'input3' => 24,
 				'input4' => 24
 			],
+<<<<<<< HEAD
 			'betterdocs_faq_category_active_title_background_color_layout_4' => '#E8FFF4',
 			'betterdocs_article_summary_title_bg_color' => '#F9FAFB',
 			'betterdocs_article_summary_title_color' => '#344054',
@@ -1263,6 +1264,9 @@ class Defaults extends Base {
 			'betterdocs_article_summary_border_color' => '#EAECF0',
 			'betterdocs_article_summary_border_width' => '1',
 			'betterdocs_article_summary_border_radius' => '8',
+=======
+			'betterdocs_faq_category_active_title_background_color_layout_4' => '#E8FFF4'
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 		];
 
 		if ( ! empty( $key ) ) {

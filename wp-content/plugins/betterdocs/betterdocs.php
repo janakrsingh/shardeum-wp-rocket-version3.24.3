@@ -4,7 +4,11 @@
  * Plugin Name:       BetterDocs
  * Plugin URI:        https://betterdocs.co/
  * Description:       Create stunning Knowledge base & FAQs for your WordPress website and reduce support pressure with the help of BetterDocs. Get access to amazing templates and create fully customizable KB with AI Write.
+<<<<<<< HEAD
  * Version:           4.0.0
+=======
+ * Version:           3.9.3
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
  * Author:            WPDeveloper
  * Author URI:        https://wpdeveloper.com
  * License:           GPL-3.0+

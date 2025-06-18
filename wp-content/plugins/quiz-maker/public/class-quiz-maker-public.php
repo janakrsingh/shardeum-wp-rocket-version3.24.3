@@ -2211,9 +2211,11 @@ class Quiz_Maker_Public {
 				if($quiz["id"]>=6 && $quiz["id"]<=15){
 					$actual_link = "https://shardeum.org/blockchain-grandmaster-quiz/";
 					
-					$twitter_text = "Ready to dive into the world of blockchain? 🚀 
+					$twitter_text = "I've upskilled myself with Shardeum's Blockchain #Quiz!  
 
-Join me in the #BlockchainGrandmaster quiz program by Shardeum to earn a unique NFT now!";
+Join me to master blockchain fundamentals by diving into the quiz today 
+
+https://shm.gg/quiz";
 					
 					if($quiz['id'] == 15){
 						$twitter_text = "I’ve earned a unique NFT 🎁after completing all the 10 Levels in #BlockchainGrandmaster quiz program by Shardeum! 

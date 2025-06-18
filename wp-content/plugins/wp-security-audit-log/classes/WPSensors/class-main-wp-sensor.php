@@ -13,7 +13,10 @@ declare(strict_types=1);
 
 namespace WSAL\WP_Sensors;
 
+use WSAL\Helpers\Settings_Helper;
 use WSAL\Controllers\Alert_Manager;
+use WSAL\Helpers\Plugin_Settings_Helper;
+use WSAL\WP_Sensors\Helpers\MainWP_Server_Helper;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,27 +58,47 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function init() {
-			add_action( 'admin_init', array( __CLASS__, 'event_admin_init' ) );
+			\add_action( 'admin_init', array( __CLASS__, 'event_admin_init' ) );
 
 			// Check if MainWP Child Plugin exists.
 			if ( \WpSecurityAuditLog::is_mainwp_active() ) {
 				self::mainwp_child_init();
 
 				// Handle plugin/theme installation event via MainWP dashboard.
-				add_action( 'mainwp_child_installPluginTheme', array( __CLASS__, 'mainwp_child_install_assets' ), 10, 1 );
+				\add_action( 'mainwp_child_installPluginTheme', array( __CLASS__, 'mainwp_child_install_assets' ), 10, 1 );
 
 				// Activate/Deactivate plugin event.
-				add_action( 'activated_plugin', array( __CLASS__, 'mainwp_child_plugin_events' ), 10, 1 );
-				add_action( 'deactivated_plugin', array( __CLASS__, 'mainwp_child_plugin_events' ), 10, 1 );
+				\add_action( 'activated_plugin', array( __CLASS__, 'mainwp_child_plugin_events' ), 10, 1 );
+				\add_action( 'deactivated_plugin', array( __CLASS__, 'mainwp_child_plugin_events' ), 10, 1 );
 
 				// Uninstall plugin from MainWP dashboard.
-				add_action( 'mainwp_child_plugin_action', array( __CLASS__, 'mainwp_child_uninstall_plugin' ), 10, 1 );
+				\add_action( 'mainwp_child_plugin_action', array( __CLASS__, 'mainwp_child_uninstall_plugin' ), 10, 1 );
 
 				// Uninstall theme from MainWP dashboard.
-				add_action( 'mainwp_child_theme_action', array( __CLASS__, 'mainwp_child_uninstall_theme' ), 10, 1 );
+				\add_action( 'mainwp_child_theme_action', array( __CLASS__, 'mainwp_child_uninstall_theme' ), 10, 1 );
 
 				// Update theme/plugin from MainWP dashboard.
-				add_action( 'upgrader_process_complete', array( __CLASS__, 'mainwp_child_update_assets' ), 10, 2 );
+				\add_action( 'upgrader_process_complete', array( __CLASS__, 'mainwp_child_update_assets' ), 10, 2 );
+
+			}
+			\add_action( 'deactivated_plugin', array( __CLASS__, 'reset_stealth_mode' ), 10, 1 );
+		}
+
+		/**
+		 *
+		 * Reset Stealth Mode on MainWP Child plugin deactivation.
+		 *
+		 * @param string $plugin — Plugin.
+		 *
+		 * @since 5.1.0
+		 */
+		public static function reset_stealth_mode( $plugin ) {
+			if ( 'mainwp-child/mainwp-child.php' !== $plugin ) {
+				return;
+			}
+
+			if ( Settings_Helper::get_boolean_option_value( 'mwp-child-stealth-mode', false ) ) {
+				Plugin_Settings_Helper::deactivate_mainwp_child_stealth_mode();
 			}
 		}
 
@@ -85,7 +108,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function event_admin_init() {
-			self::$old_themes = wp_get_themes();
+			self::$old_themes = \wp_get_themes();
 		}
 
 		/**
@@ -107,7 +130,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 				&& isset( $mainwpsignature ) && ! empty( $mainwpsignature )
 				) {
 					if ( empty( self::$old_themes ) ) {
-						self::$old_themes = wp_get_themes();
+						self::$old_themes = \wp_get_themes();
 					}
 				}
 			}
@@ -152,7 +175,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 				if ( isset( $args['type'] ) && 'theme' === $args['type'] ) { // Installing theme.
 					// Get theme name & object.
 					$theme_slug = isset( $args['slug'] ) ? $args['slug'] : false;
-					$theme_obj  = wp_get_theme( $theme_slug );
+					$theme_obj  = \wp_get_theme( $theme_slug );
 
 					// Check if theme exists.
 					if ( $theme_obj->exists() ) {
@@ -213,7 +236,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 
 			// Get plugins from MainWP.
 			if ( isset( $post_array['plugin'] ) && ! empty( $post_array['plugin'] ) ) {
-				$wp_plugins = explode( '||', $post_array['plugin'] );
+				$wp_plugins = explode( '||', \sanitize_text_field( \wp_unslash( $post_array['plugin'] ) ) );
 			}
 
 			// Verify actions from MainWP.
@@ -260,7 +283,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 
 			// Get themes from MainWP.
 			if ( isset( $post_array['theme'] ) && ! empty( $post_array['theme'] ) ) {
-				$wp_themes = explode( '||', $post_array['theme'] );
+				$wp_themes = explode( '||', \sanitize_text_field( \wp_unslash( $post_array['theme'] ) ) );
 			}
 
 			// Verify actions from MainWP.
@@ -304,7 +327,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 		 */
 		public static function mainwp_child_plugin_events( $plugin ) {
 			// Check parameter.
-			if ( empty( $plugin ) ) {
+			if ( empty( $plugin ) && ! \is_wp_error( \validate_plugin( $plugin ) ) ) {
 				return;
 			}
 
@@ -313,7 +336,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 
 			// Get plugins from MainWP.
 			if ( isset( $post_array['plugin'] ) && ! empty( $post_array['plugin'] ) ) {
-				$wp_plugins = explode( '||', $post_array['plugin'] );
+				$wp_plugins = explode( '||', \sanitize_text_field( \wp_unslash( $post_array['plugin'] ) ) );
 			}
 
 			if (
@@ -395,7 +418,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 			) {
 				if ( 'theme' === $args['type'] ) {
 					// Site themes updated.
-					$site_themes = array_key_exists( 'themes', $args ) ? $args['themes'] : explode( ',', $post_array['list'] );
+					$site_themes = array_key_exists( 'themes', $args ) ? $args['themes'] : explode( ',', \sanitize_text_field( \wp_unslash( $post_array['list'] ) ) );
 
 					if ( empty( $site_themes ) ) {
 						// No themes in any of the lists.
@@ -403,7 +426,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 					}
 
 					foreach ( $site_themes as $theme_name ) {
-						WP_Plugins_Themes_Sensor::log_theme_updated_event( $theme_name );
+						MainWP_Server_Helper::log_theme_updated_event( $theme_name );
 					}
 				} elseif ( 'plugin' === $args['type'] ) {
 					// Site plugins updated.
@@ -414,7 +437,7 @@ if ( ! class_exists( '\WSAL\WP_Sensors\Main_WP_Sensor' ) ) {
 
 					$plugins = $args['plugins'];
 					foreach ( $plugins as $plugin_file ) {
-						WP_Plugins_Themes_Sensor::log_plugin_updated_event( $plugin_file );
+						MainWP_Server_Helper::log_plugin_updated_event( $plugin_file );
 					}
 				}
 			}

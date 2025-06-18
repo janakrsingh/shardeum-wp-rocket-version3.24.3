@@ -5,6 +5,8 @@
  * User Sessions class.
  *
  * @package wsal
+ *
+ * @since 4.5.0
  */
 
 declare(strict_types=1);
@@ -33,6 +35,8 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 		 * Contains the table name.
 		 *
 		 * @var string
+		 *
+		 * @since 4.5.0
 		 */
 		protected static $table = 'wsal_occurrences';
 
@@ -40,6 +44,8 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 		 * List of migrated metadata fields.
 		 *
 		 * @var string[]
+		 *
+		 * @since 4.5.0
 		 */
 		public static $migrated_meta = array(
 			'ClientIP'         => 'client_ip',
@@ -74,7 +80,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 			'event_type'  => 'varchar(255)',
 			'user_agent'  => 'varchar(255)',
 			'user_roles'  => 'varchar(255)',
-			'username'    => 'varchar(255)',
+			'username'    => 'varchar(60)',
 			'user_id'     => 'bigint',
 			'session_id'  => 'varchar(255)',
 			'post_status' => 'varchar(255)',
@@ -112,6 +118,8 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 		 * Builds an upgrade query for the occurrence table.
 		 *
 		 * @return string
+		 *
+		 * @since 4.5.0
 		 */
 		public static function get_upgrade_query() {
 			return 'ALTER TABLE `' . self::get_table_name() . '`'
@@ -123,12 +131,25 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 			. " ADD event_type VARCHAR(255) NOT NULL DEFAULT '',"
 			. " ADD user_agent VARCHAR(255) NOT NULL DEFAULT '',"
 			. " ADD user_roles VARCHAR(255) NOT NULL DEFAULT '',"
-			. ' ADD username VARCHAR(255) NULL,'
+			. ' ADD username VARCHAR(60) NULL,'
 			. ' ADD user_id BIGINT NULL ,'
 			. " ADD session_id VARCHAR(255) NOT NULL DEFAULT '',"
 			. " ADD post_status VARCHAR(255) NOT NULL DEFAULT '',"
 			. " ADD post_type VARCHAR(255) NOT NULL DEFAULT '',"
 			. ' ADD post_id BIGINT NOT NULL DEFAULT 0;';
+		}
+
+		/**
+		 * Returns users fields index query to the occurrences table
+		 *
+		 * @param \wpdb $connection - \wpdn connection to be used for name extraction.
+		 *
+		 * @return string
+		 *
+		 * @since 5.3.0
+		 */
+		public static function get_users_index_query( $connection = null ): string {
+			return 'ALTER TABLE `' . self::get_table_name( $connection ) . '` ADD INDEX `wsal_users` (`user_id`, `username`)';
 		}
 
 		/**
@@ -161,7 +182,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 					`event_type` varchar(255) NOT NULL,
 					`user_agent` varchar(255) NOT NULL,
 					`user_roles` varchar(255) NOT NULL,
-					`username` varchar(255) DEFAULT NULL,
+					`username` varchar(60) DEFAULT NULL,
 					`user_id` bigint DEFAULT NULL,
 					`session_id` varchar(255) NOT NULL,
 					`post_status` varchar(255) NOT NULL,
@@ -169,7 +190,8 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 					`post_id` bigint NOT NULL,
 				PRIMARY KEY (`id`),
 				KEY `site_alert_created` (`site_id`,`alert_id`,`created_on`),
-				KEY `created_on` (`created_on`)
+				KEY `created_on` (`created_on`),
+				KEY `wsal_users` (`user_id`,`username`)
 				)
 			  ' . $collate . ';';
 
@@ -596,7 +618,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 		public static function get_matching_ips( $limit = null ) {
 			$_wpdb = self::get_connection();
 			$sql   = 'SELECT DISTINCT client_ip FROM ' . self::get_table_name();
-			if ( ! is_null( $limit ) ) {
+			if ( ! is_null( $limit ) && \is_int( $limit ) && \filter_var( $limit, \FILTER_VALIDATE_INT ) ) {
 				$sql .= ' LIMIT ' . $limit;
 			}
 			$ips    = $_wpdb->get_col( $sql );

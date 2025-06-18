@@ -1630,6 +1630,7 @@ class SingleDoc extends Section {
 		);
 	}
 
+<<<<<<< HEAD
 	public function doc_single_article_summary_title() {
 		$this->customizer->add_setting(
 			'betterdocs_doc_single_article_summary_title',
@@ -1909,6 +1910,8 @@ class SingleDoc extends Section {
 		);
 	}
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	public function doc_single_toc_title() {
 		$this->customizer->add_setting(
 			'betterdocs_doc_single_toc_title',

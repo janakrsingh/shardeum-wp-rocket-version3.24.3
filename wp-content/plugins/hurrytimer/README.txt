@@ -7,7 +7,11 @@ Tested up to: 6.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl.html
 Requires PHP: 5.6
+<<<<<<< HEAD
 Stable tag: 2.13.1
+=======
+Stable tag: 2.13.0
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 
 Create unlimited urgency and scarcity countdown timers for WordPress and WooCommerce to boost conversions and sales instantly.
 
@@ -153,11 +157,14 @@ We improve HurryTimer continuously to fit your needs, if you have a feature requ
 
 == Changelog ==
 
+<<<<<<< HEAD
 = 2.13.1 =
 
 * Stability improvements
 * Minor bugfixes
 
+=======
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 = 2.13.0 =
 
 * Stability improvements

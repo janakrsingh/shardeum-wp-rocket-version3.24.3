@@ -26,7 +26,11 @@ class ReadingTime extends BaseWidget {
 	}
 
 	public function get_icon() {
+<<<<<<< HEAD
 		return 'betterdocs-icon-date';
+=======
+		return 'eicon-post-list betterdocs-eicon-post-list';
+>>>>>>> 539d01b1deeaa09710fd15f1a51765a904af4b57
 	}
 
 	public function get_categories() {

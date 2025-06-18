@@ -360,20 +360,23 @@ class ezTOC_Post {
 		}		
 
 		if ( in_array( 'js_composer_salient/js_composer.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {
-			$eztoc_post_id=get_the_ID();
-			$eztoc_post_meta = get_option( 'ez-toc-post-meta-content',false);
-			if(!empty($eztoc_post_meta) && !empty($eztoc_post_id) && isset($eztoc_post_meta[$eztoc_post_id])){
+
+			$eztoc_post_id   = get_the_ID();
+			$eztoc_post_meta = get_option( 'ez-toc-post-meta-content', false );
+
+			if ( ! empty( $eztoc_post_meta ) && ! empty( $eztoc_post_id ) && isset( $eztoc_post_meta[$eztoc_post_id] ) ) {
+
 				if ( empty( $content ) ) {
+
 					$content = $eztoc_post_meta[$eztoc_post_id];
+
 				} else {
+
 					$content .= $eztoc_post_meta[$eztoc_post_id];
+
 				}
-		}
-		} else if ( ( in_array( 'divi-machine/divi-machine.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) || 'Fortunato Pro' == apply_filters( 'current_theme', get_option( 'current_theme' ) ) ) && false != get_option( 'ez-toc-post-content-core-level' ) ) {
-                    $content = get_option( 'ez-toc-post-content-core-level' );
-		} else {
-                       
-                }
+			}
+		} 
 
 		$pages = array();
 
@@ -381,8 +384,8 @@ class ezTOC_Post {
 
 		$page = $first_page = 1;
 		$totalHeadings = [];
-		if ( is_array( $split ) ) {
 
+		if ( is_array( $split ) ) {
 
 			foreach ( $split as $content ) {
 
@@ -1283,6 +1286,10 @@ class ezTOC_Post {
 			
 			$html = $this->createTOCParent($prefix, $toc_more);
 			$visiblityClass = '';
+			$visibilty_by_device = ezTOC_Option::get( 'visibility_hide_by_device' , ['mobile', 'desktop']);
+			if(get_post_meta( $this->post->ID, '_ez-toc-visibility_hide_by_device', true )){
+				$visibilty_by_device =  get_post_meta( $this->post->ID, '_ez-toc-visibility_hide_by_device', true );
+			}
 			if( ezTOC_Option::get( 'visibility_hide_by_default' ) && 'js' == ezTOC_Option::get( 'toc_loading' ) &&  ezTOC_Option::get( 'visibility' ))
 			{
 				$visiblityClass = "eztoc-toggle-hide-by-default";
@@ -1298,6 +1305,15 @@ class ezTOC_Post {
 			}elseif(is_array($options) && key_exists( 'visibility_hide_by_default', $options ) && $options['visibility_hide_by_default'] == false){
 				$visiblityClass = "";
 			}
+
+			if("eztoc-toggle-hide-by-default" == $visiblityClass){
+				if( function_exists('wp_is_mobile') &&  wp_is_mobile() ){
+					$visiblityClass = (in_array('mobile', $visibilty_by_device)) ? "eztoc-toggle-hide-by-default" : "";
+				}else{
+					$visiblityClass = (in_array('desktop', $visibilty_by_device)) ? "eztoc-toggle-hide-by-default" : "";
+				}
+			}
+			
 			$html  = apply_filters('ez_toc_add_custom_links',$html);
 			$html  = "<ul class='{$prefix}-list {$prefix}-list-level-1 $visiblityClass' >" . $html . "</ul>";
 		}
@@ -1313,7 +1329,7 @@ class ezTOC_Post {
 	 * @since  2.0.32
 	 *
 	 */
-	public function getStickyToggleTOC() {
+	public function get_sticky_toggle_toc() {
 		$classSticky = array( 'ez-toc-sticky-v' . str_replace( '.', '_', ezTOC::VERSION ) );
 		$htmlSticky  = '';
 		if ( $this->hasTOCItems() ) {
@@ -1335,36 +1351,13 @@ class ezTOC_Post {
             $ezTocStickyToggleDirection = 'ez-toc-sticky-toggle-direction';
 
 			if ( ezTOC_Option::get( 'show_heading_text' ) ) {
-				$toc_title = apply_filters('ez_toc_sticky_title', ezTOC_Option::get( 'heading_text' ));
-				$toc_title_tag = ezTOC_Option::get( 'heading_text_tag' );
-				$toc_title_tag = $toc_title_tag?$toc_title_tag:'p';
-				if ( strpos( $toc_title, '%PAGE_TITLE%' ) !== false ) {
-					$toc_title = str_replace( '%PAGE_TITLE%', get_the_title(), $toc_title );
-				}
-				if ( strpos( $toc_title, '%PAGE_NAME%' ) !== false ) {
-					$toc_title = str_replace( '%PAGE_NAME%', get_the_title(), $toc_title );
-				}
 					$htmlSticky .= '<div class="ez-toc-sticky-title-container">' . PHP_EOL;
-					
-				switch($toc_title_tag){
-					case 'div':
-						$htmlSticky .= '<div class="ez-toc-sticky-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )) . '</div>' . PHP_EOL;
-					break;
-					case 'label':
-						$htmlSticky .= '<label class="ez-toc-sticky-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )) . '</label>' . PHP_EOL;
-					break;
-					case 'span':
-						$htmlSticky .= '<span class="ez-toc-sticky-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )) . '</span>' . PHP_EOL;
-					break;
-					default:
-						$htmlSticky .= '<p class="ez-toc-sticky-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )) . '</p>' . PHP_EOL;
-					break;
-				}	
-					$htmlSticky .= '<a class="ez-toc-close-icon" href="#" onclick="ezTOC_hideBar(event)" aria-label="×"><span aria-hidden="true">×</span></a>' . PHP_EOL;
+					$htmlSticky .= $this->get_toc_title_tag(  'sticky' );
+					$htmlSticky .= '<a class="ez-toc-close-icon" href="#" onclick="ezTOC_hideBar(event)" aria-label="'.esc_attr__('×','easy-table-of-contents').'"><span aria-hidden="true">×</span></a>' . PHP_EOL;
 					$htmlSticky .= '</div>' . PHP_EOL;
 			} else {
 				$htmlSticky .= '<div class="ez-toc-sticky-title-container">' . PHP_EOL;
-				$htmlSticky .= '<a class="ez-toc-close-icon" href="#" onclick="ezTOC_hideBar(event)" aria-label="Close"><span aria-hidden="true">×</span></a>' . PHP_EOL;
+				$htmlSticky .= '<a class="ez-toc-close-icon" href="#" onclick="ezTOC_hideBar(event)" aria-label="'.esc_attr__('Close','easy-table-of-contents').'"><span aria-hidden="true">×</span></a>' . PHP_EOL;
 				$htmlSticky .= '</div>' . PHP_EOL;
 			}
 			$htmlSticky  .= '<div id="ez-toc-sticky-container" class="ez-toc-sticky-container ' . implode( ' ', $classSticky ) . '">' . PHP_EOL;
@@ -1393,6 +1386,7 @@ class ezTOC_Post {
 		$class = array( 'ez-toc-v' . str_replace( '.', '_', ezTOC::VERSION ) );
 		$html  = '';
 
+
 		if ( $this->hasTOCItems() ) {
 			$wrapping_class_add = "";
 			if(ezTOC_Option::get( 'toc_wrapping' )){
@@ -1404,6 +1398,9 @@ class ezTOC_Post {
 			if ( !$toc_align || empty( $toc_align ) || $toc_align == 'none' ) {
 				$toc_align = ezTOC_Option::get( 'wrapping' );
 			}
+			if( isset( $options['wrapping'] ) ){
+				$toc_align = $options['wrapping'];
+			}	
 
 			// wrapping css classes
 			switch ( $toc_align ) {
@@ -1421,6 +1418,12 @@ class ezTOC_Post {
 				case 'none':					
 				default:
 					// do nothing
+			}
+
+			if( isset($options['class']) && !empty($options['class']) )
+			{
+				$class_from_attr = explode(' ', $options['class']);
+				$class = array_merge($class, $class_from_attr);
 			}
 
 	        $show_counter = (isset($options['no_counter']) && $options['no_counter'] == true ) ? false : true;
@@ -1542,49 +1545,7 @@ class ezTOC_Post {
 		}
 	if ( $show_header_text ) {
 
-		$toc_title = get_post_meta( get_the_ID(), '_ez-toc-header-label', true );
-
-		if ( !$toc_title || empty( $toc_title ) ) {
-			$toc_title = ezTOC_Option::get( 'heading_text' );
-		}
-
-		$toc_title_tag = ezTOC_Option::get( 'heading_text_tag' );
-		$toc_title_tag = $toc_title_tag?$toc_title_tag:'p';
-
-		if ( strpos( $toc_title, '%PAGE_TITLE%' ) !== false ) {
-
-			$toc_title = str_replace( '%PAGE_TITLE%', get_the_title(), $toc_title );
-		}
-
-		if ( strpos( $toc_title, '%PAGE_NAME%' ) !== false ) {
-
-			$toc_title = str_replace( '%PAGE_NAME%', get_the_title(), $toc_title );
-		}
-		if(isset($options['header_label'])){
-			$toc_title = $options['header_label'];
-		}
-		$headerTextToggleClass = '';
-		$headerTextToggleStyle = '';
-		
-		if ( ezTOC_Option::get( 'visibility_on_header_text' ) ) {
-			$headerTextToggleClass = 'ez-toc-toggle';
-			$headerTextToggleStyle = 'style="cursor: pointer"';
-		}
-		switch($toc_title_tag){
-		
-			case 'div':
-				$header_label = '<div class="ez-toc-title ' . $headerTextToggleClass .'" ' . $headerTextToggleStyle . '>' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</div>' . PHP_EOL;
-			break;
-			case 'label':
-				$header_label = '<label class="ez-toc-title ' . $headerTextToggleClass .'" ' . $headerTextToggleStyle . '>' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</label>' . PHP_EOL;
-			break;
-			case 'span':
-				$header_label = '<span class="ez-toc-title ' . $headerTextToggleClass .'" ' . $headerTextToggleStyle . '>' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</span>' . PHP_EOL;
-			break;
-			default:
-				$header_label = '<p class="ez-toc-title ' . $headerTextToggleClass .'" ' . $headerTextToggleStyle . '>' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</p>' . PHP_EOL;
-			break;}
-	
+		$html .= $this->get_toc_title_tag(  'js' ,  $options );
 		$html .= $header_label;
 													
 	} 
@@ -1599,12 +1560,12 @@ class ezTOC_Post {
 	}
 	if ( $show_toggle_view ) {
 								
-		$icon = ezTOC::getTOCToggleIcon();
+		$icon = ezTOC::get_toc_toggle_icon();
 		if( function_exists( 'ez_toc_pro_activation_link' ) ) {
 				$icon = apply_filters('ez_toc_modify_icon',$icon);
 				$label_below_html = apply_filters('ez_toc_label_below_html',$label_below_html, $read_time);
 		}							   
-		$html .= '<a href="#" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle" aria-label="Toggle Table of Content"><span class="ez-toc-js-icon-con">'.$icon.'</span></a>';
+		$html .= '<a href="#" class="ez-toc-pull-right ez-toc-btn ez-toc-btn-xs ez-toc-btn-default ez-toc-toggle" aria-label="'.esc_attr__('Toggle Table of Content','easy-table-of-contents').'"><span class="ez-toc-js-icon-con">'.$icon.'</span></a>';
 		 
 	}
 			$html .= '</span>';
@@ -1626,36 +1587,7 @@ class ezTOC_Post {
 		}
 	if ( $show_header_text && ezTOC_Option::get( 'show_heading_text' ) ) {
 
-		$toc_title = ezTOC_Option::get( 'heading_text' );
-		$toc_title_tag = ezTOC_Option::get( 'heading_text_tag' );
-		$toc_title_tag = $toc_title_tag?$toc_title_tag:'p';
-		if ( strpos( $toc_title, '%PAGE_TITLE%' ) !== false ) {
-
-			$toc_title = str_replace( '%PAGE_TITLE%', get_the_title(), $toc_title );
-		}
-
-		if ( strpos( $toc_title, '%PAGE_NAME%' ) !== false ) {
-
-			$toc_title = str_replace( '%PAGE_NAME%', get_the_title(), $toc_title );
-		}
-					
-		if(isset($options['header_label'])){
-			$toc_title = $options['header_label'];
-		}
-		switch($toc_title_tag){
-			case 'div':
-				$header_label = '<div class="ez-toc-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</div>' . PHP_EOL;
-			break;
-			case 'label':
-				$header_label = '<label class="ez-toc-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</label>' . PHP_EOL;
-			break;
-			case 'span':
-				$header_label = '<span class="ez-toc-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</span>' . PHP_EOL;
-			break;
-			default:
-				$header_label = '<p class="ez-toc-title">' . sprintf( '%s', htmlentities( $toc_title, ENT_COMPAT, 'UTF-8' )). '</p>' . PHP_EOL;
-			break;
-		}
+		$header_label = $this->get_toc_title_tag(  'css' ,  $options );
 		if (!ezTOC_Option::get( 'visibility' ) ) {
 			$html .='<div class="ez-toc-title-container">'.$header_label.'</div>';
 		}															
@@ -1687,7 +1619,7 @@ class ezTOC_Post {
 			if( $options !== null && !empty( $options ) && is_array( $options ) && key_exists( 'visibility_hide_by_default', $options ) && false == $options['visibility_hide_by_default'] ) {
 				$toggle_view= '';
 		    }
-			$toc_icon = ezTOC::getTOCToggleIcon();
+			$toc_icon = ezTOC::get_toc_toggle_icon();
 		    $label_below_html = '';
 		    $read_time = array();
 		    if(isset($options['read_time']) && $options['read_time'] != ''){
@@ -1701,9 +1633,9 @@ class ezTOC_Post {
 				$html .= '<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" class="ez-toc-cssicon-toggle-label">' .$header_label. $toc_icon . '</label>'.$label_below_html.'<input type="checkbox" ' . $inputCheckboxExludeStyle . ' id="ez-toc-cssicon-toggle-item-' . $cssIconID . '" '.$toggle_view.' />';
 			}else{
 				if(function_exists('ez_toc_pro_inline_css_func')){
-					$html .= '<div class="ez-toc-cssicon-toggle-label">'.$header_label.'<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '">' . $toc_icon . '</label></div>'.$label_below_html.'<input type="checkbox" ' . $inputCheckboxExludeStyle . ' id="ez-toc-cssicon-toggle-item-' . $cssIconID . '" '.$toggle_view.' aria-label="Toggle" />';
+					$html .= '<div class="ez-toc-cssicon-toggle-label">'.$header_label.'<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '">' . $toc_icon . '</label></div>'.$label_below_html.'<input type="checkbox" ' . $inputCheckboxExludeStyle . ' id="ez-toc-cssicon-toggle-item-' . $cssIconID . '" '.$toggle_view.' aria-label="'.esc_attr__('Toggle','easy-table-of-contents').'" />';
 				}else{
-					$html .= $header_label.'<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" class="ez-toc-cssicon-toggle-label">' . $toc_icon . '</label>'.$label_below_html.'<input type="checkbox" ' . $inputCheckboxExludeStyle . ' id="ez-toc-cssicon-toggle-item-' . $cssIconID . '" '.$toggle_view.' aria-label="Toggle" />';
+					$html .= $header_label.'<label for="ez-toc-cssicon-toggle-item-' . $cssIconID . '" class="ez-toc-cssicon-toggle-label">' . $toc_icon . '</label>'.$label_below_html.'<input type="checkbox" ' . $inputCheckboxExludeStyle . ' id="ez-toc-cssicon-toggle-item-' . $cssIconID . '" '.$toggle_view.' aria-label="'.esc_attr__('Toggle','easy-table-of-contents').'" />';
 				}
 				
 				
@@ -1807,7 +1739,7 @@ class ezTOC_Post {
 				if(!ezTOC_Option::get( 'prsrv_line_brk' )){
 					$title = br2( $title, ' ' );
 				}
-				$title = wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ), apply_filters( 'ez_toc_title_allowable_tags', '' ) );
+				$title = ez_toc_wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ) );
 
 				$html .= $this->createTOCItemAnchor( $matches[ $i ]['page'], $matches[ $i ]['id'], $title, $count );
 
@@ -1850,7 +1782,7 @@ class ezTOC_Post {
 					foreach ( $matches as $i => $match ) {
 						$count = $i + 1;
 						$title = isset( $matches[ $i ]['alternate'] ) ? $matches[ $i ]['alternate'] : $matches[ $i ][0];
-						$title = wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ), apply_filters( 'ez_toc_title_allowable_tags', '' ) );
+						$title = ez_toc_wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ) );
 						if($count <= $no_of_headings){
 							$html .= "<li class='{$prefix}-page-" . $page . "'>";
 							$html .= $this->createTOCItemAnchor( $matches[ $i ]['page'], $matches[ $i ]['id'], $title, $count );
@@ -1879,7 +1811,7 @@ class ezTOC_Post {
 					foreach ( $matches as $i => $match ) {
 						$count = $i + 1;
 						$title = isset( $matches[ $i ]['alternate'] ) ? $matches[ $i ]['alternate'] : $matches[ $i ][0];
-						$title = wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ), apply_filters( 'ez_toc_title_allowable_tags', '' ) );
+						$title = ez_toc_wp_strip_all_tags( apply_filters( 'ez_toc_title', $title ) );
 						$html .= "<li class='{$prefix}-page-" . $page . "'>";
 						$html .= $this->createTOCItemAnchor( $matches[ $i ]['page'], $matches[ $i ]['id'], $title, $count );
 						$html .= '</li>';
@@ -1914,10 +1846,15 @@ class ezTOC_Post {
 			$anch_name = 'href="#" data-href';
 		}
 
+		if(ezTOC_Option::get( 'disable_toc_links' ,false ) ){
+			return sprintf(
+				'<a class=" ez-toc-heading-' . $count . '" role="button" >%2$s</a>',
+				$title
+			);
+		}
 		return sprintf(
-			'<a class="ez-toc-link ez-toc-heading-' . $count . '" '.$anch_name.'="%1$s" title="%2$s">%3$s</a>',
+			'<a class="ez-toc-link ez-toc-heading-' . $count . '" '.$anch_name.'="%1$s" >%2$s</a>',
 			esc_url( $this->createTOCItemURL( $id, $page ) ),
-			esc_attr( wp_strip_all_tags( $title ) ),
 			$title
 		);
 	}
@@ -1946,6 +1883,13 @@ class ezTOC_Post {
 
 		if ( $page === $current_page && $current_post ) {
 
+			/** 
+			 * Check if self reference link option is enabled if yes then append full url in href
+			 * @since 	2.0.73
+			*/
+			if ( ezTOC_Option::get( 'add_self_reference_link' ) ) { 
+				return trailingslashit( $anch_url ) . '#' . $id;
+			}
 			return (ezTOC_Option::get( 'add_request_uri' ) ? $_SERVER['REQUEST_URI'] : '') . '#' . $id;
 
 		} elseif ( 1 === $page ) {
@@ -1991,4 +1935,80 @@ class ezTOC_Post {
 		}
 		return $content;
 	}
+
+	/**
+	 * Get the TOC Title Tag content.
+	 *
+	 * @since  2.0.70
+	 *
+	 * @param string Title tag.
+	 * @param string Title content.
+	 * @param string TOC type.
+	 * @param array Options.
+	 *
+	 * @return string The TOC Title Tag content.
+	 */
+	private function get_toc_title_tag( $toc_type = 'js', $options = [] ) {
+		if($toc_type == 'sticky'){
+			$toc_title = apply_filters('ez_toc_sticky_title', ezTOC_Option::get( 'heading_text' ));
+		}else{
+			$toc_title = ezTOC_Option::get( 'heading_text' );
+		}
+
+		$toc_title_tag = ezTOC_Option::get( 'heading_text_tag' );
+		$toc_title_tag = $toc_title_tag?$toc_title_tag:'p';
+		if ( strpos( $toc_title, '%PAGE_TITLE%' ) !== false ) {
+
+			$toc_title = str_replace( '%PAGE_TITLE%', get_the_title(), $toc_title );
+		}
+
+		if ( strpos( $toc_title, '%PAGE_NAME%' ) !== false ) {
+
+			$toc_title = str_replace( '%PAGE_NAME%', get_the_title(), $toc_title );
+		}
+					
+		// Allow the TOC Title to be overridden on a per-post basis if set.
+		$post_heading_label = get_post_meta( get_the_ID(), '_ez-toc-header-label', true );
+		if ( !empty( $post_heading_label ) ) {
+			$toc_title = $post_heading_label;
+		}
+
+		if(isset($options['header_label'])){
+			$toc_title = $options['header_label'];
+		}
+
+		$tag_classes = 'ez-toc-title';
+		$header_text_toggle_style = 'cursor:inherit';
+		$tag_html = '';
+
+		
+		if( $toc_type == 'sticky' ){
+			$tag_classes = 'ez-toc-sticky-title';
+		}
+		if( $toc_type == 'js' ){
+			
+			if ( ezTOC_Option::get( 'visibility_on_header_text' ) ) {
+				$tag_classes .= ' ez-toc-toggle';
+				$header_text_toggle_style = 'cursor:pointer';
+			}
+		}
+				
+		switch($toc_title_tag){
+			case 'div':
+				$tag_html = '<div class="' . esc_attr( $tag_classes ) . '" style="'. esc_attr( $header_text_toggle_style ) .'">' . esc_html( $toc_title ) . '</div>' . PHP_EOL;
+			break;
+			case 'label':
+				$tag_html = '<label class="' . esc_attr( $tag_classes ) . '" style="'. esc_attr( $header_text_toggle_style ) .'">' . esc_html( $toc_title ) . '</label>' . PHP_EOL;
+			break;
+			case 'span':
+				$tag_html = '<span class="' . esc_attr( $tag_classes ) . '" style="'. esc_attr( $header_text_toggle_style ) .'">' . esc_html( $toc_title ) . '</span>' . PHP_EOL;
+			break;
+			default:
+				$tag_html = '<p class="' . esc_attr( $tag_classes ) . '" style="'. esc_attr( $header_text_toggle_style ) .'">' . esc_html( $toc_title )  . '</p>' . PHP_EOL;
+			break;
+		}
+
+		return $tag_html;
+	}
+
 }
