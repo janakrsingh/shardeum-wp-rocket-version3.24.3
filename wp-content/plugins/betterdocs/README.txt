@@ -1,11 +1,11 @@
-=== BetterDocs – Best Documentation, FAQ & Knowledge Base Plugin with AI Support & Instant Answer for Elementor & Gutenberg ===
-Contributors: wpdevteam, re_enter_rupok, asif2bd, emsohel, priyomukul, cu121, fencermonir, sapanmozammel, seakashdiu
+=== BetterDocs – Advanced AI-Driven Documentation, FAQ & Knowledge Base Tool for Elementor & Gutenberg with Encyclopedia, AI Support, Instant Answers ===
+Contributors: wpdevteam, re_enter_rupok, asif2bd, emsohel, priyomukul, cu121, fencermonir, sapanmozammel, seakashdiu, bashar94
 Donate link: https://wpdeveloper.com
 Tags:  docs, documentation, knowledge base, faq, chatgpt ai writer
 Requires at least: 5.0
-Tested up to: 6.6
+Tested up to: 6.8
 Requires PHP: 7.0
-Stable tag: 3.6.5
+Stable tag: 4.0.0
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -54,6 +54,8 @@ Let the visitors instantly find the answers they are searching for without havin
 - Related doc embedding in any single doc to provide supporting documentation for more knowledge (PRO)
 - Add glossaries to help readers understand the frequently used terms or technical jargon easily with tooltips. (PRO)
 - Showcase your glossary or documentation alphabetically so that users can find what they need easily. (PRO)
+- BetterDocs AI Chatbot Addon provides instant, intelligent support by enhancing documentation searchability and answering user questions seamlessly.(PRO)
+- BetterDocs AI Doc Summarizer allows you to generate an AI-powered summary of your documentation to give readers a quick, accurate overview of the doc content.
 
 
 ## 🙌 STUNNING READY TEMPLATES FOR DOCS LANDING PAGE ##
@@ -147,6 +149,12 @@ Create glossaries for frequently used terms or technical jargon and showcase the
 ## 📖 ENCYCLOPEDIA (PRO) ##
 Create an Encyclopedia page to display your glossary or documentation in alphabetical order and help readers easily find what they are looking for.
 
+## 🤖 AI CHATBOT ADDON (PRO) ##
+
+BetterDocs AI Chatbot Addon allows instant, AI-powered support for your documentation, helping users quickly find answers and improve customer service more efficiently. It integrates seamlessly and enhances user satisfaction.
+
+
+
 
 You don’t have to just take our word for it. See what one of the WordPress experts are saying:
 
@@ -217,7 +225,199 @@ Yes, it will work with any standard WordPress theme.
 == Screenshots ==
 
 
+
 == Changelog ==
+
+= 4.0.0 - 18/06/2025 =
+
+- Added: New Feature | AI-powered Doc Summarizer
+- Fixed: Elementor Search Modal Layout widget | Search wasn’t working in certain cases with the
+- Fixed: TOC scroll behavior causing errors when headings contained special characters
+- Few minor bug fixes and improvements
+
+= 3.9.3 - 15/06/2025 =
+
+- Few minor bug fixes and improvements
+
+= 3.9.2 - 02/06/2025 =
+
+- Few minor bug fixes and improvements
+
+= 3.9.1 - 19/05/2025 =
+
+- Added: Setting option to search either Docs or FAQs separately from the Search Modal layout. 
+- Added: Pagination support in the Glossaries Builder.
+- Fixed: Glossary drag-and-drop was not functioning and caused an uncaught error in the browser console.
+- Few minor bug fixes and improvements
+
+= 3.9.0 - 08/05/2025 =
+
+- Added: Dashboard Overview page
+- Added: Pagination to the grid view on the ‘All Docs’ screen when category count exceeds 100
+- Few minor bug fixes and improvements
+
+= 3.8.15 - 22/04/2025 =
+
+- Added: Support for nested category URL slugs on both Docs Category and Single Docs pages.
+- Added: Option to hide the "Explore More" button for categories based on the number of docs.
+- Added: Classic UI Button in the FAQ Builder.
+- Fixed: Export/Import issues for single categories.
+- Fixed: Background color option not applying on Archive Doc List and BetterDocs Sidebar blocks.
+- Fixed: Table of Contents not functioning under specific conditions.
+- Fixed: Highlight issue in Table of Contents on Single Docs pages.
+- Fixed: Deprecated CSS classes removed from Elementor widgets.
+- Few minor bug fixes and improvements.
+
+= 3.8.14 - 10/04/2025 =
+
+- Fixed: Disabled JS and CSS on pages where BetterDocs is not used
+- Fixed: Heading Block custom colors not working on docs
+- Few minor bug fixes and improvements
+
+= 3.8.13 - 17/03/2025 =
+
+- Few minor bug fixes and improvements
+
+= 3.8.12 - 24/02/2025 =
+
+- Fixed: FAQ Builder was not visible to the admin.
+- Few minor bug fixes and improvements
+
+= 3.8.11 - 12/02/2025 =
+
+- Added: Author template to display docs authored by specific users.
+- Added: Docs order option for the Sidebar Elementor widget.
+- Fixed: Multiple Customizer controls not working for Rustic, Essence, and Sleek layouts.
+- Fixed: Reaction icon missing in the Essence layout.
+- Few minor bug fixes and improvements
+
+= 3.8.10 - 03/02/2025 =
+
+- Fixed: Initial search response failed for modal layout
+- Few minor bug fixes and improvements
+
+= 3.8.9 - 21/01/2025 =
+
+- Added: New FAQ Retro Layout
+- Added: Dropdown option to display all Admin Panel FAQs by page number
+- Added: Option to remove “Home” from breadcrumbs from Settings
+- Added: Option to enable default expanded FAQ group
+- Added: Option to change Feedback Form labels
+- Fixed: Search Fetch URl Related Issue
+- Few minor bug fixes and improvements
+
+= 3.8.8 - 14/01/2025 =
+
+- Few Minor Bug Fixes & Improvements
+
+= 3.8.7 - 19/12/2024 =
+
+- Fixed: Glossaries import not importing descriptions
+- Few minor bug fixes and improvements
+
+
+= 3.8.6 - 17/12/2024 =
+
+- Fixed: Fatal error related to Elementor 3.26
+- Few minor bug fixes and improvements
+
+= 3.8.5 - 15/12/2024 =
+
+- Fixed: Nested sub-category doesn’t show if the parent category doesn’t have any docs assigned
+- Few minor bug fixes and improvements
+
+= 3.8.4 - 09/12/2024 =
+
+- Improved: Security Improvement with Input Sanitization
+- Fixed: Errors reported by Plugin Check (PCP)
+- Few minor bug fixes and improvements
+
+= 3.8.3 - 05/12/2024 =
+
+- Fixed: Translation loading for the 'betterdocs' domain being triggered too early
+- Few minor bug fixes and improvements
+
+= 3.8.2 - 20/11/2024 =
+
+- Added: Elementor widget to display tags.
+- Fixed: Multiple categories assigned Docs were not displaying correctly when the order was changed.
+- Fixed: Conflict with the Essential Blocks “Accordion block”.
+- Few minor bug fixes and improvements
+
+= 3.8.1 - 14/11/2024 =
+
+- Few minor bug fixes and improvements
+
+= 3.8.0 - 14/11/2024 =
+- Added: Sleek Layout for the Category Box block
+- Added: Abstract Layout for the FAQ block
+- Added: Modal Layout for the Search block
+- Added: New Layout for the Sidebar block
+- Added: New Layout for the Breadcrumb block
+- Added: Archive Header block
+- Added: New Layout for the Archive Docs block
+- Added: Reading Time block
+- Added: Docs Tag block
+- Added: New Layout for the Print block
+- Added: New Layout for the Reactions block
+- Added: New Layout for the Social Share block
+- Added: Docs Page Sleek Layout pattern
+- Added: Doc Category Sleek Layout pattern
+- Added: Single Docs Essence Layout pattern
+- Added: Single Docs Rustic Layout pattern
+- Added: Docs category order option for the Instant Answer 'Home' section
+- Added: Controller for customizing Sub Categories & Last Updated text
+- Added: Search option for Glossaries and FAQ builder
+- Added: Pagination for docs on the Category Archive page
+- Added: Custom Icon option for Reactions
+- Fixed: Conflict with YoastSEO
+- Fixed: Doc title not showing in the print option when using an FSE theme
+- Fixed: Popular docs widget displaying draft/private docs in the list
+- Fixed: Import/Export not working properly when exporting FAQ
+- Few minor bug fixes and improvements
+
+= 3.7.3 - 22/10/2024 =
+
+- Fixed: Conflict between the 'moment' JS library and other plugins when using the Category Grid Block
+- Few minor bug fixes and improvements
+
+= 3.7.2 - 14/10/2024 =
+
+- Fixed: Throwing errors during migration
+- Few minor bug fixes and improvements
+
+= 3.7.1 - 10/10/2024 =
+
+- Added: Hamburger navigation for Sidebar and Table of Contents on mobile and tablet devices.
+- Added: Option to enable/disable the Author Box for single docs in the Customizer.
+- Fixed: CSS conflict with ordered/unordered lists in single docs content.
+- Fixed: Docs not displaying in the admin dashboard when a large number of users are present.
+- Fixed: Archive List block appearing blank in the FSE doc-category template.
+- Fixed: Privacy protection malfunction in the admin dashboard’s Docs quick edit.
+- Fixed: "Docs Sidebar" widget in Elementor single docs templates not working in certain cases.
+- Fixed: Layout changes made in the BetterDocs UI not displaying assigned docs properly.
+- Fixed: "Explore More" button hover effect not working in the Category Grid block.
+- Added: Notice for block-based themes regarding issues with the customizer not working.
+- Few minor bug fixes and improvements
+
+= 3.7.0 - 01/10/2024 =
+
+- Added: New Doc Layout | Sleek Layout
+- Added 2 New Single Docs Layout | Essence & Rustic Layout
+- Added: New Category Archive Layout | Sleek Layout
+- Added: New Search Layout | Modal
+- Added: New FAQ Layout | Abstract Layout
+- Added: New Elementor Widget | Doc Category Archive Header
+- Added: New Layout options inside Elementor
+- Few minor bug fixes and improvements
+
+= 3.6.6 - 12/09/2024 =
+
+- Updated: OpenAI GPT model for 'Write with AI'.
+- Added: FAQ and Glossaries in Import/Export.
+- Added: BetterDocs Order option for the Docs Order in the BetterDocs Category Grid block.
+- Fixed: Related Docs Elementor widget | heading not changing.
+- Few minor bug fixes and improvements
 
 = 3.6.5 - 13/08/2024 =
 

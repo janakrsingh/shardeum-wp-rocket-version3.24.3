@@ -76,11 +76,14 @@ class FeedbackForm extends Shortcode {
         ];
 
         ob_start();
-        betterdocs()->views->get( 'admin/email/feedback-email', [
-            'name'         => $name,
-            'article'      => $article,
-            'message_text' => $message_text
-        ] );
+        betterdocs()->views->get(
+            'admin/email/feedback-email',
+            [
+                'name'         => $name,
+                'article'      => $article,
+                'message_text' => $message_text
+            ]
+        );
         $message = ob_get_clean();
 
         // @todo: check strip tags: wp_mail( $to, $subject, strip_tags( $message ), $headers )
@@ -105,7 +108,10 @@ class FeedbackForm extends Shortcode {
      */
     public function default_attributes() {
         return [
-            'button_text' => __( 'Send', 'betterdocs' )
+            'button_text'                      => __( 'Send', 'betterdocs' ),
+            'feedback_form_name_label_text'    => __( 'Name:', 'betterdocs' ),
+            'feedback_form_email_label_text'   => __( 'Email:', 'betterdocs' ),
+            'feedback_form_message_label_text' => __( 'Message:', 'betterdocs' )
         ];
     }
 

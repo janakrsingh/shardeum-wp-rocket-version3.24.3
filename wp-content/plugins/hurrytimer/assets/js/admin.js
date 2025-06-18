@@ -1336,5 +1336,45 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
   $(document).on('input keyup paste change', '#hurrytRecurringInterval', function () {
     $('#ht-monthly-recur-interval').text($(this).val());
   });
+  $('.hurryt-timezone-choice').on('change', function () {
+    if ($(this).val() === 'custom') {
+      $('.hurryt-custom-timezone').show();
+    } else {
+      $('.hurryt-custom-timezone').hide();
+    }
+  });
+  $('.hurrytimer-mode').on('change', function () {
+    var mode = $('.hurrytimer-mode:checked').val(); // Get selected value
+
+    var $recurAdjacent = $('.hurrytimer-startdate-field');
+    var $regularAdjacent = $('.hurrytimer-enddate-field');
+    var $tzfield = $('.hurrytimer-timezone-field');
+
+    if (mode == 1) {
+      $tzfield.insertAfter($regularAdjacent);
+    } else if (mode == 3) {
+      $tzfield.insertAfter($recurAdjacent);
+    } else {
+      $tzfield.insertAfter($regularAdjacent);
+    }
+  }); // Handle evergreen end type
+
+  jQuery('#hurrytimer-evergreen-end-type').on('change', function () {
+    var value = jQuery(this).val();
+    var durationFields = jQuery('.hurrytimer-field-duration');
+    var timeFields = jQuery('.hurrytimer-field-time');
+
+    if (value === 'time') {
+      durationFields.hide();
+      timeFields.show(); // Set default time to midnight
+
+      jQuery('#hurrytimer-evergreen-end-time').val('00:00');
+    } else {
+      durationFields.show();
+      timeFields.hide();
+    }
+  }); // Initialize end type selection
+
+  jQuery('#hurrytimer-evergreen-end-type').trigger('change');
 })(jQuery);
 //# sourceMappingURL=admin.js.map
