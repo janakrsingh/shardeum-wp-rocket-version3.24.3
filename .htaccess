@@ -9,6 +9,8 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^shm-tokenomics/(.*) /shm-tokenomics/index.html [L]
 RewriteRule ^assets/(.*)$ /shardeum-hub/assets/$1 [L,NC]
 </IfModule>
+
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
@@ -25,6 +27,17 @@ RewriteRule ^incentivized-testnet/(.*) /incentivized-testnet/index.html [L]
     RewriteEngine On
 
   # Custom redirection rules
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Redirect React routes to index.html
+  RewriteCond %{REQUEST_URI} ^/mainnet-activities/ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^mainnet-activities/(.*)$ /mainnet-activities/index.html [L]
+</IfModule>
+
 RewriteRule ^developer/?$ /developers/ [R=301,L]
 RewriteRule ^explore/events/?$ /events/ [R=301,L]
 RewriteRule ^explore/faqs/general/?$ /faq/general/ [R=301,L]
@@ -95,6 +108,3 @@ Header set X-Frame-Options "SAMEORIGIN"
 # Content-Security-Policy (CSP)
 # Defines allowed sources for content on the site
 #Header set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;"
-
-
-
