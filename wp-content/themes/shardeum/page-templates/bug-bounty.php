@@ -236,31 +236,6 @@ get_header();
         margin: 35px 0 20px 0;
       }
 
-      
-
-      ul {
-        margin-left: 35px;
-        margin-bottom: 25px;
-        list-style: none;
-        position: relative;
-      }
-
-      li {
-        margin-bottom: 12px;
-        line-height: 1.8;
-        position: relative;
-        font-size: 0.95rem;
-      }
-
-      li::before {
-        content: "•";
-        color: #3042fb;
-        font-weight: bold;
-        font-size: 1.5rem;
-        position: absolute;
-        left: -25px;
-        top: -2px;
-      }
 
       .severity-table {
         width: 100%;
