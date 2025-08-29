@@ -142,19 +142,7 @@ get_header();
         padding: 40px 20px;
       }
 
-      header {
-        background: #fff;
-        padding: 40px;
-        margin-bottom: 40px;
-        border-radius: 20px;
-        border: 2px solid #000;
-        box-shadow: 6px 8px 0px 0px rgba(0, 0, 0, 0.15);
-      }
-
-      .header-content {
-        text-align: center;
-      }
-
+    
       h1 {
         font-size: 3.5rem;
         font-weight: 700;
@@ -400,101 +388,7 @@ get_header();
         box-shadow: 3px 4px 0px 0px rgba(0, 0, 0, 0.1);
       }
 
-      .footer {
-        text-align: center;
-        padding: 50px 20px;
-        background: #3042fb;
-        color: white;
-        margin-top: 60px;
-        border-radius: 20px;
-        border: 2px solid #000;
-      }
-
-      .footer-content {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        max-width: 1200px;
-        margin: 0 auto;
-        gap: 40px;
-      }
-
-      .footer-main {
-        flex: 1;
-        text-align: left;
-      }
-
-      .social-links {
-        flex: 0 0 300px;
-        text-align: left;
-      }
-
-      .social-links h4 {
-        color: #a4ff00;
-        font-size: 1.2rem;
-        font-weight: 700;
-        margin-bottom: 20px;
-      }
-
-      .social-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-      }
-
-      .social-list li {
-        margin: 0;
-      }
-
-      .social-list li::before {
-        display: none;
-      }
-
-      .social-list a {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: white;
-        text-decoration: none;
-        font-size: 0.9rem;
-        font-weight: 500;
-        padding: 8px 12px;
-        border-radius: 10px;
-        border: 1px solid transparent;
-        transition: all 0.3s ease;
-      }
-
-      .social-list a:hover {
-        background: rgba(164, 255, 0, 0.1);
-        border-color: #a4ff00;
-        color: #a4ff00;
-        transform: translateY(-2px);
-      }
-
-      .social-icon {
-        font-size: 1.2rem;
-        width: 20px;
-        text-align: center;
-      }
-
-      .social-label {
-        font-weight: 500;
-      }
-
-      .footer a {
-        color: #a4ff00;
-        text-decoration: none;
-        font-weight: 500;
-        transition: color 0.3s;
-      }
-
-      .footer a:hover {
-        color: #1efffa;
-        text-decoration: underline;
-      }
+      
 
       @media (max-width: 1024px) {
         .sidebar {
@@ -562,6 +456,7 @@ get_header();
       }
     </style>
 
+<section class ="main-bug-bounty">
     <div class="main-container">
      
             <div class="header-content">
@@ -1001,6 +896,3 @@ get_header();
 get_footer();
 ?>
 
-<?php
-
-?>
