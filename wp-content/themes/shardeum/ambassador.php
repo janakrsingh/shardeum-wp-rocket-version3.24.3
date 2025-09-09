@@ -401,7 +401,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Jack Phillips">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇮🇳 India</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span> India</span>
           <h3>Jack Phillips</h3>
         </div>
       </div>
@@ -409,7 +409,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Emily Dawson">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span>🇧🇪 Belgium</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span> Belgium</span>
           <h3>Emily Dawson</h3>
         </div>
       </div>
@@ -417,7 +417,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Mia Chen">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span>🇮🇳 India</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span> India</span>
           <h3>Mia Chen</h3>
         </div>
       </div>
@@ -425,7 +425,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Liam Johnson">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇮🇳 India</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
           <h3>Liam Johnson</h3>
         </div>
       </div>
@@ -433,7 +433,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Sophie Martinez">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>🇦🇺 Australia</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>Australia</span>
           <h3>Sophie Martinez</h3>
         </div>
       </div>
@@ -441,7 +441,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Noah Smith">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>🇧🇷 Brazil</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>Brazil</span>
           <h3>Noah Smith</h3>
         </div>
       </div>
@@ -449,7 +449,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Ava Brown">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇺🇸 USA</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span> USA</span>
           <h3>Ava Brown</h3>
         </div>
       </div>
@@ -457,7 +457,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Ethan Wilson">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇮🇳 India</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
           <h3>Ethan Wilson</h3>
         </div>
       </div>
@@ -465,7 +465,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Olivia Taylor">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇮🇳 India</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
           <h3>Olivia Taylor</h3>
         </div>
       </div>
@@ -473,7 +473,7 @@ jQuery(document).ready(function($){
       <div class="ambassador-card">
         <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Lucas Anderson">
         <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>🇦🇺 Australia</span>
+          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>Australia</span>
           <h3>Lucas Anderson</h3>
         </div>
       </div>
