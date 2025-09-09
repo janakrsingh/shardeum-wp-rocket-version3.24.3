@@ -337,97 +337,48 @@ jQuery(document).ready(function($){
 </section><!-- Include Owl Carousel CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
-
 <section class="section ambassadors">
   <div class="max-wrap">
-    <h2>Shardeum Ambassadors</h2>
+    <h2><?php the_field('ambassadors_heading'); ?></h2>
 
-    <!-- Carousel/Grid wrapper -->
     <div class="ambassador-grid">
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Jack Phillips">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span> India</span>
-          <h3>Jack Phillips</h3>
-        </div>
-      </div>
+      <?php if( have_rows('ambassadors_list') ): ?>
+        <?php while( have_rows('ambassadors_list') ): the_row(); 
+          $name    = get_sub_field('name');
+          $country = get_sub_field('country');
+          $flag    = get_sub_field('flag');
+          $photo   = get_sub_field('photo');
+        ?>
+          <div class="ambassador-card">
+            <?php if($photo): ?>
+              <img src="<?php echo esc_url($photo['url']); ?>" alt="<?php echo esc_attr($name); ?>">
+            <?php endif; ?>
 
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Emily Dawson">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span> Belgium</span>
-          <h3>Emily Dawson</h3>
-        </div>
-      </div>
+            <div class="ambassador-info">
+              <?php if($country): ?>
+                <span class="flag">
+                  <?php if($flag): ?>
+                    <span><img src="<?php echo esc_url($flag['url']); ?>" alt="<?php echo esc_attr($country); ?>"></span>
+                  <?php endif; ?>
+                  <?php echo esc_html($country); ?>
+                </span>
+              <?php endif; ?>
 
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Mia Chen">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/belgium.png" alt=""></span> India</span>
-          <h3>Mia Chen</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Liam Johnson">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
-          <h3>Liam Johnson</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Sophie Martinez">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>Australia</span>
-          <h3>Sophie Martinez</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Noah Smith">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/brazil.png" alt=""></span>Brazil</span>
-          <h3>Noah Smith</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Ava Brown">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span> USA</span>
-          <h3>Ava Brown</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Ethan Wilson">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
-          <h3>Ethan Wilson</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/a7bc128c4b143f080e7fa5dce19e6f987007dc2b.jpg" alt="Olivia Taylor">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>India</span>
-          <h3>Olivia Taylor</h3>
-        </div>
-      </div>
-
-      <div class="ambassador-card">
-        <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/4d3768e08f7873c232e4c818c3ff327ad847a3d8.jpg" alt="Lucas Anderson">
-        <div class="ambassador-info">
-          <span class="flag"><span><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/austria.png" alt=""></span>Australia</span>
-          <h3>Lucas Anderson</h3>
-        </div>
-      </div>
+              <h3><?php echo esc_html($name); ?></h3>
+            </div>
+          </div>
+        <?php endwhile; ?>
+      <?php endif; ?>
     </div>
 
-    <a href="https://shardeum.org/occ/" target="_blank" class="cta-btn split has-arr" data-text="Apply Now">
-      <span class="cta-txt">Apply Now</span>
-      <span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span>
+    <?php $ambassadors_button = get_field('ambassadors_button'); ?>
+    <a href="<?php echo esc_url($ambassadors_button['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="Apply Now">
+      <span class="cta-txt"><?php echo esc_html($ambassadors_button['title']); ?></span>
+      <span class="cta-arr">
+        <span class="arr">
+          <div class="arr-img"><img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg"></div>
+        </span>
+      </span>
     </a>
   </div>
 </section>
