@@ -158,15 +158,15 @@
 
 			<div class="logo-main">
 				<div class="cp">
-					<?php
-$fill_color = is_page('ambassador') ? '#fff' : '#000'; // white on ambassador, black otherwise
+				<?php
+$fill_color = is_page('ambassador') ? '#fff' : '#000';
 ?>
 
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" 
      xmlns:xlink="http://www.w3.org/1999/xlink" 
-     x="0px" y="0px" viewBox="0 0 218 47" xml:space="preserve" 
+     x="0px" y="0px" viewBox="0 0 218 47" xml:space="preserve"
      fill="<?= esc_attr( $fill_color ); ?>" width="218" height="47">
-
+						
   <g>
     <path class="bar3" d="M11.7,35.6L5.8,46h39.8l-5.8-10.4H11.7z" />
     <path class="bar2" d="M19.9,0L0,35.6h11.7l14.1-25.1L19.9,0z" />
@@ -174,8 +174,13 @@ $fill_color = is_page('ambassador') ? '#fff' : '#000'; // white on ambassador, b
     <path d="M25.7,20.7c3.5,0,6.3,2.9,6.3,6.5s-2.8,6.5-6.3,6.5c-3.5,0-6.3-2.9-6.3-6.5S22.3,20.7,25.7,20.7z" />
   </g>
   
-  <!-- your other logo <path> items go here -->
+  <path d="M70.8,7.1c5.2,0,8.5,3,8.8,7.8h-3.7c-0.2-2.8-2.1-4.4-5.1-4.4c-3.4,0-5.6,1.8-5.6,4.5c0,2.2,1.2,3.6,3.8,4.2
+  l4.5,1.1c4.4,1,6.7,3.5,6.7,7.5c0,5-3.8,8.2-9.5,8.2c-5.5,0-9.2-3-9.4-7.8h3.7c0.1,2.7,2.2,4.4,5.7,4.4c3.6,0,5.9-1.7,5.9-4.5
+  c0-2.2-1.2-3.6-3.7-4.2l-4.5-1c-4.4-1-6.7-3.7-6.7-7.7C61.5,10.3,65.2,7.1,70.8,7.1z" />
+  
+  <!-- keep the rest of your <path> elements unchanged -->
 </svg>
+
 
 <a href="<?= esc_attr( $GLOBALS['url'] ); ?>" class="full"></a>
 
