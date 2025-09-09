@@ -158,17 +158,19 @@
 
 			<div class="logo-main">
 				<div class="cp">
+				<?php
+// Detect if it's the Ambassador page
+$ambassador_page = get_page_by_path('ambassador');
+$current_id      = get_queried_object_id();
+$is_ambassador   = ( $ambassador_page && $current_id === $ambassador_page->ID );
+?>
 
-			<?php 
-				$current_id = get_queried_object_id();
-
-// Check if it's the Ambassador page
-if ( $current_id === 20619 ) :?>
-					<!-- White Logo for Ambassador Page -->
-					<svg class="site-logo site-logo-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 47" width="218" height="47">
-						<g>
-							<path d="M11.7,35.6L5.8,46h39.8l-5.8-10.4H11.7z" fill="#fff"></path>
-							<path d="M19.9,0L0,35.6h11.7l14.1-25.1L19.9,0z" fill="#fff"></path>
+<?php if ( $is_ambassador ) : ?>
+    <!-- White Logo for Ambassador Page -->
+    <svg class="site-logo site-logo-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 47" width="218" height="47">
+        <g>
+            <path d="M11.7,35.6L5.8,46h39.8l-5.8-10.4H11.7z" fill="#fff"></path>
+            <path d="M19.9,0L0,35.6h11.7l14.1-25.1L19.9,0z" fill="#fff"></path>
             <path d="M31.6,0l-5.8,10.4l14.1,25.1h11.7L31.6,0z" fill="#fff"></path>
             <path d="M25.7,20.7c3.5,0,6.3,2.9,6.3,6.5s-2.8,6.5-6.3,6.5c-3.5,0-6.3-2.9-6.3-6.5S22.3,20.7,25.7,20.7z" fill="#fff"></path>
         </g>
@@ -202,11 +204,12 @@ if ( $current_id === 20619 ) :?>
         c-2.7,0-4.4,1.9-4.4,4.9v11.2H189.6z" fill="#fff"></path>
     </svg>
 
-	<?php else : ?>
-		<svg class="site-logo site-logo-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 47" width="218" height="47">
-						<g>
-							<path d="M11.7,35.6L5.8,46h39.8l-5.8-10.4H11.7z" fill="#000"></path>
-							<path d="M19.9,0L0,35.6h11.7l14.1-25.1L19.9,0z" fill="#000"></path>
+<?php else : ?>
+    <!-- Black Logo for Normal Pages -->
+    <svg class="site-logo site-logo-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 47" width="218" height="47">
+        <g>
+            <path d="M11.7,35.6L5.8,46h39.8l-5.8-10.4H11.7z" fill="#000"></path>
+            <path d="M19.9,0L0,35.6h11.7l14.1-25.1L19.9,0z" fill="#000"></path>
             <path d="M31.6,0l-5.8,10.4l14.1,25.1h11.7L31.6,0z" fill="#000"></path>
             <path d="M25.7,20.7c3.5,0,6.3,2.9,6.3,6.5s-2.8,6.5-6.3,6.5c-3.5,0-6.3-2.9-6.3-6.5S22.3,20.7,25.7,20.7z" fill="#000"></path>
         </g>
@@ -239,7 +242,7 @@ if ( $current_id === 20619 ) :?>
         c4.2,0,6.7,2.7,6.7,7.1v12.4h-3.4V24.1c0-3-1.6-4.7-4.1-4.7c-2.7,0-4.4,1.9-4.4,5v11.2h-3.5V24c0-3-1.6-4.6-4-4.6
         c-2.7,0-4.4,1.9-4.4,4.9v11.2H189.6z" fill="#000"></path>
     </svg>
-
+<?php endif; ?>
 
 
 <a href="<?= esc_attr( $GLOBALS['url'] ); ?>" class="full"></a>
