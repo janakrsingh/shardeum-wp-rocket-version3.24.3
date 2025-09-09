@@ -174,7 +174,7 @@
         </div>
     </div>
     <?php $apply_now = get_field('apply_now_button'); ?>
-  <a href="<?php echo esc_url($apply_now['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="Apply Now" data-wpel-link="external"><span class="cta-txt">Apply Now</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
+  <a href="<?php echo esc_url($apply_now['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="Apply Now" data-wpel-link="external"><span class="cta-txt"><?php echo esc_html($apply_now['title']); ?></span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
   </section>
 
 
@@ -196,64 +196,30 @@
 
 
 
-  <section class=" ambassador-type">
+<section class="ambassador-type">
   <div class="max-wrap">
-    <h2>Shardeum Ambassador Types</h2>
-    <p>
-      Ambassadors are community builders who champion and simplify Shardeum's mission –
-      driving awareness, growth, engagement, events, and insights, under each of the
-      following four strategic pillars.
-    </p>
+    <h2><?php the_field('ambassador_types_heading'); ?></h2>
+    <p><?php the_field('ambassador_types_intro'); ?></p>
   </div>
 
   <div class="cards">
-    <div class="card feature-banner" role="group" aria-label="Signalers feature">
-      <div class="feature-icon" aria-hidden="true">
-        <img src="https://via.placeholder.com/48/FFF/000?text=👤" alt="">
-      </div>
-      <div class="feature-content">
-        <h3 class="feature-title">Signalers</h3>
-        <p class="feature-desc">
-          Signalers transform market data and trends into actionable insights that build conviction in the Shardeum ecosystem.
-        </p>
-      </div>
-    </div>
-
-    <div class="card feature-banner" role="group" aria-label="Narrators feature">
-      <div class="feature-icon" aria-hidden="true">
-        <img src="https://via.placeholder.com/48/FFF/000?text=📣" alt="">
-      </div>
-      <div class="feature-content">
-        <h3 class="feature-title">Narrators</h3>
-        <p class="feature-desc">
-          Narrators simplify Shardeum’s story and spread awareness through clear messaging, storytelling, and community updates.
-        </p>
-      </div>
-    </div>
-
-    <div class="card feature-banner" role="group" aria-label="Creators feature">
-      <div class="feature-icon" aria-hidden="true">
-        <img src="https://via.placeholder.com/48/FFF/000?text=🎨" alt="">
-      </div>
-      <div class="feature-content">
-        <h3 class="feature-title">Creators</h3>
-        <p class="feature-desc">
-          Creators use humor, visuals, and education to craft viral moments and drive cultural engagement.
-        </p>
-      </div>
-    </div>
-
-    <div class="card feature-banner" role="group" aria-label="Catalysts feature">
-      <div class="feature-icon" aria-hidden="true">
-        <img src="https://via.placeholder.com/48/FFF/000?text=⚡" alt="">
-      </div>
-      <div class="feature-content">
-        <h3 class="feature-title">Catalysts</h3>
-        <p class="feature-desc">
-          Catalysts energize the community through leadership, moderation, gamified programs, and event hosting.
-        </p>
-      </div>
-    </div>
+    <?php if( have_rows('ambassador_types') ): ?>
+      <?php while( have_rows('ambassador_types') ): the_row(); 
+        $icon = get_sub_field('icon');
+        $title = get_sub_field('title');
+        $desc = get_sub_field('description');
+      ?>
+        <div class="card feature-banner" role="group" aria-label="<?php echo esc_attr($title); ?> feature">
+          <div class="feature-icon" aria-hidden="true">
+            <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($title); ?>">
+          </div>
+          <div class="feature-content">
+            <h3 class="feature-title"><?php echo esc_html($title); ?></h3>
+            <p class="feature-desc"><?php echo esc_html($desc); ?></p>
+          </div>
+        </div>
+      <?php endwhile; ?>
+    <?php endif; ?>
   </div>
 </section>
 
