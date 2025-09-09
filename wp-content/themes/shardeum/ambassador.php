@@ -223,32 +223,43 @@
   </div>
 </section>
 
+<section class="contribute">
+  <div class="text-center">
+    <h2 class="h-open has-br words splitting main -head">
+      <?php the_field('contribute_heading'); ?>
+    </h2>
+    <p><?php the_field('contribute_intro'); ?></p>
 
-  <section class="contribute">
-    <div class="text-center">
-				<h2 class="h-open has-br words splitting main -head">See How Ambassadors Contribute</h2>
-        <p>Shardeum Ambassadors are trusted community voices who represent us across the world. We’re looking for individuals passionate about any of the following.</p>
-			  <a href="https://shardeum.org/occ/?_gl=1*yars3d*_gcl_au*MzUyNDI4MTM3LjE3NTczMDcyNDc.*_ga*MTI5ODQ2NDM4My4xNzU3MzA3MjQ4*_ga_2VJLR99VYW*czE3NTczMDcyNDgkbzEkZzEkdDE3NTczMDc5MTgkajE2JGwwJGgw" target="_blank" class="cta-btn split has-arr" data-text="Apply Now" data-wpel-link="external"><span class="cta-txt">Apply Now</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a> 
-      </div>
-    <div class="cards">
-      <div class="card main-drop">
-        <h3 class="drop-text">Alpha Droppers</h3>
-        <p>Regular charting activity, trader-led content gaining viral reach, and influencer engagement.</p>
-      </div>
-      <div class="card">
-        <h3 class="drop-text">Storytellers</h3>
-        <p>A consistent cadence of high-quality threads, multilingual representation, and ecosystem storytelling by the community</p>
-      </div>
-      <div class="card">
-        <h3 class="drop-text">Culture Builders</h3>
-        <p>From community-led leagues to creative content creators of memes, and videos with high reuse and share rate across platforms</p>
-      </div>
-      <div class="card">
-        <h3 class="drop-text">Community Activators</h3>
-        <p>Build international collaborations and partnerships.</p>
-      </div>
-    </div>
-  </section>
+    <?php if( get_field('apply_button_url') ): ?>
+      <a href="<?php the_field('apply_button_url'); ?>" target="_blank" 
+         class="cta-btn split has-arr" data-text="Apply Now">
+        <span class="cta-txt">Apply Now</span>
+        <span class="cta-arr">
+          <span class="arr">
+            <div class="arr-img">
+              <img src="<?php echo get_template_directory_uri(); ?>/img/global/chevron-blue.svg" alt="Arrow">
+            </div>
+          </span>
+        </span>
+      </a>
+    <?php endif; ?>
+  </div>
+
+  <div class="cards">
+    <?php if( have_rows('contribute_cards') ): ?>
+      <?php while( have_rows('contribute_cards') ): the_row(); 
+        $title = get_sub_field('title');
+        $desc = get_sub_field('description');
+        $highlight = get_sub_field('highlight');
+      ?>
+        <div class="card <?php echo $highlight ? 'main-drop' : ''; ?>">
+          <h3 class="drop-text"><?php echo esc_html($title); ?></h3>
+          <p><?php echo esc_html($desc); ?></p>
+        </div>
+      <?php endwhile; ?>
+    <?php endif; ?>
+  </div>
+</section>
 
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
