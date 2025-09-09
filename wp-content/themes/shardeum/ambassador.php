@@ -273,8 +273,8 @@
     </div>
 
     <div class="owl-carousel ambassador-slider">
-      <?php if( have_rows('benefits_list') ): ?>
-        <?php while( have_rows('benefits_list') ): the_row(); 
+      <?php if( have_rows('benifit_list') ): ?>
+        <?php while( have_rows('benifit_list') ): the_row(); 
           $title = get_sub_field('title');
           $desc = get_sub_field('description');
           $img = get_sub_field('image');
