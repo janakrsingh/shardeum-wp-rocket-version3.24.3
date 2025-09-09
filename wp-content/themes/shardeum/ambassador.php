@@ -230,10 +230,12 @@
     </h2>
     <p><?php the_field('contribute_intro'); ?></p>
 
-    <?php if( get_field('apply_button_url') ): ?>
-      <a href="<?php the_field('apply_button_url'); ?>" target="_blank" 
-         class="cta-btn split has-arr" data-text="Apply Now">
-        <span class="cta-txt">Apply Now</span>
+    <?php 
+    $contribute_button = get_field('contribute_button');
+    if( $contribute_button ): ?>
+      <a href="<?php echo esc_url($contribute_button['url']); ?>" target="_blank" 
+         class="cta-btn split has-arr" data-text="<?php echo $contribute_button['title']; ?>">
+        <span class="cta-txt"><?php echo $contribute_button['title']; ?></span>
         <span class="cta-arr">
           <span class="arr">
             <div class="arr-img">
