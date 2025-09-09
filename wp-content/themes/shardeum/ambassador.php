@@ -266,63 +266,34 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
-
 <section class="ambassador-benefits pad-wrap">
   <div class="max-wrap max-14">
     <div class="text-center">
-      <h2>Why Become a Shardeum Ambassador?</h2>
+      <h2><?php the_field('benefits_heading'); ?></h2>
     </div>
 
     <div class="owl-carousel ambassador-slider">
-      <!-- Item 1 -->
-      <div class="news-item module">
-      
-        <div class="news-text">
-          <h3>Exclusive Access</h3>
-          <p>Get Early Access and Invitations to Shardeum Beta Events, Updates, and Special Opportunities.</p>
-        </div>
+      <?php if( have_rows('benefits_list') ): ?>
+        <?php while( have_rows('benefits_list') ): the_row(); 
+          $title = get_sub_field('title');
+          $desc = get_sub_field('description');
+          $img = get_sub_field('image');
+          $bg_img = get_sub_field('bg_image');
+        ?>
+          <div class="news-item module">
+            <div class="news-text">
+              <h3><?php echo esc_html($title); ?></h3>
+              <p><?php echo esc_html($desc); ?></p>
+            </div>
 
-          <div class="news-img" style="background-image: url('https://via.placeholder.com/600x400?text=Exclusive+Access');">
-          <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/locakmap.png" alt="">
-        </div>
-      </div>
-
-      <!-- Item 2 -->
-      <div class="news-item module">
-       
-        <div class="news-text">
-          <h3>Career Growth & Mentorship</h3>
-          <p>Receive Support and Mentorship From Experienced Community Leaders and Team Members.</p>
-        </div>
-         <div class="news-img" style="background-image: url('https://via.placeholder.com/600x400?text=Career+Growth');">
-          <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/locakmap.png" alt="">
-        </div>
-      </div>
-
-      <!-- Item 3 -->
-      <div class="news-item module">
-       
-        <div class="news-text">
-          <h3>Rewards & Grants</h3>
-          <p>Earn $SHM Rewards, Special Perks, and Grants Based on Your Contributions.</p>
-        </div>
-         <div class="news-img" style="background-image: url('https://via.placeholder.com/600x400?text=Career+Growth');">
-          <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/locakmap.png" alt="">
-        </div>
-      </div>
-
-      <!-- Item 4 -->
-      <div class="news-item module">
-        
-        <div class="news-text">
-          <h3>Recognition & Badges</h3>
-          <p>Unlock Ambassador and Community Badges. Be Recognized for Your Contributions and Mentorship.</p>
-        </div>
-
-         <div class="news-img" style="background-image: url('https://via.placeholder.com/600x400?text=Career+Growth');">
-          <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/locakmap.png" alt="">
-        </div>
-      </div>
+            <?php if($img): ?>
+              <div class="news-img" style="background-image: url('<?php echo esc_url($bg_img ? $bg_img['url'] : $img['url']); ?>');">
+                <img src="<?php echo esc_url($img['url']); ?>" alt="<?php echo esc_attr($title); ?>">
+              </div>
+            <?php endif; ?>
+          </div>
+        <?php endwhile; ?>
+      <?php endif; ?>
     </div>
   </div>
 </section>
