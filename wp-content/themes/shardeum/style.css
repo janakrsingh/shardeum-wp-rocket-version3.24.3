@@ -626,7 +626,7 @@ button {
 
 .ambassador .ambassador-benefits {padding-right: 25px;margin-top: 50px;margin-bottom: 30px;}
 
-.ambassador .ambassador-banner .pad-wrap.header h1{ font-size: 58px; padding: 0;}
+.ambassador .ambassador-banner .pad-wrap.header h1{ font-size: 58px; padding: 0;letter-spacing: normal;}
 /*ambassador css*/
 .ambassador{background: #FCFAEF;}
 .ambassador #globalHeader {background: #2b3dff;}
@@ -7184,6 +7184,12 @@ a.title:after {
     border-bottom: 1px solid;
     padding: 10px 20px 12px;
   }
+  @media(max-width: 1400px) {
+/*ambassador css*/
+.ambassador .ambassador-banner{    padding-top: 150px;}
+/*ambassador css end*/
+  }
+
   @media(max-width: 1199px) {
 
     .sub-category-single-wrapper .scsw-title { font-size: 38px; line-height: 48px; padding: 20px 30px; }
@@ -7193,7 +7199,7 @@ a.title:after {
     .sub-category-single-wrapper .post-accordion li.pa-wrapper { padding: 10px 10px 12px; }
     .sub-category-single-wrapper .category-toggle { width: 30px; }
 
-    .ambassador .ambassador-banner .pad-wrap.header h1{padding: 0 50px;}
+    .ambassador .ambassador-banner .pad-wrap.header h1{padding: 0 50px; letter-spacing: normal;}
 .ambassador .contribute {border-radius: 40px;}
 .ambassador .ambassadors {border-radius: 40px;}
 .ambassador .ambassadors .ambassador-grid {grid-template-columns: repeat(4, 1fr);}
