@@ -166,37 +166,33 @@
   <section class="ambassador-banner community-mod pt-120 has-open plax-grp banner-mainnet played">
     <div class="max-wrap pad-wrap header">
         <div class="text-center">
-          <span class="spread">LET'S SPREAD DECENTRALIZATION </span>
-            <h1>Become a Shardeum Ambassador</h1>
+          <?php $head = get_field('ambasddor_subheading'); ?>
+          <?php if ($head): ?>
+          <span class="spread"><?php echo $head; ?></span>
+          <?php endif; ?>
+            <h1><?php echo get_field('ambassador_main_heading');?></h1>
         </div>
     </div>
-  <a href="https://shardeum.org/occ/?_gl=1*yars3d*_gcl_au*MzUyNDI4MTM3LjE3NTczMDcyNDc.*_ga*MTI5ODQ2NDM4My4xNzU3MzA3MjQ4*_ga_2VJLR99VYW*czE3NTczMDcyNDgkbzEkZzEkdDE3NTczMDc5MTgkajE2JGwwJGgw" target="_blank" class="cta-btn split has-arr" data-text="Apply Now" data-wpel-link="external"><span class="cta-txt">Apply Now</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
+    <?php $apply_now = get_field('apply_now_button'); ?>
+  <a href="<?php echo esc_url($apply_now['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="Apply Now" data-wpel-link="external"><span class="cta-txt">Apply Now</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://shardeum.24livehost.com/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
   </section>
 
 
- <section class="ambassador_marquee">
-					<div class="animate-slide-to-left">
-					
-
-						    <ul>
-                                                    <li>
-                    <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/f86955bc18af23b6fe446e5eac62f558ff5f246f.jpg" alt="image">
-                </li>
-                                        <li>
-                    <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/30fbd5bde485d12bdbf5a5907ffecf5354687aed.jpg" alt="image">
-                </li>
-                                        <li>
-                    <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/03b9c2dba48a3379f987436d910c42290093a295.jpg" alt="image">
-                </li>
-                                        <li>
-                    <img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/cbebc70af82fa0e2fed8fa17bd8a8276f5cc6a77.jpg" alt="image">
-                </li>
-                
-                                       
-                                                    
-                        </ul>
-			</div>
-	</section>
+<section class="ambassador_marquee">
+    <div class="animate-slide-to-left">
+        <ul>
+            <?php if( have_rows('ambasddor_gallery') ): ?>
+                <?php while( have_rows('ambasddor_gallery') ): the_row(); 
+                    $image = get_sub_field('ambassador_images');
+                ?>
+                    <li>
+                        <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr($image['alt']); ?>">
+                    </li>
+                <?php endwhile; ?>
+            <?php endif; ?>
+        </ul>
+    </div>
+</section>
 
 
 
