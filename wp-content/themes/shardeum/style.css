@@ -632,7 +632,7 @@ button {
 .ambassador{background: #FCFAEF;}
 .ambassador #globalHeader {background: #2b3dff;}
 .ambassador .ambassador-banner {margin: 0;margin-top:80px; background: #2b3dff; padding-top: 100px; text-align: center;}
-.ambassador .ambassador-banner .pad-wrap.header span.spread {background: #FCFAEF;font-size: 20px;border: 2px solid #000;border-radius: 50px;padding: 6px 20px;}
+.ambassador .ambassador-banner .pad-wrap.header p.spread {background: #FCFAEF;font-size: 20px; font-style:bold;border: 2px solid #000;border-radius: 50px;padding: 6px 20px;}
 .ambassador .ambassador-banner .pad-wrap.header h1 {color: #fff;padding: 0 110px; margin-bottom: 45px;}
 
 .ambassador_marquee {background: #2b3dff; padding-top: 50px; padding-bottom: 50px;}
@@ -7761,7 +7761,7 @@ transform: translate(50%, -50%);background-size: auto;left: 46%;}
 
     .ambassador .ambassador-banner {margin: 0;margin-top: 80px;padding-top: 80px;}
 .ambassador .ambassador-banner .max-wrap.pad-wrap.header{padding: 0;    max-width: 100%;}
-.ambassador .ambassador-banner .pad-wrap.header span.spread{ font-size: 13px;}
+.ambassador .ambassador-banner .pad-wrap.header p.spread{ font-size: 13px;}
 .ambassador .ambassadors .ambassador-grid {grid-template-columns: repeat(1, 1fr);}
 .ambassador .ambassadors .ambassador-grid .ambassador-card img{ height: 210px;}
 
