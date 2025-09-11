@@ -319,8 +319,7 @@ jQuery(document).ready(function($){
     margin: 20,
     nav: true,
     dots: true,
-    autoplay: true,
-    autoplayTimeout: 4000,
+    autoplay: false,
     responsive: {
       0: {
         items: 1,
