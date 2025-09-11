@@ -635,11 +635,32 @@ button {
 .ambassador .ambassador-banner .pad-wrap.header h1 {color: #fff;padding: 0 110px; margin-bottom: 45px;}
 
 .ambassador_marquee {background: #2b3dff; padding-top: 50px; padding-bottom: 50px;}
-.ambassador_marquee .animate-slide-to-left {animation: slide_to_left 25s linear infinite;margin-bottom: 30px;}
-.ambassador_marquee ul {display: flex;gap: 20px;animation: slide_to_left 25s linear infinite;list-style: none;margin: 0;padding: 0;}
-.ambassador_marquee .animate-slide-to-left li{list-style: none; aspect-ratio: 1;    flex: 0 0 auto;}
-.ambassador_marquee .animate-slide-to-left li img {width: 500px;height: 500px;border-radius: 0px;display: block; object-fit: cover;}
+..ambassador_marquee ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  animation: slide_to_left 40s linear infinite; /* slower on desktop */
+}
 
+.ambassador_marquee li {
+  flex: 0 0 auto;
+}
+
+.ambassador_marquee li img {
+  width: 500px;
+  height: 500px;
+  border-radius: 0;
+  display: block;
+  object-fit: cover;
+}
+
+/* Keyframes for infinite scroll */
+@keyframes slide_to_left {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); } /* shift by half because we duplicated */
+}
 .ambassador .ambassador-type {margin-top: 80px; margin-bottom: 120px;}
 .ambassador .ambassador-type .max-wrap{max-width: 796px; text-align: center; width: 100%;}
 .ambassador .ambassador-type .cards {max-width: 1600px;display: grid;grid-template-columns: repeat(2, 1fr); margin-top: 50px;}
@@ -7221,7 +7242,13 @@ a.title:after {
 .ambassador .ambassador-type .cards{grid-template-columns: repeat(1, 1fr);}
 .ambassador .ambassador-type .cards .feature-banner{ flex-wrap: wrap; padding: 20px 20px;}
 
-.ambassador_marquee .animate-slide-to-left li img {height: 300px; width: 300px;}
+.ambassador_marquee ul {
+    animation: slide_to_left 20s linear infinite; /* faster scroll */
+  }
+  .ambassador_marquee li img {
+    width: 250px;
+    height: 250px;
+  }
 
 .ambassador .contribute h2 {font-size: 45px;}
 .ambassador .contribute .cards{grid-template-columns: repeat(1, 1fr);}

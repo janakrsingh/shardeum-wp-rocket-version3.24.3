@@ -180,20 +180,29 @@
 
 
 <section class="ambassador_marquee">
-    <div class="animate-slide-to-left">
-        <ul>
-            <?php if( have_rows('ambasddor_gallery') ): ?>
-                <?php while( have_rows('ambasddor_gallery') ): the_row(); 
-                    $image = get_sub_field('ambassador_images');
-                ?>
-                    <li>
-                        <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr($image['alt']); ?>">
-                    </li>
-                <?php endwhile; ?>
-            <?php endif; ?>
-        </ul>
-    </div>
+  <div class="animate-slide-to-left">
+    <ul>
+      <?php if( have_rows('ambasddor_gallery') ): ?>
+        <?php while( have_rows('ambasddor_gallery') ): the_row(); 
+          $image = get_sub_field('ambassador_images');
+        ?>
+          <li>
+            <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr($image['alt']); ?>">
+          </li>
+        <?php endwhile; ?>
+        <?php // Duplicate the images for seamless looping ?>
+        <?php while( have_rows('ambasddor_gallery') ): the_row(); 
+          $image = get_sub_field('ambassador_images');
+        ?>
+          <li>
+            <img src="<?php echo esc_url($image['url']); ?>" alt="<?php echo esc_attr($image['alt']); ?>">
+          </li>
+        <?php endwhile; ?>
+      <?php endif; ?>
+    </ul>
+  </div>
 </section>
+
 
 
 
