@@ -3,43 +3,7 @@
 <?php get_header(); ?>
 
 
-<!-- Include jQuery + Owl Carousel JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
 
-<script>
-jQuery(document).ready(function($){
-  $(".ambassador-slider").owlCarousel({
-    loop: true,
-    margin: 20,
-    nav: true,
-    dots: true,
-    autoplay: true,
-    autoplayTimeout: 4000,
-    responsive: {
-      0: {
-        items: 1,
-        stagePadding: 30  
-      },
-      768: {
-        items: 2,
-        stagePadding: 0
-      },
-      1024: {
-        items: 3,
-        stagePadding: 0
-      },
-      1400: {
-        items: 4,
-        stagePadding: 0
-      }
-    }
-  });
-});
-
-</script>
-
-</section><!-- Include Owl Carousel CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
 <section class="section ambassadors">
