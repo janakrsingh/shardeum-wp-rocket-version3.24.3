@@ -169,7 +169,7 @@
         <div class="text-center">
           <?php $head = get_field('ambasddor_subheading'); ?>
           <?php if ($head): ?>
-          <span class="spread"><?php echo $head; ?></span>
+          <p class="spread"><?php echo $head; ?></p>
           <?php endif; ?>
             <h1><?php echo get_field('ambassador_main_heading');?></h1>
         </div>
