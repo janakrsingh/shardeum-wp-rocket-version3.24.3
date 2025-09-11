@@ -4,9 +4,7 @@
 
 
 <style>
-  .ambassador {
-    background: #2b3dff!important;
-}
+  
     body {
       margin: 0;
       font-family: Arial, sans-serif;
