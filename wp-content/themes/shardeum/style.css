@@ -7251,12 +7251,13 @@ a.title:after {
   }
 
   @media(max-width: 767px) {
+
     .ambassador .ambassador-banner .pad-wrap.header h1{ padding: 0 20px; font-size: 65px;}
 .ambassador .ambassador-type {margin-top: 50px;margin-bottom: 60px;}
 .ambassador .ambassador-type .cards{grid-template-columns: repeat(1, 1fr);}
 .ambassador .ambassador-type .cards .feature-banner{ flex-wrap: wrap; padding: 20px 20px;}
 
-.ambassador_marquee .animate-slide-to-left li img {height: 300px; width: 300px;}
+.ambassador_marquee .animate-slide-to-left li img {height: 278px; width: 266px;}
 
 .ambassador .contribute h2 {font-size: 45px;}
 .ambassador .contribute .cards{grid-template-columns: repeat(1, 1fr);}
