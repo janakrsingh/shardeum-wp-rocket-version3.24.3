@@ -7256,7 +7256,7 @@ a.title:after {
 .ambassador .ambassador-type .cards{grid-template-columns: repeat(1, 1fr);}
 .ambassador .ambassador-type .cards .feature-banner{ flex-wrap: wrap; padding: 20px 20px;}
 
-.ambassador_marquee .animate-slide-to-left li img {height: 278px; width: 266px;}
+.ambassador_marquee .animate-slide-to-left li img {height: 278px!important; width: 266px!important;}
 
 .ambassador .contribute h2 {font-size: 45px;}
 .ambassador .contribute .cards{grid-template-columns: repeat(1, 1fr);}
