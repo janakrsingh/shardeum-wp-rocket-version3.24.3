@@ -7270,7 +7270,7 @@ a.title:after {
  .ambassadors .ambassador-grid {grid-template-columns: repeat(2, 1fr); display: block; gap: 20px;}
 
 .ambassador footer#globalFooter{padding-top: 100px;}
-.ambassador .ambassadors .ambassador-grid .owl-nav {margin-top: 20px;}
+.ambassador .ambassadors .ambassador-grid .owl-nav {margin-top: 20px; text-align : center;}
 .ambassador .ambassadors .ambassador-grid .owl-nav button {
 background: url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/09/rivet-icons_arrow-up-right.png) no-repeat;width: 41px;height: 41px; transition: all 0.5s ease;}
 .ambassador .ambassadors .ambassador-grid .owl-nav button.owl-prev {transform: rotate(180deg);margin: 0 30px 0 0px;}
