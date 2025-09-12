@@ -682,8 +682,7 @@ button {
 .ambassador_marquee .animate-slide-to-left {animation: slide_to_left 25s linear infinite;margin-bottom: 30px;}
 .ambassador_marquee ul {display: flex;gap: 20px;animation: slide_to_left 25s linear infinite;list-style: none;margin: 0;padding: 0;}
 .ambassador_marquee .animate-slide-to-left li{list-style: none; aspect-ratio: 1;    flex: 0 0 auto;}
-.ambassador_marquee .animate-slide-to-left li img {width: 380px;height: 380px;border-radius: 0px;display: block; object-fit: cover;}
-
+.ambassador_marquee .animate-slide-to-left li img {width: 460px;height: 500px;border-radius: 0px;display: block; object-fit: cover;}
 .ambassador .ambassador-type {margin-top: 80px; margin-bottom: 120px;}
 .ambassador .ambassador-type .max-wrap{max-width: 796px; text-align: center; width: 100%;}
 .ambassador .ambassador-type .cards {max-width: 1600px;display: grid;grid-template-columns: repeat(2, 1fr); margin-top: 50px;}
@@ -714,7 +713,7 @@ button {
 .ambassador .ambassador-benefits {padding-right: 0;margin-top: 80px;margin-bottom: 80px;}
 .ambassador .ambassador-benefits .text-center h2 {font-size: 65px;}
 .ambassador .ambassador-benefits .owl-carousel.ambassador-slider {margin-top: 40px;}
-.ambassador .ambassador-benefits .max-wrap.max-14 {max-width: 100%;}
+.ambassador .ambassador-benefits .max-wrap.max-14 { max-width: 1600px;}
 .ambassador .ambassador-benefits .owl-carousel.ambassador-slider {margin-top: 40px;}
 .ambassador .ambassador-benefits .owl-carousel.ambassador-slider .owl-stage {display: flex;height: 100%; flex-wrap: wrap;}
 .ambassador .ambassador-benefits .owl-carousel.ambassador-slider .owl-item {background: #fff;}
