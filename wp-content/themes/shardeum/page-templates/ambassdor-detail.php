@@ -2,15 +2,10 @@
 
 <?php get_header(); ?>
 
-<style>
-  body.page-template-ambssador-detail .ambassador-grid {
-  grid-template-columns: repeat(5, 1fr) !important;
-}
-</style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
-<section class="section ambassadors">
+<section class="section ambassadors ambassadors">
   <div class="max-wrap">
     <h2><?php the_field('ambassadors_heading'); ?></h2>
 
