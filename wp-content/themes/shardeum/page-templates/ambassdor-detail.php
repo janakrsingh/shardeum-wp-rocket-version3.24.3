@@ -2,7 +2,11 @@
 
 <?php get_header(); ?>
 
-
+<style>
+  body.page-template-ambssador-detail .ambassador-grid {
+  grid-template-columns: repeat(5, 1fr) !important;
+}
+</style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
@@ -10,7 +14,7 @@
   <div class="max-wrap">
     <h2><?php the_field('ambassadors_heading'); ?></h2>
 
-    <div class="ambassador-grid" style="display:grid; grid-template-columns: repeat(5,1fr);">
+    <div class="ambassador-grid">
       <?php if( have_rows('ambassadors_list') ): ?>
         <?php while( have_rows('ambassadors_list') ): the_row(); 
           $name    = get_sub_field('name');
