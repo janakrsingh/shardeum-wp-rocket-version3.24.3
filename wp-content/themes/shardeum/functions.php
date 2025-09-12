@@ -1817,7 +1817,7 @@ add_filter('pre_update_post_meta', 'prevent_negative_like_count', 10, 4);
 
 
 function custom_body_class_for_ambassador( $classes ) {
-    if ( is_page( 'page-id-20760' ) ) { // You can also use page ID: is_page(123)
+    if ( is_page( '20760 ' ) ) {
         $classes[] = ambassador;
     }
     return $classes;
