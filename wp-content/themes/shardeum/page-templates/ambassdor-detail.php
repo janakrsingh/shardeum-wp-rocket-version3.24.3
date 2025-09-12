@@ -10,7 +10,7 @@
   <div class="max-wrap">
     <h2><?php the_field('ambassadors_heading'); ?></h2>
 
-    <div class="ambassador-grid">
+    <div class="ambassador-grid" style="display:grid; grid-template-columns: repeat(5,1fr);">
       <?php if( have_rows('ambassadors_list') ): ?>
         <?php while( have_rows('ambassadors_list') ): the_row(); 
           $name    = get_sub_field('name');
