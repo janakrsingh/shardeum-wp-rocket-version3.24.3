@@ -381,7 +381,7 @@ jQuery(document).ready(function($){
     </div>
 
     <?php $ambassadors_button = get_field('ambassadors_button'); ?>
-    <a href="<?php echo esc_url($ambassadors_button['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="Apply Now">
+    <a href="<?php echo esc_url($ambassadors_button['url']); ?>" target="_blank" class="cta-btn split has-arr" data-text="<?php echo esc_html($ambassadors_button['title']); ?>">
       <span class="cta-txt"><?php echo esc_html($ambassadors_button['title']); ?></span>
       <span class="cta-arr">
         <span class="arr">
