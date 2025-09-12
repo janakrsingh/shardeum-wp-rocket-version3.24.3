@@ -1817,10 +1817,10 @@ add_filter('pre_update_post_meta', 'prevent_negative_like_count', 10, 4);
 
 
 function custom_body_class_for_ambassador( $classes ) {
-    if ( is_page( '20760 ' ) ) {
-        $classes[] = ambassador;
-    }
-    return $classes;
+    if ( is_page( 20760 ) ) {
+        $classes[] = 'ambassador';
+    }
+    return $classes;
 }
 add_filter( 'body_class', 'custom_body_class_for_ambassador' );
 
