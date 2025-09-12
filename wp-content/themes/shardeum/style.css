@@ -617,6 +617,16 @@ button {
   -webkit-overflow-scrolling: touch;
 }
 
+.page-template-ambassdor-detail section.section.ambassadors {
+    background: #FFF9C1;
+    border-radius: 72px;
+    padding-bottom: 100px;
+}
+
+.page-template-ambassdor-detail section.section.ambassadors .max-wrap {
+    max-width: 1600px;
+    width: 100%;
+}
 
 
 .ambassador .ambassador-banner {margin: 0;margin-top:0px;padding-top: 200px;}
@@ -673,7 +683,7 @@ button {
 .ambassador_marquee .animate-slide-to-left {animation: slide_to_left 25s linear infinite;margin-bottom: 30px;}
 .ambassador_marquee ul {display: flex;gap: 20px;animation: slide_to_left 25s linear infinite;list-style: none;margin: 0;padding: 0;}
 .ambassador_marquee .animate-slide-to-left li{list-style: none; aspect-ratio: 1;    flex: 0 0 auto;}
-.ambassador_marquee .animate-slide-to-left li img {width: 500px;height: 500px;border-radius: 0px;display: block; object-fit: cover;}
+.ambassador_marquee .animate-slide-to-left li img {width: 380px;height: 380px;border-radius: 0px;display: block; object-fit: cover;}
 
 .ambassador .ambassador-type {margin-top: 80px; margin-bottom: 120px;}
 .ambassador .ambassador-type .max-wrap{max-width: 796px; text-align: center; width: 100%;}
@@ -7256,12 +7266,12 @@ a.title:after {
 .ambassador .ambassador-type .cards{grid-template-columns: repeat(1, 1fr);}
 .ambassador .ambassador-type .cards .feature-banner{ flex-wrap: wrap; padding: 20px 20px;}
 
-.ambassador_marquee .animate-slide-to-left li img {height: 278px!important; width: 266px!important;}
+.ambassador_marquee .animate-slide-to-left li img { height: 278px!important; width: 266px!important;}
 
 .ambassador .contribute h2 {font-size: 45px;}
 .ambassador .contribute .cards{grid-template-columns: repeat(1, 1fr);}
 
-.ambassador .ambassadors .ambassador-grid {grid-template-columns: repeat(2, 1fr); display: block; gap: 20px;}
+ .ambassadors .ambassador-grid {grid-template-columns: repeat(2, 1fr); display: block; gap: 20px;}
 
 .ambassador footer#globalFooter{padding-top: 100px;}
 .ambassador .ambassadors .ambassador-grid .owl-nav {margin-top: 20px;}
