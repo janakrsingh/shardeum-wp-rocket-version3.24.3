@@ -1825,53 +1825,23 @@ function custom_body_class_for_ambassador( $classes ) {
 add_filter( 'body_class', 'custom_body_class_for_ambassador' );
 
 
-add_action('init', function () {
-    if (defined('WP_INSTALLING') && WP_INSTALLING) {
-        return;
+// Temporary REST API patch for Gutenberg JSON errors
+add_action('rest_api_init', function() {
+    // Turn off unexpected output for REST requests
+    if (defined('REST_REQUEST') && REST_REQUEST) {
+        // Disable PHP notices/warnings from breaking JSON
+        @ini_set('display_errors', 0);
+        error_reporting(E_ERROR | E_PARSE);
+
+        // Clean any accidental whitespace before REST API
+        ob_start();
+        ob_end_clean();
     }
-    global $wpdb;
- 
-    // Best effort: strip ANSI_QUOTES from session sql_mode
-    // (Works on MySQL/MariaDB; silently ignored if not permitted)
-    try {
-        // This keeps all other modes intact.
-        $wpdb->query("SET SESSION sql_mode = REPLACE(@@SESSION.sql_mode, 'ANSI_QUOTES', '')");
-    } catch (Throwable $e) {
-        // Do nothing — some hosts disallow SET SESSION. The query filter below still fixes it.
+}, 0);
+
+// Force correct headers for REST API
+add_action('rest_api_init', function() {
+    if (defined('REST_REQUEST') && REST_REQUEST) {
+        header('Content-Type: application/json; charset=' . get_option('blog_charset'));
     }
-}, 5);
- 
-/**
-* 2) Narrow hot-patch for the BSF schema query
-*    Only touches the specific query pattern that’s throwing the error.
-*/
-add_filter('query', function ($sql) {
-    // Quick positive checks to avoid touching unrelated queries:
-    // - meta key for BSF schema location
-    // - the offending double-quoted publish status
-    if (strpos($sql, "pm.meta_key = 'bsf-aiosrs-schema-location'") !== false
-        && strpos($sql, 'p.post_status = "publish"') !== false
-    ) {
-        // Replace ONLY this exact fragment
-        $sql = str_replace('p.post_status = "publish"', "p.post_status = 'publish'", $sql);
-    }
- 
-    return $sql;
-}, 9999);
- 
-/**
-* (Optional) Small admin notice the first time to confirm the fix is active.
-* Remove if you don't want to see it.
-*/
-add_action('admin_notices', function () {
-    if (!current_user_can('manage_options')) {
-        return;
-    }
-    // Show it once per session.
-    if (!isset($_SESSION)) { @session_start(); }
-    if (!empty($_SESSION['ms_schema_fix_notice_shown'])) {
-        return;
-    }
-    $_SESSION['ms_schema_fix_notice_shown'] = 1;
-    echo '<div class="notice notice-success is-dismissible"><p><strong>Schema JSON fix active:</strong> ANSI_QUOTES patched for this session and BSF schema query normalized.</p></div>';
-});
+}, 1);
