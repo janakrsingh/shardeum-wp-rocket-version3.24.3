@@ -99,9 +99,9 @@ define('BREVO_API_KEY', 'xkeysib-0f49eb8e500433b077c4766f945e5a1a44ca311b3e6a62f
 define( 'WP_MEMORY_LIMIT', '1024M' );
 set_time_limit(600);
 
-@ini_set('upload_max_filesize', '256M' );
-@ini_set( 'post_max_size', '256M');
-@ini_set( 'max_input_time', '600');
+@ini_set('upload_max_filesize', '1024M' );
+@ini_set( 'post_max_size', '1024M');
+@ini_set( 'max_input_time', '1200');
 
 /* That's all, stop editing! Happy publishing. */
 
@@ -112,3 +112,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Sets up WordPress vars and included files. */
 require_once ABSPATH . 'wp-settings.php';
+
