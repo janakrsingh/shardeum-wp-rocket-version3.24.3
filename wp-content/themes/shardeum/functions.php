@@ -1871,6 +1871,12 @@ add_action('admin_bar_menu', function($wp_admin_bar) {
     $wp_admin_bar->remove_node('updates');
 }, 999);
 
+
+function custom_wp_version_footer() {
+    echo 'Version 6.8.3';
+}
+add_filter('update_footer', 'custom_wp_version_footer', 9999);
+
 // Optional: Disable automatic updates (for safety)
 add_filter('automatic_updater_disabled', '__return_true');
 add_filter('auto_update_core', '__return_false');
