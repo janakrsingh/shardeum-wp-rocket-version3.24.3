@@ -1,10 +1,130 @@
-# BEGIN WordPress
+# ==============================
+# BEGIN Custom React App Rules
+# ==============================
 <IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteBase /
-RewriteRule ^index\.php$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.php [L]
+    RewriteEngine On
+
+    # React App: shm-tokenomics
+    RewriteCond %{REQUEST_URI} ^/shm-tokenomics/ [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^shm-tokenomics/(.*)$ /shm-tokenomics/index.html [L]
+
+    # Assets redirection
+    RewriteRule ^assets/(.*)$ /shardeum-hub/assets/$1 [L,NC]
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # React App: incentivized-testnet
+    RewriteCond %{REQUEST_URI} ^/incentivized-testnet/ [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^incentivized-testnet/(.*)$ /incentivized-testnet/index.html [L]
+    # RewriteRule ^assets/(.*)$ /incentivized-testnet/assets/$1 [L,NC]
+</IfModule>
+# ==============================
+# END Custom React App Rules
+# ==============================
+
+
+# ==============================
+# BEGIN Custom Redirects
+# ==============================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # React App: mainnet-activities
+    RewriteCond %{REQUEST_URI} ^/mainnet-activities/ [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^mainnet-activities/(.*)$ /mainnet-activities/index.html [L]
+
+    # Custom Redirections
+    RewriteRule ^developer/?$ /developers/ [R=301,L]
+    RewriteRule ^explore/events/?$ /events/ [R=301,L]
+    RewriteRule ^explore/faqs/general/?$ /faq/general/ [R=301,L]
+    RewriteRule ^faq/?$ /faq/general/ [R=301,L]
+    RewriteRule ^explore/faqs/shardeum-sphinx-betanet/?$ /faq/shardeum-sphinx-betanet/ [R=301,L]
+    RewriteRule ^explore/faqs/technology/?$ /faq/technology/ [R=301,L]
+    RewriteRule ^explore/faqs/security/?$ /faq/security/ [R=301,L]
+    RewriteRule ^explore/faqs/shm-coin-tokenomics/?$ /faq/shm-coin-tokenomics/ [R=301,L]
+    RewriteRule ^explore/faqs/validator/?$ /faq/validator/ [R=301,L]
+    RewriteRule ^explore/faqs/community-contributors/?$ /faq/community-contributors/ [R=301,L]
+    RewriteRule ^explore/faqs/people-operations-career/?$ /faq/people-operations-career/ [R=301,L]
+    RewriteRule ^explore/blockchain-grandmaster-quiz/?$ /blockchain-grandmaster-quiz/ [R=301,L]
+    # RewriteRule ^occ/?$ /occ-open-collaborative-community-driven/ [R=301,L]
+    RewriteRule ^privacy-policy/?$ /privacy [R=301,L]
+    RewriteRule ^terms/?$ /terms-conditions/ [R=301,L]
+</IfModule>
+# ==============================
+# END Custom Redirects
+# ==============================
+
+
+# ==============================
+# BEGIN WordPress
+# ==============================
+<IfModule mod_authz_core.c>
+    AuthType Basic
+    AuthName "Protected by AskApache"
+    AuthUserFile /workspace/.htpasswd
+    Require valid-user
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteBase /
+    RewriteRule ^index\.php$ - [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule . /index.php [L]
+</IfModule>
+# ==============================
 # END WordPress
+# ==============================
+
+
+# ==============================
+# File Restrictions
+# ==============================
+<Files "xmlrpc.php">
+    Order Deny,Allow
+    Deny from all
+    Allow from 127.0.0.1
+</Files>
+
+<Files "readme.html">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "install.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+# ==============================
+
+
+# ==============================
+# Security Headers
+# ==============================
+# Enforces the use of HTTPS
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# Enables XSS filter built into most browsers
+Header set X-XSS-Protection "1; mode=block"
+
+# Prevents browsers from guessing MIME types
+Header set X-Content-Type-Options "nosniff"
+
+# Prevents clickjacking by restricting iframe embedding
+Header set X-Frame-Options "SAMEORIGIN"
+
+# Content Security Policy (CSP)
+# Uncomment and customize if needed
+# Header set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;"
+# ==============================
