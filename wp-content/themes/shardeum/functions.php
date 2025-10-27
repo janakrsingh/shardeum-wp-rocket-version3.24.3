@@ -1059,7 +1059,8 @@ function shardeum_remove_scripts(){
 	
 
 }
-
+add_theme_support( 'editor-styles' );
+ 
 add_action('wp_print_scripts', 'shardeum_remove_scripts');
 
 add_action('wp_enqueue_scripts', 'shahdev_enqueue_scripts');
