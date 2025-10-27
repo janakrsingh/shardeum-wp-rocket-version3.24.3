@@ -1846,3 +1846,33 @@ add_action('rest_api_init', function() {
         header('Content-Type: application/json; charset=' . get_option('blog_charset'));
     }
 }, 1);
+
+
+/**
+ * Disable all update notifications in WordPress
+ */
+
+// Disable core update notifications
+add_filter('pre_site_transient_update_core', '__return_null');
+
+// Disable plugin update notifications
+add_filter('pre_site_transient_update_plugins', '__return_null');
+
+// Disable theme update notifications
+add_filter('pre_site_transient_update_themes', '__return_null');
+
+// Remove update count bubble from admin menu
+add_action('admin_menu', function() {
+    remove_submenu_page('index.php', 'update-core.php');
+}, 999);
+
+// Hide update nags from admin bar
+add_action('admin_bar_menu', function($wp_admin_bar) {
+    $wp_admin_bar->remove_node('updates');
+}, 999);
+
+// Optional: Disable automatic updates (for safety)
+add_filter('automatic_updater_disabled', '__return_true');
+add_filter('auto_update_core', '__return_false');
+add_filter('auto_update_plugin', '__return_false');
+add_filter('auto_update_theme', '__return_false');
