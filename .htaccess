@@ -67,12 +67,7 @@
 # ==============================
 # BEGIN WordPress
 # ==============================
-<IfModule mod_authz_core.c>
-    AuthType Basic
-    AuthName "Protected by AskApache"
-    AuthUserFile /workspace/.htpasswd
-    Require valid-user
-</IfModule>
+
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
