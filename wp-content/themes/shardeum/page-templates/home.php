@@ -101,6 +101,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 			</div>
 		</div>
 	</div>
+	<div style="display:none;">
 
 	<?php
 	$ticker_data = get_field('ticker_stats');
@@ -116,6 +117,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 		include('ticker.php');
 	}
 	?>
+	</div>
 
 		</div>
 	</div>
@@ -278,10 +280,10 @@ $link = get_field('validate_link');
 		$buckets = get_field('dev_buckets');
 		foreach ($buckets as $key => $row) : ?>
 
-			<div class="bucket-cta anim">
+			<div class="bucket-cta">
 				<div class="inner orangebg bdr size-box has-arr-xmov">
 					<div class="top">
-						<h2 class="head-anim"><?= wp_kses_post($row['title']); ?></h2>
+						<h2 class="head"><?= wp_kses_post($row['title']); ?></h2>
 						<div class="bucket-img svg-sized">
 							<img src="<?= esc_url($row['image']); ?>" alt="<?php echo esc_html($row['desc']) ?>">
 						</div>
@@ -392,7 +394,7 @@ if (!empty($stats_data)) {
 
 <!-- SECTION: SHM -->
 
-<section id="home-shm" class="pt-100 pb-100 has-open has-form">
+<section id="home-shm" class="pt-100 pb-100 has-open has-form" style="display:none;">
 <div class="max-wrap max-14">
 <div class="text-center">
 	<?php $header_data = get_field('tokenomics_header');
@@ -927,8 +929,8 @@ $totNews = $maxNews;
 
 ?>
 
-<section id="home-news" class="nopad vis has-ticker on pb-120">
-<div class="of-wrap">
+<section id="home-news" class="nopad vis has-ticker on pb-120" style="margin-top:300px!important;">
+<div class="of-wrap" style="display:none;">
 	<?php
 	$ticker_data = get_field('ticker_news');
 	if (!empty($ticker_data)) {
