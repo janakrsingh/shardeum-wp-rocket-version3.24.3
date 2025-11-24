@@ -217,10 +217,12 @@ $feature_link = get_field('feature_link');
       </div> <!-- .build-cards -->
     </div> <!-- .build-cards-wrap -->
 
+
+	<?php if ($feature_link){?>
 				
 	<a href="<?php echo $feature_link['url']; ?>" target="" class="cta-btn split has-arr  word" data-text="<?php echo $feature_link['title'];?>" style="translate: none; rotate: none; scale: none; transform: translate(0px, 0px); opacity: 1;"><span class="cta-txt"><?php echo $feature_link['title']; ?></span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://stg.shardeum.org/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
 
-
+<?php }?>
 
 
 
