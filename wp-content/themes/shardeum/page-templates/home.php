@@ -85,13 +85,9 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 		<div class="text-center">
 			<div class="logo-text h-open drop dsk-only">
 				<img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" width="43" height="8" alt="Shardeum" class="word" alt="logo-textonly">
-			</div>
-<<<<<<< HEAD
-			<!-- data-splitting="words" -->
-			 <span class="hero-span"><?php echo get_field('hero_text'); ?></span>
-=======
->>>>>>> 018588872c198db5487409d8e97fb37a2c8dffae
-			 <span class="hero-span"><?php echo get_field('hero_text'); ?></span>
+			</div>			<!-- data-splitting="words" -->
+
+			 <span class="min"><?php echo get_field('hero_text'); ?></span>
 			<h1 class="big h-open"><?php echo get_field('hero_headline'); ?></h1>
 			<p class="h-open blk"><?php echo get_field('hero_subheader'); ?></p>
 			<div class="cta-group h-open drop">
@@ -132,49 +128,64 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
 </section>
 
-<!-- END HERO -->
-
-
+<!-- =======================
+     INDIA ONCHAIN SECTION
+=========================== -->
 <?php 
-$onchain_india_heading = get_field('onchain_india_heading'); 
-$onchain_india_subheading = get_field('onchain_india_subheading'); 
-$india = get_field('india_onchain_section'); 
-
-if ($india): 
+$main_heading = get_field('onchain_india_heading');
+$sub_heading  = get_field('onchain_india_subheading');
+$india_rows   = get_field('india_onchain_section');
 ?>
-<section class="onchain-section pt-100 pb-100 aquabglt rounded">
-    <div class="max-wrap max-14">
 
-        <div class="onchain-header text-center">
-            <h2 class="big h-open"><?= esc_html($onchain_india_heading); ?></h2>
-            <p class="h-open blk"><?= esc_html($onchain_india_subheading); ?></p>
-        </div>
+<section class="section-bdr onchain-india-sec">
+    <div class="max-wrap">
+        <div class="pad-wrap">
 
-        <div class="onchain-grid mt-50">
-            <!-- Illustration -->
-            <div class="onchain-illustration">
-                <img src="<?= esc_url($india['illustration']['url']); ?>" 
-                     alt="<?= esc_attr($india['illustration']['alt']); ?>">
-            </div>
+            <?php if($main_heading): ?>
+                <h2 class="hd-xl"><?php echo esc_html($main_heading); ?></h2>
+            <?php endif; ?>
 
-            <!-- Feature Cards -->
-            <div class="onchain-features">
-                <?php foreach ($india['features'] as $row): ?>
-                <div class="onchain-card bdr rounded">
-                    <div class="card-icon">
-                        <img src="<?= esc_url($row['icon']['url']); ?>" 
-                             alt="<?= esc_attr($row['icon']['alt']); ?>">
-                    </div>
-                    <h3><?= esc_html($row['title']); ?></h3>
-                    <p><?= esc_html($row['desc']); ?></p>
+            <?php if($sub_heading): ?>
+                <p class="p-l"><?php echo esc_html($sub_heading); ?></p>
+            <?php endif; ?>
+
+            <div class="grid-2">
+                <div class="il">
+                    <?php 
+                    // The big illustration on the right:
+                    if( $india_rows ):
+                        $first = $india_rows[0]; 
+                        if(!empty($first['illustration'])){
+                            echo wp_get_attachment_image($first['illustration'], 'full');
+                        }
+                    endif;
+                    ?>
                 </div>
-                <?php endforeach; ?>
+
+                <div class="txt-wrap">
+                    <?php if( have_rows('india_onchain_section') ): $i = 0; ?>
+                        <?php while( have_rows('india_onchain_section') ): the_row(); ?>
+
+                            <?php 
+                            // Skip the first row's text because its illustration is used for the right side
+                            if($i == 0){ $i++; continue; } 
+                            ?>
+
+                            <div class="bucket">
+                                <h3 class="hd-l"><?php the_sub_field('headline'); ?></h3>
+                                <p class="p-l"><?php the_sub_field('subheadline'); ?></p>
+                            </div>
+
+                        <?php $i++; endwhile; ?>
+                    <?php endif; ?>
+                </div>
+
             </div>
 
         </div>
     </div>
 </section>
-<?php endif; ?>
+
 
 <?php 
 $build = get_field('features');
@@ -1112,142 +1123,7 @@ $totNews = $maxNews;
 }
 
 
-/* ================================
-   SECTION 1 — Onchain Ecosystem
-   ================================ */
-
-.onchain-section .onchain-header h2 {
-    font-size: 44px;
-    line-height: 1.1;
-    margin-bottom: 15px;
-}
-
-.onchain-section .onchain-header p {
-    font-size: 20px;
-    opacity: .85;
-}
-
-.onchain-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    align-items: center;
-}
-
-.onchain-illustration img {
-    width: 100%;
-    max-width: 480px;
-    display: block;
-    margin: 0 auto;
-}
-
-.onchain-features {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px;
-}
-
-.onchain-card {
-    padding: 25px;
-    background: #fff;
-}
-
-.onchain-card .card-icon img {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 15px;
-}
-
-.onchain-card h3 {
-    font-size: 20px;
-    margin-bottom: 8px;
-    line-height: 1.2;
-}
-
-.onchain-card p {
-    font-size: 16px;
-    opacity: .8;
-}
-
-/* Mobile */
-@media(max-width:900px) {
-    .onchain-grid {
-        grid-template-columns: 1fr;
-        text-align: center;
-    }
-    .onchain-features {
-        grid-template-columns: 1fr;
-    }
-}
 
 
-
-/* ================================
-   SECTION 2 — Build for India
-   ================================ */
-
-.build-india h2 {
-    font-size: 44px;
-    line-height: 1.1;
-}
-
-.build-india p {
-    font-size: 20px;
-    opacity: .85;
-}
-
-.build-grid {
-    margin-top: 50px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-}
-
-.build-card {
-    padding: 30px;
-    background: #fff;
-    text-align: left;
-}
-
-/* Color backgrounds from ACF field */
-.bluebeg,
-.bluebg {
-    background: #E8F1FF;
-}
-.greenbg {
-    background: #E9FBEA;
-}
-.yellowbg {
-    background: #FFF8D6;
-}
-
-.build-card .build-icon img {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 15px;
-}
-
-.build-card h3 {
-    font-size: 20px;
-    margin-bottom: 8px;
-    line-height: 1.2;
-}
-
-.build-card p {
-    font-size: 16px;
-    opacity: .8;
-}
-
-/* CTA */
-.build-india .cta-btn {
-    margin-top: 40px;
-}
-
-/* Mobile */
-@media(max-width:900px) {
-    .build-grid {
-        grid-template-columns: 1fr;
-    }
-}
 
 </style>
