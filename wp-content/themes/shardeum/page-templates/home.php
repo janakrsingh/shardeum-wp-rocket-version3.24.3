@@ -131,11 +131,15 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 <section class="onchain-india">
     <div class="container">
         
+	<div class="onchain-block">
         <!-- Heading + Subheading -->
         <div class="onchain-headings">
             <h2><?php the_field('onchain_india_heading'); ?></h2>
-            <p><?php the_field('onchain_india_subheading'); ?></p>
         </div>
+		<div class="heading-image">
+                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1-1024x685.webp' ); ?>" alt="Onchain Illustration">
+            </div>
+</div>
 
         <!-- Cards -->
         <div class="onchain-cards">
@@ -161,52 +165,73 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 </section>
 
 <?php 
-$build = get_field('features');
-$features_heading = get_field('features_heading');
+$heading = get_field('features_heading');
+$subheading = get_field('features_subheading_');
 $feature_link = get_field('feature_link');
 
-
-if ($build): 
 ?>
-<section class="build-india pt-100 pb-100 tealbg rounded has-open">
-    <div class="max-wrap max-14">
+<section class="build-india has-bg rounded">
+  <div class="max-wrap pad-wrap">
 
-        <div class="text-center">
-            <h2 class="big h-open"><?= esc_html($features_heading); ?></h2>
-        </div>
 
-        <div class="build-grid mt-50">
-            <?php foreach ($build['cards'] as $card): ?>
-            <div class="build-card bdr rounded <?= esc_attr($card['color']); ?>bg">
-                <div class="build-icon">
-                    <img src="<?= esc_url($card['icon']['url']); ?>" 
-                         alt="<?= esc_attr($card['icon']['alt']); ?>">
+
+    <!-- Header (centered) -->
+    <div class="build-header text-center">
+      <?php if ( $heading ): ?>
+        <h2 class="hd-xl"><?php echo esc_html( $heading ); ?></h2>
+      <?php endif; ?>
+
+      <?php if ( $subheading ): ?>
+        <p class="p-l"><?php echo esc_html( $subheading ); ?></p>
+      <?php endif; ?>
+    </div>
+
+    <div class="build-cards-wrap">
+      <div class="build-cards">
+
+        <?php if ( have_rows('features') ): ?>
+          <?php while ( have_rows('features') ): the_row();
+            $title = get_sub_field('title');
+            $desc  = get_sub_field('description');
+            $icon  = get_sub_field('icon');
+           
+          ?>
+            <article class="build-card ">
+              <?php if ( $icon ): ?>
+                <div class="card-icon">
+                  <img src="<?php echo esc_url( $icon['url'] ); ?>" alt="<?php echo esc_attr( $icon['alt'] ); ?>">
                 </div>
-                <h3><?= esc_html($card['title']); ?></h3>
-                <p><?= esc_html($card['desc']); ?></p>
-            </div>
-            <?php endforeach; ?>
-        </div>
+              <?php endif; ?>
 
-        <?php if ($build['cta_text']): ?>
-        <div class="text-center mt-40">
-            <a href="<?= esc_url($build['cta_link']); ?>" 
-               class="cta-btn split has-arr h-open">
-               <span class="cta-txt"><?= esc_html($build['cta_text']); ?></span>
-               <span class="cta-arr"><span class="arr">
-                    <img src="<?= $GLOBALS['path']; ?>img/global/chevron-blue.svg">
-               </span></span>
-            </a>
-        </div>
+              <?php if ( $title ): ?>
+                <h3 class="card-title"><?php echo esc_html( $title ); ?></h3>
+              <?php endif; ?>
+
+              <?php if ( $desc ): ?>
+                <div class="card-desc"><?php echo wp_kses_post( wpautop( $desc ) ); ?></div>
+              <?php endif; ?>
+            </article>
+          <?php endwhile; ?>
         <?php endif; ?>
 
-    </div>
-</section>
-<?php endif; ?>
+      </div> <!-- .build-cards -->
+    </div> <!-- .build-cards-wrap -->
 
+				
+	<a href="<?php echo $feature_link['url']; ?>" target="" class="cta-btn split has-arr  word" data-text="<?php echo $feature_link['title'];?>" style="translate: none; rotate: none; scale: none; transform: translate(0px, 0px); opacity: 1;"><span class="cta-txt"><?php echo $feature_link['title']; ?></span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://stg.shardeum.org/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
+
+
+
+
+
+
+			</div>
+			</div>
+    
+</section>
 
 <!-- FAIR -->
-<section class="mailnet">
+<section class="mailnet" style="display: none;">
         <div class="max-wrap max-14" bis_skin_checked="1">
         <div class="mainnet-container" bis_skin_checked="1">
 
@@ -259,7 +284,7 @@ if ($build):
 			?>
 		</div>
 
-		<div id="home-solve" class="buckets spaced mt-50 has-open" data-start="70%">
+		<div id="home-solve" class="buckets spaced mt-50 has-open" data-start="70%" style="display:none;">
 			<?php
 			$cols = array('pink', 'green', 'aqua');
 			$buckets = get_field('intro_buckets');
