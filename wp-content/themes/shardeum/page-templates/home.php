@@ -149,8 +149,8 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
                             <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
                         <?php endif; ?>
 
-                        <h4><?php the_sub_field('title'); ?></h4>
-                        <p><?php the_sub_field('text'); ?></p>
+                        <h4><?php the_sub_field('headline'); ?></h4>
+                        <p><?php the_sub_field('subheadline'); ?></p>
                     </div>
                 <?php endwhile; ?>
             <?php endif; ?>
