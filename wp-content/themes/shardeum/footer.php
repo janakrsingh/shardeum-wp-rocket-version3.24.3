@@ -12,7 +12,9 @@
 
 		<div class="text-center">
 			<?php $shardeum_footer_logo = $GLOBALS['path'] . 'img/global/logo.svg'; ?>
-			<div class="logo-main"><img src="<?php echo esc_url($shardeum_footer_logo) ?>" alt="Shardeum"></div>
+			<div class="logo-main"	style="display: none;"><img src="<?php echo esc_url($shardeum_footer_logo) ?>" alt="Shardeum"></div>
+						 <span class="min"><?php echo get_field('hero_text', 'option'); ?></span>
+
 			<p class="big"><?php echo wp_kses_post(get_field('footer_headline', 'option')); ?></p>
 			<p class="sub-heading"><?php echo wp_kses_post(get_field('footer_subheader', 'option')); ?></p>
 		</div>
