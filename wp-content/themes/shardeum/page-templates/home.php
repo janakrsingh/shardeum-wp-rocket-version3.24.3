@@ -128,64 +128,37 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
 </section>
 
-<!-- =======================
-     INDIA ONCHAIN SECTION
-=========================== -->
-<?php 
-$main_heading = get_field('onchain_india_heading');
-$sub_heading  = get_field('onchain_india_subheading');
-$india_rows   = get_field('india_onchain_section');
-?>
+<section class="onchain-india">
+    <div class="container">
+        
+        <!-- Heading + Subheading -->
+        <div class="onchain-headings">
+            <h2><?php the_field('onchain_india_heading'); ?></h2>
+            <p><?php the_field('onchain_india_subheading'); ?></p>
+        </div>
 
-<section class="section-bdr onchain-india-sec">
-    <div class="max-wrap">
-        <div class="pad-wrap">
+        <!-- Cards -->
+        <div class="onchain-cards">
 
-            <?php if($main_heading): ?>
-                <h2 class="hd-xl"><?php echo esc_html($main_heading); ?></h2>
+            <?php if( have_rows('india_onchain_section') ): ?>
+                <?php while( have_rows('india_onchain_section') ): the_row(); 
+                    $icon = get_sub_field('illustration');
+                ?>
+                    <div class="onchain-card">
+                        <?php if($icon): ?>
+                            <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
+                        <?php endif; ?>
+
+                        <h4><?php the_sub_field('title'); ?></h4>
+                        <p><?php the_sub_field('text'); ?></p>
+                    </div>
+                <?php endwhile; ?>
             <?php endif; ?>
-
-            <?php if($sub_heading): ?>
-                <p class="p-l"><?php echo esc_html($sub_heading); ?></p>
-            <?php endif; ?>
-
-            <div class="grid-2">
-                <div class="il">
-                    <?php 
-                    // The big illustration on the right:
-                    if( $india_rows ):
-                        $first = $india_rows[0]; 
-                        if(!empty($first['illustration'])){
-                            echo wp_get_attachment_image($first['illustration'], 'full');
-                        }
-                    endif;
-                    ?>
-                </div>
-
-                <div class="txt-wrap">
-                    <?php if( have_rows('india_onchain_section') ): $i = 0; ?>
-                        <?php while( have_rows('india_onchain_section') ): the_row(); ?>
-
-                            <?php 
-                            // Skip the first row's text because its illustration is used for the right side
-                            if($i == 0){ $i++; continue; } 
-                            ?>
-
-                            <div class="bucket">
-                                <h3 class="hd-l"><?php the_sub_field('headline'); ?></h3>
-                                <p class="p-l"><?php the_sub_field('subheadline'); ?></p>
-                            </div>
-
-                        <?php $i++; endwhile; ?>
-                    <?php endif; ?>
-                </div>
-
-            </div>
 
         </div>
+
     </div>
 </section>
-
 
 <?php 
 $build = get_field('features');
@@ -273,10 +246,7 @@ if ($build):
     </div>
     </section>
 
-<!-- FAIR END -->
 
-
-<!-- SECTION: BUCKETS -->
 
 <section id="home-buckets" class="pt-100 pb-100 has-open rounded aquabglt">
 	<div class="max-wrap max-14">
