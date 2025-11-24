@@ -86,6 +86,11 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 			<div class="logo-text h-open drop dsk-only">
 				<img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" width="43" height="8" alt="Shardeum" class="word" alt="logo-textonly">
 			</div>
+<<<<<<< HEAD
+			<!-- data-splitting="words" -->
+			 <span class="hero-span"><?php echo get_field('hero_text'); ?></span>
+=======
+>>>>>>> 018588872c198db5487409d8e97fb37a2c8dffae
 			<h1 class="big h-open"><?php echo get_field('hero_headline'); ?></h1>
 			<p class="h-open blk"><?php echo get_field('hero_subheader'); ?></p>
 			<div class="cta-group h-open drop">
@@ -127,6 +132,92 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 </section>
 
 <!-- END HERO -->
+
+
+<?php 
+$onchain_india_heading = get_field('onchain_india_heading'); 
+$onchain_india_subheading = get_field('onchain_india_subheading'); 
+$india = get_field('india_onchain_section'); 
+
+if ($india): 
+?>
+<section class="onchain-section pt-100 pb-100 aquabglt rounded">
+    <div class="max-wrap max-14">
+
+        <div class="onchain-header text-center">
+            <h2 class="big h-open"><?= esc_html($onchain_india_heading); ?></h2>
+            <p class="h-open blk"><?= esc_html($onchain_india_subheading); ?></p>
+        </div>
+
+        <div class="onchain-grid mt-50">
+            <!-- Illustration -->
+            <div class="onchain-illustration">
+                <img src="<?= esc_url($india['illustration']['url']); ?>" 
+                     alt="<?= esc_attr($india['illustration']['alt']); ?>">
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="onchain-features">
+                <?php foreach ($india['features'] as $row): ?>
+                <div class="onchain-card bdr rounded">
+                    <div class="card-icon">
+                        <img src="<?= esc_url($row['icon']['url']); ?>" 
+                             alt="<?= esc_attr($row['icon']['alt']); ?>">
+                    </div>
+                    <h3><?= esc_html($row['title']); ?></h3>
+                    <p><?= esc_html($row['desc']); ?></p>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php 
+$build = get_field('features');
+$features_heading = get_field('features_heading');
+$feature_link = get_field('feature_link');
+
+
+if ($build): 
+?>
+<section class="build-india pt-100 pb-100 tealbg rounded has-open">
+    <div class="max-wrap max-14">
+
+        <div class="text-center">
+            <h2 class="big h-open"><?= esc_html($features_heading); ?></h2>
+        </div>
+
+        <div class="build-grid mt-50">
+            <?php foreach ($build['cards'] as $card): ?>
+            <div class="build-card bdr rounded <?= esc_attr($card['color']); ?>bg">
+                <div class="build-icon">
+                    <img src="<?= esc_url($card['icon']['url']); ?>" 
+                         alt="<?= esc_attr($card['icon']['alt']); ?>">
+                </div>
+                <h3><?= esc_html($card['title']); ?></h3>
+                <p><?= esc_html($card['desc']); ?></p>
+            </div>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if ($build['cta_text']): ?>
+        <div class="text-center mt-40">
+            <a href="<?= esc_url($build['cta_link']); ?>" 
+               class="cta-btn split has-arr h-open">
+               <span class="cta-txt"><?= esc_html($build['cta_text']); ?></span>
+               <span class="cta-arr"><span class="arr">
+                    <img src="<?= $GLOBALS['path']; ?>img/global/chevron-blue.svg">
+               </span></span>
+            </a>
+        </div>
+        <?php endif; ?>
+
+    </div>
+</section>
+<?php endif; ?>
 
 
 <!-- FAIR -->
@@ -1005,3 +1096,157 @@ $totNews = $maxNews;
 	
 
 <?php get_footer(); ?>
+<<<<<<< HEAD
+
+
+<style>
+	.rm-module .header-year .rm-year,
+.rm-module .rm-slide {
+  display: none;
+}
+
+.rm-module .header-year .rm-year.on,
+.rm-module .rm-slide.on {
+  display: flex;
+}
+
+
+/* ================================
+   SECTION 1 — Onchain Ecosystem
+   ================================ */
+
+.onchain-section .onchain-header h2 {
+    font-size: 44px;
+    line-height: 1.1;
+    margin-bottom: 15px;
+}
+
+.onchain-section .onchain-header p {
+    font-size: 20px;
+    opacity: .85;
+}
+
+.onchain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.onchain-illustration img {
+    width: 100%;
+    max-width: 480px;
+    display: block;
+    margin: 0 auto;
+}
+
+.onchain-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.onchain-card {
+    padding: 25px;
+    background: #fff;
+}
+
+.onchain-card .card-icon img {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 15px;
+}
+
+.onchain-card h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.onchain-card p {
+    font-size: 16px;
+    opacity: .8;
+}
+
+/* Mobile */
+@media(max-width:900px) {
+    .onchain-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .onchain-features {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* ================================
+   SECTION 2 — Build for India
+   ================================ */
+
+.build-india h2 {
+    font-size: 44px;
+    line-height: 1.1;
+}
+
+.build-india p {
+    font-size: 20px;
+    opacity: .85;
+}
+
+.build-grid {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.build-card {
+    padding: 30px;
+    background: #fff;
+    text-align: left;
+}
+
+/* Color backgrounds from ACF field */
+.bluebeg,
+.bluebg {
+    background: #E8F1FF;
+}
+.greenbg {
+    background: #E9FBEA;
+}
+.yellowbg {
+    background: #FFF8D6;
+}
+
+.build-card .build-icon img {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 15px;
+}
+
+.build-card h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+.build-card p {
+    font-size: 16px;
+    opacity: .8;
+}
+
+/* CTA */
+.build-india .cta-btn {
+    margin-top: 40px;
+}
+
+/* Mobile */
+@media(max-width:900px) {
+    .build-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
