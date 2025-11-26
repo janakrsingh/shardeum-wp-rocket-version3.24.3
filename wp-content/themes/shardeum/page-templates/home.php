@@ -137,7 +137,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
             <h2><?php the_field('onchain_india_heading'); ?></h2>
         </div>
 		<div class="heading-image">
-                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1-1024x685.webp' ); ?>" alt="Onchain Illustration">
+                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/11/ecosystem.png' ); ?>" alt="Onchain Illustration">
             </div>
 </div>
 
@@ -275,7 +275,7 @@ $feature_link = get_field('feature_link');
 
 
 
-<section id="home-buckets" class="pt-100 pb-100 has-open rounded aquabglt">
+<section id="home-buckets" class="pt-100 pb-100 has-open rounded aquabglt" style="display:none;">
 	<div class="max-wrap max-14">
 		<div class="text-center">
 			<?php
