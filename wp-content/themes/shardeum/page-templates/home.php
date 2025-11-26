@@ -149,11 +149,13 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
                     $icon = get_sub_field('illustration');
                 ?>
                     <div class="onchain-card">
+						<div class="img-text">
                         <?php if($icon): ?>
                             <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
                         <?php endif; ?>
 
                         <h4><?php the_sub_field('headline'); ?></h4>
+						</div>
                         <p><?php the_sub_field('subheadline'); ?></p>
                     </div>
                 <?php endwhile; ?>
