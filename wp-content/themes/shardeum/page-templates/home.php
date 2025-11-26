@@ -137,7 +137,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
             <h2><?php the_field('onchain_india_heading'); ?></h2>
         </div>
 		<div class="heading-image">
-                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/11/image-2-1.png' ); ?>" alt="Onchain Illustration">
+                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/11/ecosystem-1-1.png' ); ?>" alt="Onchain Illustration">
             </div>
 </div>
 
