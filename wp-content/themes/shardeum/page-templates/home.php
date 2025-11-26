@@ -403,161 +403,6 @@ $link = get_field('validate_link');
 </section>
 
 
-<?php
-
-$rm_data = get_field('roadmap_data');
-$tot = count($rm_data);
-if ($tot >= 1) : ?>
-	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
-
-<div class="pad-wrap text-center">
-	<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
-</div>
-<div class="max-wrap pad-wrap max-14 mt-70">
-	<div class="rm-module module bdr">
-		<div class="background dsk-only">
-			<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-			<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-		</div>
-		<div class="mod-slide">
-			<div class="header-year" >
-				<div class="slide-wrap">
-
-					<?php foreach ($rm_data as $key => $row) : ?>
-						<div class="rm-year<?php if ($key == 0) {
-												print esc_attr(' on');
-											} ?>" data-num="<?= esc_attr($key); ?>">
-							<p class="commonh2"><?= esc_html($row['year']); ?></p>
-						</div>
-					<?php endforeach; ?>
-
-				</div>
-
-				<div class="background mob">
-					<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-					<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
-				</div>
-			</div>
-			<div class="module-contents">
-				<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
-
-					<?php foreach ($rm_data as $key => $row) : ?>
-						<div class="rm-slide inner module<?php if ($key == 0) {
-																print esc_attr(' on');
-															} ?>" data-num="<?= esc_attr($key); ?>">
-							<div class="rm-contents has-check p-sm">
-								<?= wp_kses_post($row['bullets']) ?>
-							</div>
-						</div>
-					<?php endforeach; ?>
-				</div>
-				<div class="slide-arrows">
-					<div>
-						<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-						<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-</section>
-<?php endif;?>
-
-
-<!-- SECTION: FUTURE -->
-
-<section id="home-future" class="sidepad-sm pt-100 has-open">
-
-<div class="text-center">
-<?php
-$header_data = get_field('stats_header');
-if (!empty($header_data)) {
-	include('section-header.php');
-}
-?>
-</div>
-
-<div class="stats-grid three-col mt-30 bdr">
-<?php
-$stats_data = get_field('stats_grid');
-if (!empty($stats_data)) {
-	$cols = 3;
-	include('section-stats.php');
-}
-?>
-</div>
-</section>
-
-<!-- END FUTURE -->
-
-
-<!-- SECTION: SHM -->
-
-<section id="home-shm" class="pt-100 pb-100 has-open has-form" style="display:none;">
-<div class="max-wrap max-14">
-<div class="text-center">
-	<?php $header_data = get_field('tokenomics_header');
-	include('section-header.php'); ?>
-</div>
-<div id="shm-graph" class="row spaced top">
-	<div class="col left graph has-scale" data-width="768" data-limit="1500" data-min="550">
-		<div class="graph-wrap">
-			<img src="<?= $GLOBALS['path'] ?>img/home/shm-graph.svg" alt="shm-graph" width="768" height="491" class="scaler sizer">
-
-			<div class="scale-container">
-				<div class="shm-shad">
-					<img src="<?= $GLOBALS['path'] ?>img/home/shm-shad.svg" alt="shm-shad">
-				</div>
-				<div class="shm-graph-cols" width="734" height="17">
-
-					<?php $graph = get_field('tokenomics_graph');
-					foreach ($graph as $key => $row) : ?>
-
-						<div class="shm-graph-col" data-num="<?php echo esc_attr($key + 1); ?>">
-							<div class="shm-pct"><?= esc_html($row['amount']); ?></div>
-							<div class="shm-bar">
-								<div class="bg <?= esc_attr($row['color']); ?>">
-									<?php if ($row['color'] != 'bluebg') : ?>
-										<div class="bar-fill">
-											<img src="<?= esc_url($GLOBALS['path']); ?>img/home/shm-bar-<?= $row['color'] ?>.svg" width="66" height="150" alt="<?php echo $row['color']; ?>">
-										</div>
-									<?php endif; ?>
-								</div>
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 322" preserveAspectRatio="none">
-									<rect x="26" y="1" width="39" height="320" />
-									<path d="m26,1L1,15.5v289l25,16.5V1Z" />
-								</svg>
-							</div>
-							<div class="shm-key">
-								<div class="shm-pct mob"><?= $row['amount'] ?></div>
-								<?= wp_kses_post($row['desc']); ?>
-							</div>
-						</div>
-					<?php endforeach; ?>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="col right">
-		<?php $nl_which_place = 'home-middle';
-		include('newsletter-callout.php'); ?>
-	</div>
-</div>
-</div>
-</section>
-
-<!-- svg mask -->
-<svg class="svg-hide">
-<defs>
-<clipPath id="shmbar-mask" clipPathUnits="objectBoundingBox" transform="scale(0.0151515 0.0031055)">
-	<path d="m25,0h39v320H25L0,303.5V14.50001L25,0Z" />
-</clipPath>
-</defs>
-</svg>
-<!-- end svg mask -->
-<!-- END SHM -->
-
 <?php $home = true;
 include('ecosystem-setup.php'); ?>
 
@@ -944,6 +789,163 @@ include('ecosystem-setup.php'); ?>
 </div>
 </section>
 <!-- GLOBAL: OVERLAY -->
+
+<?php
+
+$rm_data = get_field('roadmap_data');
+$tot = count($rm_data);
+if ($tot >= 1) : ?>
+	<section id="home-roadmap" class="aquabglt rounded nopad pb-120 has-roadmap" data-cur="0" data-total="<?= esc_attr($tot); ?>">
+
+<div class="pad-wrap text-center">
+	<h2><?php echo esc_html(get_field('rm_headline')); ?></h2>
+</div>
+<div class="max-wrap pad-wrap max-14 mt-70">
+	<div class="rm-module module bdr">
+		<div class="background dsk-only">
+			<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+			<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+		</div>
+		<div class="mod-slide">
+			<div class="header-year" >
+				<div class="slide-wrap">
+
+					<?php foreach ($rm_data as $key => $row) : ?>
+						<div class="rm-year<?php if ($key == 0) {
+												print esc_attr(' on');
+											} ?>" data-num="<?= esc_attr($key); ?>">
+							<p class="commonh2"><?= esc_html($row['year']); ?></p>
+						</div>
+					<?php endforeach; ?>
+
+				</div>
+
+				<div class="background mob">
+					<div class="base" data-num="1"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+					<div class="base" data-num="2"><img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/roadmap-shapes-2x.webp" class="lazy-load" alt="roadmap-shapes-2x"></div>
+				</div>
+			</div>
+			<div class="module-contents">
+				<div class="slide-wrap rm has-swipe" data-cur="0" data-total="<?= $tot ?>" data-modw="0" data-gap="12" data-swipe-max="1024">
+
+					<?php foreach ($rm_data as $key => $row) : ?>
+						<div class="rm-slide inner module<?php if ($key == 0) {
+																print esc_attr(' on');
+															} ?>" data-num="<?= esc_attr($key); ?>">
+							<div class="rm-contents has-check p-sm">
+								<?= wp_kses_post($row['bullets']) ?>
+							</div>
+						</div>
+					<?php endforeach; ?>
+				</div>
+				<div class="slide-arrows">
+					<div>
+						<a href="#" class="back slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+						<a href="#" class="next slide-arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next" class="arrow-bump"></a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</section>
+<?php endif;?>
+
+
+<!-- SECTION: FUTURE -->
+
+<section id="home-future" class="sidepad-sm pt-100 has-open">
+
+<div class="text-center">
+<?php
+$header_data = get_field('stats_header');
+if (!empty($header_data)) {
+	include('section-header.php');
+}
+?>
+</div>
+
+<div class="stats-grid three-col mt-30 bdr">
+<?php
+$stats_data = get_field('stats_grid');
+if (!empty($stats_data)) {
+	$cols = 3;
+	include('section-stats.php');
+}
+?>
+</div>
+</section>
+
+<!-- END FUTURE -->
+
+
+<!-- SECTION: SHM -->
+
+<section id="home-shm" class="pt-100 pb-100 has-open has-form" style="display:none;">
+<div class="max-wrap max-14">
+<div class="text-center">
+	<?php $header_data = get_field('tokenomics_header');
+	include('section-header.php'); ?>
+</div>
+<div id="shm-graph" class="row spaced top">
+	<div class="col left graph has-scale" data-width="768" data-limit="1500" data-min="550">
+		<div class="graph-wrap">
+			<img src="<?= $GLOBALS['path'] ?>img/home/shm-graph.svg" alt="shm-graph" width="768" height="491" class="scaler sizer">
+
+			<div class="scale-container">
+				<div class="shm-shad">
+					<img src="<?= $GLOBALS['path'] ?>img/home/shm-shad.svg" alt="shm-shad">
+				</div>
+				<div class="shm-graph-cols" width="734" height="17">
+
+					<?php $graph = get_field('tokenomics_graph');
+					foreach ($graph as $key => $row) : ?>
+
+						<div class="shm-graph-col" data-num="<?php echo esc_attr($key + 1); ?>">
+							<div class="shm-pct"><?= esc_html($row['amount']); ?></div>
+							<div class="shm-bar">
+								<div class="bg <?= esc_attr($row['color']); ?>">
+									<?php if ($row['color'] != 'bluebg') : ?>
+										<div class="bar-fill">
+											<img src="<?= esc_url($GLOBALS['path']); ?>img/home/shm-bar-<?= $row['color'] ?>.svg" width="66" height="150" alt="<?php echo $row['color']; ?>">
+										</div>
+									<?php endif; ?>
+								</div>
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 322" preserveAspectRatio="none">
+									<rect x="26" y="1" width="39" height="320" />
+									<path d="m26,1L1,15.5v289l25,16.5V1Z" />
+								</svg>
+							</div>
+							<div class="shm-key">
+								<div class="shm-pct mob"><?= $row['amount'] ?></div>
+								<?= wp_kses_post($row['desc']); ?>
+							</div>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="col right">
+		<?php $nl_which_place = 'home-middle';
+		include('newsletter-callout.php'); ?>
+	</div>
+</div>
+</div>
+</section>
+
+<!-- svg mask -->
+<svg class="svg-hide">
+<defs>
+<clipPath id="shmbar-mask" clipPathUnits="objectBoundingBox" transform="scale(0.0151515 0.0031055)">
+	<path d="m25,0h39v320H25L0,303.5V14.50001L25,0Z" />
+</clipPath>
+</defs>
+</svg>
+<!-- end svg mask -->
+<!-- END SHM -->
+
+
 
 <div id="project-overlay" class="overlay global">
 <div class="blanket"></div>
