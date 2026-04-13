@@ -1,9 +1,9 @@
-=== 301 Redirects - Easy Redirect Manager ===
+=== 301 Redirects - Redirect Manager ===
 Contributors: WebFactory
 Tags: 301 redirect, redirect, 404 error log, redirection, redirects
 Requires at least: 4.0
-Tested up to: 6.8
-Stable tag: 2.79
+Tested up to: 7.0
+Stable tag: 2.84
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -14,8 +14,10 @@ Manage 301 & 302 redirects. Simple redirection & redirects validation. Includes 
 
 <a href="https://wp301redirects.com/?ref=wporg">301 Redirects</a> helps you manage and create 301, 302, 307 redirects for WordPress site to **improve SEO & visitor experience**. 301 Redirects is easy to use. Perfect for new sites or repairing links after reorganizing your old content, or when your site has content that expires and you wish to avoid sending visitors to a 404 error page and want to create redirection instead. Use the 404 error log to identify problematic links & create new redirections.
 
+**Having problems with spam, bots, or AI scrapers? Have a look at our <a href="https://wordpress.org/plugins/advanced-google-recaptcha/">free Captcha plugin</a> used on over 200,000 sites.**
+
 301 Redirects GUI is located in WP Admin - Settings - 301 Redirects
-404 Error Log widget can be found in the WP Admin - Dashboard
+404 Error Log widget can be found in the WP Admin - Dashboard - 404 Error Log
 
 **Features**
 
@@ -67,6 +69,27 @@ Install our free <a href="https://wordpress.org/plugins/wp-force-ssl/">WP Force 
 
 
 == Changelog ==
+= 2.84 =
+* 2026/04/08
+* minor fixes
+
+= 2.83 =
+* 2026/01/09
+* increased maximum URL length to 1024 characters
+* added 'eps_301_redirects_capability' filter to change the capability required to manage redirects. If set to anything other than 'manage_options' 301 Redirects will show under its own menu page instead of under Settings
+
+= 2.82 =
+* 2026/01/03
+* fixed minor user agent detection bug
+
+= 2.81 =
+* 2025/11/07
+* fixed whitespace in From URLs issue
+
+= 2.80 =
+* 2025/07/30
+* minor code tweaks
+
 = 2.79 =
 * 2025/03/18
 * fixed issues with some non-latin characters in URLs

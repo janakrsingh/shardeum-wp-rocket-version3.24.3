@@ -1,6 +1,7 @@
 <?php
 
-if (!defined('UPDRAFTCENTRAL_CLIENT_DIR')) die('No access.');
+if (!defined('ABSPATH')) exit;
+if (!defined('UPDRAFTPLUS_DIR')) die('No direct access allowed');
 
 /**
  * Handles Posts Commands
@@ -213,6 +214,10 @@ class UpdraftCentral_Posts_Commands extends UpdraftCentral_Commands {
 
 		if (!function_exists('get_page_templates')) {
 			require_once(ABSPATH.'wp-admin/includes/theme.php');
+		}
+
+		if (!function_exists('get_block_editor_server_block_settings')) {
+			require_once(ABSPATH.'wp-admin/includes/post.php');
 		}
 
 		$templates = ('post' == $type) ? get_page_templates(null, 'post') : get_page_templates();

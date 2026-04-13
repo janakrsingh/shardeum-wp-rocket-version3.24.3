@@ -16,7 +16,7 @@ use WPForms\Admin\Education\Helpers as EducationHelpers;
  *
  * @return string
  */
-function wpforms_settings_output_field( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
+function wpforms_settings_output_field( array $args ): string {
 
 	// Define default callback for this field type.
 	$callback = ! empty( $args['type'] ) && function_exists( 'wpforms_settings_' . $args['type'] . '_callback' ) ? 'wpforms_settings_' . $args['type'] . '_callback' : 'wpforms_settings_missing_callback';
@@ -175,6 +175,7 @@ function wpforms_settings_license_callback( array $args ): string { // phpcs:ign
  * Settings text input field callback.
  *
  * @since 1.3.9
+ * @since 1.10.0 Adds the ability to make text input readonly.
  *
  * @param array $args Settings arguments.
  *
@@ -186,11 +187,12 @@ function wpforms_settings_text_callback( array $args ): string {
 		$args['type'] = 'text';
 	}
 
-	$default = isset( $args['default'] ) ? esc_html( $args['default'] ) : '';
-	$value   = wpforms_setting( $args['id'], $default );
-	$id      = wpforms_sanitize_key( $args['id'] );
+	$default  = isset( $args['default'] ) ? esc_html( $args['default'] ) : '';
+	$value    = wpforms_setting( $args['id'], $default );
+	$id       = wpforms_sanitize_key( $args['id'] );
+	$readonly = ! empty( $args['readonly'] ) ? ' readonly' : '';
 
-	$output = '<input type="' . esc_attr( $args['type'] ) . '" id="wpforms-setting-' . $id . '" name="' . $id . '" value="' . esc_attr( $value ) . '">';
+	$output = '<input type="' . esc_attr( $args['type'] ) . '" id="wpforms-setting-' . $id . '" name="' . $id . '" value="' . esc_attr( $value ) . ' " ' . $readonly . ' />';
 
 	if ( ! empty( $args['desc'] ) ) {
 		$output .= '<p class="desc">' . wp_kses_post( $args['desc'] ) . '</p>';
@@ -258,7 +260,7 @@ function wpforms_settings_number_callback( array $args ): string {
  *
  * @return string
  */
-function wpforms_settings_select_callback( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded
+function wpforms_settings_select_callback( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
 
 	$default     = isset( $args['default'] ) ? esc_html( $args['default'] ) : '';
 	$value       = wpforms_setting( $args['id'], $default );
@@ -457,7 +459,7 @@ function wpforms_settings_email_template_callback( array $args ): string {
  *
  * @return string
  */
-function wpforms_settings_toggle_callback( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.MaxExceeded
+function wpforms_settings_toggle_callback( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
 
 	$value      = ! empty( $args['value'] ) ? $args['value'] : wpforms_setting( $args['id'] );
 	$id         = wpforms_sanitize_key( $args['id'] );
@@ -695,7 +697,7 @@ function wpforms_settings_webhook_endpoint_callback( array $args ): string {
  *
  * @return string
  */
-function wpforms_settings_columns_callback( array $args ): string { // phpcs:ignore Generic.Metrics.CyclomaticComplexity.TooHigh
+function wpforms_settings_columns_callback( array $args ): string {
 
 	if ( empty( $args['columns'] ) || ! is_array( $args['columns'] ) ) {
 		return '';

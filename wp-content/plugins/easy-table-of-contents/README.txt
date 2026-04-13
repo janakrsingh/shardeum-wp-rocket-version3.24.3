@@ -3,9 +3,9 @@ Contributors: magazine3
 Donate link: https://tocwp.com/
 Tags: table of contents, toc
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 5.6.20
-Stable tag: 2.0.74
+Stable tag: 2.0.82.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,7 +100,7 @@ Bug reports for Easy Table of Contents are [welcomed on GitHub](https://github.c
 
 Easy Table Contents is a fork of the excellent [Table of Contents Plus](https://wordpress.org/plugins/table-of-contents-plus/) plugin by [Michael Tran](http://dublue.com/plugins/toc/).
 
-### Screenshots 
+== Screenshots ==
 
 1. The General section of the settings.
 2. The Appearance section of the settings.
@@ -134,6 +134,69 @@ Easy Table Contents is a fork of the excellent [Table of Contents Plus](https://
 4. Activate the plugin on the Plugins admin page.
 
 == Changelog ==
+= 2.0.82.2 26/03/2026 =
+* Fixed: Missing null check for global $post causing PHP warnings in REST API post creation #951
+* Fixed: cn_toc_admin_data is not defined ReferenceError: #950
+
+= 2.0.82.1 21/03/2026 =
+* Fixed: Sticky TOC does not open after the latest update (version 2.0.82). #949
+* Fixed: Table Numbers and Sticky TOC Not Rendering (Counter & Sticky Function Failure) #948
+
+= 2.0.82 20/03/2026 =
+* Fixed: Underlined Header Issue in elementor text editor #944
+* Fixed: 'Disable Sticky TOC' setting ignored (Pro filter result overwritten by free plugin) #940
+* Fixed: Authenticated (Contributor+) CSS Injection in <= 2.0.80  reported by Wordfence (type5afe)
+
+= 2.0.81 18/02/2026 =
+* Fixed: Make "Exclude Headings by Class" work if class is contained inside the heading #941
+* Fixed: CSRF vulnerabilty in <= 2.0.80  reported by Patchstack (Mike Montoya)
+* Fixed: Import not working #938
+* Compatibility: Compatibility with hubbub pro #939
+
+= 2.0.80 31/12/2025 =
+* Fixed: Alternate heading option is not working #932
+* Fixed: View more is not working properly #933
+* Fixed: Headings not showing in TOC when using captial H2 #916
+* Fixed: Title is not redirecting correctly (user-specific issue) #934
+* Fixed: Read Time option is not working properly #935
+* Fixed: Export Setting option is not working as expected. #936
+
+= 2.0.79.2 09/12/2025 =
+* Fixed: Pro settings are not visible #931
+
+= 2.0.79.1 09/12/2025 =
+* Fixed: Error in v2.0.79 - White Screen of Death #930
+
+= 2.0.79 08/12/2025 =
+* Fixed: Vulnerability Authenticated (Contributor+) Stored Cross-Site Scripting reported by Wordfence (Jack Taylor)
+* Improvement: Code Improvement #928
+* Test: Tested upto WordPress 6.9
+
+= 2.0.78 27/11/2025 =
+* Added: Promotion Banner BFCM #926
+* Compatibility Added: Need to make a compatible with the SeedProd builder. #922
+* Improvement: ETOC not working with Beaver theme #920
+
+= 2.0.77 15/11/2025 =
+* Improvement: Added hook/filter to modify product_category HTML content before rendering #911
+* Improvement: Make two/three responsive columns easy table of contents #670
+* Feature: Option to show TOC only when certain word count is present #912
+* Feature: Create box title or legend for toc container #913
+* Compatibility: Need to make a compatible with the SeedProd builder. #922
+
+= 2.0.76 20/08/2025 =
+* Bug: Heading not highlighting when using shortcode #900
+* Bug: Conflict issue with GP Premium 2.4.1 Version. #901
+* Bug: Youtube video not visible on frontend #893
+* Improvement: TOC sticky widget improvements #904
+
+= 2.0.75 30/06/2025 =
+* Bug: TOC is not working on ACF fields #878
+* Bug: Sticky TOC incorrectly adds 'ez-toc-section' span on Pages even when disabled for Page post type #884
+* Bug: Issue with Tasty recipe plugin #891
+* Bug : Error in recent update #886
+* Compatibility: Easy TOC not picking up heading in ACF flexible headings components #896
+* Improvement: option to hide the 'TOC' feature in the Classic Editor. #888
 
 = 2.0.74 05/05/2025 =
 * Bug: Accordion TOC disappears when clicking at the + / - icon #880
@@ -205,55 +268,6 @@ Easy Table Contents is a fork of the excellent [Table of Contents Plus](https://
 
 = 2.0.68.1 21/07/2024 =
 * Fix: Fatal error when inline css is enabled in  version 2.0.68
-
-= 2.0.68 20/07/2024 =
-* Fix: Stored XSS Security Vulnerability disclosed by Cleantalk (Dmitrii Ignatyev)
-* Compatibility: Tested with WordPress version 6.6  #780
-
-= 2.0.67.1 19/06/2024 =
-* Bug: Plugin Does Not Save Changes in recent version 2.0.67 #771
-
-= 2.0.67 18/06/2024 =
-* New: Read Time in Minutes option for individual posts and set the translation for reading time. #763
-* New: Exclude heading by id option #768
-* New: Exclude TOC added using shortcode on specific pages/posts [post_not_in="1,2"] #758
-* Compatibility: Added compatibility with the theme StoreHub #760
-* Compatibility: Conflict issue with custom theme(user specific issue) #750
-* Compatibility: Conflict issue with DIVI theme #749
-* Bug: Highlight Heading colors are not getting customized #755
-* Bug: Sticky TOC appears on homepage without enabling option when front page is set #754
-* Bug: TOC is showing on homepage's post's excerpt Avada theme conflict #757
-* Fix: Passing null to parameter #1 ($string) of type string is deprecated #769
-* Fix: Patched Security Vulnerability disclosed by Dmitrii Ignatyev from cleantalk.org
-
-= 2.0.66.1 15/05/2024 =
-* Bug: ETOC version 2.0.66 giving **Fatal error**: Uncaught TypeError: method_exists() #752
-
-= 2.0.66 15/05/2024 =
-* Bug: Multiple warnings showing when ACF support is enabled in TOC #738
-* Bug: Conflict issue with Avada child theme. #740
-* Bug: The editing/updating of the post/page is slowing down if the plugin is activated with Block based themes #741
-* Bug: Positions & Alignment is not being changed globally #743
-* New: Option for showing promt if no headings available #654
-* New: Option or shortcode like [initial_view="Show"] for specific pages/post. #732
-* Fix: Patched Stored XSS Vulnerability disclosed by Dmitrii Ignatyev from cleantalk.org
-
-= 2.0.65 10/04/2024 =
-* TWEAK: Warning: Undefined array key "s_blockqoute_checkbox" #728
-* TWEAK: Write plugin name in subject of feedback form #731
-* New: Added to exclude heading from query loop feature #730
-
-= 2.0.64 28/03/2024 =
-* TWEAK: When clicked on copy shortcode, Page is shaking #695
-* TWEAK: Uncaught ReferenceError #693
-* TWEAK: Need to correct [initial_view='no'] shortcode in TOC #715
-* New: Exclude By Matching Url/String Option is not working for Sticky TOC #688
-* New: Added a new feature to set different positions on specific posts/pages #697
-* New: Added a new feature to Filter/Hook for Adding Custom Links Before and After Toc plugin-generated Links #718
-* Bug: Fatal Error: [ez-toc-widget-sticky] Shortcode and also Conflict with 'Internal Link Juicer (Pro)'. #704
-* Bug: Sidebar’s PHP Error Notices in TOC version 2.0.63 #716
-* Bug: Double invoice showing when sitenavigation schema option enabled #720
-* Compatibility: Tested with Wordpress 6.5 #723
 
 
 Full changelog available at [changelog.txt](https://plugins.svn.wordpress.org/easy-table-of-contents/trunk/changelog.txt)

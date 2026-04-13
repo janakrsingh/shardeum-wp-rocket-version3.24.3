@@ -95,54 +95,136 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 			}
 			// Code to settings backup file
 			$uploaded_file_settings = array();
+			$import_error = false;
+			$import_success = false;
+			
 			//phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason : Nonce is already verified in the settings page
-			if(isset($_FILES['eztoc_import_backup'])){
+			if(isset($_FILES['eztoc_import_backup']) && !empty($_FILES['eztoc_import_backup']['name'])){
 				//phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason : Nonce is already verified in the settings page
-		    	$fileInfo = wp_check_filetype(basename($_FILES['eztoc_import_backup']['name']));
-		        if (!empty($fileInfo['ext']) && $fileInfo['ext'] == 'json') {
+				$file_error = isset($_FILES['eztoc_import_backup']['error']) ? sanitize_text_field($_FILES['eztoc_import_backup']['error']) : UPLOAD_ERR_NO_FILE;
+				
+				// Check for file upload errors
+				if($file_error !== UPLOAD_ERR_OK){
+					$error_messages = array(
+						UPLOAD_ERR_INI_SIZE => esc_html__('The uploaded file exceeds the upload_max_filesize directive in php.ini.', 'easy-table-of-contents'),
+						UPLOAD_ERR_FORM_SIZE => esc_html__('The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form.', 'easy-table-of-contents'),
+						UPLOAD_ERR_PARTIAL => esc_html__('The uploaded file was only partially uploaded.', 'easy-table-of-contents'),
+						UPLOAD_ERR_NO_FILE => esc_html__('No file was uploaded.', 'easy-table-of-contents'),
+						UPLOAD_ERR_NO_TMP_DIR => esc_html__('Missing a temporary folder.', 'easy-table-of-contents'),
+						UPLOAD_ERR_CANT_WRITE => esc_html__('Failed to write file to disk.', 'easy-table-of-contents'),
+						UPLOAD_ERR_EXTENSION => esc_html__('A PHP extension stopped the file upload.', 'easy-table-of-contents'),
+					);
+					$error_message = isset($error_messages[$file_error]) ? $error_messages[$file_error] : esc_html__('Unknown upload error.', 'easy-table-of-contents');
+					add_settings_error('ez-toc-settings', 'import_file_error', esc_html__('Import failed: ', 'easy-table-of-contents') . $error_message, 'error');
+					$import_error = true;
+				} else {
 					//phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason : Nonce is already verified in the settings page
-		            if(!empty($_FILES["eztoc_import_backup"]["tmp_name"])){
+					$eztoc_import_backup_name_original = isset($_FILES['eztoc_import_backup']['name']) ? sanitize_text_field(wp_unslash($_FILES["eztoc_import_backup"]["name"])) : '';
+					$eztoc_import_backup_name = sanitize_file_name($eztoc_import_backup_name_original);
+					
+					// Check file extension directly (more reliable than wp_check_filetype for JSON)
+					// Check both original and sanitized filename to be safe
+					$file_extension = strtolower(pathinfo($eztoc_import_backup_name_original, PATHINFO_EXTENSION));
+					if (empty($file_extension)) {
+						$file_extension = strtolower(pathinfo($eztoc_import_backup_name, PATHINFO_EXTENSION));
+					}
+					
+					// Check file extension
+					if (empty($file_extension) || $file_extension !== 'json') {
+						add_settings_error('ez-toc-settings', 'import_file_type', sprintf(/* translators: %s: file extension */ esc_html__('Import failed: Please upload a valid JSON file. File extension must be .json (detected extension: %s)', 'easy-table-of-contents'), $file_extension ? $file_extension : esc_html__('none', 'easy-table-of-contents')), 'error');
+						$import_error = true;
+					} else {
 						//phpcs:ignore WordPress.Security.NonceVerification.Missing -- Reason : Nonce is already verified in the settings page
-		            	$uploaded_file_settings = json_decode(eztoc_read_file_contents($_FILES["eztoc_import_backup"]["tmp_name"]), true);	
-		           }
-		        }
-		    }
-		    if(!empty($uploaded_file_settings) && is_array($uploaded_file_settings) && count($uploaded_file_settings) >= 40){
-		    	$etoc_default_settings = self::getDefaults();
-		    	if(!empty($etoc_default_settings) && is_array($etoc_default_settings)){
-		    		// Pro Options
-		    		$etoc_default_settings['exclude_by_class'] = '';
-		    		$etoc_default_settings['exclude_by_shortcode'] = '';
-		    		$etoc_default_settings['fixedtoc'] = false;
-		    		$etoc_default_settings['highlightheadings'] = false;
-		    		$etoc_default_settings['shrinkthewidth'] = false;
-		    		$etoc_default_settings['acf-support'] = false;
-		    		$etoc_default_settings['gp-premium-element-support'] = false;
-		    		$exported_array = array();
-		    		foreach ($etoc_default_settings as $inkey => $invalue) {
-				    	foreach ($uploaded_file_settings as $ufs_key => $ufs_value) {
-				    		if($inkey == $ufs_key){
-								if(is_array($ufs_value)){
-									$exported_array[$inkey] = array_map('sanitize_text_field', $ufs_value);	
-								}else{
-				    				$exported_array[$inkey] = sanitize_text_field($ufs_value);
+						$eztoc_import_backup_tmpname = isset($_FILES['eztoc_import_backup']['tmp_name']) ? sanitize_text_field(wp_unslash($_FILES["eztoc_import_backup"]["tmp_name"])) : '';
+						
+						if(empty($eztoc_import_backup_tmpname)){
+							add_settings_error('ez-toc-settings', 'import_file_empty', esc_html__('Import failed: File is empty or could not be read.', 'easy-table-of-contents'), 'error');
+							$import_error = true;
+						} else {
+							// Read file contents
+							$file_contents = eztoc_read_file_contents($eztoc_import_backup_tmpname);
+							
+							if($file_contents === false){
+								add_settings_error('ez-toc-settings', 'import_file_read', esc_html__('Import failed: Could not read the uploaded file.', 'easy-table-of-contents'), 'error');
+								$import_error = true;
+							} else {
+								// Decode JSON
+								$uploaded_file_settings = json_decode($file_contents, true);
+								$json_error = json_last_error();
+								
+								if($json_error !== JSON_ERROR_NONE){
+									$json_error_messages = array(
+										JSON_ERROR_DEPTH => esc_html__('Maximum stack depth exceeded.', 'easy-table-of-contents'),
+										JSON_ERROR_STATE_MISMATCH => esc_html__('Underflow or the modes mismatch.', 'easy-table-of-contents'),
+										JSON_ERROR_CTRL_CHAR => __('Unexpected control character found.', 'easy-table-of-contents'),
+										JSON_ERROR_SYNTAX => esc_html__('Syntax error, malformed JSON.', 'easy-table-of-contents'),
+										JSON_ERROR_UTF8 => esc_html__('Malformed UTF-8 characters, possibly incorrectly encoded.', 'easy-table-of-contents'),
+									);
+									$json_error_message = isset($json_error_messages[$json_error]) ? $json_error_messages[$json_error] : esc_html__('Unknown JSON error.', 'easy-table-of-contents');
+									add_settings_error('ez-toc-settings', 'import_json_error', esc_html__('Import failed: Invalid JSON format. ', 'easy-table-of-contents') . $json_error_message, 'error');
+									$import_error = true;
+								} elseif(empty($uploaded_file_settings) || !is_array($uploaded_file_settings)){
+									add_settings_error('ez-toc-settings', 'import_json_empty', esc_html__('Import failed: JSON file is empty or invalid.', 'easy-table-of-contents'), 'error');
+									$import_error = true;
+								} elseif(count($uploaded_file_settings) < 40){
+									add_settings_error('ez-toc-settings', 'import_settings_count', esc_html__('Import failed: The file does not contain enough settings (minimum 40 required). This may not be a valid Easy TOC settings file.', 'easy-table-of-contents'), 'error');
+									$import_error = true;
+								} else {
+									// Validate and process settings
+									$etoc_default_settings = self::getDefaults();
+									if(!empty($etoc_default_settings) && is_array($etoc_default_settings)){
+										// Pro Options
+										$etoc_default_settings['exclude_by_class'] = '';
+										$etoc_default_settings['exclude_by_shortcode'] = '';
+										$etoc_default_settings['fixedtoc'] = false;
+										$etoc_default_settings['highlightheadings'] = false;
+										$etoc_default_settings['shrinkthewidth'] = false;
+										$etoc_default_settings['acf-support'] = false;
+										$etoc_default_settings['gp-premium-element-support'] = false;
+										$exported_array = array();
+										
+										foreach ($etoc_default_settings as $inkey => $invalue) {
+											foreach ($uploaded_file_settings as $ufs_key => $ufs_value) {
+												if($inkey == $ufs_key){
+													if(is_array($ufs_value)){
+														$exported_array[$inkey] = array_map('sanitize_text_field', $ufs_value);	
+													}else{
+														$exported_array[$inkey] = sanitize_text_field($ufs_value);
+													}
+												}
+											}
+										}
+										
+										if(count($exported_array) >= 40){
+											$input = array();
+											$input = $exported_array;
+											$import_success = true;
+											add_settings_error('ez-toc-settings', 'import_success', esc_html__('Settings imported successfully!', 'easy-table-of-contents'), 'updated');
+										} else {
+											add_settings_error('ez-toc-settings', 'import_validation', esc_html__('Import failed: Could not match enough valid settings from the imported file.', 'easy-table-of-contents'), 'error');
+											$import_error = true;
+										}
+									} else {
+										add_settings_error('ez-toc-settings', 'import_defaults', esc_html__('Import failed: Could not load default settings for validation.', 'easy-table-of-contents'), 'error');
+										$import_error = true;
+									}
 								}
-				    		}
-				    	}
-				    }
-				    if(count($exported_array) >= 40){
-				    	$input = array();
-				    	$input = $exported_array;
-				    }
-			    }
-		    }
+							}
+						}
+					}
+				}
+			}
 
 			$registered = self::getRegistered();
 
 			foreach ( $registered as $sectionID => $sectionOptions ) {
 
 				$input = $input ? $input : array();
-				$input = apply_filters( 'ez_toc_settings_' . $sectionID . '_sanitize', $input );
+				//This is legacy filter hook,it will be removed in future versions.
+				$input = apply_filters( 'ez_toc_settings_' . $sectionID . '_sanitize', $input ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+				//This is the new filter hook , it should be used instead of the legacy one.
+				$input = apply_filters( 'eztoc_settings_' . $sectionID . '_sanitize', $input );
 
 				// Loop through each setting being saved and pass it through a sanitization filter
 				foreach ( $input as $key => $value ) {
@@ -153,11 +235,19 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 					if ( $type ) {
 
 						// Field type specific filter
-						$input[ $key ] = apply_filters( 'ez_toc_settings_sanitize_' . $type, $value, $key );
+						//This is legacy filter hook,it will be removed in future versions.
+						$input[ $key ] = apply_filters( 'ez_toc_settings_sanitize_' . $type, $value, $key ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+						//This is the new filter hook , it should be used instead of the legacy one.
+						$input[ $key ] = apply_filters( 'eztoc_settings_sanitize_' . $type, $input[ $key ], $key );
 					}
 
 					// General filter
-					$input[ $key ] = apply_filters( 'ez_toc_settings_sanitize', $input[ $key ], $key );
+					//This is legacy filter hook,it will be removed in future versions.
+					$input[ $key ] = apply_filters( 'ez_toc_settings_sanitize', $input[ $key ], $key ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+					//This is the new filter hook , it should be used instead of the legacy one.
+					$input[ $key ] = apply_filters( 'eztoc_settings_sanitize', $input[ $key ], $key );
 				}
 
 				// Loop through the registered options.
@@ -202,8 +292,12 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 												
 			$options = array(
 				'general' => apply_filters(
-					'ez_toc_settings_general',
-					array(
+					//This is the new filter hook , it should be used instead of the legacy one.
+					'eztoc_settings_general',
+					apply_filters(
+						//This is legacy filter hook,it will be removed in future versions.
+						'ez_toc_settings_general', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+						array(
 						'enabled_post_types' => array(
 							'id' => 'enabled_post_types',
 							'name' => esc_html__( 'Enable Support', 'easy-table-of-contents' ),
@@ -268,6 +362,15 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 							'options' => array_combine( range( 1, 10 ), range( 1, 10 ) ),
 							'default' => 2,
 						),
+						'word_count_limit' => array(
+							'id' => 'word_count_limit',
+							'name' => esc_html__( 'Word Count Limit', 'easy-table-of-contents' ),
+							'desc' => '<br>'.esc_html__( 'Minimum word count to display TOC. Set to 0 for unlimited words (default).', 'easy-table-of-contents' ),
+							'type' => 'number',
+							'default' => 0,
+							'min' => 0,
+							'step' => 100,
+						),
 						'show_heading_text' => array(
 							'id' => 'show_heading_text',
 							'name' => esc_html__( 'Display Header Label', 'easy-table-of-contents' ),
@@ -300,6 +403,13 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 								'label' => esc_html__( 'label', 'easy-table-of-contents' ),
 							),
 							'default' => 'p',
+						),
+						'box_title' => array(
+							'id' => 'box_title',
+							'name' => esc_html__( 'Box Title', 'easy-table-of-contents' ),
+							'desc' => '<br>'.esc_html__( 'Custom title text to display above the table of contents like legend (e.g., "IN THIS ARTICLE", "TABLE OF CONTENTS").', 'easy-table-of-contents' ),
+							'type' => 'text',
+							'default' => '',
 						),
 						'visibility' => array(
 							'id' => 'visibility',
@@ -376,9 +486,14 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 							'default' => 'Off',
 						),
 					)
+					)
 				),
 				'appearance' => apply_filters(
-					'ez_toc_settings_appearance',
+					//This is the new filter hook , it should be used instead of the legacy one.
+					'eztoc_settings_appearance',
+					apply_filters(
+						//This is legacy filter hook,it will be removed in future versions.
+						'ez_toc_settings_appearance', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
 					array(
 						'width' => array(
 							'id' => 'width',
@@ -454,6 +569,19 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 							'name'    => esc_html__( 'Enable Wrapping', 'easy-table-of-contents' ),
 							'type'    => 'checkbox',
 							'default' => false,
+						),
+						'toc_columns' => array(
+							'id' => 'toc_columns',
+							'name' => esc_html__( 'TOC Columns', 'easy-table-of-contents' ),
+							'desc' => '<br>'.esc_html__( 'Display table of contents links in multiple columns. Columns will stack on mobile/tablet screens.', 'easy-table-of-contents' ),
+							'type' => 'select',
+							'options' => array(
+								'1' => esc_html__( '1 Column (Default)', 'easy-table-of-contents' ),
+								'2' => esc_html__( '2 Columns', 'easy-table-of-contents' ),
+								'3' => esc_html__( '3 Columns', 'easy-table-of-contents' ),
+								'4' => esc_html__( '4 Columns', 'easy-table-of-contents' ),
+							),
+							'default' => '1',
 						),
 						'headings-padding'                   => array(
 							'id'      => 'headings-padding',
@@ -604,10 +732,22 @@ if ( ! class_exists( 'ezTOC_Option' ) ) {
 							'type' => 'color',
 							'default' => '#428bca',
 						),
+						'list_prefix_colour' => array(
+							'id' => 'list_prefix_colour',
+							'name' => esc_html__( 'List Style Color', 'easy-table-of-contents' ),
+							'desc' => '<br>'.esc_html__( 'Color for the numbers or bullets before each TOC item. Leave empty for default color.', 'easy-table-of-contents' ),
+							'type' => 'color',
+							'default' => '',
+						),
+					)
 					)
 				),
 				'advanced' => apply_filters(
-					'ez_toc_settings_advanced',
+					//This is the new filter hook , it should be used instead of the legacy one.
+					'eztoc_settings_advanced',
+					apply_filters(
+						//This is legacy filter hook,it will be removed in future versions.
+						'ez_toc_settings_advanced', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
 					array(
 						'lowercase' => array(
 							'id' => 'lowercase',
@@ -915,11 +1055,23 @@ text
 							'type' => 'checkbox',
 							'default' => false,
 						),
+						'show-toc-toolbar-classic' => array(
+							'id' => 'show-toc-toolbar-classic',
+							'name' => esc_html__( 'Shortcode Button in TinyMCE', 'easy-table-of-contents' ),
+							'desc' => esc_html__( 'This will display the TOC shortcode button in toolbar of classic editor.', 'easy-table-of-contents' ),
+							'type' => 'checkbox',
+							'default' => true,
+						),
+					)
 					)
 				),
                 'shortcode' => apply_filters(
-                    'Copy shortcode  ',
-                    array(
+                    //This is the new filter hook , it should be used instead of the legacy one.
+                    'eztoc_settings_shortcode',
+                    apply_filters(
+                        //This is legacy filter hook,it will be removed in future versions.
+                        'Copy shortcode  ', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+                        array(
                         'shortcode-first-paragraph'      => array(
                             'id'   => 'shortcode-first-paragraph',
                             'name' => esc_html__( 'Manual Adding the shortcode', 'easy-table-of-contents' ),
@@ -1356,9 +1508,14 @@ text
                             'type' => 'descriptive_text',
                         ),
                     )
+					)
                 ),
 				'sticky' => apply_filters(
-                    'ez_toc_settings_sticky',
+					//This is the new filter hook , it should be used instead of the legacy one.
+                    'eztoc_settings_sticky',
+                    apply_filters(
+                        //This is legacy filter hook,it will be removed in future versions.
+                        'ez_toc_settings_sticky', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
                     array(
 						'sticky-toggle'                   => array(
 							'id'      => 'sticky-toggle',
@@ -1515,9 +1672,14 @@ text
 text
 /featured/'),
                     )
+					)
                 ),
                 'compatibility' => apply_filters(
-                    'ez_toc_settings_compatibility',
+					//This is the new filter hook , it should be used instead of the legacy one.
+                    'eztoc_settings_compatibility',
+                    apply_filters(
+                        //This is legacy filter hook,it will be removed in future versions.
+                        'ez_toc_settings_compatibility', //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
                     array(
                         'mediavine-create' => array(
 							'id' => 'mediavine-create',
@@ -1539,13 +1701,30 @@ text
 							'type' => 'checkbox',
 							'default' => false,
 						),
+						'seedprod-pro' => array(
+							'id' => 'seedprod-pro',
+							'name' => esc_html__( 'SeedProd Pro', 'easy-table-of-contents' ),
+							'desc' => esc_html__( 'It enable to compatibility if the page template is created with SeedProd Pro.', 'easy-table-of-contents' ),
+							'type' => 'checkbox',
+							'default' => false,
+						),
+						'beaver-builder' => array(
+							'id' => 'beaver-builder',
+							'name' => esc_html__( 'Beaver Builder', 'easy-table-of-contents' ),
+							'desc' => esc_html__( 'It enable to compatibility if the page template is created with Beaver Builder.', 'easy-table-of-contents' ),
+							'type' => 'checkbox',
+							'default' => false,
+						),
                     )
+					)
                 ),
 				'prosettings' => apply_filters(
-					'ez_toc_settings_prosettings', array()
+					//This is the new filter hook , it should be used instead of the legacy one.
+					'eztoc_settings_prosettings',
+					 array()  
 				),
 				'import_export' => apply_filters(
-					'ez_toc_settings_import_export', array(
+					'ez_toc_settings_import_export', array(  //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Pro plugin hook for compatibility.
 						'delete-data-on-uninstall' => array(
 							'id' 		=> 'delete-data-on-uninstall',
 							'name' 		=> esc_html__( 'Delete Data on Uninstall', 'easy-table-of-contents' ),
@@ -1557,7 +1736,12 @@ text
 				),
 			);
 
-			return apply_filters( 'ez_toc_registered_settings', $options );
+			//This is legacy filter hook,it will be removed in future versions.
+			$options = apply_filters( 'ez_toc_registered_settings', $options ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+			//This is the new filter hook , it should be used instead of the legacy one.
+			$options = apply_filters( 'eztoc_registered_settings', $options );
+			
+			return $options;
 		}
 
         /**
@@ -1695,6 +1879,8 @@ text
 				'fragment_prefix'                    => 'i',
 				'position'                           => 'before',
 				'start'                              => 2,
+				'word_count_limit'                   => 0,
+				'box_title'                          => '',
 				'show_heading_text'                  => true,
 				'heading_text'                       => 'Table of Contents',
 				'heading_text_tag'                   => 'p',
@@ -1718,6 +1904,8 @@ text
 				'width_custom_units'                 => 'px',
 				'wrapping'                           => 'none',
 				'toc_wrapping'                       => false,
+				'toc_columns'                        => 1,
+				'list_prefix_colour'                 => '',
 				'headings-padding'                   => false,
 				'headings-padding-top'               => 0,
 				'headings-padding-bottom'            => 0,
@@ -1737,6 +1925,7 @@ text
 				'custom_link_colour'                 => '#428bca',
 				'custom_link_hover_colour'           => '#2a6496',
 				'custom_link_visited_colour'         => '#428bca',
+				'custom_list_prefix_colour'          => '#428bca',
 				'lowercase'                          => false,
 				'hyphenate'                          => false,
 				'include_homepage'                   => false,
@@ -1759,6 +1948,8 @@ text
 				'add_self_reference_link'             => false,
 				'mediavine-create'                    => 0,
 				'molongui-authorship'                 => false,
+				'seedprod-pro'         			      => false,
+				'beaver-builder'         			      => false,
 				'custom_para_number'                  => 1,
 				'blockqoute_checkbox'                  => false,
 				'disable_in_restapi'                  => false,
@@ -1772,9 +1963,14 @@ text
 				'generate_toc_link_ids'               => false,
 				'enable_memory_fix'					  => false,
 				'delete-data-on-uninstall'			  => false,
+				'show-toc-toolbar-classic'            => true,
 			);
 
-			return apply_filters( 'ez_toc_get_default_options', $defaults );
+			//This is legacy filter hook,it will be removed in future versions.
+			$defaults = apply_filters( 'ez_toc_get_default_options', $defaults ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+			//This is the new filter hook , it should be used instead of the legacy one.
+			return apply_filters( 'eztoc_get_default_options', $defaults );
 		}
 
 		/**
@@ -1791,7 +1987,11 @@ text
 			$defaults = self::getDefaults();
 			$options  = get_option( 'ez-toc-settings', $defaults );
 
-			return apply_filters( 'ez_toc_get_options', $options );
+			//This is legacy filter hook,it will be removed in future versions.
+			$options = apply_filters( 'ez_toc_get_options', $options ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+			//This is the new filter hook , it should be used instead of the legacy one.
+			return apply_filters( 'eztoc_get_options', $options );
 		}
 
 		/**
@@ -1811,9 +2011,17 @@ text
 			$options = (array) self::getOptions();
 
 			$value = array_key_exists( $key, $options ) ? $options[ $key ] : $default;
-			$value = apply_filters( 'ez_toc_get_option', $value, $key, $default );
+			//This is legacy filter hook,it will be removed in future versions.
+			$value = apply_filters( 'ez_toc_get_option', $value, $key, $default ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
 
-			return apply_filters( 'ez_toc_get_option_' . $key, $value, $key, $default );
+			//This is the new filter hook , it should be used instead of the legacy one.
+			$value = apply_filters( 'eztoc_get_option', $value, $key, $default );
+
+			//This is legacy filter hook,it will be removed in future versions.
+			$value = apply_filters( 'ez_toc_get_option_' . $key, $value, $key, $default ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+			//This is the new filter hook , it should be used instead of the legacy one.
+			return apply_filters( 'eztoc_get_option_' . $key, $value, $key, $default );
 		}
 
 		/**
@@ -1839,7 +2047,11 @@ text
 
 			$options = self::getOptions();
 
-			$options[ $key ] = apply_filters( 'ez_toc_update_option', $value, $key );
+			//This is legacy filter hook,it will be removed in future versions.
+			$options[ $key ] = apply_filters( 'ez_toc_update_option', $value, $key ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+			//This is the new filter hook , it should be used instead of the legacy one.
+			$options[ $key ] = apply_filters( 'eztoc_update_option', $options[ $key ], $key );
 
 			return update_option( 'ez-toc-settings', $options );
 		}
@@ -1925,7 +2137,11 @@ text
 		 */
 		public static function getPostTypes() {
 
-			$exclude    = apply_filters( 'ez_toc_exclude_post_types', array( 'attachment', 'revision', 'nav_menu_item', 'safecss' ) );
+			//This is legacy filter hook,it will be removed in future versions.
+			$exclude    = apply_filters( 'ez_toc_exclude_post_types', array( 'attachment', 'revision', 'nav_menu_item', 'safecss' ) ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
+
+			//This is the new filter hook , it should be used instead of the legacy one.
+			$exclude    = apply_filters( 'eztoc_exclude_post_types', $exclude );
 			$registered = get_post_types( array(), 'objects' );
 			$types      = array();
 
@@ -2579,7 +2795,8 @@ public static function child_font_size( $args ) {
          * @return bool|string
         */
         public static function eztoc_reset_options_to_default() {
-            if( !wp_verify_nonce( sanitize_text_field( $_POST['eztoc_security_nonce'] ), 'eztoc_ajax_check_nonce' ) )
+			
+            if( !isset($_POST['eztoc_security_nonce']) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['eztoc_security_nonce'] ) ), 'eztoc_ajax_check_nonce' ) )
             {
                 return esc_html__('Security Alert: nonce not verified!', 'easy-table-of-contents' );
             }
@@ -2598,8 +2815,8 @@ public static function child_font_size( $args ) {
 
 }
 
-add_filter("ez_toc_settings_sticky", "ez_toc_settings_sticky_func_nonpro");
-function ez_toc_settings_sticky_func_nonpro($settings)
+add_filter("ez_toc_settings_sticky", "eztoc_settings_sticky_func_nonpro");
+function eztoc_settings_sticky_func_nonpro($settings)
 {
 	if(function_exists('is_plugin_active') && !is_plugin_active('easy-table-of-contents-pro/easy-table-of-contents-pro.php')){
 			$sticky_pro_settings = array(

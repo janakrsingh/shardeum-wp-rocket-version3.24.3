@@ -6,14 +6,46 @@
 namespace Crontrol;
 
 use Crontrol\Event\Table;
-use stdClass;
+use Crontrol\Event\PHPCronEvent;
+use Crontrol\Event\URLCronEvent;
+use Crontrol\Exception\CrontrolRuntimeException;
+use Crontrol\Exception\DuplicateScheduleException;
+use Crontrol\Exception\MissingURLException;
+use Crontrol\Exception\MissingHashException;
+use Crontrol\Exception\InvalidHashException;
+use Crontrol\Exception\UnexpectedHTTPCodeException;
+use Crontrol\Exception\HTTPFailedException;
+use Crontrol\Exception\UnknownScheduleException;
+use DateTimeZone;
 use WP_Error;
 use Exception;
+use IntlTimeZone;
+use ReflectionException;
 
 use function Crontrol\Event\check_integrity;
+use function Crontrol\Event\validate_url;
 
 const TRANSIENT = 'crontrol-message-%d';
 const PAUSED_OPTION = 'wp_crontrol_paused';
+
+const MESSAGE_UNKNOWN_ERROR = 1;
+const MESSAGE_HOOK_DELETED_ALL = 2;
+const MESSAGE_EVENT_NONE_TO_DELETE = 3;
+const MESSAGE_EVENT_SAVED = 4;
+const MESSAGE_EVENT_RUN_NOW = 5;
+const MESSAGE_EVENT_DELETED = 6;
+const MESSAGE_EVENT_FAILED_TO_DELETE = 7;
+const MESSAGE_EVENT_FAILED_TO_EXECUTE = 8;
+const MESSAGE_EVENT_DELETED_SELECTED = 9;
+const MESSAGE_EVENT_FAILED_TO_SAVE = 10;
+const MESSAGE_HOOK_PAUSED = 11;
+const MESSAGE_HOOK_RESUMED = 12;
+const MESSAGE_EVENT_URL_EVENT_SAVED = 13;
+const MESSAGE_EVENT_PHP_EVENT_SAVED = 14;
+
+const MESSAGE_SCHEDULE_DELETED = 2;
+const MESSAGE_SCHEDULE_SAVED = 3;
+const MESSAGE_SCHEDULE_DUPLICATE = 4;
 
 /**
  * Hook onto all of the actions and filters needed by the plugin.
@@ -24,19 +56,19 @@ function init_hooks() {
 	$plugin_file = plugin_basename( PLUGIN_FILE );
 
 	add_action( 'init',                               __NAMESPACE__ . '\action_init' );
-	add_action( 'init',                               __NAMESPACE__ . '\action_handle_posts' );
+	add_action( 'admin_init',                         __NAMESPACE__ . '\action_handle_posts' );
 	add_action( 'admin_menu',                         __NAMESPACE__ . '\action_admin_menu' );
-	add_filter( "plugin_action_links_{$plugin_file}", __NAMESPACE__ . '\plugin_action_links', 10, 4 );
+	add_filter( "plugin_action_links_{$plugin_file}", __NAMESPACE__ . '\plugin_action_links' );
 	add_filter( "network_admin_plugin_action_links_{$plugin_file}", __NAMESPACE__ . '\network_plugin_action_links' );
 	add_filter( 'removable_query_args',               __NAMESPACE__ . '\filter_removable_query_args' );
 	add_filter( 'pre_unschedule_event',               __NAMESPACE__ . '\maybe_clear_doing_cron' );
 	add_filter( 'plugin_row_meta',                    __NAMESPACE__ . '\filter_plugin_row_meta', 10, 2 );
 
-	add_action( 'load-tools_page_crontrol_admin_manage_page', __NAMESPACE__ . '\setup_manage_page' );
+	add_action( 'load-tools_page_wp-crontrol', __NAMESPACE__ . '\setup_manage_page' );
 
 	add_filter( 'cron_schedules',        __NAMESPACE__ . '\filter_cron_schedules' );
-	add_action( 'crontrol_cron_job',     __NAMESPACE__ . '\action_php_cron_event' );
-	add_action( 'crontrol_url_cron_job', __NAMESPACE__ . '\action_url_cron_event' );
+	add_action( PHPCronEvent::HOOK_NAME, __NAMESPACE__ . '\action_php_cron_event' );
+	add_action( URLCronEvent::HOOK_NAME, __NAMESPACE__ . '\action_url_cron_event' );
 	add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_assets' );
 	add_action( 'crontrol/tab-header',   __NAMESPACE__ . '\show_cron_status', 20 );
 	add_action( 'activated_plugin',      __NAMESPACE__ . '\flush_status_cache', 10, 0 );
@@ -121,7 +153,11 @@ function action_init() {
  * @return void
  */
 function pauser() {
-	remove_all_actions( current_filter() );
+	$current = current_filter();
+
+	if ( $current ) {
+		remove_all_actions( $current );
+	}
 }
 
 /**
@@ -130,18 +166,19 @@ function pauser() {
  * @return void
  */
 function action_handle_posts() {
-	$request = new Request();
-
 	if ( isset( $_POST['crontrol_action'] ) && ( 'new_cron' === $_POST['crontrol_action'] ) ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to add new cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to add new cron events.', 'wp-crontrol' ), 403 );
 		}
 		check_admin_referer( 'crontrol-new-cron' );
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
-		if ( 'crontrol_cron_job' === $cr->hookname ) {
-			wp_die( esc_html__( 'You are not allowed to add new PHP cron events.', 'wp-crontrol' ), 401 );
+		if ( PHPCronEvent::HOOK_NAME === $cr->hookname ) {
+			wp_die( esc_html__( 'You are not allowed to add new PHP cron events.', 'wp-crontrol' ), 403 );
+		}
+		if ( URLCronEvent::HOOK_NAME === $cr->hookname ) {
+			wp_die( esc_html__( 'You are not allowed to add new URL cron events.', 'wp-crontrol' ), 403 );
 		}
 		$args = json_decode( $cr->args, true );
 
@@ -151,7 +188,12 @@ function action_handle_posts() {
 
 		$next_run_local = ( 'custom' === $cr->next_run_date_local ) ? $cr->next_run_date_local_custom_date . ' ' . $cr->next_run_date_local_custom_time : $cr->next_run_date_local;
 
-		add_filter( 'schedule_event', function( $event ) {
+		/**
+		 * Modifies an event before it is scheduled.
+		 *
+		 * @param object|false $event An object containing the new event's data, or boolean false.
+		 */
+		add_filter( 'schedule_event', function ( $event ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -159,7 +201,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a new cron event is added.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -174,29 +216,29 @@ function action_handle_posts() {
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, $cr->hookname, $args );
+		$added = Event\add( $next_run_local, $cr->schedule, $cr->hookname, array_values( $args ) );
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '4',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $cr->hookname ),
 		);
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 		exit;
 
 	} elseif ( isset( $_POST['crontrol_action'] ) && ( 'new_url_cron' === $_POST['crontrol_action'] ) ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to add new cron events.', 'wp-crontrol' ), 401 );
+		if ( ! current_user_can_edit_url_cron_events() ) {
+			wp_die( esc_html__( 'You are not allowed to add new URL cron events.', 'wp-crontrol' ), 403 );
 		}
 		check_admin_referer( 'crontrol-new-cron' );
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
 		$next_run_local = ( 'custom' === $cr->next_run_date_local ) ? $cr->next_run_date_local_custom_date . ' ' . $cr->next_run_date_local_custom_time : $cr->next_run_date_local;
 		$args = array(
@@ -208,7 +250,12 @@ function action_handle_posts() {
 			),
 		);
 
-		add_filter( 'schedule_event', function( $event ) {
+		/**
+		 * Modifies an event before it is scheduled.
+		 *
+		 * @param object|false $event An object containing the new event's data, or boolean false.
+		 */
+		add_filter( 'schedule_event', function ( $event ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -216,7 +263,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a new URL cron event is added.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -231,30 +278,30 @@ function action_handle_posts() {
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, 'crontrol_url_cron_job', $args );
+		$added = Event\add( $next_run_local, $cr->schedule, URLCronEvent::HOOK_NAME, $args );
 
 		$hookname = ( ! empty( $cr->eventname ) ) ? $cr->eventname : __( 'URL Cron', 'wp-crontrol' );
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '13',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_URL_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $hookname ),
 		);
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 		exit;
 
 	} elseif ( isset( $_POST['crontrol_action'] ) && ( 'new_php_cron' === $_POST['crontrol_action'] ) ) {
-		if ( ! current_user_can( 'edit_files' ) ) {
-			wp_die( esc_html__( 'You are not allowed to add new PHP cron events.', 'wp-crontrol' ), 401 );
+		if ( ! current_user_can_edit_php_cron_events() ) {
+			wp_die( esc_html__( 'You are not allowed to add new PHP cron events.', 'wp-crontrol' ), 403 );
 		}
 		check_admin_referer( 'crontrol-new-cron' );
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
 		$next_run_local = ( 'custom' === $cr->next_run_date_local ) ? $cr->next_run_date_local_custom_date . ' ' . $cr->next_run_date_local_custom_time : $cr->next_run_date_local;
 
@@ -266,7 +313,12 @@ function action_handle_posts() {
 			),
 		);
 
-		add_filter( 'schedule_event', function( $event ) {
+		/**
+		 * Modifies an event before it is scheduled.
+		 *
+		 * @param object|false $event An object containing the new event's data, or boolean false.
+		 */
+		add_filter( 'schedule_event', function ( $event ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -274,7 +326,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a new PHP cron event is added.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -289,18 +341,18 @@ function action_handle_posts() {
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, 'crontrol_cron_job', $args );
+		$added = Event\add( $next_run_local, $cr->schedule, PHPCronEvent::HOOK_NAME, $args );
 
 		$hookname = ( ! empty( $cr->eventname ) ) ? $cr->eventname : __( 'PHP Cron', 'wp-crontrol' );
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '14',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_PHP_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $hookname ),
 		);
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
@@ -308,15 +360,19 @@ function action_handle_posts() {
 
 	} elseif ( isset( $_POST['crontrol_action'] ) && ( 'edit_cron' === $_POST['crontrol_action'] ) ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to edit cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to edit cron events.', 'wp-crontrol' ), 403 );
 		}
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
 		check_admin_referer( "crontrol-edit-cron_{$cr->original_hookname}_{$cr->original_sig}_{$cr->original_next_run_utc}" );
 
-		if ( 'crontrol_cron_job' === $cr->hookname && ! current_user_can( 'edit_files' ) ) {
-			wp_die( esc_html__( 'You are not allowed to edit PHP cron events.', 'wp-crontrol' ), 401 );
+		if ( PHPCronEvent::HOOK_NAME === $cr->hookname && ! current_user_can_edit_php_cron_events() ) {
+			wp_die( esc_html__( 'You are not allowed to edit PHP cron events.', 'wp-crontrol' ), 403 );
+		}
+
+		if ( URLCronEvent::HOOK_NAME === $cr->hookname && ! current_user_can_edit_url_cron_events() ) {
+			wp_die( esc_html__( 'You are not allowed to edit URL cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		$args = json_decode( $cr->args, true );
@@ -326,8 +382,8 @@ function action_handle_posts() {
 		}
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '4',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $cr->hookname ),
 		);
 
@@ -335,7 +391,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $original ) ) {
 			set_message( $original->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -344,7 +400,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $deleted ) ) {
 			set_message( $deleted->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -354,9 +410,9 @@ function action_handle_posts() {
 		/**
 		 * Modifies an event before it is scheduled.
 		 *
-		 * @param stdClass|false $event An object containing the new event's data, or boolean false.
+		 * @param object|false $event An object containing the new event's data, or boolean false.
 		 */
-		add_filter( 'schedule_event', function( $event ) use ( $original ) {
+		add_filter( 'schedule_event', function ( $event ) use ( $original ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -364,7 +420,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a cron event is edited.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the new event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -373,26 +429,18 @@ function action_handle_posts() {
 			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
 			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
 			 * }
-			 * @param stdClass $original {
-			 *     An object containing the original event's data.
-			 *
-			 *     @type string       $hook      Action hook to execute when the event is run.
-			 *     @type int          $timestamp Unix timestamp (UTC) for when to next run the event.
-			 *     @type string|false $schedule  How often the event should subsequently recur.
-			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
-			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
-			 * }
+			 * @param \Crontrol\Event\Event $original The original event's data.
 			 */
 			do_action( 'crontrol/edited_event', $event, $original );
 
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, $cr->hookname, $args );
+		$added = Event\add( $next_run_local, $cr->schedule, $cr->hookname, array_values( $args ) );
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
@@ -400,10 +448,10 @@ function action_handle_posts() {
 
 	} elseif ( isset( $_POST['crontrol_action'] ) && ( 'edit_url_cron' === $_POST['crontrol_action'] ) ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to edit cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to edit cron events.', 'wp-crontrol' ), 403 );
 		}
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
 		check_admin_referer( "crontrol-edit-cron_{$cr->original_hookname}_{$cr->original_sig}_{$cr->original_next_run_utc}" );
 
@@ -417,8 +465,8 @@ function action_handle_posts() {
 		);
 		$hookname = ( ! empty( $cr->eventname ) ) ? $cr->eventname : __( 'URL Cron', 'wp-crontrol' );
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '13',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_URL_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $hookname ),
 		);
 
@@ -426,7 +474,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $original ) ) {
 			set_message( $original->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -435,19 +483,19 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $deleted ) ) {
 			set_message( $deleted->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
 
-		$next_run_local = ( 'custom' === $cr->next_run_date_local ) ? $cr->next_run_date_local_custom_date . ' ' . $cr->next_run_date_local_custom_time : $cr->next_run_date_local;
+		$next_run_local = $cr->next_run_date_local_custom_date . ' ' . $cr->next_run_date_local_custom_time;
 
 		/**
 		 * Modifies an event before it is scheduled.
 		 *
-		 * @param stdClass|false $event An object containing the new event's data, or boolean false.
+		 * @param object|false $event An object containing the new event's data, or boolean false.
 		 */
-		add_filter( 'schedule_event', function( $event ) use ( $original ) {
+		add_filter( 'schedule_event', function ( $event ) use ( $original ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -455,7 +503,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a URL cron event is edited.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the new event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -464,37 +512,29 @@ function action_handle_posts() {
 			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
 			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
 			 * }
-			 * @param stdClass $original {
-			 *     An object containing the original event's data.
-			 *
-			 *     @type string       $hook      Action hook to execute when the event is run.
-			 *     @type int          $timestamp Unix timestamp (UTC) for when to next run the event.
-			 *     @type string|false $schedule  How often the event should subsequently recur.
-			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
-			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
-			 * }
+			 * @param \Crontrol\Event\Event $original An object containing the original event's data.
 			 */
 			do_action( 'crontrol/edited_url_event', $event, $original );
 
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, 'crontrol_url_cron_job', $args );
+		$added = Event\add( $next_run_local, $cr->schedule, URLCronEvent::HOOK_NAME, $args );
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 		exit;
 
 	} elseif ( isset( $_POST['crontrol_action'] ) && ( 'edit_php_cron' === $_POST['crontrol_action'] ) ) {
-		if ( ! current_user_can( 'edit_files' ) ) {
-			wp_die( esc_html__( 'You are not allowed to edit PHP cron events.', 'wp-crontrol' ), 401 );
+		if ( ! current_user_can_edit_php_cron_events() ) {
+			wp_die( esc_html__( 'You are not allowed to edit PHP cron events.', 'wp-crontrol' ), 403 );
 		}
 
-		$cr = $request->init( wp_unslash( $_POST ) );
+		$cr = Request::init( wp_unslash( $_POST ) );
 
 		check_admin_referer( "crontrol-edit-cron_{$cr->original_hookname}_{$cr->original_sig}_{$cr->original_next_run_utc}" );
 
@@ -507,8 +547,8 @@ function action_handle_posts() {
 		);
 		$hookname = ( ! empty( $cr->eventname ) ) ? $cr->eventname : __( 'PHP Cron', 'wp-crontrol' );
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '14',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_PHP_EVENT_SAVED,
 			'crontrol_name'    => rawurlencode( $hookname ),
 		);
 
@@ -516,7 +556,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $original ) ) {
 			set_message( $original->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -525,7 +565,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $deleted ) ) {
 			set_message( $deleted->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -535,9 +575,9 @@ function action_handle_posts() {
 		/**
 		 * Modifies an event before it is scheduled.
 		 *
-		 * @param stdClass|false $event An object containing the new event's data, or boolean false.
+		 * @param object|false $event An object containing the new event's data, or boolean false.
 		 */
-		add_filter( 'schedule_event', function( $event ) use ( $original ) {
+		add_filter( 'schedule_event', function ( $event ) use ( $original ) {
 			if ( ! $event ) {
 				return $event;
 			}
@@ -545,7 +585,7 @@ function action_handle_posts() {
 			/**
 			 * Fires after a PHP cron event is edited.
 			 *
-			 * @param stdClass $event {
+			 * @param object $event {
 			 *     An object containing the new event's data.
 			 *
 			 *     @type string       $hook      Action hook to execute when the event is run.
@@ -554,26 +594,18 @@ function action_handle_posts() {
 			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
 			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
 			 * }
-			 * @param stdClass $original {
-			 *     An object containing the original event's data.
-			 *
-			 *     @type string       $hook      Action hook to execute when the event is run.
-			 *     @type int          $timestamp Unix timestamp (UTC) for when to next run the event.
-			 *     @type string|false $schedule  How often the event should subsequently recur.
-			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
-			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
-			 * }
+			 * @param \Crontrol\Event\Event $original An object containing the original event's data.
 			 */
 			do_action( 'crontrol/edited_php_event', $event, $original );
 
 			return $event;
 		}, 99 );
 
-		$added = Event\add( $next_run_local, $cr->schedule, 'crontrol_cron_job', $args );
+		$added = Event\add( $next_run_local, $cr->schedule, PHPCronEvent::HOOK_NAME, $args );
 
 		if ( is_wp_error( $added ) ) {
 			set_message( $added->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
@@ -581,32 +613,46 @@ function action_handle_posts() {
 
 	} elseif ( isset( $_POST['crontrol_new_schedule'] ) ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to add new cron schedules.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to add new cron schedules.', 'wp-crontrol' ), 403 );
 		}
 		check_admin_referer( 'crontrol-new-schedule' );
 		$name     = sanitize_text_field( wp_unslash( $_POST['crontrol_schedule_internal_name'] ) );
 		$interval = absint( $_POST['crontrol_schedule_interval'] );
 		$display  = sanitize_text_field( wp_unslash( $_POST['crontrol_schedule_display_name'] ) );
 
-		Schedule\add( $name, $interval, $display );
-		$redirect = array(
-			'page'             => 'crontrol_admin_options_page',
-			'crontrol_message' => '3',
-			'crontrol_name'    => rawurlencode( $name ),
-		);
+		// The internal name is used in array keys in WordPress, so it can't be purely numeric
+		// otherwise things go haywire when the schedule arrays pass through `array_merge()`.
+		if ( is_numeric( $name ) ) {
+			$name = 'schedule-' . $name;
+		}
+
+		try {
+			Schedule\add( $name, $interval, $display );
+			$redirect = array(
+				'page'             => 'wp-crontrol-schedules',
+				'crontrol_message' => MESSAGE_SCHEDULE_SAVED,
+				'crontrol_name'    => rawurlencode( $name ),
+			);
+		} catch ( DuplicateScheduleException $e ) {
+			$redirect = array(
+				'page'             => 'wp-crontrol-schedules',
+				'crontrol_message' => MESSAGE_SCHEDULE_DUPLICATE,
+				'crontrol_name'    => rawurlencode( $name ),
+			);
+		}
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'options-general.php' ) ) );
 		exit;
 
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'delete-schedule' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to delete cron schedules.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to delete cron schedules.', 'wp-crontrol' ), 403 );
 		}
 		$schedule = wp_unslash( $_GET['crontrol_id'] );
 		check_admin_referer( "crontrol-delete-schedule_{$schedule}" );
 		Schedule\delete( $schedule );
 		$redirect = array(
-			'page'             => 'crontrol_admin_options_page',
-			'crontrol_message' => '2',
+			'page'             => 'wp-crontrol-schedules',
+			'crontrol_message' => MESSAGE_SCHEDULE_DELETED,
 			'crontrol_name'    => rawurlencode( $schedule ),
 		);
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'options-general.php' ) ) );
@@ -614,7 +660,7 @@ function action_handle_posts() {
 
 	} elseif ( ( isset( $_POST['action'] ) && 'crontrol_delete_crons' === $_POST['action'] ) || ( isset( $_POST['action2'] ) && 'crontrol_delete_crons' === $_POST['action2'] ) ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 403 );
 		}
 		check_admin_referer( 'bulk-crontrol-events' );
 
@@ -630,15 +676,16 @@ function action_handle_posts() {
 
 		foreach ( $delete as $next_run_utc => $events ) {
 			foreach ( (array) $events as $hook => $sig ) {
-				if ( 'crontrol_cron_job' === $hook && ! current_user_can( 'edit_files' ) ) {
+				// PHP cron events can be deleted even if they're disallowed, as long as the user has permission.
+				if ( PHPCronEvent::HOOK_NAME === $hook && ! current_user_can( 'edit_files' ) ) {
 					continue;
 				}
 
 				$event = Event\get_single( urldecode( $hook ), $sig, $next_run_utc );
-				$deleted = Event\delete( urldecode( $hook ), $sig, $next_run_utc );
+				$result = Event\delete( urldecode( $hook ), $sig, $next_run_utc );
 
-				if ( ! is_wp_error( $deleted ) ) {
-					$deleted++;
+				if ( ! is_wp_error( $result ) ) {
+					++$deleted;
 
 					/** This action is documented in wp-crontrol.php */
 					do_action( 'crontrol/deleted_event', $event );
@@ -647,29 +694,30 @@ function action_handle_posts() {
 		}
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
+			'page'             => 'wp-crontrol',
 			'crontrol_name'    => $deleted,
-			'crontrol_message' => '9',
+			'crontrol_message' => MESSAGE_EVENT_DELETED_SELECTED,
 		);
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 		exit;
 
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'delete-cron' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 403 );
 		}
 		$hook         = wp_unslash( $_GET['crontrol_id'] );
 		$sig          = wp_unslash( $_GET['crontrol_sig'] );
 		$next_run_utc = wp_unslash( $_GET['crontrol_next_run_utc'] );
 		check_admin_referer( "crontrol-delete-cron_{$hook}_{$sig}_{$next_run_utc}" );
 
-		if ( 'crontrol_cron_job' === $hook && ! current_user_can( 'edit_files' ) ) {
-			wp_die( esc_html__( 'You are not allowed to delete PHP cron events.', 'wp-crontrol' ), 401 );
+		// PHP cron events can be deleted even if they're disallowed, as long as the user has permission.
+		if ( PHPCronEvent::HOOK_NAME === $hook && ! current_user_can( 'edit_files' ) ) {
+			wp_die( esc_html__( 'You are not allowed to delete PHP cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '6',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_DELETED,
 			'crontrol_name'    => rawurlencode( $hook ),
 		);
 
@@ -677,7 +725,7 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $event ) ) {
 			set_message( $event->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		}
@@ -686,20 +734,12 @@ function action_handle_posts() {
 
 		if ( is_wp_error( $deleted ) ) {
 			set_message( $deleted->get_error_message() );
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		} else {
 			/**
 			 * Fires after a cron event is deleted.
 			 *
-			 * @param stdClass $event {
-			 *     An object containing the event's data.
-			 *
-			 *     @type string       $hook      Action hook to execute when the event is run.
-			 *     @type int          $timestamp Unix timestamp (UTC) for when to next run the event.
-			 *     @type string|false $schedule  How often the event should subsequently recur.
-			 *     @type mixed[]      $args      Array containing each separate argument to pass to the hook's callback function.
-			 *     @type int          $interval  The interval time in seconds for the schedule. Only present for recurring events.
-			 * }
+			 * @param \Crontrol\Event\Event $event The event's data.
 			 */
 			do_action( 'crontrol/deleted_event', $event );
 		}
@@ -709,27 +749,31 @@ function action_handle_posts() {
 
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'delete-hook' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to delete cron events.', 'wp-crontrol' ), 403 );
 		}
 		$hook    = wp_unslash( $_GET['crontrol_id'] );
 		$deleted = false;
 		check_admin_referer( "crontrol-delete-hook_{$hook}" );
 
-		if ( 'crontrol_cron_job' === $hook ) {
-			wp_die( esc_html__( 'You are not allowed to delete PHP cron events.', 'wp-crontrol' ), 401 );
+		// Sanity checks
+		if ( PHPCronEvent::HOOK_NAME === $hook ) {
+			wp_die( esc_html__( 'You are not allowed to delete PHP cron events.', 'wp-crontrol' ), 403 );
+		}
+		if ( URLCronEvent::HOOK_NAME === $hook ) {
+			wp_die( esc_html__( 'You are not allowed to delete URL cron events.', 'wp-crontrol' ), 403 );
 		}
 
-		$deleted = wp_unschedule_hook( $hook );
+		$deleted = wp_unschedule_hook( $hook, true );
 
 		if ( 0 === $deleted ) {
 			$redirect = array(
-				'page'             => 'crontrol_admin_manage_page',
-				'crontrol_message' => '3',
+				'page'             => 'wp-crontrol',
+				'crontrol_message' => MESSAGE_EVENT_NONE_TO_DELETE,
 				'crontrol_name'    => rawurlencode( $hook ),
 			);
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
-		} elseif ( $deleted ) {
+		} elseif ( ! is_wp_error( $deleted ) ) {
 			/**
 			 * Fires after all cron events with the given hook are deleted.
 			 *
@@ -739,16 +783,16 @@ function action_handle_posts() {
 			do_action( 'crontrol/deleted_all_with_hook', $hook, $deleted );
 
 			$redirect = array(
-				'page'             => 'crontrol_admin_manage_page',
-				'crontrol_message' => '2',
+				'page'             => 'wp-crontrol',
+				'crontrol_message' => MESSAGE_HOOK_DELETED_ALL,
 				'crontrol_name'    => rawurlencode( $hook ),
 			);
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 			exit;
 		} else {
 			$redirect = array(
-				'page'             => 'crontrol_admin_manage_page',
-				'crontrol_message' => '7',
+				'page'             => 'wp-crontrol',
+				'crontrol_message' => MESSAGE_EVENT_FAILED_TO_DELETE,
 				'crontrol_name'    => rawurlencode( $hook ),
 			);
 			wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
@@ -756,17 +800,26 @@ function action_handle_posts() {
 		}
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'run-cron' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to run cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to run cron events.', 'wp-crontrol' ), 403 );
 		}
 		$hook = wp_unslash( $_GET['crontrol_id'] );
 		$sig = wp_unslash( $_GET['crontrol_sig'] );
 		check_admin_referer( "crontrol-run-cron_{$hook}_{$sig}" );
 
+		// Don't need an `edit_files` check here because PHP cron events can always be run unless they're disabled.
+		if ( ( PHPCronEvent::HOOK_NAME === $hook ) && ! php_cron_events_enabled() ) {
+			wp_die( esc_html__( 'You are not allowed to run cron events.', 'wp-crontrol' ), 403 );
+		}
+
+		if ( ( URLCronEvent::HOOK_NAME === $hook ) && ! url_cron_events_enabled() ) {
+			wp_die( esc_html__( 'You are not allowed to run cron events.', 'wp-crontrol' ), 403 );
+		}
+
 		$ran = Event\run( $hook, $sig );
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '1',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_EVENT_RUN_NOW,
 			'crontrol_name'    => rawurlencode( $hook ),
 		);
 
@@ -784,20 +837,20 @@ function action_handle_posts() {
 					)
 				);
 			}
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		}
 
 		wp_safe_redirect( add_query_arg( $redirect, admin_url( 'tools.php' ) ) );
 		exit;
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'pause-hook' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		$hook = wp_unslash( $_GET['crontrol_id'] );
 
-		if ( 'crontrol_cron_job' === $hook ) {
-			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 401 );
+		if ( ( PHPCronEvent::HOOK_NAME === $hook ) || ( URLCronEvent::HOOK_NAME === $hook ) ) {
+			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		check_admin_referer( "crontrol-pause-hook_{$hook}" );
@@ -805,8 +858,8 @@ function action_handle_posts() {
 		$paused = Event\pause( $hook );
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '11',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_HOOK_PAUSED,
 			'crontrol_name'    => rawurlencode( $hook ),
 		);
 
@@ -824,7 +877,7 @@ function action_handle_posts() {
 					)
 				);
 			}
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		} else {
 			/**
 			 * Fires after a cron event hook is paused.
@@ -838,13 +891,13 @@ function action_handle_posts() {
 		exit;
 	} elseif ( isset( $_GET['crontrol_action'] ) && 'resume-hook' === $_GET['crontrol_action'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 401 );
+			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		$hook = wp_unslash( $_GET['crontrol_id'] );
 
-		if ( 'crontrol_cron_job' === $hook ) {
-			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 401 );
+		if ( ( PHPCronEvent::HOOK_NAME === $hook ) || ( URLCronEvent::HOOK_NAME === $hook ) ) {
+			wp_die( esc_html__( 'You are not allowed to pause or resume cron events.', 'wp-crontrol' ), 403 );
 		}
 
 		check_admin_referer( "crontrol-resume-hook_{$hook}" );
@@ -852,8 +905,8 @@ function action_handle_posts() {
 		$resumed = Event\resume( $hook );
 
 		$redirect = array(
-			'page'             => 'crontrol_admin_manage_page',
-			'crontrol_message' => '12',
+			'page'             => 'wp-crontrol',
+			'crontrol_message' => MESSAGE_HOOK_RESUMED,
 			'crontrol_name'    => rawurlencode( $hook ),
 		);
 
@@ -871,7 +924,7 @@ function action_handle_posts() {
 					)
 				);
 			}
-			$redirect['crontrol_message'] = 'error';
+			$redirect['crontrol_message'] = MESSAGE_UNKNOWN_ERROR;
 		} else {
 			/**
 			 * Fires after a paused cron event hook is resumed.
@@ -921,19 +974,13 @@ function action_handle_posts() {
 
 		if ( isset( $events[ $type ] ) ) {
 			foreach ( $events[ $type ] as $event ) {
-				$next_run_local = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $event->timestamp ), 'c' );
-				$next_run_utc = gmdate( 'c', $event->timestamp );
-				$hook_callbacks = \Crontrol\get_hook_callbacks( $event->hook );
+				$next_run_local = $event->get_next_run_local();
+				$next_run_utc = $event->get_next_run_utc();
+				$hook_callbacks = $event->get_callbacks();
 
-				if ( 'crontrol_cron_job' === $event->hook ) {
-					$args = __( 'PHP Code', 'wp-crontrol' );
-				} elseif ( empty( $event->args ) ) {
-					$args = '';
-				} else {
-					$args = \Crontrol\json_output( $event->args, false );
-				}
+				$args = $event->get_args_display();
 
-				if ( 'crontrol_cron_job' === $event->hook ) {
+				if ( ( PHPCronEvent::HOOK_NAME === $event->hook ) || ( URLCronEvent::HOOK_NAME === $event->hook ) ) {
 					$action = 'WP Crontrol';
 				} else {
 					$callbacks = array();
@@ -945,13 +992,10 @@ function action_handle_posts() {
 					$action = implode( ',', $callbacks );
 				}
 
-				if ( $event->schedule ) {
-					$schedule_name = Event\get_schedule_name( $event );
-					if ( is_wp_error( $schedule_name ) ) {
-						$schedule_name = $schedule_name->get_error_message();
-					}
-				} else {
-					$schedule_name = __( 'Non-repeating', 'wp-crontrol' );
+				try {
+					$schedule_name = $event->get_schedule_name();
+				} catch ( UnknownScheduleException $e ) {
+					$schedule_name = $e->getMessage();
 				}
 
 				$row = array(
@@ -981,23 +1025,25 @@ function action_handle_posts() {
  * @return void
  */
 function action_admin_menu() {
-	$schedules = add_options_page(
+	$tabs = [];
+	$tabs[] = add_options_page(
 		esc_html__( 'Cron Schedules', 'wp-crontrol' ),
 		esc_html__( 'Cron Schedules', 'wp-crontrol' ),
 		'manage_options',
-		'crontrol_admin_options_page',
+		'wp-crontrol-schedules',
 		__NAMESPACE__ . '\admin_options_page'
 	);
-	$events = add_management_page(
+	$tabs[] = add_management_page(
 		esc_html__( 'Cron Events', 'wp-crontrol' ),
 		esc_html__( 'Cron Events', 'wp-crontrol' ),
 		'manage_options',
-		'crontrol_admin_manage_page',
+		'wp-crontrol',
 		__NAMESPACE__ . '\admin_manage_page'
 	);
 
-	add_action( "load-{$schedules}", __NAMESPACE__ . '\admin_help_tab' );
-	add_action( "load-{$events}", __NAMESPACE__ . '\admin_help_tab' );
+	foreach ( $tabs as $tab ) {
+		add_action( "load-{$tab}", __NAMESPACE__ . '\admin_help_tab' );
+	}
 }
 
 /**
@@ -1070,23 +1116,20 @@ function admin_help_tab() {
 /**
  * Adds items to the plugin's action links on the Plugins listing screen.
  *
- * @param array<string,string> $actions     Array of action links.
- * @param string               $plugin_file Path to the plugin file relative to the plugins directory.
- * @param mixed[]              $plugin_data An array of plugin data.
- * @param string               $context     The plugin context.
+ * @param array<string,string> $actions Array of action links.
  * @return array<string,string> Array of action links.
  */
-function plugin_action_links( $actions, $plugin_file, $plugin_data, $context ) {
+function plugin_action_links( $actions ) {
 	$new = array(
 		'crontrol-events'    => sprintf(
 			'<a href="%s">%s</a>',
-			esc_url( admin_url( 'tools.php?page=crontrol_admin_manage_page' ) ),
-			esc_html__( 'Events', 'wp-crontrol' )
+			esc_url( admin_url( 'tools.php?page=wp-crontrol' ) ),
+			esc_html__( 'Cron Events', 'wp-crontrol' )
 		),
 		'crontrol-schedules' => sprintf(
 			'<a href="%s">%s</a>',
-			esc_url( admin_url( 'options-general.php?page=crontrol_admin_options_page' ) ),
-			esc_html__( 'Schedules', 'wp-crontrol' )
+			esc_url( admin_url( 'options-general.php?page=wp-crontrol-schedules' ) ),
+			esc_html__( 'Cron Schedules', 'wp-crontrol' )
 		),
 		'crontrol-help' => sprintf(
 			'<a href="%s">%s</a>',
@@ -1135,26 +1178,32 @@ function filter_cron_schedules( array $scheds ) {
 }
 
 /**
- * Displays the options page for the plugin.
+ * Displays the Cron Schedules page for the plugin.
  *
  * @return void
  */
 function admin_options_page() {
 	$messages = array(
-		'2' => array(
+		MESSAGE_SCHEDULE_DELETED => array(
 			/* translators: %s: The name of the cron schedule. */
 			__( 'Deleted the cron schedule %s.', 'wp-crontrol' ),
 			'success',
 		),
-		'3' => array(
+		MESSAGE_SCHEDULE_SAVED => array(
 			/* translators: %s: The name of the cron schedule. */
 			__( 'Added the cron schedule %s.', 'wp-crontrol' ),
 			'success',
 		),
+		MESSAGE_SCHEDULE_DUPLICATE => array(
+			/* translators: %s: The name of the cron schedule. */
+			__( 'A schedule with the name %s already exists.', 'wp-crontrol' ),
+			'error',
+		),
 	);
-	if ( isset( $_GET['crontrol_message'] ) && isset( $_GET['crontrol_name'] ) && isset( $messages[ $_GET['crontrol_message'] ] ) ) {
+
+	if ( isset( $_GET['crontrol_message'], $_GET['crontrol_name'], $messages[ $_GET['crontrol_message'] ] ) ) {
 		$hook    = wp_unslash( $_GET['crontrol_name'] );
-		$message = wp_unslash( $_GET['crontrol_message'] );
+		$message = intval( $_GET['crontrol_message'] );
 
 		printf(
 			'<div id="crontrol-message" class="notice notice-%1$s is-dismissible"><p>%2$s</p></div>',
@@ -1185,13 +1234,7 @@ function admin_options_page() {
 				<div class="form-wrap">
 					<h2><?php esc_html_e( 'Add Cron Schedule', 'wp-crontrol' ); ?></h2>
 					<p><?php esc_html_e( 'Adding a new schedule allows you to schedule recurring events at the given interval.', 'wp-crontrol' ); ?></p>
-					<form method="post" action="options-general.php?page=crontrol_admin_options_page">
-						<div class="form-field form-required">
-							<label for="crontrol_schedule_internal_name">
-								<?php esc_html_e( 'Internal Name', 'wp-crontrol' ); ?>
-							</label>
-							<input type="text" value="" id="crontrol_schedule_internal_name" name="crontrol_schedule_internal_name" required/>
-						</div>
+					<form method="post" action="options-general.php?page=wp-crontrol-schedules">
 						<div class="form-field form-required">
 							<label for="crontrol_schedule_interval">
 								<?php esc_html_e( 'Interval (seconds)', 'wp-crontrol' ); ?>
@@ -1203,6 +1246,12 @@ function admin_options_page() {
 								<?php esc_html_e( 'Display Name', 'wp-crontrol' ); ?>
 							</label>
 							<input type="text" value="" id="crontrol_schedule_display_name" name="crontrol_schedule_display_name" required/>
+						</div>
+						<div class="form-field form-required">
+							<label for="crontrol_schedule_internal_name">
+								<?php esc_html_e( 'Internal Name', 'wp-crontrol' ); ?>
+							</label>
+							<input type="text" value="" id="crontrol_schedule_internal_name" name="crontrol_schedule_internal_name" required/>
 						</div>
 						<p class="submit">
 							<input type="submit" class="button button-primary" value="<?php esc_attr_e( 'Add Cron Schedule', 'wp-crontrol' ); ?>" name="crontrol_new_schedule"/>
@@ -1249,7 +1298,7 @@ function admin_options_page() {
  * @return mixed The unaltered pre-flight value.
  */
 function maybe_clear_doing_cron( $pre ) {
-	if ( defined( 'DOING_CRON' ) && DOING_CRON && isset( $_GET['crontrol-single-event'] ) ) {
+	if ( wp_doing_cron() && isset( $_GET['crontrol-single-event'] ) ) {
 		delete_transient( 'doing_cron' );
 	}
 
@@ -1302,7 +1351,6 @@ function test_cron_spawn( $cache = true ) {
 		return true;
 	}
 
-	$sslverify     = version_compare( $wp_version, '4.0', '<' );
 	$doing_wp_cron = sprintf( '%.22F', microtime( true ) );
 
 	$cron_request = apply_filters( 'cron_request', array(
@@ -1311,7 +1359,7 @@ function test_cron_spawn( $cache = true ) {
 		'args' => array(
 			'timeout'   => 3,
 			'blocking'  => true,
-			'sslverify' => apply_filters( 'https_local_ssl_verify', $sslverify ),
+			'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
 		),
 	), $doing_wp_cron );
 
@@ -1331,7 +1379,6 @@ function test_cron_spawn( $cache = true ) {
 		set_transient( 'crontrol-cron-test-ok', 1, 3600 );
 		return true;
 	}
-
 }
 
 /**
@@ -1349,7 +1396,7 @@ function flush_status_cache() {
  * @return void
  */
 function show_cron_status() {
-	if ( ! empty( $_GET['crontrol_action'] ) ) {
+	if ( empty( $_GET['page'] ) || 'wp-crontrol' !== $_GET['page'] ) {
 		return;
 	}
 
@@ -1357,12 +1404,12 @@ function show_cron_status() {
 		?>
 		<div id="crontrol-timezone-warning" class="notice notice-warning">
 			<?php
-				printf(
-					'<p>%1$s</p><p><a href="%2$s">%3$s</a></p>',
-					esc_html__( 'PHP default timezone is not set to UTC. This may cause issues with cron event timings.', 'wp-crontrol' ),
-					'https://wp-crontrol.com/help/php-default-timezone/',
-					esc_html__( 'More information', 'wp-crontrol' )
-				);
+			printf(
+				'<p>%1$s</p><p><a href="%2$s">%3$s</a></p>',
+				esc_html__( 'PHP default timezone is not set to UTC. This may cause issues with cron event timings.', 'wp-crontrol' ),
+				'https://wp-crontrol.com/help/php-default-timezone/',
+				esc_html__( 'More information', 'wp-crontrol' )
+			);
 			?>
 		</div>
 		<?php
@@ -1407,6 +1454,65 @@ function get_timezone_name() {
 	/** @var string */
 	$timezone_string = get_option( 'timezone_string', '' );
 	$gmt_offset      = get_option( 'gmt_offset', 0 );
+	$offset_string   = get_utc_offset();
+
+	if ( 'UTC' === $timezone_string || ( empty( $gmt_offset ) && empty( $timezone_string ) ) ) {
+		return 'UTC';
+	}
+
+	if ( '' === $timezone_string ) {
+		return $offset_string;
+	}
+
+	$parts = explode( '/', $timezone_string );
+	array_shift( $parts );
+	$location = str_replace( '_', ' ', implode( ', ', array_reverse( $parts ) ) );
+	$time = time();
+
+	try {
+		$timezone = new DateTimeZone( $timezone_string );
+		$transitions = $timezone->getTransitions( $time, $time );
+
+		if ( empty( $transitions ) ) {
+			return sprintf(
+				'(%s) %s',
+				$offset_string,
+				$location,
+			);
+		}
+
+		$transition = reset( $transitions );
+		$name = $transition['abbr'];
+
+		if ( class_exists( 'IntlTimeZone' ) ) {
+			$intl_tz = IntlTimeZone::createTimeZone( $timezone_string );
+			$name = $intl_tz->getDisplayName( $transition['isdst'] );
+		}
+
+		return sprintf(
+			'%1$s - %2$s (%3$s)',
+			$name,
+			$location,
+			$offset_string,
+		);
+	} catch ( Exception $e ) {
+		return sprintf(
+			'(%s) %s',
+			$offset_string,
+			$location,
+		);
+	}
+}
+
+/**
+ * Returns the display name for the location of the site's timezone.
+ *
+ * @return string The name of the site's timezone location.
+ */
+function get_timezone_location(): string {
+	/** @var string */
+	$timezone_string = get_option( 'timezone_string', '' );
+	$gmt_offset      = get_option( 'gmt_offset', 0 );
 
 	if ( 'UTC' === $timezone_string || ( empty( $gmt_offset ) && empty( $timezone_string ) ) ) {
 		return 'UTC';
@@ -1418,11 +1524,7 @@ function get_timezone_name() {
 
 	$parts = explode( '/', $timezone_string );
 
-	return sprintf(
-		'%s (%s)',
-		str_replace( '_', ' ', end( $parts ) ),
-		get_utc_offset()
-	);
+	return str_replace( '_', ' ', end( $parts ) );
 }
 
 /**
@@ -1464,91 +1566,124 @@ function get_utc_offset() {
 function show_cron_form( $editing ) {
 	$display_args = '';
 	$edit_id      = null;
-	$existing     = false;
+	$existing     = null;
 
 	if ( $editing && ! empty( $_GET['crontrol_id'] ) ) {
 		$edit_id = wp_unslash( $_GET['crontrol_id'] );
 
-		foreach ( Event\get() as $event ) {
-			if ( $edit_id === $event->hook && intval( $_GET['crontrol_next_run_utc'] ) === $event->timestamp && $event->sig === $_GET['crontrol_sig'] ) {
-				$existing = array(
-					'hookname' => $event->hook,
-					'next_run' => $event->timestamp, // UTC
-					'schedule' => ( $event->schedule ? $event->schedule : '_oneoff' ),
-					'sig'      => $event->sig,
-					'args'     => $event->args,
-				);
-				break;
-			}
-		}
+		$existing = Event\find(
+			$edit_id,
+			intval( $_GET['crontrol_next_run_utc'] ),
+			$_GET['crontrol_sig']
+		);
 
 		if ( empty( $existing ) ) {
+			$search_url = add_query_arg(
+				array(
+					'page' => 'wp-crontrol',
+					's'    => rawurlencode( $edit_id ),
+				),
+				admin_url( 'tools.php' )
+			);
 			?>
-			<div id="crontrol-event-not-found" class="notice notice-error">
-				<?php
-				printf(
-					'<p>%1$s</p>',
-					esc_html__( 'The event you are trying to edit does not exist.', 'wp-crontrol' )
-				);
-				?>
+			<div id="crontrol_form" class="wrap narrow">
+				<?php do_tabs(); ?>
+
+				<div id="crontrol-event-not-found" class="notice notice-error">
+					<p>
+						<?php
+						printf(
+							/* translators: %s: The name of the cron event. */
+							esc_html__( 'The %s event you are trying to edit does not exist.', 'wp-crontrol' ),
+							'<b>' . esc_html( $edit_id ) . '</b>'
+						);
+						?>
+					</p>
+					<p>
+						<?php
+						echo wp_kses(
+							sprintf(
+								/* translators: 1: The time since the event was scheduled, 2: The URL to search for the event. */
+								__( 'The event probably ran %1$s ago. <a href="%2$s">Click here to see if it was rescheduled</a>.', 'wp-crontrol' ),
+								human_time_diff( intval( $_GET['crontrol_next_run_utc'] ), time() ),
+								esc_url( $search_url )
+							),
+							array(
+								'a' => array(
+									'href' => array(),
+								),
+							)
+						);
+						?>
+					</p>
+				</div>
 			</div>
 			<?php
 			return;
 		}
 	}
 
-	$is_editing_php = ( $existing && 'crontrol_cron_job' === $existing['hookname'] );
-	$is_editing_url = ( $existing && 'crontrol_url_cron_job' === $existing['hookname'] );
+	$is_editing_php = ( $existing instanceof PHPCronEvent );
+	$is_editing_url = ( $existing instanceof URLCronEvent );
+	$hook_name_editable = true;
 
-	if ( is_array( $existing ) ) {
-		$other_fields  = wp_nonce_field( "crontrol-edit-cron_{$existing['hookname']}_{$existing['sig']}_{$existing['next_run']}", '_wpnonce', true, false );
+	if ( $existing ) {
+		$other_fields  = wp_nonce_field( "crontrol-edit-cron_{$existing->hook}_{$existing->sig}_{$existing->timestamp}", '_wpnonce', true, false );
 		$other_fields .= sprintf( '<input name="crontrol_original_hookname" type="hidden" value="%s" />',
-			esc_attr( $existing['hookname'] )
+			esc_attr( $existing->hook )
 		);
 		$other_fields .= sprintf( '<input name="crontrol_original_sig" type="hidden" value="%s" />',
-			esc_attr( $existing['sig'] )
+			esc_attr( $existing->sig )
 		);
 		$other_fields .= sprintf( '<input name="crontrol_original_next_run_utc" type="hidden" value="%s" />',
-			esc_attr( (string) $existing['next_run'] )
+			esc_attr( (string) $existing->timestamp )
 		);
-		if ( ! empty( $existing['args'] ) ) {
-			$display_args = wp_json_encode( $existing['args'] );
+		if ( $existing->has_invalid_args() ) {
+			$display_args = wp_json_encode( $existing->args );
+
+			if ( false === $display_args ) {
+				$display_args = var_export( $existing->args, true );
+			}
+		} elseif ( $existing->args !== [] ) {
+			$display_args = wp_json_encode( $existing->args );
 
 			if ( false === $display_args ) {
 				$display_args = '';
 			}
 		}
 		$button        = __( 'Update Event', 'wp-crontrol' );
-		$next_run_gmt  = gmdate( 'Y-m-d H:i:s', $existing['next_run'] );
+		$next_run_gmt  = gmdate( 'Y-m-d H:i:s', $existing->timestamp );
 		$next_run_date_local = get_date_from_gmt( $next_run_gmt, 'Y-m-d' );
 		$next_run_time_local = get_date_from_gmt( $next_run_gmt, 'H:i:s' );
+		$hook_name_editable = $existing->hook_name_editable();
 	} else {
 		$other_fields = wp_nonce_field( 'crontrol-new-cron', '_wpnonce', true, false );
-		$existing     = array(
-			'hookname' => '',
-			'args'     => array(),
-			'next_run' => 'now', // UTC
-			'schedule' => false,
-		);
-
+		$existing = Event\Event::create_new();
 		$button        = __( 'Add Event', 'wp-crontrol' );
-		$next_run_date_local = '';
-		$next_run_time_local = '';
+		$suggestion = strtotime( '+1 hour' );
+		$next_run_date_local = get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $suggestion ), 'Y-m-d' );
+		$next_run_time_local = get_date_from_gmt( gmdate( 'Y-m-d H:\0\0:\0\0', $suggestion ), 'H:i:s' );
 	}
 
-	if ( $is_editing_php && isset( $existing['args']['code'] ) ) {
+	if ( $is_editing_php && isset( $existing->args['code'] ) ) {
 		// Support the args array format used prior to WP Crontrol 1.16.2
-		$existing['args'] = array(
+		$existing->args = array(
 			array(
-				'code' => $existing['args']['code'],
-				'name' => $existing['args']['name'] ?? '',
+				'code' => $existing->args['code'],
+				'name' => $existing->args['name'] ?? '',
 				'hash' => null,
 			),
 		);
 	}
 
-	$can_add_php = current_user_can( 'edit_files' ) && ! $editing;
-	$allowed = ( ! $is_editing_php || current_user_can( 'edit_files' ) );
+	$can_create_php = current_user_can_edit_php_cron_events();
+	$can_create_url = current_user_can_edit_url_cron_events();
+
+	if ( $editing ) {
+		$allowed = $existing->editable( new \Crontrol\Context\WordPressUserContext(), new \Crontrol\Context\WordPressFeatureContext() );
+	} else {
+		$allowed = true;
+	}
 	?>
 	<div id="crontrol_form" class="wrap narrow">
 		<?php
@@ -1574,10 +1709,10 @@ function show_cron_form( $editing ) {
 				$cron_type = 'standard';
 			}
 			?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'tools.php?page=crontrol_admin_manage_page' ) ); ?>" class="crontrol-edit-event crontrol-edit-event-<?php echo esc_attr( $cron_type ); ?>">
+		<form method="post" action="<?php echo esc_url( admin_url( 'tools.php?page=wp-crontrol' ) ); ?>" class="crontrol-edit-event crontrol-edit-event-<?php echo esc_attr( $cron_type ); ?>">
 			<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo $other_fields;
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo $other_fields;
 			?>
 			<table class="form-table"><tbody>
 				<?php
@@ -1594,6 +1729,8 @@ function show_cron_form( $editing ) {
 						'<input type="hidden" name="crontrol_action" value="%s"/>',
 						esc_attr( $action )
 					);
+				} elseif ( ! $can_create_php && ! $can_create_url ) {
+					echo '<input type="hidden" name="crontrol_action" value="new_cron"/>';
 				} else {
 					?>
 					<tr class="hide-if-no-js">
@@ -1611,13 +1748,15 @@ function show_cron_form( $editing ) {
 										<?php esc_html_e( 'Standard cron event', 'wp-crontrol' ); ?>
 									</label>
 								</p>
-								<p>
-									<label>
-										<input type="radio" name="crontrol_action" value="new_url_cron">
-										<?php esc_html_e( 'URL cron event', 'wp-crontrol' ); ?>
-									</label>
-								</p>
-								<?php if ( $can_add_php ) { ?>
+								<?php if ( $can_create_url ) { ?>
+									<p>
+										<label>
+											<input type="radio" name="crontrol_action" value="new_url_cron">
+											<?php esc_html_e( 'URL cron event', 'wp-crontrol' ); ?>
+										</label>
+									</p>
+								<?php } ?>
+								<?php if ( $can_create_php ) { ?>
 									<p>
 										<label>
 											<input type="radio" name="crontrol_action" value="new_php_cron">
@@ -1641,7 +1780,7 @@ function show_cron_form( $editing ) {
 						</th>
 						<td>
 							<?php
-							if ( $is_editing_url && ! check_integrity( $existing['args'][0]['url'], $existing['args'][0]['hash'] ) ) {
+							if ( $is_editing_url && $existing->integrity_failed() ) {
 								printf(
 									'<div class="notice notice-error inline"><p>%1$s</p><p><a href="%2$s">%3$s</a></p></div>',
 									esc_html__( 'The URL in this event needs to be checked for integrity. This event will not run until you re-save it.', 'wp-crontrol' ),
@@ -1650,7 +1789,7 @@ function show_cron_form( $editing ) {
 								);
 							}
 							?>
-							<input type="url" class="regular-text code" id="crontrol_url" name="crontrol_url" value="<?php echo esc_url( $is_editing_url ? $existing['args'][0]['url'] : '' ); ?>" />
+							<input type="url" class="regular-text code" id="crontrol_url" name="crontrol_url" value="<?php echo esc_attr( $is_editing_url ? $existing->args[0]['url'] : '' ); ?>" />
 							<?php do_action( 'crontrol/manage/url', $existing ); ?>
 						</td>
 					</tr>
@@ -1663,9 +1802,9 @@ function show_cron_form( $editing ) {
 						<td>
 							<select id="crontrol_method" name="crontrol_method">
 								<option value="GET">GET</option>
-								<option value="POST" <?php selected( $editing ? $existing['args'][0]['method'] === 'POST' : false ); ?>>POST</option>
-								<option value="HEAD" <?php selected( $editing ? $existing['args'][0]['method'] === 'HEAD' : false ); ?>>HEAD</option>
-								<option value="DELETE" <?php selected( $editing ? $existing['args'][0]['method'] === 'DELETE' : false ); ?>>DELETE</option>
+								<option value="POST" <?php selected( $editing ? $existing->args[0]['method'] === 'POST' : false ); ?>>POST</option>
+								<option value="HEAD" <?php selected( $editing ? $existing->args[0]['method'] === 'HEAD' : false ); ?>>HEAD</option>
+								<option value="DELETE" <?php selected( $editing ? $existing->args[0]['method'] === 'DELETE' : false ); ?>>DELETE</option>
 							</select>
 							<?php do_action( 'crontrol/manage/method', $existing ); ?>
 						</td>
@@ -1673,18 +1812,18 @@ function show_cron_form( $editing ) {
 					<tr class="crontrol-event-url">
 						<th valign="top" scope="row">
 							<label for="crontrol_eventname">
-								<?php esc_html_e( 'Event Name (optional)', 'wp-crontrol' ); ?>
+								<?php esc_html_e( 'Display Name (optional)', 'wp-crontrol' ); ?>
 							</label>
 						</th>
 						<td>
-							<input type="text" class="regular-text" id="crontrol_eventname" name="crontrol_eventname" value="<?php echo esc_attr( $editing ? $existing['args'][0]['name'] : '' ); ?>"/>
+							<input type="text" class="regular-text" id="crontrol_eventname" name="crontrol_eventname" value="<?php echo esc_attr( $editing ? $existing->args[0]['name'] : '' ); ?>"/>
 							<?php do_action( 'crontrol/manage/eventname', $existing ); ?>
 						</td>
 					</tr>
 					<?php
 				}
 
-				if ( $is_editing_php || $can_add_php ) {
+				if ( $is_editing_php || ( ! $editing && $can_create_php ) ) {
 					?>
 					<tr class="crontrol-event-php">
 						<th scope="row">
@@ -1694,7 +1833,7 @@ function show_cron_form( $editing ) {
 						</th>
 						<td>
 							<?php
-							if ( $is_editing_php && ! check_integrity( $existing['args'][0]['code'], $existing['args'][0]['hash'] ) ) {
+							if ( $is_editing_php && $existing->integrity_failed() ) {
 								printf(
 									'<div class="notice notice-error inline"><p>%1$s</p><p><a href="%2$s">%3$s</a></p></div>',
 									esc_html__( 'The PHP code in this event needs to be checked for integrity. This event will not run until you re-save it.', 'wp-crontrol' ),
@@ -1705,25 +1844,25 @@ function show_cron_form( $editing ) {
 							?>
 							<p class="description">
 								<?php
-									printf(
-										/* translators: The PHP tag name */
-										esc_html__( 'The opening %s tag must not be included.', 'wp-crontrol' ),
-										'<code>&lt;?php</code>'
-									);
+								printf(
+									/* translators: The PHP tag name */
+									esc_html__( 'The opening %s tag must not be included.', 'wp-crontrol' ),
+									'<code>&lt;?php</code>'
+								);
 								?>
 							</p>
-							<p><textarea class="large-text code" rows="10" cols="50" id="crontrol_hookcode" name="crontrol_hookcode"><?php echo esc_textarea( $editing ? $existing['args'][0]['code'] : '' ); ?></textarea></p>
+							<p><textarea class="large-text code" rows="10" cols="50" id="crontrol_hookcode" name="crontrol_hookcode"><?php echo esc_textarea( $editing ? $existing->args[0]['code'] : '' ); ?></textarea></p>
 							<?php do_action( 'crontrol/manage/hookcode', $existing ); ?>
 						</td>
 					</tr>
 					<tr class="crontrol-event-php">
 						<th scope="row">
 							<label for="crontrol_eventname">
-								<?php esc_html_e( 'Event Name (optional)', 'wp-crontrol' ); ?>
+								<?php esc_html_e( 'Display Name (optional)', 'wp-crontrol' ); ?>
 							</label>
 						</th>
 						<td>
-							<input type="text" class="regular-text" id="crontrol_eventname" name="crontrol_eventname" value="<?php echo esc_attr( $editing ? $existing['args'][0]['name'] : '' ); ?>"/>
+							<input type="text" class="regular-text" id="crontrol_eventname" name="crontrol_eventname" value="<?php echo esc_attr( $editing ? $existing->args[0]['name'] : '' ); ?>"/>
 							<?php do_action( 'crontrol/manage/eventname', $existing ); ?>
 						</td>
 					</tr>
@@ -1734,12 +1873,21 @@ function show_cron_form( $editing ) {
 					?>
 					<tr class="crontrol-event-standard">
 						<th scope="row">
-							<label for="crontrol_hookname">
+							<?php if ( ! $hook_name_editable ) { ?>
 								<?php esc_html_e( 'Hook Name', 'wp-crontrol' ); ?>
-							</label>
+							<?php } else { ?>
+								<label for="crontrol_hookname">
+									<?php esc_html_e( 'Hook Name', 'wp-crontrol' ); ?>
+								</label>
+							<?php } ?>
 						</th>
 						<td>
-							<input type="text" autocorrect="off" autocapitalize="off" spellcheck="false" class="regular-text" id="crontrol_hookname" name="crontrol_hookname" value="<?php echo esc_attr( $existing['hookname'] ); ?>" required />
+							<?php if ( ! $hook_name_editable ) { ?>
+								<input type="hidden" name="crontrol_hookname" value="<?php echo esc_attr( $existing->hook ); ?>" />
+								<?php echo esc_html( $existing->hook ); ?>
+							<?php } else { ?>
+								<input type="text" autocorrect="off" autocapitalize="off" spellcheck="false" class="regular-text" id="crontrol_hookname" name="crontrol_hookname" value="<?php echo esc_attr( $existing->hook ); ?>" required />
+							<?php } ?>
 							<?php do_action( 'crontrol/manage/hookname', $existing ); ?>
 						</td>
 					</tr>
@@ -1750,17 +1898,30 @@ function show_cron_form( $editing ) {
 							</label>
 						</th>
 						<td>
+							<?php
+							if ( $editing && $existing->has_invalid_args() ) {
+								printf(
+									'<div class="notice notice-error inline"><p>%1$s</p><p>%2$s</p></div>',
+									esc_html__( 'This event has invalid arguments and will not run correctly.', 'wp-crontrol' ),
+									sprintf(
+										/* translators: %s: The PHP type of the invalid value */
+										esc_html__( 'Arguments should be an array but %s was provided. The event will likely fail with a PHP error when it attempts to run.', 'wp-crontrol' ),
+										esc_html( gettype( $existing->args ) )
+									)
+								);
+							}
+							?>
 							<input type="text" autocorrect="off" autocapitalize="off" spellcheck="false" class="regular-text code" id="crontrol_args" name="crontrol_args" value="<?php echo esc_attr( $display_args ); ?>" aria-describedby="crontrol_args_description"/>
 							<?php do_action( 'crontrol/manage/args', $existing ); ?>
 							<p class="description" id="crontrol_args_description">
 								<?php
-									printf(
-										/* translators: 1, 2, and 3: Example values for an input field. */
-										esc_html__( 'Use a JSON encoded array, e.g. %1$s, %2$s, or %3$s', 'wp-crontrol' ),
-										'<code>[25]</code>',
-										'<code>["asdf"]</code>',
-										'<code>["i","want",25,"cakes"]</code>'
-									);
+								printf(
+									/* translators: 1, 2, and 3: Example values for an input field. */
+									esc_html__( 'Use a JSON encoded array, e.g. %1$s, %2$s, or %3$s', 'wp-crontrol' ),
+									'<code>[25]</code>',
+									'<code>["asdf"]</code>',
+									'<code>["i","want",25,"cakes"]</code>'
+								);
 								?>
 							</p>
 						</td>
@@ -1827,11 +1988,11 @@ function show_cron_form( $editing ) {
 
 						<p class="description">
 							<?php
-								printf(
-									/* translators: %s Timezone name. */
-									esc_html__( 'Timezone: %s', 'wp-crontrol' ),
-									esc_html( get_timezone_name() )
-								);
+							printf(
+								/* translators: %s Timezone name. */
+								esc_html__( 'Timezone: %s', 'wp-crontrol' ),
+								esc_html( get_timezone_name() )
+							);
 							?>
 						</p>
 					</td>
@@ -1843,7 +2004,7 @@ function show_cron_form( $editing ) {
 						</label>
 					</th>
 					<td>
-						<?php Schedule\dropdown( $existing['schedule'] ); ?>
+						<?php Schedule\dropdown( $existing->schedule ); ?>
 						<?php do_action( 'crontrol/manage/schedule', $existing ); ?>
 					</td>
 				</tr>
@@ -1853,12 +2014,12 @@ function show_cron_form( $editing ) {
 			</p>
 			<p class="description">
 				<?php
-					echo esc_html( sprintf(
-						/* translators: 1: Date and time, 2: Timezone */
-						__( 'Site time when page loaded: %1$s, %2$s', 'wp-crontrol' ),
-						date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
-						get_timezone_name()
-					) );
+				echo esc_html( sprintf(
+					/* translators: 1: Date and time, 2: Timezone */
+					__( 'Site time when page loaded: %1$s, %2$s', 'wp-crontrol' ),
+					date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
+					get_timezone_name()
+				) );
 				?>
 			</p>
 		</form>
@@ -1872,90 +2033,90 @@ function show_cron_form( $editing ) {
 }
 
 /**
- * Displays the manage page for the plugin.
+ * Displays the Cron Events page for the plugin.
  *
  * @return void
  */
 function admin_manage_page() {
 	$messages = array(
-		'1'  => array(
+		MESSAGE_EVENT_RUN_NOW => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Scheduled the cron event %s to run now. The original event will not be affected.', 'wp-crontrol' ),
 			'success',
 		),
-		'2'  => array(
+		MESSAGE_HOOK_DELETED_ALL => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Deleted all %s cron events.', 'wp-crontrol' ),
 			'success',
 		),
-		'3'  => array(
+		MESSAGE_EVENT_NONE_TO_DELETE => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'There are no %s cron events to delete.', 'wp-crontrol' ),
 			'info',
 		),
-		'4'  => array(
+		MESSAGE_EVENT_SAVED => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Saved the cron event %s.', 'wp-crontrol' ),
 			'success',
 		),
-		'6'  => array(
+		MESSAGE_EVENT_DELETED => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Deleted the cron event %s.', 'wp-crontrol' ),
 			'success',
 		),
-		'7'  => array(
+		MESSAGE_EVENT_FAILED_TO_DELETE => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Failed to the delete the cron event %s.', 'wp-crontrol' ),
 			'error',
 		),
-		'8'  => array(
+		MESSAGE_EVENT_FAILED_TO_EXECUTE => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Failed to the execute the cron event %s.', 'wp-crontrol' ),
 			'error',
 		),
-		'9'  => array(
+		MESSAGE_EVENT_DELETED_SELECTED => array(
 			__( 'Deleted the selected cron events.', 'wp-crontrol' ),
 			'success',
 		),
-		'10' => array(
+		MESSAGE_EVENT_FAILED_TO_SAVE => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Failed to save the cron event %s.', 'wp-crontrol' ),
 			'error',
 		),
-		'11' => array(
+		MESSAGE_HOOK_PAUSED => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Paused the %s hook.', 'wp-crontrol' ),
 			'success',
 		),
-		'12' => array(
+		MESSAGE_HOOK_RESUMED => array(
 			/* translators: %s: The name of the cron event. */
 			__( 'Resumed the %s hook.', 'wp-crontrol' ),
 			'success',
 		),
-		'13' => array(
+		MESSAGE_EVENT_URL_EVENT_SAVED => array(
 			__( 'URL cron event saved.', 'wp-crontrol' ),
 			'success',
 		),
-		'14' => array(
+		MESSAGE_EVENT_PHP_EVENT_SAVED => array(
 			__( 'PHP cron event saved.', 'wp-crontrol' ),
 			'success',
 		),
-		'error' => array(
+		MESSAGE_UNKNOWN_ERROR => array(
 			__( 'An unknown error occurred.', 'wp-crontrol' ),
 			'error',
 		),
 	);
 
-	if ( isset( $_GET['crontrol_name'] ) && isset( $_GET['crontrol_message'] ) && isset( $messages[ $_GET['crontrol_message'] ] ) ) {
+	if ( isset( $_GET['crontrol_name'], $_GET['crontrol_message'], $messages[ $_GET['crontrol_message'] ] ) ) {
 		$hook    = wp_unslash( $_GET['crontrol_name'] );
-		$message = wp_unslash( $_GET['crontrol_message'] );
+		$message = intval( $_GET['crontrol_message'] );
 		$link    = '';
 
-		if ( 'error' === $message ) {
+		if ( MESSAGE_UNKNOWN_ERROR === $message ) {
 			$error = get_message();
 
 			if ( $error ) {
-				$messages['error'][0] = $error;
+				$messages[ MESSAGE_UNKNOWN_ERROR ][0] = $error;
 			}
 		}
 
@@ -1971,7 +2132,7 @@ function admin_manage_page() {
 		);
 	}
 
-	$tabs  = get_tab_states();
+	$tabs = get_tab_states();
 
 	switch ( true ) {
 		case $tabs['events']:
@@ -1982,18 +2143,18 @@ function admin_manage_page() {
 
 				<h1 class="wp-heading-inline"><?php esc_html_e( 'Cron Events', 'wp-crontrol' ); ?></h1>
 
-				<?php echo '<a href="' . esc_url( admin_url( 'tools.php?page=crontrol_admin_manage_page&crontrol_action=new-cron' ) ) . '" class="page-title-action">' . esc_html__( 'Add New Cron Event', 'wp-crontrol' ) . '</a>'; ?>
+				<?php echo '<a href="' . esc_url( admin_url( 'tools.php?page=wp-crontrol&crontrol_action=new-cron' ) ) . '" class="page-title-action">' . esc_html__( 'Add Cron Event', 'wp-crontrol' ) . '</a>'; ?>
 
 				<hr class="wp-header-end">
 
 				<?php $table->views(); ?>
 
 				<form id="posts-filter" method="get" action="tools.php">
-					<input type="hidden" name="page" value="crontrol_admin_manage_page" />
+					<input type="hidden" name="page" value="wp-crontrol" />
 					<?php $table->search_box( esc_html__( 'Search Hook Names', 'wp-crontrol' ), 'cron-event' ); ?>
 				</form>
 
-				<form method="post" action="tools.php?page=crontrol_admin_manage_page">
+				<form method="post" action="tools.php?page=wp-crontrol">
 					<div class="table-responsive">
 						<?php $table->display(); ?>
 					</div>
@@ -2001,12 +2162,12 @@ function admin_manage_page() {
 
 				<p class="description">
 					<?php
-						echo esc_html( sprintf(
-							/* translators: 1: Date and time, 2: Timezone */
-							__( 'Site time when page loaded: %1$s, %2$s', 'wp-crontrol' ),
-							date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
-							get_timezone_name()
-						) );
+					echo esc_html( sprintf(
+						/* translators: 1: Date and time, 2: Timezone */
+						__( 'Site time when page loaded: %1$s, %2$s', 'wp-crontrol' ),
+						date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ),
+						get_timezone_name()
+					) );
 					?>
 				</p>
 			</div>
@@ -2023,7 +2184,6 @@ function admin_manage_page() {
 			break;
 
 	}
-
 }
 
 /**
@@ -2033,8 +2193,8 @@ function admin_manage_page() {
  */
 function get_tab_states() {
 	$tabs = array(
-		'events'     => ( ! empty( $_GET['page'] ) && 'crontrol_admin_manage_page' === $_GET['page'] && empty( $_GET['crontrol_action'] ) ),
-		'schedules'  => ( ! empty( $_GET['page'] ) && 'crontrol_admin_options_page' === $_GET['page'] ),
+		'events'     => ( ! empty( $_GET['page'] ) && 'wp-crontrol' === $_GET['page'] && empty( $_GET['crontrol_action'] ) ),
+		'schedules'  => ( ! empty( $_GET['page'] ) && 'wp-crontrol-schedules' === $_GET['page'] ),
 		'add-event'  => ( ! empty( $_GET['crontrol_action'] ) && 'new-cron' === $_GET['crontrol_action'] ),
 		'edit-event' => ( ! empty( $_GET['crontrol_action'] ) && 'edit-cron' === $_GET['crontrol_action'] ),
 	);
@@ -2061,14 +2221,16 @@ function do_tabs() {
 	$tab   = reset( $tab );
 	$links = array(
 		'events'    => array(
-			'tools.php?page=crontrol_admin_manage_page',
+			'tools.php?page=wp-crontrol',
 			__( 'Cron Events', 'wp-crontrol' ),
 		),
 		'schedules' => array(
-			'options-general.php?page=crontrol_admin_options_page',
+			'options-general.php?page=wp-crontrol-schedules',
 			__( 'Cron Schedules', 'wp-crontrol' ),
 		),
 	);
+
+	$links = apply_filters( 'crontrol/links', $links );
 
 	?>
 	<div id="crontrol-header">
@@ -2077,14 +2239,16 @@ function do_tabs() {
 			foreach ( $links as $id => $link ) {
 				if ( ! empty( $tabs[ $id ] ) ) {
 					printf(
-						'<a href="%s" class="nav-tab nav-tab-active">%s</a>',
+						'<a href="%1$s" class="nav-tab nav-tab-active" id="crontrol_tab_%2$s">%3$s</a>',
 						esc_url( $link[0] ),
+						esc_attr( $id ),
 						esc_html( $link[1] )
 					);
 				} else {
 					printf(
-						'<a href="%s" class="nav-tab">%s</a>',
+						'<a href="%1$s" class="nav-tab" id="crontrol_tab_%2$s">%3$s</a>',
 						esc_url( $link[0] ),
+						esc_attr( $id ),
 						esc_html( $link[1] )
 					);
 				}
@@ -2164,7 +2328,13 @@ function get_hook_callbacks( $name ) {
 function populate_callback( array $callback ) {
 	// If Query Monitor is installed, use its rich callback analysis.
 	if ( method_exists( '\QM_Util', 'populate_callback' ) ) {
-		return \QM_Util::populate_callback( $callback );
+		$qm_callback = \QM_Util::populate_callback( $callback );
+
+		if ( ( ! isset( $qm_callback['name'] ) ) && is_object( $callback['function'] ) && is_a( $callback['function'], 'Closure' ) ) {
+			$qm_callback['name'] = '{closure:/}';
+		}
+
+		return $qm_callback;
 	}
 
 	if ( is_string( $callback['function'] ) && ( false !== strpos( $callback['function'], '::' ) ) ) {
@@ -2183,7 +2353,22 @@ function populate_callback( array $callback ) {
 		$callback['name'] = $class . $access . $callback['function'][1] . '()';
 	} elseif ( is_object( $callback['function'] ) ) {
 		if ( is_a( $callback['function'], 'Closure' ) ) {
-			$callback['name'] = 'Closure';
+			try {
+				$reflection = new \ReflectionFunction( $callback['function'] );
+				$file = str_replace( ABSPATH, '', $reflection->getFileName() ?: '' );
+				$line = $reflection->getStartLine();
+
+				$name = sprintf(
+					/* translators: A Closure is a type of PHP function. 1: File name, 2: Line number */
+					__( 'Closure in %1$s at line %2$d', 'wp-crontrol' ),
+					$file,
+					$line
+				);
+			} catch ( ReflectionException $e ) {
+				$name = 'Closure';
+			}
+
+			$callback['name'] = $name;
 		} else {
 			$class = get_class( $callback['function'] );
 
@@ -2256,15 +2441,27 @@ function time_since( $older_date, $newer_date ) {
 /**
  * Converts a period of time in seconds into a human-readable format representing the interval.
  *
+ * Intervals less than an hour are displayed in minutes, and intervals less than a minute are
+ * displayed in seconds. All intervals are displayed in the two largest units.
+ *
+ * The `$accurate` parameter can be used to display an interval of less than an hour in minutes and seconds.
+ *
  * Example:
  *
- *     echo \Crontrol\interval( 90 );
- *     // 1 minute 30 seconds
+ *     echo \Crontrol\interval( 40 );
+ *     // 40 seconds
+ *     echo \Crontrol\interval( 450 );
+ *     // 7 minutes
+ *     echo \Crontrol\interval( 450, true );
+ *     // 7 minutes 30 seconds
+ *     echo \Crontrol\interval( 5678 );
+ *     // 1 hour 34 minutes
  *
- * @param  int|float $since A period of time in seconds.
+ * @param  int|float $since    A period of time in seconds.
+ * @param  bool      $accurate Whether to display the interval in minutes and seconds.
  * @return string An interval represented as a string.
  */
-function interval( $since ) {
+function interval( $since, bool $accurate = false ) {
 	// Array of time period chunks.
 	$chunks = array(
 		/* translators: %s: The number of years in an interval of time. */
@@ -2285,6 +2482,15 @@ function interval( $since ) {
 
 	if ( $since <= 0 ) {
 		return __( 'now', 'wp-crontrol' );
+	}
+
+	if ( ( ! $accurate ) && ( $since >= MINUTE_IN_SECONDS ) && ( $since < HOUR_IN_SECONDS ) ) {
+		$num = intval( floor( $since / MINUTE_IN_SECONDS ) );
+		return sprintf(
+			/* translators: %s: The number of minutes in an interval of time. */
+			_n( '%s minute', '%s minutes', $num, 'wp-crontrol' ),
+			$num
+		);
 	}
 
 	/**
@@ -2362,10 +2568,13 @@ function enqueue_assets( $hook_suffix ) {
 		true
 	);
 
-	$vars = array();
+	$vars = array(
+		'confirmDeleteEvent' => __( 'Are you sure you want to delete this event?', 'wp-crontrol' ),
+		'confirmDeleteHook' => __( 'Are you sure you want to delete all events with this hook?', 'wp-crontrol' ),
+	);
 
 	if ( ! empty( $tab['add-event'] ) || ! empty( $tab['edit-event'] ) ) {
-		if ( current_user_can( 'edit_files' ) ) {
+		if ( current_user_can_edit_php_cron_events() ) {
 			$settings = wp_enqueue_code_editor( array(
 				'type' => 'text/x-php',
 			) );
@@ -2398,7 +2607,7 @@ function filter_removable_query_args( array $args ) {
  * @return array<int,string> Array of hook names.
  */
 function get_persistent_core_hooks() {
-	return array(
+	$hooks = array(
 		'wp_update_plugins', // 2.7.0
 		'wp_update_themes', // 2.7.0
 		'wp_version_check', // 2.7.0
@@ -2410,8 +2619,13 @@ function get_persistent_core_hooks() {
 		'recovery_mode_clean_expired_keys', // 5.2.0
 		'wp_site_health_scheduled_check', // 5.4.0
 		'wp_https_detection', // 5.7.0
-		'wp_update_user_counts', // 6.0.0
 	);
+
+	if ( ! is_multisite() ) {
+		$hooks[] = 'wp_update_user_counts'; // 6.0.0
+	}
+
+	return $hooks;
 }
 
 /**
@@ -2420,7 +2634,7 @@ function get_persistent_core_hooks() {
  * @return array<int,string> Array of hook names.
  */
 function get_all_core_hooks() {
-	return array_merge(
+	$hooks = array_merge(
 		get_persistent_core_hooks(),
 		array(
 			'do_pings', // 2.1.0
@@ -2433,6 +2647,12 @@ function get_all_core_hooks() {
 			'wp_delete_temp_updater_backups', // 6.3.0
 		)
 	);
+
+	if ( is_multisite() ) {
+		$hooks[] = 'wp_update_user_counts'; // 6.0.0
+	}
+
+	return $hooks;
 }
 
 /**
@@ -2457,14 +2677,9 @@ function get_core_schedules() {
  * @return string The JSON-encoded output.
  */
 function json_output( $input, $pretty = true ) {
-	$json_options = 0;
+	$json_options = JSON_UNESCAPED_SLASHES;
 
-	if ( defined( 'JSON_UNESCAPED_SLASHES' ) ) {
-		// phpcs:ignore PHPCompatibility.Constants.NewConstants.json_unescaped_slashesFound
-		$json_options |= JSON_UNESCAPED_SLASHES;
-	}
-
-	if ( $pretty && defined( 'JSON_PRETTY_PRINT' ) ) {
+	if ( $pretty ) {
 		$json_options |= JSON_PRETTY_PRINT;
 	}
 
@@ -2480,6 +2695,11 @@ function json_output( $input, $pretty = true ) {
 /**
  * Fetches the URL in a URL cron event using the HTTP API.
  *
+ * If the `CRONTROL_DISALLOW_URL_EVENTS` constant is defined and set to `true` then URL cron events will be disabled
+ * completely. Any existing URL cron events will remain in place but their URL will not be fetched, and no URL cron
+ * events can be added, edited, or manually run. Users with permission to edit URL cron events will still be able to
+ * delete these events.
+ *
  * The URL that's saved in a URL cron event is protected with an integrity check which prevents it from being fetched
  * if the URL is tampered with.
  *
@@ -2493,47 +2713,47 @@ function json_output( $input, $pretty = true ) {
  *
  * @link https://wp-crontrol.com/docs/url-cron-events/
  *
- * @throws Exception If the request fails.
+ * @throws \Crontrol\Exception\MissingURLException
+ * @throws \Crontrol\Exception\MissingHashException
+ * @throws \Crontrol\Exception\InvalidHashException
+ * @throws \Crontrol\Exception\HTTPFailedException
+ * @throws \Crontrol\Exception\UnexpectedHTTPCodeException
  *
- * @param array<string,string> $args The event args array.
- * @phpstan-param array{
- *   url: string,
- *   name: string,
- *   method: string,
- *   hash: string,
- * } $args
+ * @param ?string $url    The URL to fetch.
+ * @param string  $method The HTTP method to use, defaults to 'GET'.
+ * @param ?string $hash   The stored hash to check the integrity of the URL.
  */
-function action_url_cron_event( array $args ): void {
-	list(
-		'url' => $url,
-		'method' => $method,
-		'hash' => $hash,
-	) = $args;
+function handle_url_cron_event( $url, $method, $hash ): void {
+	if ( empty( $url ) ) {
+		throw new MissingURLException(
+			sprintf(
+				'The URL is missing for a URL cron event; for more information see %s',
+				esc_url_raw( admin_url( 'tools.php?page=wp-crontrol&crontrol_hooks_type=url' ) ),
+			)
+		);
+	}
 
 	if ( empty( $hash ) ) {
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-		trigger_error(
+		throw new MissingHashException(
 			sprintf(
-				'WP Crontrol: The stored hash is missing for a URL cron event; for more information see %s',
-				esc_url_raw( admin_url( 'tools.php?page=crontrol_admin_manage_page&crontrol_hooks_type=url' ) ),
-			),
-			E_USER_WARNING
+				'The stored hash is missing for a URL cron event; for more information see %s',
+				esc_url_raw( admin_url( 'tools.php?page=wp-crontrol&crontrol_hooks_type=url' ) ),
+			)
 		);
-		return;
 	}
 
 	// Check the integrity of the URL.
 	if ( ! check_integrity( $url, $hash ) ) {
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-		trigger_error(
+		throw new InvalidHashException(
 			sprintf(
-				'WP Crontrol: The stored hash for a URL cron event is not valid; for more information see %s',
-				esc_url_raw( admin_url( 'tools.php?page=crontrol_admin_manage_page&crontrol_hooks_type=url' ) ),
-			),
-			E_USER_WARNING
+				'The stored hash for a URL cron event is not valid; for more information see %s',
+				esc_url_raw( admin_url( 'tools.php?page=wp-crontrol&crontrol_hooks_type=url' ) ),
+			)
 		);
-		return;
 	}
+
+	// Ensure the URL is valid before making the request.
+	validate_url( $url );
 
 	$request_args = array(
 		'timeout' => 30,
@@ -2543,26 +2763,68 @@ function action_url_cron_event( array $args ): void {
 			home_url( '/' )
 		),
 	);
-	$response = wp_remote_request( $url, $request_args );
+	$response = wp_safe_remote_request( $url, $request_args );
 
 	if ( is_wp_error( $response ) ) {
-		throw new Exception( sprintf(
-			'WP Crontrol: Failed to fetch URL %s: %s',
-			$url,
-			$response->get_error_message()
-		) );
+		throw new HTTPFailedException(
+			sprintf(
+				'Failed to fetch URL %s: %s',
+				$url,
+				$response->get_error_message()
+			)
+		);
 	}
 
 	$code = wp_remote_retrieve_response_code( $response );
 	$message = wp_remote_retrieve_response_message( $response );
 
 	if ( $code < 200 || $code >= 300 ) {
-		throw new Exception( sprintf(
-			'WP Crontrol: Unexpected response code for URL %s: HTTP %s %s',
-			$url,
-			$code,
-			$message
-		) );
+		throw new UnexpectedHTTPCodeException(
+			sprintf(
+				'Unexpected response code for URL %s: HTTP %s %s',
+				$url,
+				$code,
+				$message
+			)
+		);
+	}
+}
+
+/**
+ * Action handler for URL cron events.
+ *
+ * @see \Crontrol\handle_url_cron_event()
+ *
+ * @param array<string,string> $args The event args array.
+ * @phpstan-param array{
+ *   url?: string,
+ *   name?: string,
+ *   method?: string,
+ *   hash?: string,
+ * } $args
+ */
+function action_url_cron_event( array $args ): void {
+	if ( ! url_cron_events_enabled() ) {
+		return;
+	}
+
+	$url = $args['url'] ?? null;
+	$method = $args['method'] ?? 'GET';
+	$hash = $args['hash'] ?? null;
+
+	try {
+		handle_url_cron_event( $url, $method, $hash );
+	} catch ( CrontrolRuntimeException $e ) {
+		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_trigger_error,WordPress.Security.EscapeOutput.OutputNotEscaped
+		trigger_error(
+			sprintf(
+				/* translators: %s: Message text. */
+				__( 'WP Crontrol: %s', 'wp-crontrol' ),
+				$e->getMessage()
+			),
+			E_USER_WARNING
+		);
+		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_trigger_error,WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }
 
@@ -2578,6 +2840,10 @@ function action_url_cron_event( array $args ): void {
  *
  * Therefore, the user access level required to execute arbitrary PHP code does not change with WP Crontrol activated.
  *
+ * If the `CRONTROL_DISALLOW_PHP_EVENTS` constant is defined and set to `true`, then PHP cron events will be disabled
+ * completely. Any existing PHP cron events will remain in place (and can be deleted if user permissions allow) but their
+ * PHP code will not be executed when the event runs, and no PHP cron events can be added, edited, or run.
+ *
  * The PHP code that's saved in a PHP cron event is protected with an integrity check which prevents it from being executed
  * if the code is tampered with.
  *
@@ -2591,6 +2857,42 @@ function action_url_cron_event( array $args ): void {
  *
  * @link https://wp-crontrol.com/docs/php-cron-events/
  *
+ * @throws \Crontrol\Exception\MissingHashException
+ * @throws \Crontrol\Exception\InvalidHashException
+ *
+ * @param ?string $code The PHP code to evaluate.
+ * @param ?string $hash The stored hash to check the integrity of the PHP code.
+ */
+function handle_php_cron_event( $code, $hash ): void {
+	if ( empty( $hash ) ) {
+		throw new MissingHashException(
+			sprintf(
+				'The stored hash is missing for a PHP cron event; for more information see %s',
+				esc_url_raw( admin_url( 'tools.php?page=wp-crontrol&crontrol_hooks_type=php' ) ),
+			),
+		);
+	}
+
+	// Check the integrity of the PHP code.
+	if ( ! check_integrity( $code, $hash ) ) {
+		throw new InvalidHashException(
+			sprintf(
+				'The stored hash for a PHP cron event is not valid; for more information see %s',
+				esc_url_raw( admin_url( 'tools.php?page=wp-crontrol&crontrol_hooks_type=php' ) ),
+			),
+		);
+	}
+
+	// Please see the function description above for information about the safety of this code.
+	// phpcs:ignore Squiz.PHP.Eval.Discouraged
+	eval( $code );
+}
+
+/**
+ * Action handler for PHP cron events.
+ *
+ * @see \Crontrol\handle_php_cron_event()
+ *
  * @param array<string,string>|string $args The event args array, or a string containing the PHP code to evaluate.
  * @phpstan-param array{
  *   code?: string,
@@ -2599,6 +2901,10 @@ function action_url_cron_event( array $args ): void {
  * }|string $args
  */
 function action_php_cron_event( $args ): void {
+	if ( ! php_cron_events_enabled() ) {
+		return;
+	}
+
 	if ( is_string( $args ) ) {
 		// Prior to WP Crontrol 1.16.2, PHP cron events were saved with the associative arguments array at the top
 		// level. This means arguments are passed as individual parameters to this function and the first parameter
@@ -2612,32 +2918,60 @@ function action_php_cron_event( $args ): void {
 		$hash = $args['hash'] ?? null;
 	}
 
-	if ( empty( $hash ) ) {
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
+	try {
+		handle_php_cron_event( $code, $hash );
+	} catch ( CrontrolRuntimeException $e ) {
+		// phpcs:disable WordPress.PHP.DevelopmentFunctions.error_log_trigger_error,WordPress.Security.EscapeOutput.OutputNotEscaped
 		trigger_error(
 			sprintf(
-				'WP Crontrol: The stored hash is missing for a PHP cron event; for more information see %s',
-				esc_url_raw( admin_url( 'tools.php?page=crontrol_admin_manage_page&crontrol_hooks_type=php' ) ),
+				/* translators: %s: Message text. */
+				__( 'WP Crontrol: %s', 'wp-crontrol' ),
+				$e->getMessage()
 			),
 			E_USER_WARNING
 		);
-		return;
+		// phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_trigger_error,WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+}
+
+/**
+ * Returns whether PHP cron events are enabled.
+ *
+ * The PHP cron event functionality can be disabled by defining the `CRONTROL_DISALLOW_PHP_EVENTS` constant and setting
+ * its value to `true`. This constant can be defined in the `wp-config.php` file.
+ */
+function php_cron_events_enabled(): bool {
+	if ( defined( 'CRONTROL_DISALLOW_PHP_EVENTS' ) && CRONTROL_DISALLOW_PHP_EVENTS ) {
+		return false;
 	}
 
-	// Check the integrity of the PHP code.
-	if ( ! check_integrity( $code, $hash ) ) {
-		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
-		trigger_error(
-			sprintf(
-				'WP Crontrol: The stored hash for a PHP cron event is not valid; for more information see %s',
-				esc_url_raw( admin_url( 'tools.php?page=crontrol_admin_manage_page&crontrol_hooks_type=php' ) ),
-			),
-			E_USER_WARNING
-		);
-		return;
+	return true;
+}
+
+/**
+ * Returns whether PHP cron events are enabled and can be edited by the current user.
+ */
+function current_user_can_edit_php_cron_events(): bool {
+	return ( php_cron_events_enabled() && current_user_can( 'edit_files' ) );
+}
+
+/**
+ * Returns whether URL cron events are enabled.
+ *
+ * The URL cron event functionality can be disabled by defining the `CRONTROL_DISALLOW_URL_EVENTS` constant and setting
+ * its value to `true`. This constant can be defined in the `wp-config.php` file.
+ */
+function url_cron_events_enabled(): bool {
+	if ( defined( 'CRONTROL_DISALLOW_URL_EVENTS' ) && CRONTROL_DISALLOW_URL_EVENTS ) {
+		return false;
 	}
 
-	// Please see the function description above for information about the safety of this code.
-	// phpcs:ignore Squiz.PHP.Eval.Discouraged
-	eval( $code );
+	return true;
+}
+
+/**
+ * Returns whether URL cron events are enabled and can be edited by the current user.
+ */
+function current_user_can_edit_url_cron_events(): bool {
+	return ( url_cron_events_enabled() && current_user_can( 'manage_options' ) );
 }

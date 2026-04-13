@@ -1,5 +1,6 @@
 <?php
-
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fclose, PHPCompatibility.Classes.NewClasses.errorFound, PHPCompatibility.IniDirectives.RemovedIniDirectives.safe_modeDeprecatedRemoved, PHPCompatibility.Extensions.RemovedExtensions.mysql_DeprecatedRemoved, Generic.PHP.NoSilencedErrors.Discouraged -- using the native PHP fclose() function instead of the WP Filesystem API.
+if (!defined('ABSPATH')) exit;
 if (!defined('UPDRAFTPLUS_DIR')) die('No direct access allowed');
 
 if (!class_exists('Updraft_Restorer_Skin')) updraft_try_include_file('includes/updraft-restorer-skin.php', 'require_once');
@@ -1388,7 +1389,12 @@ class Updraft_Restorer {
 					}
 				} else {
 					
-					if ($is_dir) $updraftplus->log(sprintf("There was an error when performing the move operation by renaming or copying %s to %s: will attempt a recursive copy instead.", $working_dir."/".$file, $dest_dir.$file), 'updraftplus');
+					if (!$is_dir) {
+						$this->restore_log_permission_failure_message($dest_dir, 'Move '. $working_dir."/".$file." -> ".$dest_dir.$file, 'Destination');
+						return new WP_Error('move_failed', $this->strings['move_failed'], $working_dir.'/'.$file.' -> '.$dest_dir.$file);
+					}
+					
+					$updraftplus->log(sprintf("There was an error when performing the move operation by renaming or copying %s to %s: will attempt a recursive copy instead.", $working_dir."/".$file, $dest_dir.$file), 'updraftplus');
 					
 					if (empty($chmod)) $chmod = octdec(sprintf("%04d", $this->get_current_chmod($dest_dir, $wpfs)));
 					
@@ -2583,15 +2589,46 @@ class Updraft_Restorer {
 			}
 		}
 		$charset_change_message = '';
-		if (preg_match('/ CHARSET=([^\s;]+)/i', $create_table_statement, $charset_match)) {
-			$charset = $charset_match[1];
-			if (!isset($supported_charsets[strtolower($charset)])) {
-				$charset_change_message = sprintf(__('Requested table character set (%s) is not present - changing to %s.', 'updraftplus'), esc_html($charset), esc_html($this->restore_options['updraft_restorer_charset']));
-				$create_table_statement = UpdraftPlus_Manipulation_Functions::str_lreplace("CHARSET=$charset", "CHARSET=".$this->restore_options['updraft_restorer_charset'], $create_table_statement);
-				// Allow default COLLLATE to database
-				if (preg_match('/ COLLATE=([^\s;]+)/i', $create_table_statement, $collate_match)) {
-					$collate = $collate_match[1];
-					$create_table_statement = UpdraftPlus_Manipulation_Functions::str_lreplace(" COLLATE=$collate", "", $create_table_statement);
+		if (preg_match_all('/\b(CHARSET|CHARACTER SET)(\s*=?\s*)([^\s;,]+)(?:\s+(COLLATE)(\s*=?\s*)([^\s;,]+))?/i', $create_table_statement, $matches, PREG_SET_ORDER)) {
+			$charset_replaced = array();
+
+			$table_definitions = end($matches);
+			// Extract the character set from the CREATE TABLE statement
+			$table_charset = !empty($table_definitions[3]) ? $table_definitions[3] : '';
+			// Extract the collation from the CREATE TABLE statement
+			$table_collation = !empty($table_definitions[6]) ? $table_definitions[6] : '';
+
+			foreach ($matches as $match) {
+				$full_match = $match[0];
+				$charset_keyword  = $match[1];
+				$charset_separator = $match[2];
+				$charset_original = $match[3];
+				$collate_keyword = isset($match[4]) ? $match[4] : 'COLLATE';
+				$collate_separator = isset($match[5]) ? $match[5] : ' ';
+
+				if (!isset($supported_charsets[strtolower($charset_original)]) && !in_array($full_match, $charset_replaced)) {
+					if (!empty($this->restore_options['updraft_restorer_charset'])) {
+						// Use the character set from the restoration settings
+						$change_charset_to = $charset_keyword.$charset_separator.$this->restore_options['updraft_restorer_charset'];
+
+						if (!empty($updraft_restorer_collate) && 'choose_a_default_for_each_table' != $updraft_restorer_collate) $change_charset_to .= ' '.$collate_keyword.$collate_separator.$updraft_restorer_collate;
+					} elseif (!empty($table_charset) && isset($supported_charsets[strtolower($table_charset)])) {
+						// Use the character set from the CREATE TABLE statement if no override is provided
+						$change_charset_to = $charset_keyword.$charset_separator.$table_charset;
+
+						// Use the collation from the CREATE TABLE statement if no override is provided
+						if (!empty($table_collation) && isset($supported_collations[strtolower($table_collation)])) $change_charset_to .= ' '.$collate_keyword.$collate_separator.$table_collation;
+					} else {
+						// Remove character set
+						$change_charset_to = '';
+					}
+
+					$charset_replaced[] = $full_match;
+
+					/* translators: 1: Requested character set, 2: Fallback character set. */
+					$charset_change_message = sprintf(__('Requested character set (%1$s) is not present - changing to %2$s.', 'updraftplus'), esc_html($charset_original), esc_html($this->restore_options['updraft_restorer_charset']));
+
+					$create_table_statement = str_replace($full_match, $change_charset_to, $create_table_statement);
 				}
 			}
 		}
@@ -3812,7 +3849,7 @@ class Updraft_Restorer {
 			$req = mysqli_query($this->mysql_dbh, "UNLOCK TABLES;");// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Function isnt being used yet
 		} else {
 			// @codingStandardsIgnoreLine
-			$req = mysql_unbuffered_query("UNLOCK TABLES;");
+			$req = mysql_unbuffered_query("UNLOCK TABLES;");// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable -- Function isnt being used yet
 		}
 	}
 
@@ -3832,7 +3869,7 @@ class Updraft_Restorer {
 		}
 
 		foreach ($keys_to_save as $key) {
-			$this->configuration_bundle[$key] = UpdraftPlus_Options::get_updraft_option($key);
+			$this->configuration_bundle[$key] = UpdraftPlus_Options::get_updraft_option($key, '');
 		}
 	}
 
@@ -4257,7 +4294,7 @@ class Updraft_Restorer {
 						} else {
 							$updraftplus->log_e("Uploads path (%s) has changed during a migration - resetting (to: %s)", $new_upload_path, $this->prior_upload_path);
 						}
-						if (false === $wpdb->query($wpdb->prepare("UPDATE {$import_table_prefix}".$mprefix."options SET option_value='%s' WHERE option_name='upload_path' LIMIT 1", array($this->prior_upload_path)))) {
+						if (false === $wpdb->query($wpdb->prepare("UPDATE {$import_table_prefix}".$mprefix."options SET option_value=%s WHERE option_name='upload_path' LIMIT 1", array($this->prior_upload_path)))) {
 							$updraftplus->log(__('Error', 'updraftplus'), 'notice-restore');
 							$updraftplus->log("Error when changing upload path: ".$wpdb->last_error);
 							$updraftplus->log("Failed");
@@ -4333,7 +4370,7 @@ class Updraft_Restorer {
 						}
 					}
 					$crons = serialize($crons);
-					$wpdb->query($wpdb->prepare("UPDATE {$import_table_prefix}{$mprefix}options SET option_value='%s' WHERE option_name='cron'", $crons));
+					$wpdb->query($wpdb->prepare("UPDATE {$import_table_prefix}{$mprefix}options SET option_value=%s WHERE option_name='cron'", $crons));
 				}
 
 			}

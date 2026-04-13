@@ -2,17 +2,17 @@
  /*
 Plugin Name: 301 Redirects
 Description: Easily create and manage redirect rules, and view 404 error log.
-Version: 2.79
+Version: 2.84
 Author: WebFactory Ltd
 Author URI: https://www.webfactoryltd.com/
 Plugin URI: https://wp301redirects.com/
 Text Domain: eps-301-redirects
-Requires at least: 3.6
-Tested up to: 6.8
+Requires at least: 4.0
+Tested up to: 7.0
 Requires PHP: 5.2
 License: GPLv2 or later
 
-  Copyright 2015 - 2025  WebFactory Ltd  (email: 301redirects@webfactoryltd.com)
+  Copyright 2015 - 2026  WebFactory Ltd  (email: 301redirects@webfactoryltd.com)
 
   This program is free software; you can redistribute it and/or modify
   it under the terms of the GNU General Public License, version 2, as
@@ -53,7 +53,7 @@ if (!defined('WF301_PLUGIN_FILE')) {
   register_activation_hook(__FILE__, array('EPS_Redirects_Plugin', '_activation'));
   register_deactivation_hook(__FILE__, array('EPS_Redirects_Plugin', '_deactivation'));
   add_action('plugins_loaded', array('EPS_Redirects_Plugin', 'protect_from_translation_plugins'), -9999);
-  
+
   class EPS_Redirects
   {
     /**
@@ -127,7 +127,7 @@ if (!defined('WF301_PLUGIN_FILE')) {
 
   // add widget to dashboard
   function add_widget() {
-    if (current_user_can('manage_options')) {
+    if (current_user_can(apply_filters('eps_301_redirects_capability', 'manage_options'))) {
       add_meta_box('wp301_404_errors', '404 Error Log', array($this, 'widget_content'), 'dashboard', 'side', 'high');
     }
   } // add_widget
@@ -361,7 +361,7 @@ if (!defined('WF301_PLUGIN_FILE')) {
             'action' => true,
             'data-*' => true
         );
-        
+
         echo wp_kses($html, $allowed_tags);
 
         add_filter('safe_style_css', function ($styles) {
@@ -636,14 +636,14 @@ if (!defined('WF301_PLUGIN_FILE')) {
 
       check_ajax_referer('eps_301_save_redirect');
 
-      if (!current_user_can('manage_options')) {
+      if (!current_user_can(apply_filters('eps_301_redirects_capability', 'manage_options'))) {
         wp_die('You are not allowed to run this action.');
       }
 
       $update = array(
         'id'        => isset($_POST['id']) ? intval(wp_unslash($_POST['id'])) : false,
-        'url_from'  => isset($_POST['url_from']) ? sanitize_text_field(wp_unslash($_POST['url_from'])) : '', // remove the $root from the url if supplied, and a leading /
-        'url_to'    => isset($_POST['url_to']) ? sanitize_text_field(wp_unslash($_POST['url_to'])) : '',
+        'url_from'  => isset($_POST['url_from']) ? sanitize_text_field(urldecode(wp_unslash($_POST['url_from']))) : '', // remove the $root from the url if supplied, and a leading /
+        'url_to'    => isset($_POST['url_to']) ? sanitize_text_field(urldecode(wp_unslash($_POST['url_to']))) : '',
         'type'      => (isset($_POST['url_to']) && is_numeric($_POST['url_to']) ? 'post' : 'url'),
         'status'    => isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : 'disabled'
       );
@@ -858,7 +858,7 @@ if (!defined('WF301_PLUGIN_FILE')) {
     {
       check_ajax_referer('eps_301_delete_entry');
 
-      if (!current_user_can('manage_options')) {
+      if (!current_user_can(apply_filters('eps_301_redirects_capability', 'manage_options'))) {
         wp_die('You are not allowed to run this action.');
       }
 
@@ -914,7 +914,7 @@ public static function ajax_get_inline_edit_entry()
 {
   check_ajax_referer('eps_301_get_inline_edit_entry');
 
-  if (!current_user_can('manage_options')) {
+  if (!current_user_can(apply_filters('eps_301_redirects_capability', 'manage_options'))) {
     wp_die('You are not allowed to run this action.');
   }
 
@@ -936,7 +936,7 @@ public static function ajax_get_entry()
 {
   check_ajax_referer('eps_301_get_entry');
 
-  if (!current_user_can('manage_options')) {
+  if (!current_user_can(apply_filters('eps_301_redirects_capability', 'manage_options'))) {
     wp_die('You are not allowed to run this action.');
   }
 

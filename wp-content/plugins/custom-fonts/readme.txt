@@ -1,10 +1,10 @@
 === Custom Fonts - Host Your Fonts Locally ===
 Contributors: brainstormforce
 Donate link: https://www.paypal.me/BrainstormForce
-Tags: typography, fonts, custom fonts, Google Fonts, performance, privacy, full site editing, adobe fonts, GDPR
+Tags: fonts, custom fonts, Google Fonts, performance, full site editing
 Requires at least: 5.0
-Tested up to: 6.6
-Stable tag: 2.1.6
+Tested up to: 6.9
+Stable tag: 2.1.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,7 +103,7 @@ When mentioning Custom Fonts, please use the following format:
 - [Presto Player](https://prestoplayer.com/) - Best video player plugin for WordPress.
 - [SureCart](https://surecart.com/) - A powerful eCommerce platform designed to grow your business by effortlessly selling online.
 - [SureMembers](https://suremembers.com/) - Fastest and easiest way to protect content on your website and build memberships.
-- [SureTriggers](https://suretriggers.com/) - Connects your favorite tools so you can automate workflows and streamline your business processes.
+- [OttoKit](https://ottokit.com/) - Connects your favorite tools so you can automate workflows and streamline your business processes.
 - [SureWriter](https://www.surewriter.com/) - AI writing tool to make your web design journey faster.
 
 
@@ -151,6 +151,40 @@ Yes, Custom Fonts is completely free to use, without any limitation.
 
 
 == Changelog ==
+= 2.1.17 =
+- Improved codebase for improved security. (Props to Wordfence)
+
+- 2.1.16
+- Custom fonts plugin tested with WordPress 6.9 version.
+
+- 2.1.15
+- Updated plugin with few extra information for clarity.
+
+- 2.1.14
+- Fix: Prevented early translation loading error by initializing text domain strings on init hook.
+- Fix: Ensure SVG icons inside Add button propagate click events properly by adjusting pointer-events styling
+
+= 2.1.13
+- Custom fonts plugin tested with WordPress 6.8 version.
+
+= 2.1.12
+- Improved Usage Tracking option with a new toggle switch design while keeping all existing features.
+
+= 2.1.11
+- Added logic to generate and enqueue a local CSS file for downloaded Google Fonts, ensuring they load in both the editor and frontend to support inline font styles.
+
+= 2.1.10
+- Resolved issue where plugin was not properly deploying on wp.org
+
+= 2.1.9
+- Updated short description and tags inside readme file. 
+
+= 2.1.8
+- Custom fonts plugin tested with WordPress 6.7 version.
+
+= 2.1.7
+- Fix: Custom font variation getting place even after selecting the other weight and style. (Props - https://github.com/alexist-ong)
+
 = 2.1.6 =
 - Improvement: Few string from admin dashboard app doesn't have text domain support. (Props - https://github.com/pedro-mendonca)
 
