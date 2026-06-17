@@ -1873,7 +1873,7 @@ add_action('admin_bar_menu', function($wp_admin_bar) {
 
 
 function custom_wp_version_footer() {
-    echo 'Version 6.8.3';
+    echo 'Version 6.9.4';
 }
 add_filter('update_footer', 'custom_wp_version_footer', 9999);
 
