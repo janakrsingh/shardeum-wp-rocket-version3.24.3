@@ -8,230 +8,115 @@ $GLOBALS['path'] = esc_url($GLOBALS['path']);
 $GLOBALS['url']  = esc_url($GLOBALS['url']);
 ?>
 
-<!-- SECTION: HERO -->
-<section id="home-hero" class="bluebg has-ticker plax-grp" data-plax-mov="500" data-plax-st="top top">
-	<div class="background top" data-num="1">
-		<div class="base auto-sc tc">
-			<div class="shape-group has-plax" data-num="1" data-depth="1">
-				<div class="shape-move">
-					<div class="bgshape part" data-num="1">
-							<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape1-2x.webp" width="307" height="321" alt="hero-shape1-2x"  class="lazyload-exlude-img">
-					</div>
+<!-- SECTION: HERO (RWA redesign) -->
+<section id="home-hero" class="rwa-hero">
+	<div class="rwa-hero-topline">
+		<h1>Tokenize Real-World Assets and Rights<br>With Shardeum</h1>
+		<p>An EVM-compatible Layer 1 enabling developers to build, businesses to tokenize, and investors to access programmable real world value.</p>
+	</div>
 
-					<div class="bgline part" data-num="1">
-						<svg viewBox="0 0 483 312" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path class="path-draw" d="M1.09735 263.15C208.015 482.072 379.821 -132.415 481.616 28.6476" stroke="black" stroke-width="2" />
-						</svg>
-					</div>
+	<div class="rwa-hero-diagram">
+		<img class="rwa-diagram-img" src="<?php echo esc_url( get_template_directory_uri() . '/img/rwa/hero-tokenization-layer.svg' ); ?>" alt="Diagram: Shardeum tokenization layer connecting commodities, entertainment, stocks, treasures and receivables on one side to EVM smart contracts, near-instant settlement, modular architecture and low fees on the other">
 
-				</div>
+		<div class="rwa-center-wrap">
+			<div class="rwa-center-card">
+				<img src="<?php echo esc_url( get_template_directory_uri() . '/img/rwa/hero-center-card.png' ); ?>" alt="Shardeum Tokenization Layer">
 			</div>
-
-			<div class="shape-group has-plax" data-num="2" data-depth=".75">
-				<div class="shape-move">
-					<div class="bgshape part" data-num="2">
-						<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape2-2x.webp"  width="54" height="49" alt="hero-shape2-2x" class="lazyload-exlude-img">
-					</div>
-					<div class="bgshape part" data-num="4">
-						<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape4-2x.webp" width="721" height="821" alt="hero-shape4-2x" class="lazyload-exlude-img">
-					</div>
-					<div class="bgline part rev" data-num="2">
-						<svg width="124" height="526" viewBox="0 0 124 526" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path class="path-draw" d="M1.00256 524.253C301.036 497.39 -74.9974 -18.0819 114.503 1.75207" stroke="black" stroke-width="2" />
-						</svg>
-					</div>
-				</div>
-			</div>
-
-			<div class="shape-group has-plax" data-num="3a" data-depth="1.5">
-				<div class="bgshape part" data-num="3">
-					<img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape3%402x.webp" sizes="(max-width: 60px) 60px, (max-width: 80px) 80px, (max-width: 120px) 120px, 385px" alt="hero-shape3@2x" class="lazyload-exlude-img">
-				</div>
-			</div>
-
-			<div class="shape-group has-plax" data-num="3" data-depth=".7">
-				<div class="shape-move">
-					<div class="bgline part rev" data-num="3">
-						<svg width="559" height="217" viewBox="0 0 559 217" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path class="path-draw" d="M547.005 165.593C602.005 -185.838 442.269 121.102 0.412827 215.526" stroke="black" stroke-width="2" />
-						</svg>
-					</div>
-					<div class="bgshape part" data-num="5"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape5-2x.webp" class="lazyload-exlude-img" alt="hero-shape5-2x"></div>
-					<div class="bgline part" data-num="4">
-						<svg width="494" height="655" viewBox="0 0 494 655" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path class="path-draw" d="M223.098 1.46152C-521.495 139.697 889.271 343.161 377.499 653.568" stroke="black" stroke-width="2" />
-						</svg>
-					</div>
-				</div>
-			</div>
-
-			<div class="shape-group has-plax" data-num="4" data-depth="2">
-				<div class="shape-move">
-					<div class="bgshape part" data-num="6">
-						<img src="<?= $GLOBALS['path'] ?>img/home/hero-shape6@2x.png" alt="hero-shape6@2x" class="lazyload-exlude-img"></div>
-					<div class="bgshape part" data-num="7"><img src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/hero-shape7-2x.webp" alt="hero-shape7-2x" class="lazyload-exlude-img" width="448" height="453"></div>
-					<div class="bgline part" data-num="5">
-						<svg width="447" height="499" viewBox="0 0 447 499" fill="none" xmlns="http://www.w3.org/2000/svg">
-							<path class="path-draw" d="M0.9,62.1c71.4-19.4,717.8-250.4,226.6,343.1c-183.2,221.4,244.2-44.8,216.9,92.6" stroke="black" stroke-width="2" />
-						</svg>
-					</div>
-				</div>
-			</div>
-
 		</div>
 	</div>
 
-	<div class="max-wrap pad-wrap header">
-		<div class="text-center">
-			<div class="logo-text h-open drop dsk-only">
-				<img src="<?= $GLOBALS['path'] ?>img/global/logo-textonly.svg" width="43" height="8" alt="Shardeum" class="word" alt="logo-textonly">
-			</div>			<!-- data-splitting="words" -->
-
-			 <span class="min"><?php echo get_field('hero_text'); ?></span>
-			<h1 class="big h-open"><?php echo get_field('hero_headline'); ?></h1>
-			<p class="h-open blk"><?php echo get_field('hero_subheader'); ?></p>
-			<div class="cta-group h-open drop">
-
-				<?php
-				$cta_group = get_field('hero_cta');
-				if (!empty($cta_group)) {
-					$word = true;
-					include get_template_directory() . '/inc/cta-group.php';
-				}
-				?>
-
-			</div>
-		</div>
+	<div class="rwa-hero-ctas">
+		<a href="/developers/" class="cta-btn split has-arr" data-text="Start Building"><span class="cta-txt">Start Building</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/chevron-blue.svg' ); ?>" alt="arrow"></div></span></span></a>
+		<a href="/tokenize/" class="cta-btn split has-arr rwa-cta-outline" data-text="Tokenize Your Assets"><span class="cta-txt">Tokenize Your Assets</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/chevron-blue.svg' ); ?>" alt="arrow"></div></span></span></a>
 	</div>
-	<div style="display:none;">
-
-	<?php
-	$ticker_data = get_field('ticker_stats');
-	$ticker_text_link = get_field('ticker_text_link');
-	if(!empty($ticker_text_link) && !empty($ticker_data)){
-		?>
-			<a href="<?php echo $ticker_text_link; ?>">
-				<?php include('ticker.php'); ?>
-			</a>
-		<?php 
-	}
-	elseif(!empty($ticker_data)) {
-		include('ticker.php');
-	}
-	?>
-	</div>
-
-		</div>
-	</div>
-
-
-	<div class="bgline mob part" data-num="7"><img src="<?= $GLOBALS['path'] ?>img/home/hero-path7-mob.svg" alt="hero-path7-mob"></div>
 </section>
+<!-- END HERO -->
 
-<section class="onchain-india">
-    <div class="container">
-        
-	<div class="onchain-block">
-        <!-- Heading + Subheading -->
-        <div class="onchain-headings">
-            <h2><?php the_field('onchain_india_heading'); ?></h2>
-        </div>
-		<div class="heading-image">
-                <img src="<?php echo esc_url( 'https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2025/11/ecosystem-1-1.png' ); ?>" alt="Onchain Illustration">
-            </div>
+<!-- Mobile-only: sits BELOW the hero, not inside its blue background.
+     Same diagram + center card as desktop, re-shown here on a
+     yellowish/cream background instead of the hero's blue. Uses a
+     recolored copy of the SVG (hero-tokenization-layer-mobile.svg) -
+     the dashed connector lines are white in the original (built for the
+     blue hero) and invisible on this lighter background, so that one copy
+     has them recolored to brand blue; everything else in the SVG is
+     unchanged. -->
+<div class="rwa-hero-diagram-mobile-wrap">
+	<div class="rwa-diagram-mobile-inner">
+		<img class="rwa-diagram-img-mobile" src="<?php echo esc_url( get_template_directory_uri() . '/img/rwa/hero-tokenization-layer-mobile.svg' ); ?>" alt="Diagram: Shardeum tokenization layer connecting commodities, entertainment, stocks, treasures and receivables on one side to EVM smart contracts, near-instant settlement, modular architecture and low fees on the other">
+		<div class="rwa-center-wrap-mobile">
+			<img class="rwa-center-card-img-mobile" src="<?php echo esc_url( get_template_directory_uri() . '/img/rwa/hero-center-card.png' ); ?>" alt="Shardeum Tokenization Layer">
+		</div>
+	</div>
 </div>
 
-        <!-- Cards -->
-        <div class="onchain-cards">
-
-            <?php if( have_rows('india_onchain_section') ): ?>
-                <?php while( have_rows('india_onchain_section') ): the_row(); 
-                    $icon = get_sub_field('illustration');
-                ?>
-                    <div class="onchain-card">
-						<div class="img-text">
-                        <?php if($icon): ?>
-                            <img src="<?php echo esc_url($icon['url']); ?>" alt="<?php echo esc_attr($icon['alt']); ?>">
-                        <?php endif; ?>
-
-                        <h4><?php the_sub_field('headline'); ?></h4>
-						</div>
-                        <p><?php the_sub_field('subheadline'); ?></p>
-                    </div>
-                <?php endwhile; ?>
-            <?php endif; ?>
-
-        </div>
-
-    </div>
+<!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
+<section class="rwa-steps">
+	<div class="rwa-steps-inner">
+		<div class="rwa-steps-head">
+			<h2>How RWA Becomes Programmable</h2>
+			<p>Shardeum transforms real-world assets, rights and entitlements into programmable onchain assets through an auditable <strong>four-step</strong> process powered by EVM-compatible smart contracts.</p>
+		</div>
+		<div class="rwa-steps-grid">
+			<div class="rwa-step-card">
+				<div class="rwa-step-num">1</div>
+				<h3>Tokenize</h3>
+				<p>Represent real-world assets, rights or entitlements as EVM-compatible tokens through smart contracts.</p>
+			</div>
+			<div class="rwa-step-card">
+				<div class="rwa-step-num">2</div>
+				<h3>Mint &amp; Record</h3>
+				<p>Issue tokens against approved real-world records and establish an immutable, verifiable onchain ownership history.</p>
+			</div>
+			<div class="rwa-step-card">
+				<div class="rwa-step-num">3</div>
+				<h3>Program the Lifecycle</h3>
+				<p>Set the rules to define how assets can be transferred, paused, redeemed, or retired - and let smart contracts execute those rules automatically.</p>
+			</div>
+			<div class="rwa-step-card">
+				<div class="rwa-step-num">4</div>
+				<h3>Connect &amp; Settle</h3>
+				<p>Connect with wallets, marketplaces and payment rails for near-instant, low-fee onchain settlement.</p>
+			</div>
+		</div>
+	</div>
 </section>
 
-<?php 
-$heading = get_field('features_heading');
-$subheading = get_field('features_subheading_');
-$feature_link = get_field('feature_link');
+<!-- SECTION: BUILT FOR EVERY PARTICIPANT -->
+<section class="rwa-participants">
+	<div class="rwa-participants-inner">
+		<h2 class="rwa-participants-h2">Built for Every Participant in the RWA Ecosystem</h2>
 
-?>
-<section class="build-india has-bg rounded">
-  <div class="max-wrap pad-wrap">
+		<div class="rwa-p-cards">
 
+			<article class="rwa-p-card orange">
+				<div class="rwa-p-head">
+					<h3>For Developers</h3>
+					<div class="rwa-p-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L16 8 L12 22 L8 8 Z" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 8 H16 M12 2 L9.5 8 M12 2 L14.5 8" stroke="#000" stroke-width="0.9" stroke-linejoin="round"/></svg></div>
+				</div>
+				<p>Build RWA applications using familiar Solidity tooling, low predictable fees and scalable EVM infrastructure designed for real-world asset workloads.</p>
+				<a href="/developers/" class="rwa-p-link">Read the Docs <span class="arr">&rarr;</span></a>
+			</article>
 
+			<article class="rwa-p-card green">
+				<div class="rwa-p-head">
+					<h3>For Businesses &amp; Asset Issuers</h3>
+					<div class="rwa-p-icon rwa-p-icon-circle"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/logo-mark.svg' ); ?>" alt=""></div>
+				</div>
+				<p>Tokenize real world assets and rights with programmable smart contracts tailored to your business and asset lifecycle requirements.</p>
+				<a href="/tokenize/" class="rwa-p-link">Tokenize Your Assets <span class="arr">&rarr;</span></a>
+			</article>
 
-    <!-- Header (centered) -->
-    <div class="build-header text-center">
-      <?php if ( $heading ): ?>
-        <h2 class="hd-xl"><?php echo esc_html( $heading ); ?></h2>
-      <?php endif; ?>
+			<article class="rwa-p-card cyan">
+				<div class="rwa-p-head">
+					<h3>For Institutions &amp; Investors</h3>
+					<div class="rwa-p-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3z" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 7 9 13h3l-1 5 5-7h-3l1-4z" fill="#000"/></svg></div>
+				</div>
+				<p>Access tokenized real-world assets through applications built on Shardeum, with transparent ownership records and programmable transaction rules.</p>
+				<a href="/rwa-products/" class="rwa-p-link">Explore RWA Products <span class="arr">&rarr;</span></a>
+			</article>
 
-      <?php if ( $subheading ): ?>
-        <p class="p-l"><?php echo esc_html( $subheading ); ?></p>
-      <?php endif; ?>
-    </div>
-
-    <div class="build-cards-wrap">
-      <div class="build-cards">
-
-        <?php if ( have_rows('features') ): ?>
-          <?php while ( have_rows('features') ): the_row();
-            $title = get_sub_field('title');
-            $desc  = get_sub_field('description');
-            $icon  = get_sub_field('icon');
-           
-          ?>
-            <article class="build-card ">
-              <?php if ( $icon ): ?>
-                <div class="card-icon">
-                  <img src="<?php echo esc_url( $icon['url'] ); ?>" alt="<?php echo esc_attr( $icon['alt'] ); ?>">
-                </div>
-              <?php endif; ?>
-
-              <?php if ( $title ): ?>
-                <h3 class="card-title"><?php echo esc_html( $title ); ?></h3>
-              <?php endif; ?>
-
-              <?php if ( $desc ): ?>
-                <div class="card-desc"><?php echo wp_kses_post( wpautop( $desc ) ); ?></div>
-              <?php endif; ?>
-            </article>
-          <?php endwhile; ?>
-        <?php endif; ?>
-
-      </div> <!-- .build-cards -->
-    </div> <!-- .build-cards-wrap -->
-
-
-	<?php if ($feature_link){?>
-				
-	<a href="<?php echo $feature_link['url']; ?>" target="" class="cta-btn split has-arr  word" data-text="<?php echo $feature_link['title'];?>" style="translate: none; rotate: none; scale: none; transform: translate(0px, 0px); opacity: 1;"><span class="cta-txt"><?php echo $feature_link['title']; ?></span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="https://stg.shardeum.org/wp-content/themes/shardeum/img/global/chevron-blue.svg"></div></span></span></a>
-
-<?php }?>
-
-
-
-
-			</div>
-			</div>
-    
+		</div>
+	</div>
 </section>
 
 <!-- FAIR -->

@@ -1078,6 +1078,10 @@ function shahdev_enqueue_scripts()
 	wp_enqueue_style('style.css', get_template_directory_uri() . '/style.css', array(), null);
 	wp_enqueue_style('mq.css', get_template_directory_uri() . '/css/mq.css', null);
 
+	if (is_front_page() || is_page_template('page-templates/home.php')) {
+		wp_enqueue_style('rwa-redesign.css', get_template_directory_uri() . '/css/rwa-redesign.css', array('style.css'), null);
+	}
+
 	// footer 
 
 	wp_enqueue_script('gsap.min.js', get_template_directory_uri() . '/js/gsap.min.js', [], '', true);
