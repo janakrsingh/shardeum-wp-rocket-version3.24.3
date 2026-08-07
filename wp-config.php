@@ -32,7 +32,17 @@ define( 'DB_USER', getenv('DB_USER'));
 define( 'DB_PASSWORD', getenv('DB_PASSWORD'));
 
 /** Database hostname */
-define( 'DB_HOST', getenv('DB_HOST'));
+// DigitalOcean managed MySQL listens on a non-default port. WordPress has no
+// separate DB_PORT setting, so it must be embedded in DB_HOST as "host:port".
+// If DB_HOST is set without a port, default to DO's managed MySQL port.
+$shardeum_db_host = getenv('DB_HOST');
+if ( $shardeum_db_host && strpos( $shardeum_db_host, ':' ) === false ) {
+	$shardeum_db_host .= ':25060';
+}
+define( 'DB_HOST', $shardeum_db_host );
+
+/** DigitalOcean managed MySQL requires SSL */
+define( 'MYSQL_CLIENT_FLAGS', MYSQLI_CLIENT_SSL );
 
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8' );
