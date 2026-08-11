@@ -155,9 +155,34 @@ a.rwa-cta-outline.cta-btn,
 	border-color: #fff !important;
 }
 
+/* The site's base (non-hover) .cta-txt/.cta-arr styles carry their own
+   border on top/bottom/left, which combined with border-color:#fff
+   above showed up as a second inner border alongside the outer pill
+   border. Only the outer pill border should be visible at rest. */
+.rwa-hero-ctas .cta-btn.rwa-cta-outline .cta-txt,
+.rwa-hero-ctas .cta-btn.rwa-cta-outline .cta-arr {
+	border-width: 0 !important;
+}
+
 a.rwa-cta-outline.cta-btn {
 	border: 2px solid #fff !important;
 	border-radius: 20px !important;
+}
+
+/* The site's global .cta-btn.split:hover rule adds a border-right/
+   border-left seam on .cta-txt / .cta-arr (meant for the solid white
+   button). Combined with our border-color:#fff override above, that
+   seam shows up as a stray white line on hover - suppress it. */
+.rwa-hero-ctas .cta-btn.rwa-cta-outline:hover .cta-txt,
+.rwa-hero-ctas .cta-btn.rwa-cta-outline:hover .cta-arr,
+.rwa-hero-ctas .cta-btn.rwa-cta-outline:hover .arr {
+	border-width: 0 !important;
+}
+
+/* On hover, behave exactly like the solid "Start Building" button -
+   no visible border at all, same as its plain fill/no-outline hover. */
+a.rwa-cta-outline.cta-btn:hover {
+	border-color: transparent !important;
 }
 
 .rwa-hero-ctas .cta-btn.rwa-cta-outline .cta-txt {
@@ -187,7 +212,7 @@ a.rwa-cta-outline.cta-btn {
 	}
 	.rwa-hero-ctas .cta-btn { width: 100%; max-width: 320px; }
 
-	.rwa-hero-diagram-mobile-wrap { display: block; }
+	.rwa-hero-diagram-mobile-wrap { display: block; padding-bottom: 24px; }
 }
 
 /* ==========================================================================
@@ -274,7 +299,9 @@ a.rwa-cta-outline.cta-btn {
 	.rwa-steps-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
+	.rwa-steps { padding: 40px 20px; }
 	.rwa-steps-grid { grid-template-columns: 1fr; }
+	.rwa-steps-head { margin-bottom: 32px; }
 	.rwa-steps-head h2 { font-size: 28px; }
 }
 
@@ -282,16 +309,14 @@ a.rwa-cta-outline.cta-btn {
    "Built for Every Participant in the RWA Ecosystem"
    ========================================================================== */
 .rwa-participants {
-	padding: 0 24px 96px;
-	background: #FCFAEF;
+	padding: 0;
+	background: #CFF9F0;
 }
 
 .rwa-participants-inner {
 	max-width: 1400px;
 	margin: 0 auto;
-	background: #CFF9F0;
-	border-radius: 28px;
-	padding: 56px 48px;
+	padding: 56px 48px 96px;
 }
 
 .rwa-participants-h2 {
