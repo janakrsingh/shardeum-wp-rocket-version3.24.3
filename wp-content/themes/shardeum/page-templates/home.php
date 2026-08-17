@@ -970,6 +970,43 @@ if ($tot >= 1) : ?>
 <?php endif;?>
 
 
+
+<!-- SECTION: COMMUNITY -->
+
+<section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom">
+<div class="max-wrap max-14">
+	<div class="row spaced top">
+		<div class="col left">
+			<?php
+			$header_data = get_field('community_header', 'option');
+			if (!empty($header_data)) {
+				include('section-header.php');
+			}
+			?>
+			<?php if (get_field('community_cta', 'option') != '') : ?>
+				<div class="cta-group mt-20 nobr h-open blk">
+					<?php $cta = get_field('community_cta', 'option');
+					if (!empty($cta)) {
+						include('section-cta.php');
+					}
+					?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<div class="col right">
+			<div class="background auto-sc tl">
+				<div class="base has-plax" data-depth="1.1">
+					<img width="1122" height="751" data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1-1024x685.webp 1024w " sizes="(max-width: 1024px) 1024px"class="lazy-load" alt="community-img-2x-1" ></img>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</section>
+
+
+
+
 <!-- SECTION: FUTURE -->
 
 <section id="home-future" class="sidepad-sm pt-100 has-open">
@@ -1101,38 +1138,7 @@ if (!empty($callout_data)) {
 
 <div class="wrapper gradbg2 mt-50 rounded news">
 
-<!-- SECTION: COMMUNITY -->
 
-<section id="home-community" class="community-mod pt-120 has-open plax-grp vis" data-plax-mov="250" data-plax-st="top bottom">
-<div class="max-wrap max-14">
-	<div class="row spaced top">
-		<div class="col left">
-			<?php
-			$header_data = get_field('community_header', 'option');
-			if (!empty($header_data)) {
-				include('section-header.php');
-			}
-			?>
-			<?php if (get_field('community_cta', 'option') != '') : ?>
-				<div class="cta-group mt-20 nobr h-open blk">
-					<?php $cta = get_field('community_cta', 'option');
-					if (!empty($cta)) {
-						include('section-cta.php');
-					}
-					?>
-				</div>
-			<?php endif; ?>
-		</div>
-		<div class="col right">
-			<div class="background auto-sc tl">
-				<div class="base has-plax" data-depth="1.1">
-					<img width="1122" height="751" data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/community-img-2x-1-1024x685.webp 1024w " sizes="(max-width: 1024px) 1024px"class="lazy-load" alt="community-img-2x-1" ></img>
-				</div>
-			</div>
-		</div>
-
-	</div>
-</section>
 
 <!-- END COMMUNITY -->
 
