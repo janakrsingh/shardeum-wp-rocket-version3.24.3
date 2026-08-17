@@ -44,7 +44,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	</div>
 
 	<div class="rwa-hero-ctas">
-		   class="cta-btn split has-arr" 
+		<a href="/developers/" class="cta-btn split has-arr" 
    data-text="<?php echo esc_attr($start_building_text); ?>">
 	<span class="cta-txt">
 		<?php echo esc_html($start_building_text); ?>
