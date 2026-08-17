@@ -450,7 +450,6 @@ section#home-future .stats-grid {
     gap: 0;
     max-width: 1730px;
     margin: 0 auto;
-    padding: 56px 0 96px;
 }
 
 @media (max-width: 900px) {
