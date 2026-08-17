@@ -1020,7 +1020,7 @@ $totNews = $maxNews;
 
 ?>
 
-<section id="home-news" class="nopad vis has-ticker on pb-120" style="margin-top:300px!important;">
+<section id="home-news" class="nopad vis has-ticker on pb-120">
 <div class="of-wrap" style="display:none;">
 	<?php
 	$ticker_data = get_field('ticker_news');
