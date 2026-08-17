@@ -9,7 +9,7 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 ?>
 
 <!-- SECTION: HERO (RWA redesign) -->
-<section id="home-hero" class="rwa-hero">
+<section id="home-hero test" class="rwa-hero">
 	<div class="rwa-hero-topline">
 		<h1>Tokenize Real-World Assets and Rights<br>With Shardeum</h1>
 		<p>An EVM-compatible Layer 1 enabling developers to build, businesses to tokenize, and investors to access programmable real world value.</p>
