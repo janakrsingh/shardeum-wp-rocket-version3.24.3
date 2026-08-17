@@ -102,7 +102,9 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 <?php
 $programmable_title = get_post_meta(get_the_ID(), 'becomes_programmable_title', true);
 $programmable_copy  = get_post_meta(get_the_ID(), 'becomes_programmable_title_copy', true);
-$programmable_steps = get_post_meta(get_the_ID(), 'becomes_programmable_section', true);
+
+// Get Meta Box repeater data
+$programmable_steps = rwmb_meta('becomes_programmable_section');
 ?>
 
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
@@ -110,13 +112,15 @@ $programmable_steps = get_post_meta(get_the_ID(), 'becomes_programmable_section'
 	<div class="rwa-steps-inner">
 		<div class="rwa-steps-head">
 			<?php if (!empty($programmable_title)) : ?>
-				<h2><?php echo esc_html($programmable_title); ?></h2>
+				<h2>
+					<?php echo esc_html($programmable_title); ?>
+				</h2>
 			<?php endif; ?>
-
 			<?php if (!empty($programmable_copy)) : ?>
-				<p><?php echo wp_kses_post($programmable_copy); ?></p>
+				<p>
+					<?php echo wp_kses_post($programmable_copy); ?>
+				</p>
 			<?php endif; ?>
-
 		</div>
 		<?php if (!empty($programmable_steps) && is_array($programmable_steps)) : ?>
 			<div class="rwa-steps-grid">
@@ -125,7 +129,6 @@ $programmable_steps = get_post_meta(get_the_ID(), 'becomes_programmable_section'
 						<div class="rwa-step-num">
 							<?php echo esc_html($index + 1); ?>
 						</div>
-
 						<?php if (!empty($step['title'])) : ?>
 							<h3>
 								<?php echo esc_html($step['title']); ?>
@@ -142,6 +145,8 @@ $programmable_steps = get_post_meta(get_the_ID(), 'becomes_programmable_section'
 		<?php endif; ?>
 	</div>
 </section>
+
+
 
 <!-- SECTION: BUILT FOR EVERY PARTICIPANT -->
 <section class="rwa-participants">
