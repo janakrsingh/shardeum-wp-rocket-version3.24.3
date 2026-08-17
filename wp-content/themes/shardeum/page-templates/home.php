@@ -30,7 +30,6 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 				<?php echo esc_html($subheading); ?>
 			</p>
 		<?php endif; ?>
-
 	</div>
 
 	<div class="rwa-hero-diagram">
@@ -127,32 +126,23 @@ $programmable_count = (int) get_post_meta(
 
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
 <section class="rwa-steps">
-
 	<div class="rwa-steps-inner">
-
 		<div class="rwa-steps-head">
-
 			<?php if (!empty($programmable_title)) : ?>
 				<h2>
 					<?php echo esc_html($programmable_title); ?>
 				</h2>
 			<?php endif; ?>
-
 			<?php if (!empty($programmable_copy)) : ?>
 				<p>
 					<?php echo wp_kses_post($programmable_copy); ?>
 				</p>
 			<?php endif; ?>
-
 		</div>
 
-
 		<?php if ($programmable_count > 0) : ?>
-
 			<div class="rwa-steps-grid">
-
 				<?php for ($i = 0; $i < $programmable_count; $i++) : ?>
-
 					<?php
 					$step_title = get_post_meta(
 						$page_id,
@@ -168,33 +158,24 @@ $programmable_count = (int) get_post_meta(
 					?>
 
 					<div class="rwa-step-card">
-
 						<div class="rwa-step-num">
 							<?php echo esc_html($i + 1); ?>
 						</div>
-
 						<?php if (!empty($step_title)) : ?>
 							<h3>
 								<?php echo esc_html($step_title); ?>
 							</h3>
 						<?php endif; ?>
-
 						<?php if (!empty($step_text)) : ?>
 							<p>
 								<?php echo wp_kses_post($step_text); ?>
 							</p>
 						<?php endif; ?>
-
 					</div>
-
 				<?php endfor; ?>
-
 			</div>
-
 		<?php endif; ?>
-
 	</div>
-
 </section>
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE ENDS -->
 
@@ -236,22 +217,15 @@ $rwa_card_classes = array(
 
 <!-- SECTION: RWA ECOSYSTEM PARTICIPANTS -->
 <section class="rwa-participants">
-
 	<div class="rwa-participants-inner">
-
 		<?php if (!empty($rwa_ecosystem_heading)) : ?>
 			<h2 class="rwa-participants-h2">
 				<?php echo esc_html($rwa_ecosystem_heading); ?>
 			</h2>
 		<?php endif; ?>
-
-
 		<?php if ($rwa_ecosystem_count > 0) : ?>
-
 			<div class="rwa-p-cards">
-
 				<?php for ($i = 0; $i < $rwa_ecosystem_count; $i++) : ?>
-
 					<?php
 					/*
 					 * Get repeater row fields.
@@ -261,25 +235,21 @@ $rwa_card_classes = array(
 						"rwa_ecosystem_cards_{$i}_rwa_heading",
 						true
 					);
-
 					$card_icon = get_post_meta(
 						$page_id,
 						"rwa_ecosystem_cards_{$i}_rwa_heading_icon",
 						true
 					);
-
 					$card_description = get_post_meta(
 						$page_id,
 						"rwa_ecosystem_cards_{$i}_rwa_description",
 						true
 					);
-
 					$card_button_name = get_post_meta(
 						$page_id,
 						"rwa_ecosystem_cards_{$i}_rwa_btn_name",
 						true
 					);
-
 					$card_button_url = get_post_meta(
 						$page_id,
 						"rwa_ecosystem_cards_{$i}_rwa_btn_url",
@@ -292,22 +262,16 @@ $rwa_card_classes = array(
 					$card_class = $rwa_card_classes[$i]
 						?? 'orange';
 					?>
-
 					<article class="rwa-p-card <?php echo esc_attr($card_class); ?>">
-
 						<div class="rwa-p-head">
-
 							<?php if (!empty($card_heading)) : ?>
 								<h3>
 									<?php echo esc_html($card_heading); ?>
 								</h3>
 							<?php endif; ?>
 
-
 							<?php if (!empty($card_icon)) : ?>
-
 								<div class="rwa-p-icon">
-
 									<?php
 									/*
 									 * Icon field contains SVG/HTML,
@@ -352,44 +316,28 @@ $rwa_card_classes = array(
 									?>
 
 								</div>
-
 							<?php endif; ?>
-
 						</div>
-
-
 						<?php if (!empty($card_description)) : ?>
-
 							<p>
 								<?php echo wp_kses_post($card_description); ?>
 							</p>
-
 						<?php endif; ?>
-
-
 						<?php if (!empty($card_button_name) && !empty($card_button_url)) : ?>
 
 							<a
 								href="<?php echo esc_url($card_button_url); ?>"
-								class="rwa-p-link"
-							>
+								class="rwa-p-link">
 								<?php echo esc_html($card_button_name); ?>
-
 								<span class="arr">&rarr;</span>
 							</a>
-
 						<?php endif; ?>
 
 					</article>
-
 				<?php endfor; ?>
-
 			</div>
-
 		<?php endif; ?>
-
 	</div>
-
 </section>
 
 <!-- SECTION: BUILT FOR EVERY PARTICIPANT ENDS -->
