@@ -431,6 +431,12 @@ font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif;
     margin-bottom: 15px;
 }
 
+section#home-community {
+    background: #FFFACE;
+    border-radius: 70px;
+    margin: 15px 0;
+}
+
 @media (max-width: 900px) {
 	.rwa-p-cards { grid-template-columns: 1fr; }
 	.rwa-participants-inner { padding: 32px 20px; }
