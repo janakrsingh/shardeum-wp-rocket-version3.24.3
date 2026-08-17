@@ -201,43 +201,199 @@ $programmable_count = (int) get_post_meta(
 
 
 
-<!-- SECTION: BUILT FOR EVERY PARTICIPANT -->
+<!-- SECTION: BUILT FOR EVERY PARTICIPANT START -->
+<?php
+$page_id = get_the_ID();
+
+/*
+ * Section heading
+ */
+$rwa_ecosystem_heading = get_post_meta(
+	$page_id,
+	'rwa_ecosystem_heading',
+	true
+);
+
+/*
+ * Meta Box repeater returns the number of rows.
+ */
+$rwa_ecosystem_count = (int) get_post_meta(
+	$page_id,
+	'rwa_ecosystem_cards',
+	true
+);
+
+/*
+ * Card colors/classes.
+ * Keeps the existing design.
+ */
+$rwa_card_classes = array(
+	'orange',
+	'green',
+	'cyan',
+);
+?>
+
+<!-- SECTION: RWA ECOSYSTEM PARTICIPANTS -->
 <section class="rwa-participants">
+
 	<div class="rwa-participants-inner">
-		<h2 class="rwa-participants-h2">Built for Every Participant in the RWA Ecosystem</h2>
 
-		<div class="rwa-p-cards">
+		<?php if (!empty($rwa_ecosystem_heading)) : ?>
+			<h2 class="rwa-participants-h2">
+				<?php echo esc_html($rwa_ecosystem_heading); ?>
+			</h2>
+		<?php endif; ?>
 
-			<article class="rwa-p-card orange">
-				<div class="rwa-p-head">
-					<h3>For Developers</h3>
-					<div class="rwa-p-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 L16 8 L12 22 L8 8 Z" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 8 H16 M12 2 L9.5 8 M12 2 L14.5 8" stroke="#000" stroke-width="0.9" stroke-linejoin="round"/></svg></div>
-				</div>
-				<p>Build RWA applications using familiar Solidity tooling, low predictable fees and scalable EVM infrastructure designed for real-world asset workloads.</p>
-				<a href="/developers/" class="rwa-p-link">Read the Docs <span class="arr">&rarr;</span></a>
-			</article>
 
-			<article class="rwa-p-card green">
-				<div class="rwa-p-head">
-					<h3>For Businesses &amp; Asset Issuers</h3>
-					<div class="rwa-p-icon rwa-p-icon-circle"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/logo-mark.svg' ); ?>" alt=""></div>
-				</div>
-				<p>Tokenize real world assets and rights with programmable smart contracts tailored to your business and asset lifecycle requirements.</p>
-				<a href="/tokenize/" class="rwa-p-link">Tokenize Your Assets <span class="arr">&rarr;</span></a>
-			</article>
+		<?php if ($rwa_ecosystem_count > 0) : ?>
 
-			<article class="rwa-p-card cyan">
-				<div class="rwa-p-head">
-					<h3>For Institutions &amp; Investors</h3>
-					<div class="rwa-p-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3z" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 7 9 13h3l-1 5 5-7h-3l1-4z" fill="#000"/></svg></div>
-				</div>
-				<p>Access tokenized real-world assets through applications built on Shardeum, with transparent ownership records and programmable transaction rules.</p>
-				<a href="/rwa-products/" class="rwa-p-link">Explore RWA Products <span class="arr">&rarr;</span></a>
-			</article>
+			<div class="rwa-p-cards">
 
-		</div>
+				<?php for ($i = 0; $i < $rwa_ecosystem_count; $i++) : ?>
+
+					<?php
+					/*
+					 * Get repeater row fields.
+					 */
+					$card_heading = get_post_meta(
+						$page_id,
+						"rwa_ecosystem_cards_{$i}_rwa_heading",
+						true
+					);
+
+					$card_icon = get_post_meta(
+						$page_id,
+						"rwa_ecosystem_cards_{$i}_rwa_heading_icon",
+						true
+					);
+
+					$card_description = get_post_meta(
+						$page_id,
+						"rwa_ecosystem_cards_{$i}_rwa_description",
+						true
+					);
+
+					$card_button_name = get_post_meta(
+						$page_id,
+						"rwa_ecosystem_cards_{$i}_rwa_btn_name",
+						true
+					);
+
+					$card_button_url = get_post_meta(
+						$page_id,
+						"rwa_ecosystem_cards_{$i}_rwa_btn_url",
+						true
+					);
+
+					/*
+					 * Preserve existing card colors.
+					 */
+					$card_class = $rwa_card_classes[$i]
+						?? 'orange';
+					?>
+
+					<article class="rwa-p-card <?php echo esc_attr($card_class); ?>">
+
+						<div class="rwa-p-head">
+
+							<?php if (!empty($card_heading)) : ?>
+								<h3>
+									<?php echo esc_html($card_heading); ?>
+								</h3>
+							<?php endif; ?>
+
+
+							<?php if (!empty($card_icon)) : ?>
+
+								<div class="rwa-p-icon">
+
+									<?php
+									/*
+									 * Icon field contains SVG/HTML,
+									 * so don't use esc_html().
+									 */
+									echo wp_kses(
+										$card_icon,
+										array(
+											'svg' => array(
+												'viewBox' => true,
+												'width' => true,
+												'height' => true,
+												'fill' => true,
+												'xmlns' => true,
+												'class' => true,
+											),
+											'path' => array(
+												'd' => true,
+												'stroke' => true,
+												'stroke-width' => true,
+												'stroke-linejoin' => true,
+												'fill' => true,
+												'class' => true,
+											),
+											'circle' => array(
+												'cx' => true,
+												'cy' => true,
+												'r' => true,
+												'fill' => true,
+												'stroke' => true,
+												'stroke-width' => true,
+											),
+											'img' => array(
+												'src' => true,
+												'alt' => true,
+												'class' => true,
+												'width' => true,
+												'height' => true,
+											),
+										)
+									);
+									?>
+
+								</div>
+
+							<?php endif; ?>
+
+						</div>
+
+
+						<?php if (!empty($card_description)) : ?>
+
+							<p>
+								<?php echo wp_kses_post($card_description); ?>
+							</p>
+
+						<?php endif; ?>
+
+
+						<?php if (!empty($card_button_name) && !empty($card_button_url)) : ?>
+
+							<a
+								href="<?php echo esc_url($card_button_url); ?>"
+								class="rwa-p-link"
+							>
+								<?php echo esc_html($card_button_name); ?>
+
+								<span class="arr">&rarr;</span>
+							</a>
+
+						<?php endif; ?>
+
+					</article>
+
+				<?php endfor; ?>
+
+			</div>
+
+		<?php endif; ?>
+
 	</div>
+
 </section>
+
+<!-- SECTION: BUILT FOR EVERY PARTICIPANT ENDS -->
+
 
 <!-- FAIR -->
 <section class="mailnet" style="display: none;">
