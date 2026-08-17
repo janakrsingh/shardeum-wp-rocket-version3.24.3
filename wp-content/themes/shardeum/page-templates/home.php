@@ -1007,6 +1007,54 @@ if ($tot >= 1) : ?>
 
 
 
+<!-- SECTION: NEWS -->
+
+<?php
+
+$news_items = get_field('news_articles', 15640);
+$totNews = count($news_items);
+$maxNews = 8;
+if ($totNews > $maxNews) {
+$totNews = $maxNews;
+}
+
+?>
+
+<section id="home-news" class="nopad vis has-ticker on pb-120" style="margin-top:300px!important;">
+<div class="of-wrap" style="display:none;">
+	<?php
+	$ticker_data = get_field('ticker_news');
+	if (!empty($ticker_data)) {
+		include('ticker.php');
+	}
+	?>
+</div>
+<div class="news-contents pad-wrap">
+	<div class="max-wrap max-14">
+		<div class="text-center">
+			<img data-src="<?= $GLOBALS['path'] ?>img/home/news-header@2x.png" alt="Shardeum in the News" class="headline lazy-load">
+		</div>
+		<div class="news-grid mod-grid modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
+			<?php $limit = $maxNews;
+			include('news-items.php'); ?>
+		</div>
+		<div class="slide-arrows cn">
+			<div>
+				<a href="#" class="back slide-arrow off">
+					<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+				<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News"></a>
+				<a href="#" class="next slide-arrow">
+					<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
+			</div>
+		</div>
+	</div>
+</div>
+</section>
+<!-- END NEWS -->
+
+	
+
+
 <!-- SECTION: FUTURE -->
 
 <section id="home-future" class="sidepad-sm pt-100 has-open">
@@ -1186,51 +1234,6 @@ if (!empty($callout_data)) {
 </section>
 
 
-
-<!-- SECTION: NEWS -->
-
-<?php
-
-$news_items = get_field('news_articles', 15640);
-$totNews = count($news_items);
-$maxNews = 8;
-if ($totNews > $maxNews) {
-$totNews = $maxNews;
-}
-
-?>
-
-<section id="home-news" class="nopad vis has-ticker on pb-120" style="margin-top:300px!important;">
-<div class="of-wrap" style="display:none;">
-	<?php
-	$ticker_data = get_field('ticker_news');
-	if (!empty($ticker_data)) {
-		include('ticker.php');
-	}
-	?>
-</div>
-<div class="news-contents pad-wrap">
-	<div class="max-wrap max-14">
-		<div class="text-center">
-			<img data-src="<?= $GLOBALS['path'] ?>img/home/news-header@2x.png" alt="Shardeum in the News" class="headline lazy-load">
-		</div>
-		<div class="news-grid mod-grid modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
-			<?php $limit = $maxNews;
-			include('news-items.php'); ?>
-		</div>
-		<div class="slide-arrows cn">
-			<div>
-				<a href="#" class="back slide-arrow off">
-					<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-				<a href="<?= $GLOBALS['url'] ?>news/" class="cta-btn split has-arr" data-text="More News"></a>
-				<a href="#" class="next slide-arrow">
-					<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
-			</div>
-		</div>
-	</div>
-</div>
-</section>
-<!-- END NEWS -->
 
 <?php get_footer(); ?>
 <<<<<<< HEAD
