@@ -118,23 +118,21 @@ $programmable_copy = get_post_meta(
 
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
 <section class="rwa-steps">
-	<div class="rwa-steps-inner">
+	<?php
+$page_id = get_queried_object_id();
 
-		<div class="rwa-steps-head">
+$repeater_data = get_post_meta(
+	$page_id,
+	'becomes_programmable_section',
+	true
+);
 
-			<?php if (!empty($programmable_title)) : ?>
-				<h2>
-					<?php echo esc_html($programmable_title); ?>
-				</h2>
-			<?php endif; ?>
-
-			<?php if (!empty($programmable_copy)) : ?>
-				<p>
-					<?php echo wp_kses_post($programmable_copy); ?>
-				</p>
-			<?php endif; ?>
-
-		</div>
+echo '<pre style="background:#fff;color:#000;padding:20px;position:relative;z-index:999999;">';
+echo 'PAGE ID: ' . esc_html($page_id) . "\n\n";
+echo 'REPEATER DATA:' . "\n";
+var_dump($repeater_data);
+echo '</pre>';
+?>
 
 		<!-- Keep cards static for now -->
 
