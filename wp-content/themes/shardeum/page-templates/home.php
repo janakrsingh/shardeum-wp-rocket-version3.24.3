@@ -101,37 +101,106 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 
 
 
+<!-- SECTION: HOW RWA BECOMES PROGRAMMABLE START -->
+<?php
+$page_id = get_queried_object_id();
+
+$programmable_title = get_post_meta(
+	$page_id,
+	'becomes_programmable_title',
+	true
+);
+
+$programmable_copy = get_post_meta(
+	$page_id,
+	'becomes_programmable_title_copy',
+	true
+);
+
+/*
+ * Get repeater data from Meta Box.
+ * rwmb_meta() is the recommended method for Meta Box fields.
+ */
+$programmable_steps = [];
+
+if (function_exists('rwmb_meta')) {
+	$programmable_steps = rwmb_meta(
+		'becomes_programmable_section',
+		[],
+		$page_id
+	);
+}
+?>
+
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
 <section class="rwa-steps">
+
 	<div class="rwa-steps-inner">
+
 		<div class="rwa-steps-head">
-			<h2>How RWA Becomes Programmable</h2>
-			<p>Shardeum transforms real-world assets, rights and entitlements into programmable onchain assets through an auditable <strong>four-step</strong> process powered by EVM-compatible smart contracts.</p>
+
+			<?php if ($programmable_title) : ?>
+				<h2>
+					<?php echo esc_html($programmable_title); ?>
+				</h2>
+			<?php endif; ?>
+
+			<?php if ($programmable_copy) : ?>
+				<p>
+					<?php echo wp_kses_post($programmable_copy); ?>
+				</p>
+			<?php endif; ?>
+
 		</div>
-		<div class="rwa-steps-grid">
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">1</div>
-				<h3>Tokenize</h3>
-				<p>Represent real-world assets, rights or entitlements as EVM-compatible tokens through smart contracts.</p>
+
+
+		<?php if (is_array($programmable_steps) && !empty($programmable_steps)) : ?>
+
+			<div class="rwa-steps-grid">
+
+				<?php foreach ($programmable_steps as $index => $step) : ?>
+
+					<?php
+					$step_title = isset($step['title'])
+						? $step['title']
+						: '';
+
+					$step_text = isset($step['text'])
+						? $step['text']
+						: '';
+					?>
+
+					<div class="rwa-step-card">
+
+						<div class="rwa-step-num">
+							<?php echo esc_html($index + 1); ?>
+						</div>
+
+						<?php if ($step_title) : ?>
+							<h3>
+								<?php echo esc_html($step_title); ?>
+							</h3>
+						<?php endif; ?>
+
+						<?php if ($step_text) : ?>
+							<p>
+								<?php echo wp_kses_post($step_text); ?>
+							</p>
+						<?php endif; ?>
+
+					</div>
+
+				<?php endforeach; ?>
+
 			</div>
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">2</div>
-				<h3>Mint &amp; Record</h3>
-				<p>Issue tokens against approved real-world records and establish an immutable, verifiable onchain ownership history.</p>
-			</div>
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">3</div>
-				<h3>Program the Lifecycle</h3>
-				<p>Set the rules to define how assets can be transferred, paused, redeemed, or retired - and let smart contracts execute those rules automatically.</p>
-			</div>
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">4</div>
-				<h3>Connect &amp; Settle</h3>
-				<p>Connect with wallets, marketplaces and payment rails for near-instant, low-fee onchain settlement.</p>
-			</div>
-		</div>
+
+		<?php endif; ?>
+
 	</div>
+
 </section>
+<!-- SECTION: HOW RWA BECOMES PROGRAMMABLE ENDS -->
+
 
 
 
