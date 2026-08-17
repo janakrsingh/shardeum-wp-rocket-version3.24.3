@@ -452,6 +452,26 @@ section#home-future .stats-grid {
     margin: 0 auto;
 }
 
+
+#home-news .news-contents {
+    background: #CAFFEF;
+    border-radius: 70px;
+    margin: 15px 0;
+    padding-bottom: 80px;
+    padding-top: 180px;
+}
+#home-news {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 60px;
+}
+#home-news .slide-arrows {
+    margin-top: 120px;}
+section#home-future {
+    padding-top: 0;
+    padding-bottom: 160px;
+}
+
 @media (max-width: 900px) {
 	.rwa-p-cards { grid-template-columns: 1fr; }
 	.rwa-participants-inner { padding: 32px 20px; }
