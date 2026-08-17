@@ -1142,6 +1142,51 @@ if (!empty($callout_data)) {
 
 <!-- END COMMUNITY -->
 
+</div>
+
+<!-- END GRADIENT WRAPPER -->
+
+<!-- SECTION: BLOG -->
+
+<section id="home-shard" class="bluebg nopad">
+<div class="shard-contents pad-wrap">
+<div class="max-wrap max-14">
+	<div class="text-center">
+		<img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-300x173.webp 300w https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-1536x884.webp 1536w" sizes="(max-width: 300px) 300px , (max-width: 1536px) 1536px" alt="The Blog" class="headline lazy-load" width="1400" height="874">
+		<div class="cta-wrap">
+			<a href="<?= $GLOBALS['url'] ?>blog" class="cta-btn split has-arr" data-text="Visit Our Blog"></a>
+		</div>
+	</div>
+
+	<div class="news-grid mod-grid mt-50 modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
+
+		<?php
+		// query posts
+		$args = array(
+			'posts_per_page'	=> 3,
+			'orderby'			=> 'date',
+		);
+		$posts = get_posts($args);
+
+		include('setup-categories.php');
+		include('news-grid.php');
+		?>
+	</div>
+	<div class="slide-arrows cn">
+		<div>
+			<a href="#" class="back slide-arrow off">
+				<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
+			<!--<a href="<?= $GLOBALS['url'] ?>blog/" class="cta-btn split has-arr" data-text="More News"></a>-->
+			<a href="#" class="next slide-arrow">
+				<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
+		</div>
+	</div>
+</div>
+</div>
+</section>
+
+
+
 <!-- SECTION: NEWS -->
 
 <?php
@@ -1186,49 +1231,6 @@ $totNews = $maxNews;
 </div>
 </section>
 <!-- END NEWS -->
-</div>
-
-<!-- END GRADIENT WRAPPER -->
-
-<!-- SECTION: BLOG -->
-
-<section id="home-shard" class="bluebg nopad">
-<div class="shard-contents pad-wrap">
-<div class="max-wrap max-14">
-	<div class="text-center">
-		<img data-src="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x.webp" srcset="https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-300x173.webp 300w https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/07/blog-header-2x-1536x884.webp 1536w" sizes="(max-width: 300px) 300px , (max-width: 1536px) 1536px" alt="The Blog" class="headline lazy-load" width="1400" height="874">
-		<div class="cta-wrap">
-			<a href="<?= $GLOBALS['url'] ?>blog" class="cta-btn split has-arr" data-text="Visit Our Blog"></a>
-		</div>
-	</div>
-
-	<div class="news-grid mod-grid mt-50 modules has-swipe" data-cur="0" data-total="<?= $totNews ?>" data-modw="0" data-gaps="40,15,15" data-gap="0" data-max="2600" data-swipe-max="1024">
-
-		<?php
-		// query posts
-		$args = array(
-			'posts_per_page'	=> 3,
-			'orderby'			=> 'date',
-		);
-		$posts = get_posts($args);
-
-		include('setup-categories.php');
-		include('news-grid.php');
-		?>
-	</div>
-	<div class="slide-arrows cn">
-		<div>
-			<a href="#" class="back slide-arrow off">
-				<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow back"></a>
-			<!--<a href="<?= $GLOBALS['url'] ?>blog/" class="cta-btn split has-arr" data-text="More News"></a>-->
-			<a href="#" class="next slide-arrow">
-				<img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow next"></a>
-		</div>
-	</div>
-</div>
-</div>
-</section>
-	
 
 <?php get_footer(); ?>
 <<<<<<< HEAD
