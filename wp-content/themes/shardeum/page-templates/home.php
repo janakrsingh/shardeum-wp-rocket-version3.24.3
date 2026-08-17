@@ -15,6 +15,8 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 		<?php
 		$heading    = get_post_meta(get_the_ID(), 'heading', true);
 		$subheading = get_post_meta(get_the_ID(), 'sub_heading', true);
+        $start_building_text= get_post_meta(get_the_ID(), 'start_building_text', true);
+        $tokenize_your_assets_text = get_post_meta(get_the_ID(), 'tokenize_your_assets_text', true);
 		?>
 
 		<?php if (!empty($heading)) : ?>
@@ -42,8 +44,40 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	</div>
 
 	<div class="rwa-hero-ctas">
-		<a href="/developers/" class="cta-btn split has-arr" data-text="Start Building"><span class="cta-txt">Start Building</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/chevron-blue.svg' ); ?>" alt="arrow"></div></span></span></a>
-		<a href="/tokenize/" class="cta-btn split has-arr rwa-cta-outline" data-text="Tokenize Your Assets"><span class="cta-txt">Tokenize Your Assets</span><span class="cta-arr"><span class="arr"><div class="arr-img"><img src="<?php echo esc_url( get_template_directory_uri() . '/img/global/chevron-blue.svg' ); ?>" alt="arrow"></div></span></span></a>
+		   class="cta-btn split has-arr" 
+   data-text="<?php echo esc_attr($start_building_text); ?>">
+	<span class="cta-txt">
+		<?php echo esc_html($start_building_text); ?>
+	</span>
+	<span class="cta-arr">
+		<span class="arr">
+			<div class="arr-img">
+				<img 
+					src="<?php echo esc_url(get_template_directory_uri() . '/img/global/chevron-blue.svg'); ?>" 
+					alt="arrow"
+				>
+			</div>
+		</span>
+	</span>
+</a>
+
+<a href="/tokenize/" 
+   class="cta-btn split has-arr rwa-cta-outline" 
+   data-text="<?php echo esc_attr($tokenize_your_assets_text); ?>">
+	<span class="cta-txt">
+		<?php echo esc_html($tokenize_your_assets_text); ?>
+	</span>
+	<span class="cta-arr">
+		<span class="arr">
+			<div class="arr-img">
+				<img 
+					src="<?php echo esc_url(get_template_directory_uri() . '/img/global/chevron-blue.svg'); ?>" 
+					alt="arrow"
+				>
+			</div>
+		</span>
+	</span>
+</a>
 	</div>
 </section>
 <!-- END HERO -->
