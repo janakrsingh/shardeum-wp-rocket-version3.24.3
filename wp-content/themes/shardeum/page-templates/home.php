@@ -103,69 +103,73 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE START -->
 <?php
+$page_id = get_the_ID();
+
 $programmable_title = get_post_meta(
-	get_the_ID(),
+	$page_id,
 	'becomes_programmable_title',
 	true
 );
 
 $programmable_copy = get_post_meta(
-	get_the_ID(),
+	$page_id,
 	'becomes_programmable_title_copy',
 	true
 );
-?>
-
-<!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
-<section class="rwa-steps">
-	<?php
-$page_id = get_queried_object_id();
 
 $repeater_data = get_post_meta(
 	$page_id,
 	'becomes_programmable_section',
 	true
 );
-
-echo '<pre style="background:#fff;color:#000;padding:20px;position:relative;z-index:999999;">';
-echo 'PAGE ID: ' . esc_html($page_id) . "\n\n";
-echo 'REPEATER DATA:' . "\n";
-var_dump($repeater_data);
-echo '</pre>';
 ?>
 
-		<!-- Keep cards static for now -->
+<!-- SECTION: HOW RWA BECOMES PROGRAMMABLE -->
+<section class="rwa-steps">
+
+	<div class="rwa-steps-inner">
+
+		<div class="rwa-steps-head">
+
+			<?php if (!empty($programmable_title)) : ?>
+				<h2>
+					<?php echo esc_html($programmable_title); ?>
+				</h2>
+			<?php endif; ?>
+
+			<?php if (!empty($programmable_copy)) : ?>
+				<p>
+					<?php echo wp_kses_post($programmable_copy); ?>
+				</p>
+			<?php endif; ?>
+
+		</div>
+
+
+		<!-- TEMPORARY DEBUG -->
+		<pre style="background:#fff;color:#000;padding:20px;position:relative;z-index:999999;">
+<?php
+echo "PAGE ID: ";
+var_dump($page_id);
+
+echo "\n\nREPEATER DATA:\n";
+var_dump($repeater_data);
+?>
+		</pre>
+
 
 		<div class="rwa-steps-grid">
 
-			<?php
-$programmable_steps = rwmb_meta(
-	'becomes_programmable_section',
-	[],
-	get_the_ID()
-);
+			<!-- Keep static cards temporarily -->
 
-$first_step = !empty($programmable_steps[0])
-	? $programmable_steps[0]
-	: [];
-?>
-
-<div class="rwa-step-card">
-
-	<div class="rwa-step-num">1</div>
-
-	<h3>
-		<?php echo esc_html($first_step['title'] ?? 'Tokenize'); ?>
-	</h3>
-
-	<p>
-		<?php echo wp_kses_post(
-			$first_step['text']
-			?? 'Represent real-world assets, rights or entitlements as EVM-compatible tokens through smart contracts.'
-		); ?>
-	</p>
-
-</div>
+			<div class="rwa-step-card">
+				<div class="rwa-step-num">1</div>
+				<h3>Tokenize</h3>
+				<p>
+					Represent real-world assets, rights or entitlements as
+					EVM-compatible tokens through smart contracts.
+				</p>
+			</div>
 
 			<div class="rwa-step-card">
 				<div class="rwa-step-num">2</div>
@@ -198,6 +202,7 @@ $first_step = !empty($programmable_steps[0])
 		</div>
 
 	</div>
+
 </section>
 <!-- SECTION: HOW RWA BECOMES PROGRAMMABLE ENDS -->
 
