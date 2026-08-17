@@ -9,10 +9,26 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 ?>
 
 <!-- SECTION: HERO (RWA redesign) -->
-<section id="home-hero test" class="rwa-hero">
+<section id="home-hero" class="rwa-hero">
 	<div class="rwa-hero-topline">
-		<h1>Tokenize Real-World Assets and Rights<br>With Shardeum</h1>
-		<p>An EVM-compatible Layer 1 enabling developers to build, businesses to tokenize, and investors to access programmable real world value.</p>
+
+		<?php
+		$heading    = get_post_meta(get_the_ID(), 'heading', true);
+		$subheading = get_post_meta(get_the_ID(), 'sub_heading', true);
+		?>
+
+		<?php if (!empty($heading)) : ?>
+			<h1>
+				<?php echo wp_kses_post($heading); ?>
+			</h1>
+		<?php endif; ?>
+
+		<?php if (!empty($subheading)) : ?>
+			<p>
+				<?php echo esc_html($subheading); ?>
+			</p>
+		<?php endif; ?>
+
 	</div>
 
 	<div class="rwa-hero-diagram">
