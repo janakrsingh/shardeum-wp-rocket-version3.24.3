@@ -117,7 +117,8 @@ $programmable_copy = get_post_meta(
 	true
 );
 
-$repeater_data = get_post_meta(
+// Meta Box stores the repeater field as the number of rows.
+$programmable_count = (int) get_post_meta(
 	$page_id,
 	'becomes_programmable_section',
 	true
@@ -146,60 +147,51 @@ $repeater_data = get_post_meta(
 		</div>
 
 
-		<!-- TEMPORARY DEBUG -->
-		<pre style="background:#fff;color:#000;padding:20px;position:relative;z-index:999999;">
-<?php
-echo "PAGE ID: ";
-var_dump($page_id);
+		<?php if ($programmable_count > 0) : ?>
 
-echo "\n\nREPEATER DATA:\n";
-var_dump($repeater_data);
-?>
-		</pre>
+			<div class="rwa-steps-grid">
 
+				<?php for ($i = 0; $i < $programmable_count; $i++) : ?>
 
-		<div class="rwa-steps-grid">
+					<?php
+					$step_title = get_post_meta(
+						$page_id,
+						"becomes_programmable_section_{$i}_title",
+						true
+					);
 
-			<!-- Keep static cards temporarily -->
+					$step_text = get_post_meta(
+						$page_id,
+						"becomes_programmable_section_{$i}_text",
+						true
+					);
+					?>
 
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">1</div>
-				<h3>Tokenize</h3>
-				<p>
-					Represent real-world assets, rights or entitlements as
-					EVM-compatible tokens through smart contracts.
-				</p>
+					<div class="rwa-step-card">
+
+						<div class="rwa-step-num">
+							<?php echo esc_html($i + 1); ?>
+						</div>
+
+						<?php if (!empty($step_title)) : ?>
+							<h3>
+								<?php echo esc_html($step_title); ?>
+							</h3>
+						<?php endif; ?>
+
+						<?php if (!empty($step_text)) : ?>
+							<p>
+								<?php echo wp_kses_post($step_text); ?>
+							</p>
+						<?php endif; ?>
+
+					</div>
+
+				<?php endfor; ?>
+
 			</div>
 
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">2</div>
-				<h3>Mint &amp; Record</h3>
-				<p>
-					Issue tokens against approved real-world records and
-					establish an immutable, verifiable onchain ownership history.
-				</p>
-			</div>
-
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">3</div>
-				<h3>Program the Lifecycle</h3>
-				<p>
-					Set the rules to define how assets can be transferred,
-					paused, redeemed, or retired - and let smart contracts
-					execute those rules automatically.
-				</p>
-			</div>
-
-			<div class="rwa-step-card">
-				<div class="rwa-step-num">4</div>
-				<h3>Connect &amp; Settle</h3>
-				<p>
-					Connect with wallets, marketplaces and payment rails for
-					near-instant, low-fee onchain settlement.
-				</p>
-			</div>
-
-		</div>
+		<?php endif; ?>
 
 	</div>
 
