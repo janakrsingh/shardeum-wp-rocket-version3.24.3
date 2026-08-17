@@ -482,36 +482,7 @@ $link = get_field('validate_link');
 
 
 
-<!-- SECTION: BUCKET CTAS -->
 
-<section id="home-bucket-ctas" class="nopad has-open ctablock">
-	<div class="bucket-ctas nogap has-sizer" data-min="768">
-
-		<?php
-		$buckets = get_field('dev_buckets');
-		foreach ($buckets as $key => $row) : ?>
-
-			<div class="bucket-cta">
-				<div class="inner orangebg bdr size-box has-arr-xmov">
-					<div class="top">
-						<h2 class="head"><?= wp_kses_post($row['title']); ?></h2>
-						<div class="bucket-img svg-sized">
-							<img src="<?= esc_url($row['image']); ?>" alt="<?php echo esc_html($row['desc']) ?>">
-						</div>
-					</div>
-					<div class="bot bdr">
-						<p class="big">
-							<?= esc_html($row['desc']); ?>
-						</p>
-						<div class="arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow"></div>
-					</div>
-					<a href="<?= esc_url($row['link']['url']) ?>" target="<?= esc_attr($row['link']['target']) ?>" class="full"></a>
-				</div>
-			</div>
-
-		<?php endforeach ?>
-	</div>
-</section>
 
 
 <?php $home = true;
@@ -899,6 +870,42 @@ include('ecosystem-setup.php'); ?>
 </div>
 </div>
 </section>
+
+
+
+<!-- SECTION: BUCKET CTAS -->
+
+<section id="home-bucket-ctas" class="nopad has-open ctablock">
+	<div class="bucket-ctas nogap has-sizer" data-min="768">
+
+		<?php
+		$buckets = get_field('dev_buckets');
+		foreach ($buckets as $key => $row) : ?>
+
+			<div class="bucket-cta">
+				<div class="inner orangebg bdr size-box has-arr-xmov">
+					<div class="top">
+						<h2 class="head"><?= wp_kses_post($row['title']); ?></h2>
+						<div class="bucket-img svg-sized">
+							<img src="<?= esc_url($row['image']); ?>" alt="<?php echo esc_html($row['desc']) ?>">
+						</div>
+					</div>
+					<div class="bot bdr">
+						<p class="big">
+							<?= esc_html($row['desc']); ?>
+						</p>
+						<div class="arrow"><img src="<?= $GLOBALS['path'] ?>img/global/arrow.svg" alt="arrow"></div>
+					</div>
+					<a href="<?= esc_url($row['link']['url']) ?>" target="<?= esc_attr($row['link']['target']) ?>" class="full"></a>
+				</div>
+			</div>
+
+		<?php endforeach ?>
+	</div>
+</section>
+
+
+
 <!-- GLOBAL: OVERLAY -->
 
 <?php
