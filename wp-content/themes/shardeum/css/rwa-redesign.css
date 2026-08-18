@@ -345,9 +345,9 @@ a.rwa-cta-outline.cta-btn:hover {
     min-height: 300px;
 }
 
-.rwa-p-card.orange { background: #FF5A1F; }
-.rwa-p-card.green  { background: #A4FF00; }
-.rwa-p-card.cyan   { background: #4DD9F0; }
+.rwa-p-card.orange { background: #FF5A1F url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png); }
+.rwa-p-card.green  { background: #A4FF00 url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png); }
+.rwa-p-card.cyan   { background: #4DD9F0 url(https://shardeum.nyc3.cdn.digitaloceanspaces.com/shardeum/2024/11/event-bg.png); }
 
 .rwa-p-head {
     display: flex;
@@ -371,8 +371,8 @@ font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif;
 
 .rwa-p-icon {
 	flex: none;
-	width: 54px;
-	height: 54px;
+	width:75px;
+	height: 65px;
 	margin-top: 4px;
 }
 
