@@ -195,7 +195,7 @@ a.rwa-cta-outline.cta-btn:hover {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-	.rwa-hero-topline h1 { font-size: 40px; }
+	.rwa-hero-topline h1 { font-size: 40px;line-height: 50px; }
 }
 
 @media (max-width: 640px) {
@@ -485,7 +485,7 @@ section#home-future {
 }
 
 @media (max-width:1199px) {
-.rwa-hero-topline h1{line-height: 50px;}
+
 .rwa-steps-head {margin-bottom: 50px;}
 .rwa-steps-head h2{line-height: 60px; margin: 0 0 30px;}
 .rwa-step-card h3 {font-size: 20px;}
