@@ -503,7 +503,6 @@ section#home-future {
 
 @media (max-width:991px) {
 .rwa-steps-grid {grid-template-columns: repeat(2, 1fr);}
-.rwa-p-head h3 {font-size: 22px;line-height: 24px;}
 .rwa-p-card p {font-size: 16px;}
 .rwa-p-link {font-size: 16px;}
 section#home-community {padding-bottom: 220px;}
