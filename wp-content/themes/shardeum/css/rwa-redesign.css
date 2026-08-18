@@ -240,8 +240,7 @@ a.rwa-cta-outline.cta-btn:hover {
 .rwa-steps-head h2 {
 	font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif;
 	font-weight: 700;
-	font-size: 85px;
-	line-height: 48px;
+	line-height: 85px;
 	letter-spacing: -0.5px;
 	text-align: center;
 	margin: 0 0 40px;
@@ -303,12 +302,7 @@ a.rwa-cta-outline.cta-btn:hover {
 @media (max-width: 900px) {
 	.rwa-steps-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 560px) {
-	.rwa-steps { padding: 40px 20px; }
-	.rwa-steps-grid { grid-template-columns: 1fr; }
-	.rwa-steps-head { margin-bottom: 32px; }
-	.rwa-steps-head h2 { font-size: 28px; }
-}
+
 
 /* ==========================================================================
    "Built for Every Participant in the RWA Ecosystem"
@@ -328,7 +322,6 @@ a.rwa-cta-outline.cta-btn:hover {
 	text-align: center;
 	font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif;
 	font-weight: 700;
-	font-size: 85px;
 	line-height:85px;
 	color: #000;
 	margin: 0 0 48px;
@@ -473,8 +466,70 @@ section#home-future {
     padding-bottom: 160px;
 }
 
+@media (max-width:1400px) {
+.rwa-steps-inner{padding: 0px 0 0px;}
+.rwa-step-num{margin: 0 0 30px;}
+.rwa-steps-head h2{line-height: 45px;}
+.rwa-step-card h3 {font-size: 24px;}
+.rwa-step-card p { font-size: 20px;}
+
+.rwa-participants-h2{line-height: 78px;}
+.rwa-p-head{min-height: 135px;}
+.rwa-p-head h3{font-size: 42px;line-height: 45px;}
+.rwa-p-card p{font-size: 20px;}
+.rwa-p-link{font-size: 20px;}
+
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner h2.head {font-size: 50px;}
+}
+
+@media (max-width:1199px) {
+.rwa-steps-head {margin-bottom: 50px;}
+.rwa-steps-head h2{line-height: 60px; margin: 0 0 30px;}
+.rwa-step-card h3 {font-size: 20px;}
+	
+.rwa-p-head{min-height: 105px;}
+.rwa-p-head h3 {font-size: 30px;line-height: 30px;}
+
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner h2.head {font-size: 40px;}
+.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .bot.bdr p.big {font-size: 18px;}
+}
+
+@media (max-width:991px) {
+.rwa-steps-grid {grid-template-columns: repeat(2, 1fr);}
+.rwa-p-head h3 {font-size: 22px;line-height: 24px;}
+.rwa-p-card p {font-size: 16px;}
+.rwa-p-link {font-size: 16px;}
+section#home-community {padding-bottom: 220px;}
+
+#home-news .news-contents {padding-bottom: 40px;padding-top: 80px;}
+}
+
+
 @media (max-width: 900px) {
 	.rwa-p-cards { grid-template-columns: 1fr; }
 	.rwa-participants-inner { padding: 32px 20px; }
 	.rwa-participants-h2 { font-size: 34px; margin-bottom: 32px; }
 }
+
+@media (max-width: 560px) {
+	.rwa-steps { padding: 40px 20px; }
+	.rwa-steps-grid { grid-template-columns: 1fr; }
+	.rwa-steps-head { margin-bottom: 32px; }
+	.rwa-steps-head h2 { font-size: 40px; }
+	.rwa-steps-head p{ font-size: 22px; }
+	.rwa-participants{padding: 0 0px;}
+	.rwa-participants-h2 {font-size: 40px;padding: 0 0px;margin-bottom: 32px;line-height: 50px;}
+	.rwa-p-head{min-height: auto;}
+	.rwa-p-head h3 {font-size: 40px; line-height: 40px;}
+	.rwa-p-card p {font-size: 21px; line-height: 28px;}
+	.rwa-p-link{padding: 0 24px;}
+
+	.rwa-step-card h3 {font-size: 28px; line-height: 32px;}
+	.rwa-step-card p {font-size: 16px; margin-top: 16px !important;}
+
+	.home #home-bucket-ctas .bucket-ctas .bucket-cta .inner .bot.bdr p.big {font-size: 21px;}
+	
+.rwa-hero-topline h1 {font-size: 43px;}
+.rwa-hero-topline p {font-size: 21px;line-height: 26px;}
+}
+
