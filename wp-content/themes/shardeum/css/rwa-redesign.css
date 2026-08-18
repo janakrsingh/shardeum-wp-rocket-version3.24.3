@@ -221,13 +221,14 @@ a.rwa-cta-outline.cta-btn:hover {
    "How RWA Becomes Programmable" (4-step process)
    ========================================================================== */
 .rwa-steps {
-	padding: 56px 24px 96px;
+	padding: 70px 24px 96px;
 	background: #FCFAEF;
 }
 
 .rwa-steps-inner {
-	max-width: 1730px;
-	margin: 0 auto;
+    max-width: 1824px;
+    margin: 0 auto;
+    padding: 56px 50px 96px;
 }
 
 .rwa-steps-head {
@@ -242,7 +243,7 @@ a.rwa-cta-outline.cta-btn:hover {
 	line-height: 48px;
 	letter-spacing: -0.5px;
 	text-align: center;
-	margin: 0 0 14px;
+	margin: 0 0 40px;
 	color: #000;
 }
 
@@ -317,9 +318,9 @@ a.rwa-cta-outline.cta-btn:hover {
 }
 
 .rwa-participants-inner {
-    max-width: 1730px;
+    max-width: 1824px;
     margin: 0 auto;
-	padding: 56px 0 96px;
+    padding: 56px 50px 96px;
 }
 
 .rwa-participants-h2 {
