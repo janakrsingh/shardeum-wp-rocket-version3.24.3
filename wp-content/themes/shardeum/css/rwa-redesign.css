@@ -449,7 +449,7 @@ section#home-future .stats-grid {
 }
 
 
-#home-news .news-contents {
+body #home-news .news-contents {
     background: #CAFFEF;
     border-radius: 70px;
     margin: 15px 0;
@@ -503,7 +503,7 @@ section#home-future {
 .rwa-p-link {font-size: 16px;}
 section#home-community {padding-bottom: 220px;}
 
-#home-news .news-contents {padding-bottom: 40px;padding-top: 80px;}
+body #home-news .news-contents {padding-bottom: 40px;padding-top: 80px;}
 }
 
 
