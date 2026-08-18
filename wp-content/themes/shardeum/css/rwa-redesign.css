@@ -468,6 +468,10 @@ section#home-future {
     padding-bottom: 160px;
 }
 
+@media (max-width:1600px) {
+.validate-shm .col-leftimg {left: -7%;}
+}
+
 @media (max-width:1400px) {
 .rwa-steps-inner{padding: 0px 0 0px;}
 .rwa-step-num{margin: 0 0 30px;}
