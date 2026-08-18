@@ -514,7 +514,7 @@ section#home-community {padding-bottom: 220px;}
 }
 
 @media (max-width: 767px) {
-#home-news .news-contents {margin-top: 0px;}
+body #home-news .news-contents {margin-top: 0px;}
 }
 
 @media (max-width: 560px) {
