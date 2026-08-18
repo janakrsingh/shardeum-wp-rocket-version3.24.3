@@ -5,6 +5,8 @@
    ========================================================================== */
 
 /* ---------- Hero ---------- */
+#home-hero{ padding-left:20px; padding-right:20px;}
+
 .rwa-hero {
 	position: relative;
 	padding: 64px 24px 80px;
@@ -369,8 +371,8 @@ font-family: "Helvetica Neue LT Pro Bold Cd", sans-serif;
 
 .rwa-p-icon {
 	flex: none;
-	width: 34px;
-	height: 34px;
+	width: 54px;
+	height: 54px;
 	margin-top: 4px;
 }
 
@@ -511,18 +513,31 @@ section#home-community {padding-bottom: 220px;}
 	.rwa-participants-h2 { font-size: 34px; margin-bottom: 32px; }
 }
 
+@media (max-width: 767px) 
+#home-news .news-contents {margin-top: 0px;}
+}
+
 @media (max-width: 560px) {
 	.rwa-steps { padding: 40px 20px; }
 	.rwa-steps-grid { grid-template-columns: 1fr; }
 	.rwa-steps-head { margin-bottom: 32px; }
-	.rwa-steps-head h2 { font-size: 40px; }
+	.rwa-steps-head h2 { font-size: 40px; line-height: 40px;}
 	.rwa-steps-head p{ font-size: 22px; }
-	.rwa-participants{padding: 0 0px;}
-	.rwa-participants-h2 {font-size: 40px;padding: 0 0px;margin-bottom: 32px;line-height: 50px;}
-	.rwa-p-head{min-height: auto;}
+	.rwa-participants{padding: 0 0px; border-radius: 40px;}
+	.rwa-participants-inner {padding: 60px 20px;}
+	.rwa-participants-h2 {font-size: 40px;padding: 0 0px;margin-bottom: 32px;line-height:40px;}
+	.rwa-p-card {padding: 15px 0 32px;}
+	.rwa-p-head{min-height: auto; padding: 0 15px 40px;}
 	.rwa-p-head h3 {font-size: 40px; line-height: 40px;}
-	.rwa-p-card p {font-size: 21px; line-height: 28px;}
-	.rwa-p-link{padding: 0 24px;}
+	.rwa-p-card p {font-size: 21px; line-height: 28px; padding: 0 15px;}
+	.rwa-p-link{padding: 0 15px; font-size: 22px;}
+
+	section.validate-shm { margin: 50px 0;}
+
+	.max-wrap.max-16 {padding: 0px 0 0;}
+	.home #home-projects .slide-arrows {height: auto;}
+
+	#home-news .slide-arrows {margin-top: 40px;}
 
 	.rwa-step-card h3 {font-size: 28px; line-height: 32px;}
 	.rwa-step-card p {font-size: 16px; margin-top: 16px !important;}
@@ -531,5 +546,8 @@ section#home-community {padding-bottom: 220px;}
 	
 .rwa-hero-topline h1 {font-size: 43px;}
 .rwa-hero-topline p {font-size: 21px;line-height: 26px;}
+
+section#home-community {padding-left: 18px;padding-right: 18px;}
+	
 }
 
