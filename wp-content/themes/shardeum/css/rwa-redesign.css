@@ -513,7 +513,7 @@ section#home-community {padding-bottom: 220px;}
 	.rwa-participants-h2 { font-size: 34px; margin-bottom: 32px; }
 }
 
-@media (max-width: 767px) 
+@media (max-width: 767px) {
 #home-news .news-contents {margin-top: 0px;}
 }
 
