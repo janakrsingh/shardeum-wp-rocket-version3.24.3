@@ -233,7 +233,9 @@ jQuery(document).ready(function ($) {
   });
 });
 
-
+if (window.innerWidth <= 767) {
+  document.querySelector('.social-links').style.display = 'none';
+}
 
 </script>
 
