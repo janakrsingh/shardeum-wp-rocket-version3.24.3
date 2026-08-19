@@ -492,10 +492,10 @@ include('ecosystem-setup.php'); ?>
 <div class="max-wrap max-16">
 
 <div class="text-center pdlr100">
-	<div class="project-count dsk-only">
+	<!-- <div class="project-count dsk-only">
 		<p class="commonh2"><?= esc_html($totProjects); ?></p>
 		<p class="sm"><?php echo esc_html('Projects & Counting!') ?></p>
-	</div>
+	</div> -->
 
  <?php
 $project_heading = get_post_meta( get_the_ID(), 'project_heading', true );
