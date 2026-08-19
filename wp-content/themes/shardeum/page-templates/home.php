@@ -1236,7 +1236,6 @@ if (!empty($callout_data)) {
 
 
 <?php get_footer(); ?>
-<<<<<<< HEAD
 
 
 <style>
