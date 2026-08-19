@@ -231,9 +231,6 @@ jQuery(document).ready(function ($) {
     window.winW = window.innerWidth;
     updateRoadmap(roadmap);
   });
-	 if (jQuery(window).width() <= 767) {
-        jQuery('.social-links').hide();
-    }
 });
 
 </script>
