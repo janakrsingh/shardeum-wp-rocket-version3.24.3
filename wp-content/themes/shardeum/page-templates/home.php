@@ -497,9 +497,12 @@ include('ecosystem-setup.php'); ?>
 		<p class="sm"><?php echo esc_html('Projects & Counting!') ?></p>
 	</div>
 
+ <?php
+$project_heading = get_post_meta( get_the_ID(), 'project_heading', true );
+?>
+	
 	<div class="projects-header big-hl-wrap">
-		<h2>project heading</h2>
-		
+		<h2><?php echo esc_html( $project_heading ); ?></h2>
 	</div>
 
 	<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem"></a>
