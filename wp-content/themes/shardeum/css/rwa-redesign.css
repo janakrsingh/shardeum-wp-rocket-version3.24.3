@@ -537,6 +537,9 @@ body #home-news .news-contents {margin-top: 0px;border-radius: 40px; padding-top
 	#home-shard .slide-arrows.cn {height: auto;}
 
 	footer#globalFooter {padding-top: 0;}
+	  footer#globalFooter {
+   margin-top: -1px;
+    }
 }
 
 @media (max-width: 560px) {
