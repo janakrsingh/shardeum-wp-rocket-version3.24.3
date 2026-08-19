@@ -1057,7 +1057,7 @@ $totNews = $maxNews;
 
 <!-- SECTION: FUTURE -->
 
-<section id="home-future" class="sidepad-sm pt-100 has-open">
+<section id="home-future" class="sidepad-sm pt-100 has-open" style="display: none;">
 
 <div class="text-center">
 <?php
