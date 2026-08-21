@@ -506,6 +506,7 @@ $project_heading = get_post_meta( get_the_ID(), 'project_heading', true );
 	</div>
 
 	<a href="<?= $GLOBALS['url'] ?>ecosystem/" class="cta-btn split has-arr" data-text="Explore the Ecosystem"></a>
+		<a href="<?= $GLOBALS['url'] ?>test/" class="cta-btn split has-arr" data-text="Test"></a>
 
 	<div class="globe dsk-only"><img src="<?= $GLOBALS['path'] ?>img/global/icon-globe.svg" alt="globe"></div>
 </div>
