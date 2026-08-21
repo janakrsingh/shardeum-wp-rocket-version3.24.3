@@ -78,6 +78,52 @@ $GLOBALS['url']  = esc_url($GLOBALS['url']);
 	</span>
 </a>
 	</div>
+	<?php
+$global_cta = get_field('global_cta', 'option');
+
+$cta_9  = $global_cta[8]['cta_btn'] ?? null;
+$cta_10 = $global_cta[9]['cta_btn'] ?? null;
+?>
+
+<div class="rwa-hero-ctas">
+
+    <?php if ($cta_9): ?>
+        <a href="<?php echo esc_url($cta_9['url']); ?>"
+           class="cta-btn split has-arr"
+           target="<?php echo esc_attr($cta_9['target'] ?: '_self'); ?>"
+           data-text="<?php echo esc_attr($cta_9['title']); ?>">
+
+            <span class="cta-txt"><?php echo esc_html($cta_9['title']); ?></span>
+
+            <span class="cta-arr">
+                <span class="arr">
+                    <div class="arr-img">
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/global/chevron-blue.svg'); ?>" alt="arrow">
+                    </div>
+                </span>
+            </span>
+        </a>
+    <?php endif; ?>
+
+    <?php if ($cta_10): ?>
+        <a href="<?php echo esc_url($cta_10['url']); ?>"
+           class="cta-btn split has-arr rwa-cta-outline"
+           target="<?php echo esc_attr($cta_10['target'] ?: '_self'); ?>"
+           data-text="<?php echo esc_attr($cta_10['title']); ?>">
+
+            <span class="cta-txt"><?php echo esc_html($cta_10['title']); ?></span>
+
+            <span class="cta-arr">
+                <span class="arr">
+                    <div class="arr-img">
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/img/global/chevron-blue.svg'); ?>" alt="arrow">
+                    </div>
+                </span>
+            </span>
+        </a>
+    <?php endif; ?>
+
+</div>
 </section>
 <!-- END HERO -->
 
