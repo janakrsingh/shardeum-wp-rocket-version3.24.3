@@ -1666,7 +1666,10 @@ function log_page_visits() {
 
     $current_time = current_time('H:i:s');
 
-    $log_file = ABSPATH . 'page_visit_log.txt';
+    // SECURITY: do NOT write into ABSPATH (the web root) - anything there is publicly
+    // downloadable at https://<site>/page_visit_log.txt and leaked visitor IPs.
+    // Use the system temp dir instead (not web-accessible). Read it via the app console.
+    $log_file = sys_get_temp_dir() . '/page_visit_log.txt';
 
     $log_entry = sprintf("IP: %s | Page: %s | Time: %s\n", $ip, $page_title, $current_time);
 

@@ -19,3 +19,13 @@
 # Note: If you wish to whitelist themes,
 # uncomment the next line
 #/wp-content/themes
+
+# SECURITY: files in the web root are publicly downloadable. Never commit
+# runtime logs, debug/phpinfo scripts or WordPress export dumps here.
+/page_visit_log.txt
+/wp-content/debug.log
+/info.php
+/test.php
+/tester.php
+/phpinfo.php
+/*.WordPress.*.xml

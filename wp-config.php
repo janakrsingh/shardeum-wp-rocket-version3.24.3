@@ -97,7 +97,10 @@ $table_prefix = 'wp_';
  * @link https://wordpress.org/documentation/article/debugging-in-wordpress/
  */
 define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
+// SECURITY: WP_DEBUG_LOG=true writes wp-content/debug.log INSIDE the web root, where it is
+// publicly downloadable (https://stg.shardeum.org/wp-content/debug.log). Keep debugging on
+// but write the log to the system temp dir instead (not web-accessible).
+define('WP_DEBUG_LOG', sys_get_temp_dir() . '/wp-debug.log');
 define('WP_DEBUG_DISPLAY', false);
 @ini_set('display_errors', 0);
 define('BREVO_API_KEY', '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');
