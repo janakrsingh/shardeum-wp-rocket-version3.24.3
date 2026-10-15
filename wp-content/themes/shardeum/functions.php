@@ -393,7 +393,7 @@ function fetch_projects_from_airtable($for_ajax = false)
 		// If data is found in the cache, return it
 		return $cached_projects;
 	} else {
-		$api_key = 'patFmobECz0ZCWyhN.3d555a264ee71636c9abd3f428322c8df3abeb93c52396a263b4f4a6ad37eda4'; // Replace with your actual API key
+		$api_key = getenv('AIRTABLE_API_KEY');
 		$base_id = 'appYSqEEnRwWor3V9'; // Replace with your actual Base ID
 		$table_name = 'projects'; // Replace with your actual Table Name
 		$encoded_table_name = rawurlencode($table_name);
