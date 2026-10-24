@@ -50,8 +50,8 @@ define( 'DB_CHARSET', 'utf8' );
 /** The database collate type. Don't change this if in doubt. */
 define( 'DB_COLLATE', '' );
 
-define('AUTOMATIC_UPDATER_DISABLED', true);
-define('WP_AUTO_UPDATE_CORE', false);
+// define('AUTOMATIC_UPDATER_DISABLED', true);
+// define('WP_AUTO_UPDATE_CORE', false);
 
 
 /**#@+
