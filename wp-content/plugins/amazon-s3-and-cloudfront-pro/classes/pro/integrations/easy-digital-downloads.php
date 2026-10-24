@@ -109,7 +109,10 @@ class Easy_Digital_Downloads extends Integration {
 		// Official EDD S3 addon upload - path should not start with '/', 'http', 'https' or 'ftp' or contain AWSAccessKeyId
 		$url = parse_url( $file_name );
 
-		if ( ( '/' !== $file_name[0] && false === isset( $url['scheme'] ) ) || false !== ( strpos( $file_name, 'AWSAccessKeyId' ) ) ) {
+		if (
+			( '/' !== $file_name[0] && false === isset( $url['scheme'] ) ) ||
+			false !== ( strpos( $file_name, 'AWSAccessKeyId' ) )
+		) {
 			$bucket  = ( isset( $edd_options['edd_amazon_s3_bucket'] ) ) ? trim( $edd_options['edd_amazon_s3_bucket'] ) : $this->as3cf->get_setting( 'bucket' );
 			$expires = time() + $expires;
 
@@ -155,9 +158,8 @@ class Easy_Digital_Downloads extends Integration {
 				}
 
 				if ( $this->as3cf->is_pro_plugin_setup( true ) ) {
-
 					$options = array(
-						'object_keys' => array( null ),
+						'object_keys' => array( $as3cf_item::primary_object_key() ),
 						'set_private' => true,
 					);
 					$result  = $acl_handler->handle( $as3cf_item, $options );
@@ -220,7 +222,7 @@ class Easy_Digital_Downloads extends Integration {
 
 			// set acl to public
 			$options = array(
-				'object_keys' => array( null ),
+				'object_keys' => array( $as3cf_item::primary_object_key() ),
 				'set_private' => false,
 			);
 			$result  = $acl_handler->handle( $as3cf_item, $options );

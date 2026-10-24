@@ -36,10 +36,11 @@
 	import Nav from "./Nav.svelte";
 	import Pages from "../components/Pages.svelte";
 
-	export let init = {};
+	let { init = {} } = $props();
 
 	// During initialization set config store to passed in values to avoid undefined values in components during mount.
 	// This saves having to do a lot of checking of values before use.
+	// svelte-ignore state_referenced_locally
 	config.set( init );
 	pages.set( defaultPages );
 
@@ -168,14 +169,18 @@
 	}
 
 	// Catch changes to running tool as soon as possible.
-	$: if ( $running ) {
-		handleStateUpdate( $config );
-	}
+	$effect.pre( () => {
+		if ( $running ) {
+			handleStateUpdate( $config );
+		}
+	} );
 
 	// Catch changes to needing access credentials as soon as possible.
-	$: if ( $needs_access_keys ) {
-		handleStateUpdate( $config );
-	}
+	$effect.pre( () => {
+		if ( $needs_access_keys ) {
+			handleStateUpdate( $config );
+		}
+	} );
 
 	onMount( () => {
 		// Make sure state dependent data is up-to-date.
@@ -192,8 +197,12 @@
 	} );
 
 	// Make sure all inline notifications are in place.
-	$: settings_notifications.update( ( notices ) => settingsNotifications.process( notices, $settings, $current_settings, $strings ) );
-	$: settings_notifications.update( ( notices ) => toolSettingsNotifications.process( notices, $settings, $current_settings, $strings, $counts, $licence ) );
+	$effect.pre( () => {
+		settings_notifications.update( ( notices ) => settingsNotifications.process( notices, $settings, $current_settings, $strings ) );
+	} );
+	$effect.pre( () => {
+		settings_notifications.update( ( notices ) => toolSettingsNotifications.process( notices, $settings, $current_settings, $strings, $counts, $licence ) );
+	} );
 </script>
 
 <Settings header={Header}>

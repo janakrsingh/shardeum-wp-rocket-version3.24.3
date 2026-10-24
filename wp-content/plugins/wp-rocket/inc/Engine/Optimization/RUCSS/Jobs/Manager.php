@@ -86,8 +86,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 	 * @return array
 	 */
 	public function get_pending_jobs( int $num_rows ): array {
-		$this->logger::debug( "RUCSS: Start getting number of {$num_rows} pending jobs." );
-
 		$pending_jobs = $this->query->get_pending_jobs( $num_rows );
 
 		if ( ! $pending_jobs ) {
@@ -109,7 +107,12 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 	 * @return void
 	 */
 	public function validate_and_fail( array $job_details, $row_details, string $optimization_type ): void {
-		if ( 'all' !== $optimization_type || $this->optimization_type !== $optimization_type ) {
+		if ( 'all' !== $optimization_type && $this->optimization_type !== $optimization_type ) {
+			return;
+		}
+
+		if ( ! empty( $job_details['status'] ) && 'failed' === $job_details['status'] ) {
+			$this->make_status_failed( $row_details->url, $row_details->is_mobile, '500', $job_details['message'] );
 			return;
 		}
 
@@ -118,12 +121,9 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 		 *
 		 * @since 3.13.3
 		 *
-		 * @param int min size.
+		 * @param int $min_rucss_size min size.
 		 */
-		$min_rucss_size = apply_filters( 'rocket_min_rucss_size', 150 );
-		if ( ! is_numeric( $min_rucss_size ) ) {
-			$min_rucss_size = 150;
-		}
+		$min_rucss_size = wpm_apply_filters_typed( 'integer', 'rocket_min_rucss_size', 150 );
 
 		if ( isset( $job_details['contents']['shakedCSS_size'] ) && intval( $job_details['contents']['shakedCSS_size'] ) < $min_rucss_size ) {
 			$message = 'RUCSS: shakedCSS size is less than ' . $min_rucss_size;
@@ -167,8 +167,6 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 			return;
 		}
 
-		// Everything is fine, save the usedcss into DB, change status to completed and reset queue_name and job_id.
-		$this->logger::debug( 'RUCSS: Save used CSS for url: ' . $row_details->url );
 		$this->query->make_status_completed( $row_details->url, $row_details->is_mobile, $hash );
 	}
 
@@ -194,8 +192,7 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 		 *
 		 * @param array $skipped_attr Array of safelist values.
 		 */
-		$skipped_attr = apply_filters( 'rocket_rucss_skip_styles_with_attr', [] );
-		$skipped_attr = ( is_array( $skipped_attr ) ) ? $skipped_attr : [];
+		$skipped_attr = wpm_apply_filters_typed( 'array', 'rocket_rucss_skip_styles_with_attr', [] );
 
 		return [
 			'rucss_safelist'    => $safelist,
@@ -218,5 +215,25 @@ class Manager implements ManagerInterface, LoggerAwareInterface {
 		}
 
 		return $this->optimization_type;
+	}
+
+	/**
+	 * Process Job ID by saving it into DB.
+	 *
+	 * @param string $url Row url.
+	 * @param array  $response API Response array.
+	 * @param bool   $is_mobile Is mobile or not.
+	 * @param string $optimization_type Optimization type.
+	 *
+	 * @return void
+	 */
+	public function process_jobid( string $url, array $response, bool $is_mobile, string $optimization_type ) {
+		$this->make_status_pending(
+			$url,
+			$response['contents']['jobId'],
+			$response['contents']['queueName'],
+			$is_mobile,
+			$optimization_type
+		);
 	}
 }

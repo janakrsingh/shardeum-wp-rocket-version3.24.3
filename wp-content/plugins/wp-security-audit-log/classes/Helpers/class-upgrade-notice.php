@@ -5,9 +5,9 @@
  * @package    wsal
  * @subpackage helpers
  * @since      4.6.0
- * @copyright  2025 Melapress
- * @license    https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
- * @link       https://wordpress.org/plugins/wp-2fa/
+ * @copyright  2026 Melapress
+ * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
+ * @link       https://wordpress.org/plugins/wp-security-audit-log/
  */
 
 declare(strict_types=1);

@@ -1,7 +1,6 @@
 <script>
-	import {createEventDispatcher, getContext, hasContext} from "svelte";
+	import {getContext, hasContext} from "svelte";
 	import {writable} from "svelte/store";
-	import {pop} from "svelte-spa-router";
 	import {strings} from "../js/stores";
 	import {tools} from "./stores";
 	import SubPage from "../components/SubPage.svelte";
@@ -9,11 +8,18 @@
 	import PanelRow from "../components/PanelRow.svelte";
 	import BackNextButtonsRow from "../components/BackNextButtonsRow.svelte";
 
+	/**
+	 * @typedef {Object} Props
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { onRouteEvent } = $props();
+
 	const tool = $tools.copy_buckets;
-	const dispatch = createEventDispatcher();
 
 	// Parent page may want to be locked.
-	let settingsLocked = writable( false );
+	let settingsLocked = $state( writable( false ) );
 
 	if ( hasContext( "settingsLocked" ) ) {
 		settingsLocked = getContext( "settingsLocked" );
@@ -25,7 +31,7 @@
 	 * @return {Promise<void>}
 	 */
 	async function handleSkip() {
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 
 	/**
@@ -35,7 +41,7 @@
 	 */
 	async function handleNext() {
 		await tools.start( tool );
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 </script>
 
@@ -52,8 +58,8 @@
 	</Panel>
 
 	<BackNextButtonsRow
-		on:skip={handleSkip}
-		on:next={handleNext}
+		onSkip={handleSkip}
+		onNext={handleNext}
 		skipText={$strings.no}
 		nextText={$strings.yes}
 		skipVisible={true}

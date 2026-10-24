@@ -659,7 +659,7 @@ class AS3CF_Pro_Licences_Updates extends Delicious_Brains_API_Licences {
 		), $args );
 
 		// Don't show if current user has dismissed notice
-		if ( $args['dashboard'] && get_user_meta( get_current_user_id(), $this->plugin->prefix . '-dismiss-licence-notice' ) ) {
+		if ( $args['dashboard'] && get_user_meta( get_current_user_id(), $this->plugin->prefix . '-dismiss-licence-notice', true ) ) {
 			return;
 		}
 

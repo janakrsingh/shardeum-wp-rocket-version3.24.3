@@ -6,13 +6,16 @@
  * @since 1.6.7.1
  */
 
+'use strict';
+
 var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, window, $ ) {
+
 	/**
 	 * Public functions and properties.
 	 *
 	 * @since 1.6.7.1
 	 *
-	 * @type {Object}
+	 * @type {object}
 	 */
 	var app = {
 
@@ -21,7 +24,8 @@ var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, wi
 		 *
 		 * @since 1.6.7.1
 		 */
-		init() {
+		init: function() {
+
 			$( app.ready );
 		},
 
@@ -30,7 +34,8 @@ var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, wi
 		 *
 		 * @since 1.6.7.1
 		 */
-		ready() {
+		ready: function() {
+
 			app.events();
 		},
 
@@ -39,7 +44,8 @@ var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, wi
 		 *
 		 * @since 1.6.7.1
 		 */
-		events() {
+		events: function() {
+
 			$( document ).on(
 				'click',
 				'.wpforms-notice .notice-dismiss, .wpforms-notice .wpforms-notice-dismiss',
@@ -52,9 +58,10 @@ var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, wi
 		 *
 		 * @since 1.6.7.1
 		 *
-		 * @param {Object} e Event object.
-		 */
-		dismissNotice( e ) {
+		 * @param {object} e Event object.
+		 * */
+		dismissNotice: function( e ) {
+
 			const $element = $( e.target );
 
 			if ( ! $element.hasClass( 'wpforms-review-out' ) ) {
@@ -75,6 +82,7 @@ var WPFormsAdminNotices = window.WPFormsAdminNotices || ( function( document, wi
 	};
 
 	return app;
+
 }( document, window, jQuery ) );
 
 // Initialize.

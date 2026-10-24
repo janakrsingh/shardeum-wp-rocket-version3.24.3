@@ -15,6 +15,11 @@ use WSAL\Controllers\Twilio\Twilio;
 use WSAL\Helpers\Settings\Settings_Builder;
 use WSAL\Extensions\Helpers\Notification_Helper;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $built_in_notifications = (array) Settings_Helper::get_option_value( Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME, array() );
 
 $defaults = '';
@@ -49,7 +54,7 @@ Settings_Builder::set_current_options( $notifications );
 
 Settings_Builder::build_option(
 	array(
-		'title'         => esc_html__( 'WordPress notification settings', 'wp-security-audit-log' ),
+		'title'         => esc_html__( 'Built-in WordPress notifications', 'wp-security-audit-log' ),
 		'id'            => 'built-in-notification-settings-tab',
 		'type'          => 'tab-title',
 		'settings_name' => Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME,

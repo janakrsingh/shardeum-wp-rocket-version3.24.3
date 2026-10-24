@@ -4,10 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit26553
+class ComposerStaticInitfd3cc1b27dea64ef382c40434b0bdd56
 {
     public static $prefixLengthsPsr4 = array (
-        'W' => 
+        'W' =>
         array (
             'WSAL\\Extensions\\' => 16,
             'WSAL\\' => 5,
@@ -15,11 +15,11 @@ class ComposerStaticInit26553
     );
 
     public static $prefixDirsPsr4 = array (
-        'WSAL\\Extensions\\' => 
+        'WSAL\\Extensions\\' =>
         array (
             0 => __DIR__ . '/../..' . '/extensions',
         ),
-        'WSAL\\' => 
+        'WSAL\\' =>
         array (
             0 => __DIR__ . '/../..' . '/classes',
         ),
@@ -56,10 +56,13 @@ class ComposerStaticInit26553
         'WSAL\\Extensions\\Helpers\\Notification_Helper' => __DIR__ . '/../..' . '/classes/notification/class-notification-helper.php',
         'WSAL\\Extensions\\Helpers\\Notification_Template' => __DIR__ . '/../..' . '/classes/notification/class-notification-template.php',
         'WSAL\\Extensions\\Notifications\\Custom_Notifications' => __DIR__ . '/../..' . '/classes/notification/Lists/class-custom-notifications.php',
+        'WSAL\\FeedbackForm\\Feedback_Form' => __DIR__ . '/../..' . '/classes/FeedbackForm/class-feedback-form.php',
         'WSAL\\Helpers\\Assets' => __DIR__ . '/../..' . '/classes/Helpers/class-assets.php',
         'WSAL\\Helpers\\Classes_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-classes-helper.php',
+        'WSAL\\Helpers\\Credential_Settings_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-credential-settings-helper.php',
         'WSAL\\Helpers\\DateTime_Formatter_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-datetime-formatter-helper.php',
         'WSAL\\Helpers\\Email_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-email-helper.php',
+        'WSAL\\Helpers\\Encryption_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-encryption-helper.php',
         'WSAL\\Helpers\\File_Helper' => __DIR__ . '/../..' . '/classes/Helpers/class-file-helper.php',
         'WSAL\\Helpers\\Formatters\\Alert_Formatter' => __DIR__ . '/../..' . '/classes/Helpers/formatters/class-alert-formatter.php',
         'WSAL\\Helpers\\Formatters\\Alert_Formatter_Configuration' => __DIR__ . '/../..' . '/classes/Helpers/formatters/class-alert-formatter-configuration.php',
@@ -87,6 +90,7 @@ class ComposerStaticInit26553
         'WSAL\\MainWP\\MainWP_Helper' => __DIR__ . '/../..' . '/classes/MainWPAddon/class-mainwp-helper.php',
         'WSAL\\MainWP\\MainWP_Settings' => __DIR__ . '/../..' . '/classes/MainWPAddon/class-mainwp-settings.php',
         'WSAL\\Migration\\Metadata_Migration_440' => __DIR__ . '/../..' . '/classes/Migration/class-metadata-migration-440.php',
+        'WSAL\\PMP_Addon_Member_Edit_Panel\\PMP_Addon_Member_Edit_Panel' => __DIR__ . '/../..' . '/classes/PMPAddon/class-pmp-addon-member-edit-panel.php',
         'WSAL\\PluginExtensions\\WFCM_Extension' => __DIR__ . '/../..' . '/classes/PluginExtensions/class-wfcm-extension.php',
         'WSAL\\Utils\\Abstract_Migration' => __DIR__ . '/../..' . '/classes/Migration/class-abstract-migration.php',
         'WSAL\\Utils\\Migrate_53' => __DIR__ . '/../..' . '/classes/Migration/class-migrate-53.php',
@@ -96,12 +100,16 @@ class ComposerStaticInit26553
         'WSAL\\Views\\Setup_Wizard' => __DIR__ . '/../..' . '/classes/Views/class-setup-wizard.php',
         'WSAL\\WP_Sensors\\ACF_Meta_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-acf-meta-sensor.php',
         'WSAL\\WP_Sensors\\ACF_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-acf-sensor.php',
+        'WSAL\\WP_Sensors\\AI_WP_Plugin_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-ai-wp-plugin-sensor.php',
         'WSAL\\WP_Sensors\\Alerts\\ACF_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-acf-custom-alerts.php',
+        'WSAL\\WP_Sensors\\Alerts\\AI_WP_Plugin_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-ai-wp-plugin-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\BBPress_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-bbpress-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Gravity_Forms_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-gravity-forms-custom-alerts.php',
+        'WSAL\\WP_Sensors\\Alerts\\LearnDash_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-learndash-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\MainWP_Server_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-mainwp-server-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Memberpress_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-memberpress-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Multisite_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-multisite-custom-alerts.php',
+        'WSAL\\WP_Sensors\\Alerts\\Paid_Memberships_Pro_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-paid-memberships-pro-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Rank_Math_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-rank-math-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Redirection_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-redirection-custom-alerts.php',
         'WSAL\\WP_Sensors\\Alerts\\Tablepress_Custom_Alerts' => __DIR__ . '/../..' . '/classes/WPSensors/Alerts/class-tablepress-custom-alerts.php',
@@ -115,22 +123,29 @@ class ComposerStaticInit26553
         'WSAL\\WP_Sensors\\BBPress_User_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-bbpress-user-sensor.php',
         'WSAL\\WP_Sensors\\Gravity_Forms_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-gravity-forms-sensor.php',
         'WSAL\\WP_Sensors\\Helpers\\ACF_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-acf-helper.php',
+        'WSAL\\WP_Sensors\\Helpers\\AI_WP_Plugin_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-ai-wp-plugin-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\BBPress_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-bbpress-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\GravityForms_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-gravityforms-helper.php',
+        'WSAL\\WP_Sensors\\Helpers\\LearnDash_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-learndash-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\MainWP_Server_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-mainwp-server-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\MemberPress_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-memberpress-helper.php',
+        'WSAL\\WP_Sensors\\Helpers\\Paid_Memberships_Pro_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-paid-memberships-pro-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\Rank_Math_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-rank-math-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\Redirection_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-redirection-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\TablePress_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-tablepress-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\Termly_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-termly-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\WPForms_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-wpforms-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\WP_2FA_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-wp-2fa-helper.php',
+        'WSAL\\WP_Sensors\\Helpers\\WP_AI_Connectors_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-wp-ai-connectors-helper.php',
+        'WSAL\\WP_Sensors\\Helpers\\WP_Plugins_Themes_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-wp-plugins-themes-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\Woocommerce_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-woocommerce-helper.php',
         'WSAL\\WP_Sensors\\Helpers\\Yoast_SEO_Helper' => __DIR__ . '/../..' . '/classes/WPSensors/Helpers/class-yoast-seo-helper.php',
+        'WSAL\\WP_Sensors\\LearnDash_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-learndash-sensor.php',
         'WSAL\\WP_Sensors\\MainWP_Server_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-mainwp-server-sensor.php',
         'WSAL\\WP_Sensors\\Main_WP_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-main-wp-sensor.php',
         'WSAL\\WP_Sensors\\MemberPress_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-memberpress-sensor.php',
         'WSAL\\WP_Sensors\\Multisite_Sign_Up_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-multisite-sign-up-sensor.php',
+        'WSAL\\WP_Sensors\\Paid_Memberships_Pro_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-paid-memberships-pro-sensor.php',
         'WSAL\\WP_Sensors\\Rank_Math_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-rank-math-sensor.php',
         'WSAL\\WP_Sensors\\Redirection_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-redirection-sensor.php',
         'WSAL\\WP_Sensors\\TablePress_Sensor' => __DIR__ . '/../..' . '/classes/WPSensors/class-tablepress-sensor.php',
@@ -171,9 +186,9 @@ class ComposerStaticInit26553
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit26553::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit26553::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit26553::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitfd3cc1b27dea64ef382c40434b0bdd56::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitfd3cc1b27dea64ef382c40434b0bdd56::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitfd3cc1b27dea64ef382c40434b0bdd56::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -2215,12 +2215,12 @@ class Quiz_Maker_Public {
 
 Join me to master blockchain fundamentals by diving into the quiz today 
 
-https://shm.gg/quiz";
+";
 					
 					if($quiz['id'] == 15){
-						$twitter_text = "I’ve earned a unique NFT 🎁after completing all the 10 Levels in #BlockchainGrandmaster quiz program by Shardeum! 
+						$twitter_text = "I've upskilled myself with Shardeum's Blockchain #Quiz!  
 
-You can now join me by taking the quiz";
+Join me to master blockchain fundamentals by diving into the quiz today";
 					}
 					
 					$twitter_text = urlencode($twitter_text);

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace WP_Rocket\Engine\Preload;
 
+use WP_Post;
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Preload\Activation\Activation;
 use WP_Rocket\Engine\Preload\Controller\CheckExcludedTrait;
@@ -11,9 +12,10 @@ use WP_Rocket\Engine\Preload\Controller\LoadInitialSitemap;
 use WP_Rocket\Engine\Preload\Controller\Queue;
 use WP_Rocket\Engine\Preload\Database\Queries\Cache;
 use WP_Rocket\Event_Management\Subscriber_Interface;
-use WP_Rocket_Mobile_Detect;
+use WP_Rocket\Dependencies\Detection\MobileDetect;
 use WP_Rocket\Logger\LoggerAware;
 use WP_Rocket\Logger\LoggerAwareInterface;
+use WP_Rocket\Engine\Common\Utils;
 
 class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 
@@ -58,7 +60,7 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	/**
 	 * Mobile detector instance.
 	 *
-	 * @var WP_Rocket_Mobile_Detect
+	 * @var MobileDetect
 	 */
 	protected $mobile_detect;
 
@@ -72,15 +74,15 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	/**
 	 * Creates an instance of the class.
 	 *
-	 * @param Options_Data            $options Options instance.
-	 * @param LoadInitialSitemap      $controller controller creating the initial task.
-	 * @param Cache                   $query Cache query instance.
-	 * @param Activation              $activation Activation manager.
-	 * @param WP_Rocket_Mobile_Detect $mobile_detect Mobile detector instance.
-	 * @param ClearCache              $clear_cache Clear cache controller.
-	 * @param Queue                   $queue Preload queue.
+	 * @param Options_Data       $options Options instance.
+	 * @param LoadInitialSitemap $controller controller creating the initial task.
+	 * @param Cache              $query Cache query instance.
+	 * @param Activation         $activation Activation manager.
+	 * @param MobileDetect       $mobile_detect Mobile detector instance.
+	 * @param ClearCache         $clear_cache Clear cache controller.
+	 * @param Queue              $queue Preload queue.
 	 */
-	public function __construct( Options_Data $options, LoadInitialSitemap $controller, $query, Activation $activation, WP_Rocket_Mobile_Detect $mobile_detect, ClearCache $clear_cache, Queue $queue ) {
+	public function __construct( Options_Data $options, LoadInitialSitemap $controller, $query, Activation $activation, MobileDetect $mobile_detect, ClearCache $clear_cache, Queue $queue ) {
 		$this->options       = $options;
 		$this->controller    = $controller;
 		$this->query         = $query;
@@ -127,7 +129,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 				[ 'add_cache_reject_uri_to_excluded' ],
 			],
 			'rocket_rucss_after_clearing_failed_url' => [ 'clean_urls', 20 ],
-			'rocket_atf_after_clearing_failed_url'   => [ 'clean_urls', 20 ],
 			'transition_post_status'                 => [ 'remove_private_post', 10, 3 ],
 			'rocket_preload_exclude'                 => [ 'exclude_private_url', 10, 2 ],
 		];
@@ -296,6 +297,10 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * @return void
 	 */
 	public function clean_full_cache() {
+		if ( ! $this->options->get( 'manual_preload', 0 ) ) {
+			return;
+		}
+
 		set_transient( 'wpr_preload_running', true );
 		$this->queue->add_job_preload_job_check_finished_async();
 		$this->clear_cache->full_clean();
@@ -304,9 +309,9 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	/**
 	 * Preload after clearing some cache.
 	 *
-	 * @param stdClass $object object modified.
-	 * @param array    $urls urls cleaned.
-	 * @param string   $lang lang from the website.
+	 * @param object $object object modified.
+	 * @param array  $urls urls cleaned.
+	 * @param string $lang lang from the website.
 	 * @return void
 	 */
 	public function clean_partial_cache( $object, array $urls, $lang ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.objectFound
@@ -394,29 +399,12 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 			return;
 		}
 
-		foreach ( $deleted as $data ) {
-			if ( $data['logged_in'] ) {
-				// Logged in user: no need to preload those since we would need the corresponding cookies.
-				continue;
+		Utils::process_deleted_cache_urls(
+			$deleted,
+			function ( $url ) {
+				$this->clear_cache->partial_clean( [ $url ] );
 			}
-			foreach ( $data['files'] as $file_path ) {
-				if ( strpos( $file_path, '#' ) ) {
-					// URL with query string.
-					$file_path = preg_replace( '/#/', '?', $file_path, 1 );
-				} else {
-					$file_path         = untrailingslashit( $file_path );
-					$data['home_path'] = untrailingslashit( $data['home_path'] );
-					$data['home_url']  = untrailingslashit( $data['home_url'] );
-					if ( '/' === substr( get_option( 'permalink_structure' ), -1 ) ) {
-						$file_path         .= '/';
-						$data['home_path'] .= '/';
-						$data['home_url']  .= '/';
-					}
-				}
-
-				$this->clear_cache->partial_clean( [ str_replace( $data['home_path'], $data['home_url'], $file_path ) ] );
-			}
-		}
+		);
 	}
 
 	/**
@@ -465,7 +453,7 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 	 * Add the excluded uri from the preload to the filter.
 	 *
 	 * @param array $regexes regexes containing excluded uris.
-	 * @return array|false
+	 * @return array
 	 */
 	public function add_preload_excluded_uri( $regexes ): array {
 		$preload_excluded_uri = (array) $this->options->get( 'preload_excluded_uri', [] );
@@ -495,49 +483,6 @@ class Subscriber implements Subscriber_Interface, LoggerAwareInterface {
 		}
 
 		$this->delete_post_preload_cache( $post->ID );
-	}
-
-	/**
-	 * Get all private urls for public post types.
-	 *
-	 * @return array
-	 */
-	private function get_all_private_urls() {
-		static $private_urls;
-
-		if ( rocket_get_constant( 'WP_ROCKET_IS_TESTING', false ) ) {
-			$private_urls = null;
-		}
-
-		if ( isset( $private_urls ) ) {
-			return $private_urls;
-		}
-
-		$private_urls = [];
-
-		$public_post_types = get_post_types( [ 'public' => true ] );
-		unset( $public_post_types['attachment'] );
-
-		$arg   = [
-			'post_type'      => $public_post_types,
-			'post_status'    => 'private',
-			'posts_per_page' => -1,
-		];
-		$query = new \WP_Query( $arg );
-
-		if ( ! $query->have_posts() ) {
-			return [];
-		}
-
-		foreach ( $query->posts as $post ) {
-			// Temporarily cast publish status to get pretty url.
-			$post->post_status = 'publish';
-			$private_post_url  = get_permalink( $post );
-
-			$private_urls[ md5( $private_post_url ) ] = $private_post_url;
-		}
-
-		return $private_urls;
 	}
 
 	/**

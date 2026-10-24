@@ -1,5 +1,5 @@
 <script>
-	import {createEventDispatcher, setContext} from "svelte";
+	import {setContext} from "svelte";
 	import {settingsLocked} from "../js/stores";
 	import {tools} from "./stores";
 	import Page from "../components/Page.svelte";
@@ -9,21 +9,26 @@
 	import Panel from "../components/Panel.svelte";
 	import PanelRow from "../components/PanelRow.svelte";
 
-	export let name = "move-objects";
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { name = "move-objects", onRouteEvent } = $props();
 
 	// Let all child components know if settings are currently locked.
 	setContext( "settingsLocked", settingsLocked );
-
-	const dispatch = createEventDispatcher();
 
 	const moveObjectsTool = $tools.move_objects;
 	const movePublicObjectsTool = $tools.move_public_objects;
 	const movePrivateObjectsTool = $tools.move_private_objects;
 
-	let movePublicObjects = false;
-	let movePrivateObjects = true;
+	let movePublicObjects = $state( false );
+	let movePrivateObjects = $state( true );
 
-	$: nextDisabled = $settingsLocked || (!movePublicObjects && !movePrivateObjects);
+	let nextDisabled = $derived( $settingsLocked || (!movePublicObjects && !movePrivateObjects) );
 
 	/**
 	 * Handles a Skip button click.
@@ -31,7 +36,7 @@
 	 * @return {Promise<void>}
 	 */
 	async function handleSkip() {
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 
 	/**
@@ -47,11 +52,11 @@
 		}
 
 		await tools.start( tool );
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 </script>
 
-<Page {name} subpage on:routeEvent>
+<Page {name} subpage {onRouteEvent}>
 	<Notifications tab="media" component={ToolNotification}/>
 
 	<Panel
@@ -83,8 +88,8 @@
 	</Panel>
 
 	<BackNextButtonsRow
-		on:skip={handleSkip}
-		on:next={handleNext}
+		onSkip={handleSkip}
+		onNext={handleNext}
 		nextText={moveObjectsTool.button}
 		skipVisible={true}
 		{nextDisabled}

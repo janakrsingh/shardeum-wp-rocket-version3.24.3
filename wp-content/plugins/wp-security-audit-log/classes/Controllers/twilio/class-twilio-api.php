@@ -7,8 +7,8 @@
  *
  * @since 5.1.1
  *
- * @copyright  2025 Melapress
- * @license    https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
+ * @copyright  2026 Melapress
+ * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
  *
  * @see       https://wordpress.org/plugins/wp-security-audit-log/
  */
@@ -99,7 +99,7 @@ if ( ! class_exists( '\WSAL\Controllers\Twilio\Twilio_API' ) ) {
 					return false;
 				}
 			}
-			self::$twilio_error_message = esc_html_e( 'Twilio is not set correctly', 'wp-security-audit-log' );
+			self::$twilio_error_message = esc_html__( 'Twilio is not set correctly', 'wp-security-audit-log' );
 
 			return false;
 		}

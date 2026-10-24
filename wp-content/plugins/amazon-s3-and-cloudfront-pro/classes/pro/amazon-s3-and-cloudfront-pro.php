@@ -234,6 +234,22 @@ class Amazon_S3_And_CloudFront_Pro extends Amazon_S3_And_CloudFront {
 		$this->enqueue_style( 'as3cf-pro-settings', 'assets/css/pro/settings' );
 		$this->enqueue_script( 'as3cf-pro-settings', 'assets/js/pro/settings', array(), false );
 
+		// Our script is a module, but wp_enqueue_script_module() isn't available
+		// until WP 6.5, and localization isn't until WP 6.7.
+		add_filter(
+			'script_loader_tag',
+			function ( $tag, $handle, $src ) {
+				if ( 'as3cf-pro-settings' === $handle ) {
+					// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
+					$tag = '<script type="module" src="' . esc_url( $src ) . '"></script>';
+				}
+
+				return $tag;
+			},
+			10,
+			3
+		);
+
 		$config['settings']                     = apply_filters( 'as3cfpro_js_settings', $config['settings'] );
 		$config['strings']                      = apply_filters( 'as3cfpro_js_strings', $config['strings'] );
 		$config['licences']                     = $this->get_licences();

@@ -3,9 +3,15 @@
 	import {strings} from "../js/stores";
 	import Button from "../components/Button.svelte";
 
-	export let tool = {};
-	export let disabled = false;
-	export let small = false;
+	/**
+	 * @typedef {Object} Props
+	 * @property {any} [tool]
+	 * @property {boolean} [disabled]
+	 * @property {boolean} [small]
+	 */
+
+	/** @type {Props} */
+	let { tool = {}, disabled = false, small = false } = $props();
 
 	/**
 	 * Handles a Pause or Resume button click.
@@ -23,12 +29,12 @@
 </script>
 
 {#if tool}
-	<Button outline {small} {disabled} class="pause" on:click={handlePauseResume}>
+	<Button outline {small} {disabled} class="pause" onclick={handlePauseResume}>
 		{#if tool.is_paused}
 			{$strings.resume_button}
 		{:else}
 			{$strings.pause_button}
 		{/if}
 	</Button>
-	<Button outline {small} {disabled} on:click={handleCancel}>{$strings.cancel_button}</Button>
+	<Button outline {small} {disabled} onclick={handleCancel}>{$strings.cancel_button}</Button>
 {/if}

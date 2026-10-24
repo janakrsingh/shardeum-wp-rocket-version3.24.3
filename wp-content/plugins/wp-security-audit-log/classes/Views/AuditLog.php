@@ -11,10 +11,11 @@
 
 use WSAL\Helpers\WP_Helper;
 use WSAL\Writers\CSV_Writer;
+use WSAL\Helpers\View_Manager;
+use WSAL\Controllers\Constants;
 use WSAL\Controllers\Connection;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Entities\Occurrences_Entity;
-use WSAL\Helpers\View_Manager;
 use WSAL\ListAdminEvents\List_Events;
 
 // Exit if accessed directly.
@@ -31,9 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 	/**
-	 * Listing view object (Instance of WSAL_AuditLogListView).
+	 * Listing view object (Instance of \WSAL\ListAdminEvents\List_Events).
 	 *
-	 * @var WSAL_AuditLogListView
+	 * @var \WSAL\ListAdminEvents\List_Events
 	 */
 	protected $view;
 
@@ -43,15 +44,6 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 	 * @var string
 	 */
 	protected $version;
-
-	/**
-	 * WSAL Adverts.
-	 *
-	 * @since 3.2.4
-	 *
-	 * @var array
-	 */
-	private $adverts;
 
 	/**
 	 * Audit Log View Arguments.
@@ -80,12 +72,15 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		add_action( 'wp_ajax_AjaxSearchSite', array( $this, 'ajax_search_site' ) );
 		add_action( 'wp_ajax_AjaxSwitchDB', array( $this, 'ajax_switch_db' ) );
 		add_action( 'wp_ajax_wsal_download_failed_login_log', array( $this, 'wsal_download_failed_login_log' ) );
-		add_action( 'wp_ajax_wsal_freemius_opt_in', array( $this, 'wsal_freemius_opt_in' ) );
 		add_action( 'wp_ajax_wsal_dismiss_setup_modal', array( __CLASS__, 'dismiss_setup_modal' ) );
 		// add_action( 'wp_ajax_wsal_dismiss_notice_addon_available', array( $this, 'dismiss_notice_addon_available' ) );
 		add_action( 'wp_ajax_wsal_dismiss_missing_aws_sdk_nudge', array( $this, 'dismiss_missing_aws_sdk_nudge' ) );
 		add_action( 'wp_ajax_wsal_dismiss_helper_plugin_needed_nudge', array( $this, 'dismiss_helper_plugin_needed_nudge' ) );
 		add_action( 'wp_ajax_wsal_dismiss_wp_pointer', array( __CLASS__, 'dismiss_wp_pointer' ) );
+
+		// @free:start
+		\add_action( 'wsal_inspector_after_meta', array( __CLASS__, 'render_free_inspector_additional_links' ), 10, 1 );
+		// @free:end
 
 		add_action( 'all_admin_notices', array( '\WSAL\Helpers\Notices', 'init' ) );
 
@@ -95,6 +90,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		add_action( 'admin_init', array( $this, 'handle_form_submission' ) );
 
 		add_action( 'wp_ajax_wsal_export_csv_results', array( '\WSAL\Writers\CSV_Writer', 'write_csv_ajax' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'add_plugin_install_script' ) );
 
 		CSV_Writer::init();
 
@@ -106,135 +102,21 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		// Check plugin version for to dismiss the notice only until upgrade.
 		$this->version = WSAL_VERSION;
-
-		// Set adverts array.
-		$this->adverts = array(
-			// 0 => array(
-			// 	'head' => esc_html__( 'Upgrade to Premium and enable search filters so you can find the events you need within seconds, get notified via email or SMS about critical website changes, see who is logged-in to your website in real time, manage user sessions, create detailed reports, and much more!', 'wp-security-audit-log' ),
-			// 	'desc' => esc_html__( '', 'wp-security-audit-log' ),
-			// ),
-			1 => array(
-				'head' => esc_html__( 'Instant SMS & email alerts, search & filters, reports, users sessions management and much more!', 'wp-security-audit-log' ),
-				'desc' => esc_html__( 'Upgrade to premium to get more out of your activity logs!', 'wp-security-audit-log' ),
-			),
-			2 => array(
-				'head' => esc_html__( 'See who logged in on your site in real-time, generate reports, get SMS & email alerts of critical changes and more!', 'wp-security-audit-log' ),
-				'desc' => esc_html__( 'Unlock these and other powerful features with WP Activity Log Premium.', 'wp-security-audit-log' ),
-			),
-		);
 	}
 
 	/**
 	 * Add premium extensions notice.
 	 *
 	 * Notices:
-	 *   1. Plugin advert.
-	 *   2. DB disconnection notice.
-	 *   3. Freemius opt-in/out notice.
+	 *   1. DB disconnection notice.
 	 */
 	public function admin_notices() {
 		$is_current_view = View_Manager::get_active_view() == $this; // phpcs:ignore
 
-		// Check if any of the extensions are activated.
-		if (
-			! \class_exists( 'WSAL_Ext_Plugin' )
-			&& ! \class_exists( 'WSAL_SearchExtension' )
-			&& ! \class_exists( 'WSAL_UserSessions_Plugin' )
-			&& ( 'anonymous' === \WSAL\Helpers\Settings_Helper::get_option_value( 'freemius_state', 'anonymous' ) || // Anonymous mode option.
-			'skipped' === \WSAL\Helpers\Settings_Helper::get_option_value( 'freemius_state', 'anonymous' ) )
-		) {
-			$wsal_premium_advert = \WSAL\Helpers\Settings_Helper::get_option_value( 'premium-advert', false ); // Get the advert to display.
-			$wsal_premium_advert = false !== $wsal_premium_advert ? (int) $wsal_premium_advert : 0; // Set the default.
-
-			$more_info = add_query_arg(
-				array(
-					'utm_source'   => 'plugin',
-					'utm_medium'   => 'banner',
-					'utm_campaign' => 'wsal',
-					'utm_content'  => 'tell+me+more',
-				),
-				'https://melapress.com/features/'
-			);
-
-			if ( current_user_can( 'manage_options' ) && $is_current_view ) : 
-
-				/* ?>
-				<div class="updated wsal_notice">
-					<div class="wsal_notice__wrapper">
-						<div class="wsal_notice__content">
-							<img src="<?php echo esc_url( WSAL_BASE_URL ); ?>img/wsal-logo@2x.png">
-							<p>
-								<strong><?php echo isset( $this->adverts[ $wsal_premium_advert ]['head'] ) ? esc_html( $this->adverts[ $wsal_premium_advert ]['head'] ) : false; ?></strong><br>
-								<?php echo isset( $this->adverts[ $wsal_premium_advert ]['desc'] ) && ! empty( $this->adverts[ $wsal_premium_advert ]['desc'] ) ? esc_html( $this->adverts[ $wsal_premium_advert ]['desc'] ) : false; ?> <?php if ( isset( $this->adverts[ $wsal_premium_advert ]['desc'] ) && ! empty( $this->adverts[ $wsal_premium_advert ]['desc'] ) ) { ?>- <a href="<?php echo esc_url( $more_info ); ?>" target="_blank"><?php esc_html_e( 'Learn more', 'wp-security-audit-log' ); ?></a><?php } ?>
-							</p>
-						</div>
-						<!-- /.wsal_notice__content -->
-						<div class="wsal_notice__btns">
-							<?php
-							// Trial link arguments.
-							$trial_link = add_query_arg(
-								array(
-									'utm_source'   => 'plugin',
-									'utm_medium'   => 'banner',
-									'utm_campaign' => 'wsal',
-								),
-								'https://melapress.com/wordpress-activity-log/pricing/'
-							);
-
-							$buy_now = add_query_arg(
-								array(
-									'utm_source'   => 'plugin',
-									'utm_medium'   => 'banner',
-									'utm_campaign' => 'wsal',
-								),
-								'https://melapress.com/wordpress-activity-log/features/'
-							);
-							?>
-							<a href="<?php echo esc_url( $trial_link ); ?>" class="button button-primary wsal_notice__btn notice-cta" target="_blank"><?php esc_html_e( 'Get WP Activity Log Premium', 'wp-security-audit-log' ); ?></a>
-							<br>
-							<a href="<?php echo esc_url( $buy_now ); ?>" class="start-trial-link" style="text-transform: uppercase;" target="_blank"><?php esc_html_e( 'See plugin features', 'wp-security-audit-log' ); ?></a>
-						</div>
-						<!-- /.wsal_notice__btns -->
-					</div>
-					<!-- /.wsal_notice__wrapper -->
-				</div>
-				<?php */
-			endif;
-		}
-
-		// phpcs:disable
-		// phpcs:enable
-
-		// Check anonymous mode.
-		if ( 'anonymous' === \WSAL\Helpers\Settings_Helper::get_option_value( 'freemius_state', 'anonymous' ) ) { // If user manually opt-out then don't show the notice.
-			if (
-				wsal_freemius()->is_anonymous() // Anonymous mode option.
-				&& wsal_freemius()->is_not_paying() // Not paying customer.
-				&& wsal_freemius()->has_api_connectivity() // Check API connectivity.
-				&& $is_current_view
-				&& Settings_Helper::current_user_can( 'edit' ) // Have permission to edit plugin settings.
-			) {
-				if ( ! WP_Helper::is_multisite() || ( WP_Helper::is_multisite() && is_network_admin() ) ) :
-					?>
-					<div class="notice notice-success">
-						<p><strong><?php esc_html_e( 'Help WP Activity Log improve.', 'wp-security-audit-log' ); ?></strong></p>
-						<p><?php echo esc_html__( 'You can help us improve the plugin by opting in to share non-sensitive data about the plugin usage. The technical data will be shared over a secure channel. Activity log data will never be shared. When you opt-in, you also subscribe to our announcement and newsletter (you can opt-out at any time). If you would rather not opt-in, we will not collect any data.', 'wp-security-audit-log' ) . ' <a href="https://melapress.com/support/kb/non-sensitive-diagnostic-data/" target="_blank">' . esc_html__( 'Read more about what data we collect and how.', 'wp-security-audit-log' ) . '</a>'; ?></p>
-						<p>
-							<a href="javascript:;" class="button button-primary" onclick="wsal_freemius_opt_in(this)" data-opt="yes"><?php esc_html_e( 'Sure, opt-in', 'wp-security-audit-log' ); ?></a>
-							<a href="javascript:;" class="button" onclick="wsal_freemius_opt_in(this)" data-opt="no"><?php esc_html_e( 'No, thank you', 'wp-security-audit-log' ); ?></a>
-							<input type="hidden" id="wsal-freemius-opt-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wsal-freemius-opt' ) ); ?>" />
-						</p>
-					</div>
-					<?php
-				endif;
-			}
-		}
 
 		// Display add-on available notice.
 		$screen = get_current_screen();
 
-		// phpcs:disable
-		// phpcs:enable
 	}
 
 	/**
@@ -345,7 +227,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			return;
 		}
 
-		if ( ! in_array( $page, ['wsal-auditlog', 'Extensions-Wp-Security-Audit-Log-Premium', 'Extensions-Wp-Security-Audit-Log'] ) ) { // Page is admin.php, now check auditlog page.
+		if ( ! in_array( $page, array( 'wsal-auditlog', 'Extensions-Wp-Security-Audit-Log-Premium', 'Extensions-Wp-Security-Audit-Log' ) ) ) { // Page is admin.php, now check auditlog page.
 			return; // Return if the current page is not auditlog's.
 		}
 
@@ -354,9 +236,11 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			check_admin_referer( 'bulk-logs' );
 		}
 
-		$wpnonce     = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : false; // View nonce.
-		$search      = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : false; // Search.
-		$site_id     = isset( $_GET['wsal-cbid'] ) ? (int) sanitize_text_field( wp_unslash( $_GET['wsal-cbid'] ) ) : false; // Site id.
+		// Search.
+		$search = isset( $_GET['s'] ) ? \sanitize_text_field( \wp_unslash( $_GET['s'] ) ) : false;
+
+		// Site id.
+		$site_id = isset( $_GET['wsal-cbid'] ) ? (int) \sanitize_text_field( \wp_unslash( $_GET['wsal-cbid'] ) ) : false;
 
 		$search_save = ( isset( $_REQUEST['wsal-save-search-name'] ) && ! empty( $_REQUEST['wsal-save-search-name'] ) ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['wsal-save-search-name'] ) ) ) : false;
 
@@ -415,7 +299,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				 *
 				 * This action hook is triggered before displaying the audit log view.
 				 *
-				 * @param WSAL_AuditLogListView $this->_view - Audit log view object.
+				 * @param \WSAL\ListAdminEvents\List_Events $this->_view - Audit log view object.
 				 */
 				do_action( 'wsal_auditlog_before_view', $this->get_view() );
 
@@ -429,7 +313,6 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				 */
 				do_action( 'wsal_search_filters_list', 'top' );
 
-
 				?>
 		<?php
 				// Display the audit log list.
@@ -440,7 +323,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				 *
 				 * This action hook is triggered after displaying the audit log view.
 				 *
-				 * @param WSAL_AuditLogListView $this->_view - Audit log view object.
+				 * @param \WSAL\ListAdminEvents\List_Events $this->_view - Audit log view object.
 				 */
 				do_action( 'wsal_auditlog_after_view', $this->get_view() );
 		?>
@@ -510,8 +393,6 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 
 		$wsal_db = Connection::get_connection();
 
-		// phpcs:disable
-		// phpcs:enable
 
 		$alert_meta = Occurrences_Entity::get_meta_array( (int) $get_array['occurrence'], array(), $wsal_db );
 
@@ -524,12 +405,56 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 				if ( is_array( $value ) || is_object( $value ) ) {
 					$value = var_export( $value, true );
 				}
+				if ( 'severity' === mb_strtolower( $item ) ) {
+					$value .= ' (' . ( Constants::get_severity_by_code( (int) $value ) ['text'] ?? '' ) . ')';
+				}
 				echo '<strong>' . \esc_html( $item ) . ':</strong> <span style="opacity: 0.7;"><pre style="display:inline">' . \esc_html( $value ) . '</pre></span></br>';
 			}
 		}
+
+		$occurrence         = (array) Occurrences_Entity::load( 'id = %d', array( (int) $get_array['occurrence'] ), $wsal_db );
+		$inspected_alert_id = (int) ( $occurrence['alert_id'] ?? 0 );
+
+		\do_action( 'wsal_inspector_after_meta', $inspected_alert_id );
+
 		echo '</div>';
 		wp_die();
 	}
+
+	// @free:start
+	/**
+	 * Renders the free version additional inspector links for the inspected event.
+	 *
+	 * @param int $inspected_alert_id - The inspected alert ID.
+	 *
+	 * @return void
+	 *
+	 * @since 5.6.4
+	 */
+	public static function render_free_inspector_additional_links( int $inspected_alert_id ): void {
+		$notes_link_events   = array( 5000, 5001, 5002, 4007, 2051, 2046 );
+		$reports_link_events = array( 2000, 2001, 2100, 4000 );
+		$link_label          = '';
+		$link_title          = '';
+		$show_lock_icon      = false;
+
+		$inspector_link_url = 'https://melapress.com/wordpress-activity-log/pricing/?utm_source=plugin&utm_medium=wsal&utm_campaign=inspector-cta-' . $inspected_alert_id;
+
+		if ( \in_array( $inspected_alert_id, $notes_link_events, true ) ) {
+			$link_label = \__( 'Add note', 'wp-security-audit-log' );
+			$link_title = \__( 'Add notes to activity log entries with Premium', 'wp-security-audit-log' );
+
+			$show_lock_icon = true;
+
+		} elseif ( \in_array( $inspected_alert_id, $reports_link_events, true ) ) {
+			$link_label = \__( 'Get scheduled reports for content and publishing activity with Premium', 'wp-security-audit-log' );
+		} else {
+			return;
+		}
+
+		echo '<div class="wsal-inspector-cta"><a href="' . \esc_url( $inspector_link_url ) . '" target="_blank" rel="noopener noreferrer"' . ( '' !== $link_title ? ' title="' . \esc_attr( $link_title ) . '"' : '' ) . '>' . \esc_html( $link_label ) . ( $show_lock_icon ? ' <span class="wsal-custom-notifications-lock" aria-hidden="true"></span>' : '' ) . '</a></div>';
+	}
+	// @free:end
 
 	/**
 	 * Ajax callback to search.
@@ -560,8 +485,6 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		die( json_encode( array_slice( $grp1 + $grp2, 0, 7 ) ) ); // phpcs:ignore
 	}
 
-	// phpcs:disable
-	// phpcs:enable
 
 	/**
 	 * Ajax callback to download failed login log.
@@ -599,76 +522,22 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 	}
 
 	/**
-	 * Ajax callback to handle Freemius opt in/out.
+	 * Register shared scripts early so that extensions enqueuing on
+	 * admin_enqueue_scripts (priority 10) can safely declare them
+	 * as dependencies.
+	 *
+	 * @return void
+	 *
+	 * @since 5.6.1
 	 */
-	public function wsal_freemius_opt_in() {
-		// Die if not have access.
-		if ( ! Settings_Helper::current_user_can( 'edit' ) ) {
-			die( 'Access Denied.' );
-		}
-
-		// Get post array through filter.
-		$nonce  = \sanitize_text_field( \wp_unslash( $_POST['opt_nonce'] ) ); // Nonce.
-		$choice = \sanitize_text_field( \wp_unslash( $_POST['choice'] ) ); // Choice selected by user.
-
-		// Verify nonce.
-		if ( empty( $nonce ) || ! wp_verify_nonce( $nonce, 'wsal-freemius-opt' ) ) {
-			// Nonce verification failed.
-			echo wp_json_encode(
-				array(
-					'success' => false,
-					'message' => esc_html__( 'Nonce verification failed.', 'wp-security-audit-log' ),
-				)
-			);
-			exit();
-		}
-
-		// Check if choice is not empty.
-		if ( ! empty( $choice ) ) {
-			if ( 'yes' === $choice ) {
-				if ( ! WP_Helper::is_multisite() ) {
-					wsal_freemius()->opt_in(); // Opt in.
-				} else {
-					// Get sites.
-					$sites      = Freemius::get_sites();
-					$sites_data = array();
-
-					if ( ! empty( $sites ) ) {
-						foreach ( $sites as $site ) {
-							$sites_data[] = wsal_freemius()->get_site_info( $site );
-						}
-					}
-					wsal_freemius()->opt_in( false, false, false, false, false, false, false, false, $sites_data );
-				}
-
-				// Update Freemius state.
-				Settings_Helper::set_option_value( 'freemius_state', 'in', true );
-			} elseif ( 'no' === $choice ) {
-				if ( ! WP_Helper::is_multisite() ) {
-					wsal_freemius()->skip_connection(); // Opt out.
-				} else {
-					wsal_freemius()->skip_connection( null, true ); // Opt out for all websites.
-				}
-
-				// Update Freemius state.
-				Settings_Helper::set_option_value( 'freemius_state', 'skipped', true );
-			}
-
-			echo wp_json_encode(
-				array(
-					'success' => true,
-					'message' => esc_html__( 'Freemius opt choice selected.', 'wp-security-audit-log' ),
-				)
-			);
-		} else {
-			echo wp_json_encode(
-				array(
-					'success' => false,
-					'message' => esc_html__( 'Freemius opt choice not found.', 'wp-security-audit-log' ),
-				)
-			);
-		}
-		exit();
+	public static function register_scripts() {
+		wp_register_script(
+			'darktooltip',
+			WSAL_BASE_URL . 'js/jquery.darktooltip.js',
+			array( 'jquery' ),
+			WSAL_VERSION,
+			true
+		);
 	}
 
 	/**
@@ -712,14 +581,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 	public static function footer() {
 		wp_enqueue_script( 'jquery' );
 
-		// Darktooltip js.
-		wp_enqueue_script(
-			'darktooltip', // Identifier.
-			WSAL_BASE_URL . 'js/jquery.darktooltip.js', // Script location.
-			array( 'jquery' ), // Depends on jQuery.
-			WSAL_VERSION, // Script version.
-			true
-		);
+		wp_enqueue_script( 'darktooltip' );
 
 		// Remodal script.
 		wp_enqueue_script(
@@ -743,7 +605,7 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		);
 
 		$audit_log_data = array(
-			'page'                 => isset( self::get_page_arguments()['page'] ) ? self::get_page_arguments()['page']: false,
+			'page'                 => isset( self::get_page_arguments()['page'] ) ? self::get_page_arguments()['page'] : false,
 			'siteId'               => isset( self::get_page_arguments()['site_id'] ) ? self::get_page_arguments()['site_id'] : false,
 			'orderBy'              => isset( self::get_page_arguments()['order_by'] ) ? self::get_page_arguments()['order_by'] : false,
 			'order'                => isset( self::get_page_arguments()['order'] ) ? self::get_page_arguments()['order'] : false,
@@ -752,12 +614,12 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 			'closeInspectorString' => esc_html__( 'Close inspector', 'wp-security-audit-log' ),
 			'viewerNonce'          => wp_create_nonce( 'wsal_auditlog_viewer_nonce' ),
 			'installAddonStrings'  => array(
-				'defaultButton'    => esc_html__( 'Install and activate extension', 'wp-security-audit-log' ),
-				'installingText'   => esc_html__( 'Installing extension', 'wp-security-audit-log' ),
-				'otherInstalling'  => esc_html__( 'Other extension installing', 'wp-security-audit-log' ),
-				'addonInstalled'   => esc_html__( 'Installed', 'wp-security-audit-log' ),
-				'installedReload'  => esc_html__( 'Installed... reloading page', 'wp-security-audit-log' ),
-				'buttonError'      => esc_html__( 'Problem enabling', 'wp-security-audit-log' ),
+				'defaultButton'   => esc_html__( 'Install and activate extension', 'wp-security-audit-log' ),
+				'installingText'  => esc_html__( 'Installing extension', 'wp-security-audit-log' ),
+				'otherInstalling' => esc_html__( 'Other extension installing', 'wp-security-audit-log' ),
+				'addonInstalled'  => esc_html__( 'Installed', 'wp-security-audit-log' ),
+				'installedReload' => esc_html__( 'Installed... reloading page', 'wp-security-audit-log' ),
+				'buttonError'     => esc_html__( 'Problem enabling', 'wp-security-audit-log' ),
 			),
 		);
 		wp_localize_script( 'auditlog', 'wsalAuditLogArgs', $audit_log_data );
@@ -929,6 +791,21 @@ class WSAL_Views_AuditLog extends WSAL_AbstractView {
 		wp_send_json_success();
 	}
 
-	// phpcs:disable
-	// phpcs:enable
+
+	/**
+	 * If the plugin-install script from core is not enqueued, add it
+	 *
+	 * ! This script is from the WP core and is necessary to handle the responsive resize of the thickbox modal.
+	 * ! The modal is used in events associated with plugins on the 'View plugin information' link.
+	 *
+	 * @param string $hook_suffix The current admin page.
+	 *
+	 * @since 5.5.0
+	 */
+	public static function add_plugin_install_script( $hook_suffix ) {
+		// Verify that script is not enqueued and if we're in the main Event List View.
+		if ( ! wp_script_is( 'plugin-install', 'enqueued' ) && 'toplevel_page_wsal-auditlog' === $hook_suffix ) {
+			wp_enqueue_script( 'plugin-install' );
+		}
+	}
 }

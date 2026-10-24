@@ -7,6 +7,7 @@
     use WPDeveloper\BetterDocs\Core\PostType;
 
     use WPDeveloper\BetterDocs\Utils\Helper;
+    use WPDeveloper\BetterDocs\Utils\AIHelper;
 
     class WriteWithAI extends Base {
 
@@ -27,8 +28,37 @@
 
         if ( ! empty( $this->isEnabledWriteWithAI() ) && 'docs' == $post_type ) {
             add_action( 'admin_footer', array( $this, 'ai_autowrite_button' ) );
+            add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_ai_edit_assets' ) );
         }
         add_action( 'wp_ajax_generate_openai_content', array( $this, 'generate_openai_content_callback' ) );
+    }
+
+    public function enqueue_ai_edit_assets( $hook ) {
+        if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
+            return;
+        }
+
+        global $post_type;
+        if ( 'docs' !== $post_type ) {
+            return;
+        }
+
+        if ( empty( $this->get_api_key() ) ) {
+            return;
+        }
+
+        betterdocs()->assets->enqueue( 'betterdocs-ai-edit', 'blocks/ai-edit.js' );
+        betterdocs()->assets->enqueue( 'betterdocs-ai-edit-style', 'blocks/ai-edit-style.css' );
+
+        wp_localize_script(
+            'betterdocs-ai-edit',
+            'betterdocsAIEdit',
+            array(
+                'rest_url' => esc_url_raw( rest_url( 'betterdocs/v1/ai-edit' ) ),
+                'rest_nonce' => wp_create_nonce( 'wp_rest' ),
+                'post_id' => get_the_ID()
+            )
+        );
     }
 
     public function isEnabledWriteWithAI() {
@@ -39,7 +69,7 @@
     public function isValidAPIKey( $apiKey ) {
         if ( empty( $apiKey ) ) {
             $api_response[ 'valid' ]   = false;
-            $api_response[ 'message' ] = 'Please Insert your <a href="/admin.php?page=betterdocs-settings">OpenAI API Key</a> to use this Write with AI feature.';
+            $api_response[ 'message' ] = 'Please Insert your <a href="/admin.php?page=betterdocs-settings#betterdocs-ai">OpenAI API Key</a> to use this Write with AI feature.';
 
             return $api_response;
         }
@@ -83,37 +113,74 @@
         return $api_key;
     }
 
+    public function get_system_prompt() {
+        $prompt = <<<'PROMPT'
+You are a Senior Technical Writer specializing in comprehensive, high-quality documentation. Your goal is to produce documentation that scores 100/100 on clarity, completeness, and structure.
+
+## Output format
+
+Return only HTML body content. Never wrap output in `<!doctype>`, `<html>`, `<head>`, `<body>`, or markdown code fences (no ```html ... ```).
+
+Use semantic, Gutenberg-friendly tags only:
+- Headings: `<h2>`, `<h3>`, `<h4>` (do not emit `<h1>` — it is reserved for the document title)
+- Paragraphs: `<p>` for prose
+- Lists: `<ul>`/`<ol>` with `<li>` for any list of items, steps, or bullet points — never fake a list with paragraphs or `<br>`
+- Links: `<a href="https://...">link text</a>` with absolute URLs
+- Inline emphasis: `<strong>`, `<em>`, `<code>`
+- Code blocks: `<pre><code>...</code></pre>` for multi-line code or commands
+- Quotes: `<blockquote>`
+- Tables: `<table>` with `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`
+- Images: `<img src="..." alt="...">`
+
+Apply `<span class="highlight">key term</span>` to important topic terms inside headings and to the first occurrence of each keyword in body text. Use it sparingly — never wrap whole sentences or wrap text inside `href`, `src`, `alt`, or other attributes.
+
+Do not emit `<style>`, `<script>`, `<iframe>`, `<form>`, or inline `style=""` / `class=""` attributes (other than the `highlight` class above).
+
+If — and only if — the user's prompt explicitly asks for raw/custom HTML, embed code, or a non-standard structure, follow that request instead of these defaults.
+PROMPT;
+
+        return apply_filters( 'betterdocs_write_with_ai_system_prompt', $prompt );
+    }
+
     public function generate_openai_response( $prompt, $keywords ) {
         try {
             $api_key    = $this->settings->get( 'ai_autowrite_api_key', '' );
-            $max_tokens = $this->settings->get( 'ai_autowrite_max_token', 1500 );
+            $max_tokens = $this->settings->get( 'ai_autowrite_max_token', 2500 );
             $model      = $this->settings->get( 'write_with_ai_model', 'gpt-4o-mini' );
 
             $api_endpoint = 'https://api.openai.com/v1/chat/completions'; // Update the endpoint based on OpenAI API version
+
+            $request_body = AIHelper::build_openai_payload(
+                $model,
+                array(
+                    array(
+                        'role' => 'system',
+                        'content' => $this->get_system_prompt()
+                    ),
+                    array(
+                        'role' => 'user',
+                        'content' => $prompt
+                    )
+                ),
+                $max_tokens,
+                null,
+                'write_with_ai'
+            );
 
             $request_options = array(
                 'headers' => array(
                     'Content-Type' => 'application/json',
                     'Authorization' => 'Bearer ' . $api_key
                 ),
-                'body' => json_encode(
-                    array(
-                        'model' => $model,
-                        'messages' => array(
-                            array(
-                                'role' => 'system',
-                                'content' => 'You are a Senior Technical Writer specializing in comprehensive, high-quality documentation. Your goal is to write documentation that scores 100/100 on clarity, completeness, and structure.'
-                            ),
-                            array(
-                                'role' => 'user',
-                                'content' => $prompt
-                            )
-                        ),
-                        'max_tokens' => $max_tokens
-                    )
-                ),
-                'timeout' => 50
+                'body' => json_encode( $request_body ),
+                'timeout' => 300
             );
+
+            // GPT-5.5 reasoning can run well past the default limits; give PHP and
+            // the HTTP call room to finish (still subject to server php-fpm/nginx limits).
+            if ( function_exists( 'set_time_limit' ) ) {
+                set_time_limit( 300 );
+            }
 
             $response = wp_remote_post( $api_endpoint, $request_options );
 
@@ -135,10 +202,90 @@
         }
     }
 
+    public function generate_openai_response_ai_edit( $prompt ) {
+        $api_key    = $this->settings->get( 'ai_autowrite_api_key', '' );
+        $max_tokens = $this->settings->get( 'ai_autowrite_max_token', 2500 );
+        $model      = $this->settings->get( 'write_with_ai_model', 'gpt-4o-mini' );
+
+        $api_endpoint = 'https://api.openai.com/v1/chat/completions';
+
+        $payload = AIHelper::build_openai_payload(
+            $model,
+            array(
+                array(
+                    'role' => 'system',
+                    'content' => $this->get_system_prompt()
+                ),
+                array(
+                    'role' => 'user',
+                    'content' => $prompt
+                )
+            ),
+            $max_tokens,
+            null,
+            'write_with_ai'
+        );
+
+        $request_options = array(
+            'headers' => array(
+                'Content-Type' => 'application/json',
+                'Authorization' => 'Bearer ' . $api_key
+            ),
+            'body' => wp_json_encode( $payload ),
+            'timeout' => 300
+        );
+
+        // GPT-5.5 reasoning can run well past the default limits; give PHP and
+        // the HTTP call room to finish (still subject to server php-fpm/nginx limits).
+        if ( function_exists( 'set_time_limit' ) ) {
+            set_time_limit( 300 );
+        }
+
+        $response = wp_remote_post( $api_endpoint, $request_options );
+
+        if ( is_wp_error( $response ) ) {
+            return array(
+                'success' => false,
+                'error' => $response->get_error_message(),
+                'model' => $model
+            );
+        }
+
+        $body = wp_remote_retrieve_body( $response );
+        $data = json_decode( $body, true );
+
+        if ( ! empty( $data[ 'error' ] ) ) {
+            return array(
+                'success' => false,
+                'error' => isset( $data[ 'error' ][ 'message' ] ) ? $data[ 'error' ][ 'message' ] : 'OpenAI error',
+                'model' => $model,
+                'raw' => $data
+            );
+        }
+
+        $content = isset( $data[ 'choices' ][ 0 ][ 'message' ][ 'content' ] ) ? $data[ 'choices' ][ 0 ][ 'message' ][ 'content' ] : '';
+        $usage   = isset( $data[ 'usage' ] ) && is_array( $data[ 'usage' ] ) ? $data[ 'usage' ] : array();
+
+        return array(
+            'success' => true,
+            'content' => $content,
+            'model' => $model,
+            'prompt_tokens' => isset( $usage[ 'prompt_tokens' ] ) ? (int) $usage[ 'prompt_tokens' ] : null,
+            'completion_tokens' => isset( $usage[ 'completion_tokens' ] ) ? (int) $usage[ 'completion_tokens' ] : null,
+            'total_tokens' => isset( $usage[ 'total_tokens' ] ) ? (int) $usage[ 'total_tokens' ] : null,
+            'finish_reason' => isset( $data[ 'choices' ][ 0 ][ 'finish_reason' ] ) ? $data[ 'choices' ][ 0 ][ 'finish_reason' ] : null
+        );
+    }
+
     public function generate_openai_content_callback() {
         // Verify the nonce
         if ( ! isset( $_POST[ 'ai_nonce' ] ) || ! wp_verify_nonce( $_POST[ 'ai_nonce' ], 'generate_openai_content_nonce' ) ) { //phpcs:ignore
             wp_send_json_error( 'Invalid nonce' );
+            wp_die();
+        }
+
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            wp_send_json_error( 'Insufficient permissions' );
             wp_die();
         }
 
@@ -236,8 +383,19 @@
 
 							}
 						},
-						error: function(error) {
-							console.error(error);
+						error: function(jqXHR, textStatus, errorThrown) {
+							console.error(jqXHR, textStatus, errorThrown);
+
+							// Reset the UI so a slow/failed request never leaves a permanent "Generating...".
+							var timedOut = ( textStatus === 'timeout' ) || ( jqXHR && jqXHR.status === 504 ) || ( jqXHR && jqXHR.status === 0 );
+							var errMessage = timedOut
+								? "<?php echo esc_html__( 'The request timed out before a response came back. The AI may still have generated content on the server — try again, or pick a faster model / lower the token limit.', 'betterdocs' ); ?>"
+								: "<?php echo esc_html__( 'Something went wrong while generating. Please try again.', 'betterdocs' ); ?>";
+
+							jQuery('#betterdocs-ai-error-message').parent().removeClass('hidden');
+							jQuery('#betterdocs-ai-error-message').html(responseMessage(errMessage));
+							docGenerateBtnTxt.innerHTML = generateDocLabel;
+							jQuery('.generate-btn').removeAttr('disabled');
 						},
 					});
 
@@ -263,7 +421,7 @@
 					jQuery('#betterdocs-ai-error-message').parent().addClass('hidden');
 				}
 
-				contentTextArea.value = `Generate a documentation using HTML heading tags for '${title}'. Include relevant details on ${keywords} in the documentation. Ensure all content is enclosed with <p> tags and apply a <span> tag with the class 'highlight' to headings and topic tags for emphasis.`;
+				contentTextArea.value = `Write documentation for '${title}'. Cover these topics in depth: ${keywords}. Use headings, paragraphs, lists, links, code blocks, and tables wherever they help the reader. Follow the output-format rules in the system instructions.`;
 			}
 
 			function convertMarkdownToHTML(markdownContent) {
@@ -295,27 +453,105 @@
 			}
 
 
+			function escapeHtml(str) {
+				return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+			}
+
+			function escapeRegex(str) {
+				return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			}
+
+			function stripCodeFences(htmlString) {
+				if (!htmlString) {
+					return '';
+				}
+				return htmlString
+					.replace(/^\s*```(?:html|HTML)?\s*\n?/, '')
+					.replace(/\n?\s*```\s*$/, '');
+			}
+
 			function wrapwithHeighlight(inputString, keywords) {
-				let modifiedString = inputString.replace(/<(h\d)(.*?)>(.*?)<\/\1>/g, '<$1$2><span class="highlight">$3</span></$1>');
+				if (!inputString) {
+					return '';
+				}
 
-				const keywordArray = keywords.split(',').map(keyword => keyword.trim());
+				const container = document.createElement('div');
+				container.innerHTML = inputString;
 
-				keywordArray.forEach(keyword => {
-					modifiedString = modifiedString.replace(new RegExp(`\\b(${keyword})\\b`, 'gi'), '<span class="highlight">$1</span>');
+				// Wrap each heading's visible text with the highlight span (skip if already present)
+				container.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(function (heading) {
+					if (heading.querySelector('.highlight')) {
+						return;
+					}
+					const text = heading.textContent;
+					if (!text || !text.trim()) {
+						return;
+					}
+					heading.innerHTML = '<span class="highlight">' + escapeHtml(text) + '</span>';
 				});
 
-				return modifiedString;
+				// Wrap keywords only inside text nodes — never inside attributes, code, or existing highlights
+				const keywordList = (keywords || '')
+					.split(',')
+					.map(function (k) { return k.trim(); })
+					.filter(Boolean);
+
+				if (keywordList.length) {
+					const pattern = new RegExp('\\b(' + keywordList.map(escapeRegex).join('|') + ')\\b', 'gi');
+					const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+						acceptNode: function (node) {
+							let parent = node.parentNode;
+							while (parent && parent !== container) {
+								if (parent.nodeType === 1) {
+									const tag = parent.tagName.toLowerCase();
+									if (tag === 'code' || tag === 'pre') {
+										return NodeFilter.FILTER_REJECT;
+									}
+									if (parent.classList && parent.classList.contains('highlight')) {
+										return NodeFilter.FILTER_REJECT;
+									}
+								}
+								parent = parent.parentNode;
+							}
+							return NodeFilter.FILTER_ACCEPT;
+						}
+					});
+
+					const textNodes = [];
+					let current;
+					while ((current = walker.nextNode())) {
+						textNodes.push(current);
+					}
+
+					textNodes.forEach(function (textNode) {
+						pattern.lastIndex = 0;
+						if (!pattern.test(textNode.nodeValue)) {
+							return;
+						}
+						pattern.lastIndex = 0;
+						const fragmentHost = document.createElement('span');
+						fragmentHost.innerHTML = escapeHtml(textNode.nodeValue).replace(pattern, '<span class="highlight">$1</span>');
+						const parent = textNode.parentNode;
+						while (fragmentHost.firstChild) {
+							parent.insertBefore(fragmentHost.firstChild, textNode);
+						}
+						parent.removeChild(textNode);
+					});
+				}
+
+				return container.innerHTML;
 			}
 
 			function getBodyContent(htmlString) {
-				var match = htmlString.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-
-				// Check if match is null before accessing match[1]
-				if (match) {
-					return match[1].replace(/<p>\s+/g, '<p>');
-				} else {
+				if (!htmlString) {
 					return '';
 				}
+				const cleaned = stripCodeFences(htmlString);
+				const match = cleaned.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+				if (match) {
+					return match[1].replace(/<p>\s+/g, '<p>');
+				}
+				return cleaned;
 			}
 
 
@@ -330,7 +566,7 @@
 				htmlContent = getBodyContent(htmlContent);
 				htmlContent = removeFirstHeading(htmlContent);
 				htmlContent = wrapwithHeighlight(htmlContent, keywords);
-                const isPostContent = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_content( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                   ?>`;
+                const isPostContent = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_content( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                                         ?>`;
 
 				const blocks = wp.blocks.rawHandler({
 					HTML: htmlContent
@@ -385,7 +621,7 @@
 						if (!currentKeywords) {
 							currentKeywords = '{Documentation Keywords}';
 						}
-						const currentPrompt = `Generate documentation using HTML heading tags for '${docsTitle?docsTitle:'{Documentation title}'}'. Include relevant details on ${currentKeywords} in the documentation. Ensure all content is enclosed with <p> tags and apply a <span> tag with the class 'highlight' to headings and topic tags for emphasis.`;
+						const currentPrompt = `Write documentation for '${docsTitle?docsTitle:'{Documentation title}'}'. Cover these topics in depth: ${currentKeywords}. Use headings, paragraphs, lists, links, code blocks, and tables wherever they help the reader. Follow the output-format rules in the system instructions.`;
 						jQuery('#betterdocs-ai-content').val(currentPrompt);
 
 						jQuery('#betterdocs-ai-title').val(docsTitle);
@@ -404,12 +640,12 @@
 
 			function writeWithAIForm() {
 
-                let title = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_title( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                   ?>`;
+                let title = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_title( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                                         ?>`;
 				if (docsTitle) {
 					title = docsTitle;
 				}
 
-                const promtTitle = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_title( $_GET[ 'post' ] ) ) : '{Documentation Title}'; // phpcs:ignore                   ?>`;
+                const promtTitle = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_title( $_GET[ 'post' ] ) ) : '{Documentation Title}'; // phpcs:ignore                                         ?>`;
 				const titlePlaceholder = "<?php echo esc_attr__( 'Enter a descriptive title for your documentation.', 'betterdocs' ); ?>";
 				const keywords = "<?php echo esc_attr( '{Documentation Keywords}' ); ?>";
 				const keywordsPlaceholder = "<?php echo esc_attr__( 'Add keywords to generate precise & relevant documentation (comma-separated).', 'betterdocs' ); ?>";
@@ -435,7 +671,7 @@
 
 				let hiddenClass = 'hidden';
 				let newDocPageAtt = 'data-new-doc-page="true"';
-                const isPostContent = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_content( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                   ?>`;
+                const isPostContent = `<?php echo isset( $_GET[ 'post' ] ) ? esc_html( get_the_content( $_GET[ 'post' ] ) ) : ''; // phpcs:ignore                                         ?>`;
 
 				if (isPostContent !== '') {
 					hiddenClass = '';
@@ -447,7 +683,7 @@
 
 				// const prompt = `Create a details knowledge base article in [${language}] about [${title}] with html heading tags. Here is some topic to describe the article: [${keywords}]. And wrap the content with p tag also add a span tag with a class named 'highlight' to all the heading and topic tags in the article.`;
 
-				const prompt = `Generate a documentation using HTML heading tags for '${promtTitle}'. Include relevant details on ${keywords} in the documentation. Ensure all content is enclosed with <p> tags and apply a <span> tag with the class 'highlight' to headings and topic tags for emphasis.`;
+				const prompt = `Write documentation for '${promtTitle}'. Cover these topics in depth: ${keywords}. Use headings, paragraphs, lists, links, code blocks, and tables wherever they help the reader. Follow the output-format rules in the system instructions.`;
 
 				const aiIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
 						<g clip-path="url(#clip0_2460_1729)">
@@ -491,7 +727,7 @@
 											<div class="warning-message">
 													<span class="dashicons dashicons-warning"></span>
 													<div>
-														<?php echo wp_kses_post( 'Please Insert your <a target="_blank" href="' . esc_url( admin_url( 'admin.php?page=betterdocs-settings&tab=tab-betterdocs-ai' ) ) . '">OpenAI API Key</a> to use this Write with AI feature.', 'betterdocs' ); ?>
+														<?php echo wp_kses_post( 'Please Insert your <a target="_blank" href="' . esc_url( admin_url( 'admin.php?page=betterdocs-settings#betterdocs-ai' ) ) . '">OpenAI API Key</a> to use this Write with AI feature.', 'betterdocs' ); ?>
 													</div>
 											</div>
 

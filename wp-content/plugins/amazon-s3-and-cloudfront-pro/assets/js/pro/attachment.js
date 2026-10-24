@@ -29,6 +29,7 @@
 			} ).done( function( response ) {
 				$( '#as3cfpro-updating' ).remove();
 				$( '#attachment_url' ).val( response.url );
+				$( '.misc-pub-section.misc-pub-download a' ).attr( 'href', response.url );
 
 				toggle.text( response.acl_display );
 				toggle.attr( 'title', response.title );

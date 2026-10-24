@@ -3,10 +3,10 @@
 	import {licence} from "./stores";
 	import Button from "../components/Button.svelte";
 
-	let email = "";
-	let subject = "";
-	let message = "";
-	let includeDiagnostics = true;
+	let email = $state( "" );
+	let subject = $state( "" );
+	let message = $state( "" );
+	let includeDiagnostics = $state( true );
 
 	/**
 	 * Potentially returns a reason that the Submit button is disabled.
@@ -21,13 +21,14 @@
 		let reason = "";
 
 		if ( !email || !subject || !message ) {
+			// TODO: Get translatable string from strings store.
 			reason = "Email, Subject and Message required.";
 		}
 
 		return reason;
 	}
 
-	$: disabledReason = getDisabledReason( email, subject, message );
+	let disabledReason = $derived( getDisabledReason( email, subject, message ) );
 
 	/**
 	 * Handles a Submit button click.
@@ -133,7 +134,7 @@
 			<input type="checkbox" id="include-diagnostics" name="include-diagnostics" bind:checked={includeDiagnostics}>{$strings.attach_diagnostics}
 		</label>
 	</div>
-	<Button primary on:click={submitSupportRequest} disabled={disabledReason} title={disabledReason}>{$strings.send_email}</Button>
+	<Button primary onclick={submitSupportRequest} disabled={disabledReason} title={disabledReason}>{$strings.send_email}</Button>
 </div>
 <p class="note first">{$strings.having_trouble}</p>
 <p class="note">{@html $strings.email_instead}</p>

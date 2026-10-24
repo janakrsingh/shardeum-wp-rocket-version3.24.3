@@ -17,11 +17,12 @@ namespace WSAL\Helpers\Settings;
 
 use WSAL\Helpers\WP_Helper;
 use WSAL\MainWP\MainWP_Addon;
+use WSAL\Views\Notifications;
 use WSAL\MainWP\MainWP_Helper;
 use WSAL\Controllers\Constants;
 use WSAL\Controllers\Alert_Manager;
 use WSAL\Entities\Occurrences_Entity;
-use WSAL\Views\Notifications;
+use WSAL\Helpers\Credential_Settings_Helper;
 use WSAL\Entities\Custom_Notifications_Entity;
 use WSAL\Extensions\Helpers\Notification_Helper;
 
@@ -618,6 +619,10 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 
 				/** The Option */
 				switch ( self::$option_type ) {
+					case 'error_text':
+						self::error_text();
+						break;
+
 					case 'text':
 						self::text();
 						break;
@@ -747,6 +752,8 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 					self::hint();
 				}
 
+				self::active_constant_notice();
+
 				echo '</div>';
 
 			}
@@ -771,9 +778,16 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 		 */
 		private static function hint() {
 
-			if ( ! empty( self::$settings['hint'] ) ) {
+			if ( ! empty( self::$settings['hint'] ) && 'error_text' !== self::$option_type ) {
 				?>
-				<span class="extra-text">
+				<span class="wsal-extra-text">
+				<?php echo self::$settings['hint']; ?>
+				</span>
+				<?php
+			}
+			if ( ! empty( self::$settings['hint'] ) && 'error_text' === self::$option_type ) {
+				?>
+				<span>
 				<?php echo self::$settings['hint']; ?>
 				</span>
 				<?php
@@ -783,6 +797,23 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 				<span style="line-height: 2;">
 				<?php echo self::$settings['info']; ?>
 				</span>
+				<?php
+			}
+		}
+
+		/**
+		 * Renders a warning notice when a PHP constant override is active for the current field.
+		 *
+		 * @return void
+		 *
+		 * @since 5.6.3
+		 */
+		private static function active_constant_notice() {
+			if ( Credential_Settings_Helper::has_active_constant( self::$item_id ) ) {
+				?>
+				<p class="wsal-message-hint wsal-message-warning wsal-constant-notice">
+					<span><?php echo \esc_html( Credential_Settings_Helper::get_constant_alert_text( self::$item_id ) ); ?></span>
+				</p>
 				<?php
 			}
 		}
@@ -835,6 +866,15 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 						<?php self::hint(); ?>
 			</div>
 			<?php
+		}
+
+		/**
+		 * Text
+		 *
+		 * @since 5.4.2
+		 */
+		private static function error_text() {
+			self::notice_message();
 		}
 
 		/**
@@ -955,7 +995,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 			$toggle_data  = ! empty( self::$settings['toggle'] ) ? 'data-wsal-toggle="' . self::$settings['toggle'] . '"' : '';
 			$toggle_class = ( ! empty( self::$settings['toggle'] ) || ! empty( self::$settings['untoggle'] ) ) ? 'wsal-toggle-option' : '';
 
-			$untoggle_data  = ! empty( self::$settings['untoggle'] ) ? 'data-wsal-untoggle="' . self::$settings['untoggle'] . '"' : '';
+			$untoggle_data = ! empty( self::$settings['untoggle'] ) ? 'data-wsal-untoggle="' . self::$settings['untoggle'] . '"' : '';
 
 			?>
 				<input <?php echo self::$item_id_attr; ?> <?php echo self::$name_attr; ?>
@@ -1108,9 +1148,6 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 			<?php
 		}
 
-		// phpcs:disable
-		// phpcs:enable
-		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		/**
 		 * Textarea
@@ -1539,15 +1576,19 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 
 			self::$custom_class .= ' wsal-message-hint';
 
-			if ( 'error' === self::$option_type ) {
+			$style = '';
+
+			if ( 'error' === self::$option_type || 'error_text' === self::$option_type ) {
 				self::$custom_class .= ' wsal-message-error';
+
+				$style = ' style="display: inline-block; width: 74%;" ';
 			} elseif ( 'success' === self::$option_type ) {
 				self::$custom_class .= ' wsal-message-success';
 			}
 
 			?>
-			<p <?php echo self::$item_id_wrap; ?> class="<?php echo self::$custom_class; ?>">
-						<?php echo self::$settings['text']; ?>
+			<p <?php echo self::$item_id_wrap; ?> class="<?php echo self::$custom_class; ?>" <?php echo $style; ?>>
+				<?php echo self::$settings['text']; ?>
 			</p>
 			<?php
 		}
@@ -1563,7 +1604,7 @@ if ( ! class_exists( '\WSAL\Helpers\Settings\Settings_Builder' ) ) {
 
 			?>
 			<p <?php echo self::$item_id_wrap; ?> class="<?php echo self::$custom_class; ?>">
-						<?php echo self::$settings['text']; ?>
+				<?php echo self::$settings['text']; ?>
 			</p>
 			<?php
 		}

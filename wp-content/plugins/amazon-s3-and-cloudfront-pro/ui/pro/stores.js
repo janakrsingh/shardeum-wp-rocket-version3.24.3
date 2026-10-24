@@ -1,5 +1,5 @@
 import {derived, get, writable} from "svelte/store";
-import {api, config, state} from "../js/stores";
+import {api, config, appState} from "../js/stores";
 import {objectsDiffer} from "../js/objectsDiffer";
 
 // Convenience readable store of licence, derived from config.
@@ -51,7 +51,7 @@ function createTools() {
 		subscribe,
 		set,
 		async action( tool, action ) {
-			state.pausePeriodicFetch();
+			appState.pausePeriodicFetch();
 
 			// Set the status text to the default busy description
 			// until the API returns a calculated status description.
@@ -75,7 +75,7 @@ function createTools() {
 				result = json;
 			}
 
-			await state.resumePeriodicFetch();
+			await appState.resumePeriodicFetch();
 			return result;
 		},
 		async start( tool ) {

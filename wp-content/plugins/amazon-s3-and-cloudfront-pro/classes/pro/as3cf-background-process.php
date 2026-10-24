@@ -20,7 +20,7 @@ abstract class AS3CF_Background_Process extends AS3CF_Async_Request {
 	const STATUS_CANCELLED = 1;
 
 	/**
-	 * @var int;
+	 * @var int
 	 */
 	const STATUS_PAUSED = 2;
 

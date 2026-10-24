@@ -319,6 +319,31 @@ abstract class Background_Tool_Process extends AS3CF_Background_Process {
 	}
 
 	/**
+	 * Have any errors been recorded?
+	 *
+	 * @return bool
+	 */
+	public function has_errors(): bool {
+		return 0 < $this->count_errors();
+	}
+
+	/**
+	 * Get the recorded errors?
+	 *
+	 * @return array {
+	 *     Array of objects with the following properties.
+	 *
+	 *     blog_id: string,
+	 *     source_type: string,
+	 *     source_id: int,
+	 *     messages: array<string>
+	 * }
+	 */
+	public function get_errors(): array {
+		return $this->errors;
+	}
+
+	/**
 	 * Complete
 	 *
 	 * Override if applicable, but ensure that the below actions are

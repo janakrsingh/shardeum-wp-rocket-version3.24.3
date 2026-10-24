@@ -8,14 +8,21 @@
 	import ToolPanel from "./ToolPanel.svelte";
 	import NoTools from "./NoTools.svelte";
 
-	export let name = "tools";
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { name = "tools", onRouteEvent } = $props();
 
 	// Let all child components know if tools are currently locked.
 	// All panels etc respond to settingsLocked, so we fake it here as we're not in a settings context.
 	setContext( "settingsLocked", toolsLocked );
 </script>
 
-<Page {name} on:routeEvent>
+<Page {name} {onRouteEvent}>
 	<Notifications tab={name} component={ToolNotification}/>
 	<h2 class="page-title">{$strings.tools_title}</h2>
 

@@ -5,6 +5,8 @@
  * @package header-footer-elementor
  */
 
+defined( 'ABSPATH' ) || exit;
+
 use HFE\Lib\Astra_Target_Rules_Fields;
 
 /**
@@ -65,7 +67,7 @@ class Header_Footer_Elementor {
 			self::$elementor_instance = Elementor\Plugin::instance();
 
 			$this->includes();
-
+			
 			add_action( 'admin_init', [ $this, 'hfe_redirect_to_onboarding' ] );
 			
 			add_action( 'init', [ $this, 'load_hfe_textdomain' ] );
@@ -115,6 +117,12 @@ class Header_Footer_Elementor {
 				require HFE_DIR . 'themes/storefront/class-hfe-storefront-compat.php';
 			} elseif ( 'hello-elementor' == $this->template ) {
 				require HFE_DIR . 'themes/hello-elementor/class-hfe-hello-elementor-compat.php';
+			} elseif ( 'kadence' == $this->template ) {
+				require HFE_DIR . 'themes/kadence/class-hfe-kadence-compat.php';
+			} elseif ( 'neve' == $this->template ) {
+				require HFE_DIR . 'themes/neve/class-hfe-neve-compat.php';
+			} elseif ( 'blocksy' == $this->template ) {
+				require HFE_DIR . 'themes/blocksy/class-hfe-blocksy-compat.php';
 			} else {
 				$is_theme_supported = false;
 				add_filter( 'hfe_settings_tabs', [ $this, 'setup_unsupported_theme' ] );
@@ -130,7 +138,7 @@ class Header_Footer_Elementor {
 			}
 
 			// Filter to change Astra menu positon.
-			add_filter( 'astra_menu_priority', array( $this, 'update_admin_menu_position' ) );
+			add_filter( 'astra_menu_priority', [ $this, 'update_admin_menu_position' ] );
 			// Scripts and styles.
 			add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
 
@@ -141,10 +149,12 @@ class Header_Footer_Elementor {
 
 			add_shortcode( 'hfe_template', [ $this, 'render_template' ] );
 
-			add_action( 'astra_notice_before_markup_header-footer-elementor-rating', [ $this, 'rating_notice_css' ] );
+
+			// Add Elementor preview notice
+			add_action( 'wp_footer', [ $this, 'elementor_preview_notice' ] );
 
 			require_once HFE_DIR . 'inc/class-hfe-analytics.php';
-			     
+				 
 		}
 	}
 
@@ -205,67 +215,109 @@ class Header_Footer_Elementor {
 	}
 
 	/**
-	 * Register Astra Notices.
+	 * Display Elementor preview notice in footer when in preview mode.
 	 *
-	 * @since 1.2.0
-	 *
+	 * @since 2.4.9
 	 * @return void
 	 */
-	public function register_notices() {
-		$image_path = HFE_URL . 'assets/images/settings/uael-icon.svg';
+	public function elementor_preview_notice() {
+		// Show notice only for page post type in preview mode
+		if ( ! $this->should_show_preview_notice() ) {
+			return;
+		}
 
-		Astra_Notices::add_notice(
-			[
-				'id'                         => 'header-footer-elementor-rating',
-				'type'                       => '',
-				'message'                    => sprintf(
-					'<div class="notice-image">
-						<img src="%1$s" class="custom-logo" alt="Sidebar Manager" itemprop="logo"></div>
-						<div class="notice-content">
-							<div class="notice-heading">
-								%2$s
-							</div>
-							%3$s<br />
-							<div class="astra-review-notice-container">
-								<a href="%4$s" class="astra-notice-close astra-review-notice button-primary" target="_blank">
-								%5$s
-								</a>
-							<span class="dashicons dashicons-calendar"></span>
-								<a href="#" data-repeat-notice-after="%6$s" class="astra-notice-close astra-review-notice">
-								%7$s
-								</a>
-							<span class="dashicons dashicons-smiley"></span>
-								<a href="#" class="astra-notice-close astra-review-notice">
-								%8$s
-								</a>
-							</div>
-						</div>',
-					$image_path,
-					__( 'Hello! Seems like you have used Ultimate Addons for Elementor to build this website — Thanks a ton!', 'header-footer-elementor' ),
-					__( 'Could you please do us a BIG favor and give it a 5-star rating on WordPress? This would boost our motivation and help other users make a comfortable decision while choosing the Ultimate Addons for Elementor.', 'header-footer-elementor' ),
-					'https://wordpress.org/support/plugin/header-footer-elementor/reviews/?filter=5#new-post',
-					__( 'Ok, you deserve it', 'header-footer-elementor' ),
-					MONTH_IN_SECONDS,
-					__( 'Nope, maybe later', 'header-footer-elementor' ),
-					__( 'I already did', 'header-footer-elementor' )
-				),
-				'show_if'                    => ( hfe_header_enabled() || hfe_footer_enabled() || hfe_is_before_footer_enabled() ) ? true : false,
-				'repeat-notice-after'        => MONTH_IN_SECONDS,
-				'display-notice-after'       => 1296000, // Display notice after 15 days.
-				'priority'                   => 18,
-				'display-with-other-notices' => false,
-			]
-		);
+		wp_enqueue_style( 'hfe-promo-notice', HFE_URL . 'assets/css/hfe-promo-notice.css', [], HFE_VER );
+		wp_enqueue_script( 'hfe-promo-notice', HFE_URL . 'assets/js/hfe-promo-notice.js', [], HFE_VER, true );
+
+		?>
+			<div id="hfe-promo-notice" class="hfe-promo-notice">
+				<div class="hfe-promo-notice-container">
+					<div class="hfe-promo-notice-content">
+						<div class="hfe-promo-notice-text">
+							<div class="hfe-promo-notice-description">Psst… want to save hours? Get 300+ professionally built templates.</div>
+						</div>
+						<a href="https://ultimateelementor.com/pricing/?utm_source=preview&utm_medium=notice&utm_campaign=uae-lite"
+						   target="_blank"
+						   class="hfe-promo-notice-cta">
+							Unlock Now
+						</a>
+					</div>
+					<button class="hfe-promo-notice-close" onclick="hfePromoNotice.dismiss()">&times;</button>
+				</div>
+			</div>
+			<?php
 	}
 
 	/**
-	 * Enqueue CSS for the Rating Notice.
+	 * Check if preview notice should be shown for page post type only.
 	 *
-	 * @since 1.2.0
-	 * @return void
+	 * @since 2.4.9
+	 * @return bool
 	 */
-	public function rating_notice_css() {
-		wp_enqueue_style( 'hfe-admin-style', HFE_URL . 'assets/css/admin-header-footer-elementor.css', [], HFE_VER );
+	private function should_show_preview_notice() {
+		// Don't show if UAE Pro is already installed/activated
+		if ( is_plugin_active( 'ultimate-elementor/ultimate-elementor.php' ) || 
+			file_exists( WP_PLUGIN_DIR . '/ultimate-elementor/ultimate-elementor.php' ) ) {
+			return false;
+		}
+
+		// Basic preview check
+		if ( ! isset( $_GET['preview'] ) || sanitize_text_field( wp_unslash( $_GET['preview'] ) ) !== 'true' ) {
+			return false;
+		}
+
+		// Must have preview_id
+		if ( ! isset( $_GET['preview_id'] ) ) {
+			return false;
+		}
+
+		$preview_id = intval( sanitize_text_field( wp_unslash( $_GET['preview_id'] ) ) );
+
+		// Verify preview nonce for security.
+		if ( ! isset( $_GET['preview_nonce'] ) ) {
+			return false;
+		}
+
+		$preview_nonce = sanitize_text_field( wp_unslash( $_GET['preview_nonce'] ) );
+		if ( ! wp_verify_nonce( $preview_nonce, 'post_preview_' . $preview_id ) ) {
+			return false;
+		}
+
+		// Check if it's a page post type (not header/footer templates)
+		$post_type = get_post_type( $preview_id );
+		if ( $post_type !== 'page' ) {
+			return false;
+		}
+
+		// Exclude header/footer templates from UAE
+		$template_type = get_post_meta( $preview_id, 'ehf_template_type', true );
+		if ( ! empty( $template_type ) ) {
+			return false; // This is a header/footer template, don't show notice
+		}
+
+		// Optional: Check if page uses Elementor
+		if ( ! $this->is_elementor_page( $preview_id ) ) {
+			return false;
+		}
+
+		// Optional: Allow filtering for custom conditions
+		return apply_filters( 'hfe_show_preview_notice', true, $preview_id );
+	}
+
+	/**
+	 * Check if the page is built with Elementor.
+	 *
+	 * @since 2.4.9
+	 * @param int $post_id Post ID to check.
+	 * @return bool
+	 */
+	private function is_elementor_page( $post_id ) {
+		if ( ! class_exists( '\Elementor\Plugin' ) ) {
+			return false;
+		}
+
+		$elementor_data = get_post_meta( $post_id, '_elementor_data', true );
+		return ! empty( $elementor_data );
 	}
 
 	/**
@@ -396,6 +448,13 @@ class Header_Footer_Elementor {
 
 		require_once HFE_DIR . 'inc/hfe-functions.php';
 		require_once HFE_DIR . 'inc/class-hfe-rollback.php';
+		// Load Post Duplicator if enabled
+		if ( function_exists( 'get_option' ) ) {
+			$widgets = get_option( '_hfe_widgets', array() );
+			if ( isset( $widgets['Post_Duplicator'] ) && 'disabled' !== $widgets['Post_Duplicator'] ) {
+				require_once HFE_DIR . 'inc/class-hfe-post-duplicator.php';
+			}
+		}
 
 		// Load Elementor Canvas Compatibility.
 		require_once HFE_DIR . 'inc/class-hfe-elementor-canvas-compat.php';
@@ -425,7 +484,14 @@ class Header_Footer_Elementor {
 		if ( ! class_exists( 'Uae_Nps_Survey' ) ) {
 			require_once HFE_DIR . 'inc/lib/class-uae-nps-survey.php';
 		}
-					
+
+		// Load the Promotion system for Ultimate Elementor
+		if ( ! class_exists( 'HFE_Promotion' ) ) {
+			require_once HFE_DIR . 'inc/class-hfe-promotion.php';
+		}
+		
+		// Load the Learn API
+		require_once HFE_DIR . 'inc/class-hfe-learn-api.php';
 	}
 
 	/**
@@ -486,6 +552,27 @@ class Header_Footer_Elementor {
 	 */
 	public function enqueue_scripts() {
 		wp_enqueue_style( 'hfe-style', HFE_URL . 'assets/css/header-footer-elementor.css', [], HFE_VER );
+
+		// Announce HFE template IDs to Elementor's atomic widget styles pipeline BEFORE
+		// triggering Elementor's enqueue_styles(). Elementor's enqueue_styles() fires
+		// `elementor/frontend/after_enqueue_post_styles` which causes Atomic_Styles_Manager
+		// to render/enqueue CSS files for all collected post IDs and then exit. Because that
+		// method is idempotent (static flag), we must add HFE templates to the registry first.
+		$hfe_template_ids = array_filter(
+			[
+				hfe_header_enabled() ? get_hfe_header_id() : null,
+				hfe_footer_enabled() ? get_hfe_footer_id() : null,
+				hfe_is_before_footer_enabled() ? hfe_get_before_footer_id() : null,
+			]
+		);
+
+		foreach ( $hfe_template_ids as $hfe_template_id ) {
+			// Skip trashed, draft, or otherwise non-published templates whose ID may still be stored in an HFE option.
+			if ( 'publish' !== get_post_status( (int) $hfe_template_id ) ) {
+				continue;
+			}
+			do_action( 'elementor/post/render', (int) $hfe_template_id );
+		}
 
 		if ( class_exists( '\Elementor\Plugin' ) ) {
 			$elementor = \Elementor\Plugin::instance();
@@ -632,7 +719,7 @@ class Header_Footer_Elementor {
 	 * @return void
 	 */
 	public static function get_header_content() {
-		$header_content = self::$elementor_instance->frontend->get_builder_content_for_display( get_hfe_header_id() );
+		$header_content = self::$elementor_instance->frontend->get_builder_content_for_display( get_hfe_header_id(), true );
 		echo $header_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- If escaped output is not rendered on frontend.
 	}
 
@@ -643,7 +730,7 @@ class Header_Footer_Elementor {
 	 */
 	public static function get_footer_content() {
 		echo "<div class='footer-width-fixer'>";
-		echo self::$elementor_instance->frontend->get_builder_content_for_display( get_hfe_footer_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- If escaped output is not rendered on frontend.
+		echo self::$elementor_instance->frontend->get_builder_content_for_display( get_hfe_footer_id(), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- If escaped output is not rendered on frontend.
 		echo '</div>';
 	}
 
@@ -654,7 +741,7 @@ class Header_Footer_Elementor {
 	 */
 	public static function get_before_footer_content() {
 		echo "<div class='footer-width-fixer'>";
-		echo self::$elementor_instance->frontend->get_builder_content_for_display( hfe_get_before_footer_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- If escaped output is not rendered on frontend.
+		echo self::$elementor_instance->frontend->get_builder_content_for_display( hfe_get_before_footer_id(), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- If escaped output is not rendered on frontend.
 		echo '</div>';
 	}
 

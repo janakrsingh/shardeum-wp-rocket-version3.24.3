@@ -270,12 +270,21 @@ class Media_Library_Pro extends Media_Library {
 		$strings['download']           = __( 'Copy from Bucket to Server', 'amazon-s3-and-cloudfront' );
 		$strings['private_acl']        = __( 'Make Private in Bucket', 'amazon-s3-and-cloudfront' );
 		$strings['public_acl']         = __( 'Make Public in Bucket', 'amazon-s3-and-cloudfront' );
-		$strings['local_warning']      = __( 'This file does not exist locally so removing it from the bucket will result in broken links on your site. Are you sure you want to continue?', 'amazon-s3-and-cloudfront' );
-		$strings['bulk_local_warning'] = __( 'Some files do not exist locally so removing them from the bucket will result in broken links on your site. Are you sure you want to continue?', 'amazon-s3-and-cloudfront' );
+		$strings['local_warning']      = __(
+			'This file does not exist locally so removing it from the bucket will result in broken links on your site. Are you sure you want to continue?',
+			'amazon-s3-and-cloudfront'
+		);
+		$strings['bulk_local_warning'] = __(
+			'Some files do not exist locally so removing them from the bucket will result in broken links on your site. Are you sure you want to continue?',
+			'amazon-s3-and-cloudfront'
+		);
 		$strings['change_to_private']  = __( 'Click to set as Private in the bucket', 'amazon-s3-and-cloudfront' );
 		$strings['change_to_public']   = __( 'Click to set as Public in the bucket', 'amazon-s3-and-cloudfront' );
 		$strings['updating_acl']       = __( 'Updating…', 'amazon-s3-and-cloudfront' );
-		$strings['change_acl_error']   = __( 'There was an error changing the ACL. Make sure the IAM user has permission to change the ACL and try again.', 'amazon-s3-and-cloudfront' );
+		$strings['change_acl_error']   = __(
+			'There was an error changing the ACL. Make sure the IAM user has permission to change the ACL and try again.',
+			'amazon-s3-and-cloudfront'
+		);
 
 		return $strings;
 	}
@@ -316,7 +325,11 @@ class Media_Library_Pro extends Media_Library {
 		}
 
 		// If not offloaded at all, or offloaded to current provider, can use copy.
-		if ( in_array( 'copy', $available_actions ) && $file_exists && ( ! $as3cf_item || $as3cf_item->served_by_provider( true ) ) ) {
+		if (
+			in_array( 'copy', $available_actions ) &&
+			$file_exists &&
+			( ! $as3cf_item || $as3cf_item->served_by_provider( true ) )
+		) {
 			$this->add_media_row_action( $actions, $post_id, 'copy' );
 		}
 
@@ -341,7 +354,12 @@ class Media_Library_Pro extends Media_Library {
 			if ( 'grid' === $this->render_context ) {
 				$this->add_media_row_action( $actions, $post_id, 'private_acl' );
 			} else {
-				$this->add_media_row_action( $this->access_col_actions, $post_id, 'private_acl', __( 'Make Private', 'amazon-s3-and-cloudfront' ) );
+				$this->add_media_row_action(
+					$this->access_col_actions,
+					$post_id,
+					'private_acl',
+					__( 'Make Private', 'amazon-s3-and-cloudfront' )
+				);
 			}
 		}
 
@@ -349,7 +367,12 @@ class Media_Library_Pro extends Media_Library {
 			if ( 'grid' === $this->render_context ) {
 				$this->add_media_row_action( $actions, $post_id, 'public_acl' );
 			} else {
-				$this->add_media_row_action( $this->access_col_actions, $post_id, 'public_acl', __( 'Make Public', 'amazon-s3-and-cloudfront' ) );
+				$this->add_media_row_action(
+					$this->access_col_actions,
+					$post_id,
+					'public_acl',
+					__( 'Make Public', 'amazon-s3-and-cloudfront' )
+				);
 			}
 		}
 
@@ -559,7 +582,8 @@ class Media_Library_Pro extends Media_Library {
 			 *
 			 * @param string $capability Registered capability identifier
 			 */
-			$capability                                = apply_filters( 'as3cfpro_media_actions_capability', 'manage_options' );
+			$capability = apply_filters( 'as3cfpro_media_actions_capability', 'manage_options' );
+
 			$this->user_can_use_media_actions[ $user ] = user_can( $user, $capability );
 		}
 
@@ -588,7 +612,7 @@ class Media_Library_Pro extends Media_Library {
 		$url = add_query_arg( $args, admin_url( 'upload.php' ) );
 		$url = wp_nonce_url( $url, 'as3cfpro-' . $action );
 
-		return esc_url( $url );
+		return $url;
 	}
 
 	/**
@@ -724,32 +748,50 @@ class Media_Library_Pro extends Media_Library {
 				'copy'         => array(
 					'success' => __( 'Media successfully copied to bucket.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media copied to bucket with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when copying the media to bucket.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when copying the media to bucket.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 				'remove'       => array(
 					'success' => __( 'Media successfully removed from bucket.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media removed from bucket, with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when removing the media from bucket.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when removing the media from bucket.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 				'download'     => array(
 					'success' => __( 'Media successfully downloaded from bucket.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media downloaded from bucket, with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when downloading the media from bucket.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when downloading the media from bucket.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 				'private_acl'  => array(
 					'success' => __( 'Media successfully set as private in bucket.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media set as private in bucket, with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when setting the media as private in bucket.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when setting the media as private in bucket.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 				'public_acl'   => array(
 					'success' => __( 'Media successfully set as public in bucket.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media set as public in bucket, with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when setting the media as public in bucket.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when setting the media as public in bucket.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 				'remove_local' => array(
 					'success' => __( 'Media successfully removed from server.', 'amazon-s3-and-cloudfront' ),
 					'partial' => __( 'Media removed from server, with some errors.', 'amazon-s3-and-cloudfront' ),
-					'error'   => __( 'There were errors when removing the media from server.', 'amazon-s3-and-cloudfront' ),
+					'error'   => __(
+						'There were errors when removing the media from server.',
+						'amazon-s3-and-cloudfront'
+					),
 				),
 			);
 		}
@@ -1125,11 +1167,20 @@ class Media_Library_Pro extends Media_Library {
 	 */
 	public function get_acl_value_string( $acl, $post_id ) {
 		$as3cf_item = Media_Library_Item::get_by_source_id( $post_id );
-		if ( ! in_array( 'update_acl', $this->get_available_media_actions( 'singular' ) ) || ! $this->as3cf || ! $as3cf_item->served_by_provider( true ) ) {
+		if (
+			! in_array( 'update_acl', $this->get_available_media_actions( 'singular' ) ) ||
+			! $this->as3cf ||
+			! $as3cf_item->served_by_provider( true )
+		) {
 			return parent::get_acl_value_string( $acl, $post_id );
 		}
 
-		return sprintf( '<a id="as3cfpro-toggle-acl" title="%s" data-currentACL="%s" href="#">%s</a>', $acl['title'], $acl['acl'], $acl['name'] );
+		return sprintf(
+			'<a id="as3cfpro-toggle-acl" title="%s" data-currentACL="%s" href="#">%s</a>',
+			$acl['title'],
+			$acl['acl'],
+			$acl['name']
+		);
 	}
 
 	/**
@@ -1265,7 +1316,11 @@ class Media_Library_Pro extends Media_Library {
 		$orderby  = $query->get( 'orderby' );
 
 		// If none of our filters are in play and sorting isn't by one of our columns, exit out.
-		if ( 'all' === $location && 'all' === $access && ! in_array( $orderby, array_keys( $this->managed_columns ) ) ) {
+		if (
+			'all' === $location &&
+			'all' === $access &&
+			! in_array( $orderby, array_keys( $this->managed_columns ) )
+		) {
 			return $query;
 		}
 
@@ -1479,7 +1534,7 @@ class Media_Library_Pro extends Media_Library {
 		$this->media_library_filters['as3cf_location'] = array(
 			'id'       => 'as3cf_location',
 			'name'     => 'as3cf_location',
-			'label'    => __( 'Filter by Offload Media location', 'amazon-s3-and-cloudfront' ),
+			'label'    => __( 'Filter by location', 'amazon-s3-and-cloudfront' ),
 			'selected' => $this->selected_filter_value( 'as3cf_location', 'all' ),
 			'options'  => $options,
 		);
@@ -1488,7 +1543,7 @@ class Media_Library_Pro extends Media_Library {
 		$this->media_library_filters['as3cf_access'] = array(
 			'id'       => 'as3cf_access',
 			'name'     => 'as3cf_access',
-			'label'    => __( 'Filter by Offload Media access level', 'amazon-s3-and-cloudfront' ),
+			'label'    => __( 'Filter by access level', 'amazon-s3-and-cloudfront' ),
 			'selected' => $this->selected_filter_value( 'as3cf_access', 'all' ),
 			'options'  => array(
 				'all'     => _x( 'All access', 'Media Library Filter option', 'amazon-s3-and-cloudfront' ),
@@ -1496,6 +1551,8 @@ class Media_Library_Pro extends Media_Library {
 				'private' => _x( 'Private', 'Media Library Filter option', 'amazon-s3-and-cloudfront' ),
 			),
 		);
+
+		$this->media_library_filters['use_containers'] = is_wp_version_compatible( '7.0' );
 
 		return $this->media_library_filters;
 	}
@@ -1520,8 +1577,16 @@ class Media_Library_Pro extends Media_Library {
 
 		foreach ( $summaries as $idx => $summary ) {
 			if ( ! empty( $summary['type'] ) && Media_Library_Item::summary_type() === $summary['type'] ) {
-				$summaries[ $idx ]['offloaded_url']     = add_query_arg( 'as3cf_location', 'offloaded', $attachments_url );
-				$summaries[ $idx ]['not_offloaded_url'] = add_query_arg( 'as3cf_location', 'not_offloaded', $attachments_url );
+				$summaries[ $idx ]['offloaded_url']     = add_query_arg(
+					'as3cf_location',
+					'offloaded',
+					$attachments_url
+				);
+				$summaries[ $idx ]['not_offloaded_url'] = add_query_arg(
+					'as3cf_location',
+					'not_offloaded',
+					$attachments_url
+				);
 				break;
 			}
 		}

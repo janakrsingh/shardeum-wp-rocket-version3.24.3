@@ -197,6 +197,31 @@ class ezTOC_Post {
 	private function applyContentFilter() {
 
 		/*
+		 * Ultimate FAQ overwrites the global $post while rendering blocks/shortcodes (see set_display_variables).
+		 * Restore it so TOC eligibility and heading extraction target the page being viewed, not the last FAQ.
+		 *
+		 * @since 2.0.83
+		 */
+		$saved_post = null;
+		if ( eztoc_is_plugin_active( 'ultimate-faqs/ultimate-faqs.php' ) ) {
+			global $post;
+			$saved_post = $post;
+		}
+
+		/*
+		 * Strip Ultimate FAQ shortcodes/blocks before do_blocks() so a full FAQ listing is not
+		 * expanded while extracting headings (main FAQ pages can contain hundreds of entries).
+		 *
+		 * @since 2.0.86
+		 */
+		if ( eztoc_is_plugin_active( 'ultimate-faqs/ultimate-faqs.php' ) ) {
+			add_filter( 'strip_shortcodes_tagnames', array( __CLASS__, 'stripShortcodes' ), 10, 2 );
+			$this->post->post_content = strip_shortcodes( $this->post->post_content );
+			remove_filter( 'strip_shortcodes_tagnames', array( __CLASS__, 'stripShortcodes' ), 10 );
+			$this->post->post_content = eztoc_ultimate_faqs_strip_blocks_from_process_content( $this->post->post_content );
+		}
+
+		/*
 		 * Parses dynamic blocks out of post_content and re-renders them for gutenberg blocks.
 		 */		
 		if(function_exists('do_blocks')){
@@ -230,13 +255,20 @@ class ezTOC_Post {
 		*/
 		$this->post->post_content = $this->stripShortcodesButKeepContent($this->post->post_content);
 		
-		}
+	}
 
-		$this->post->post_content = apply_filters( 'the_content', strip_shortcodes( $this->post->post_content ) ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using WP code hook
+	// The ezTOC filter was removed above (line 220), so this is safe from infinite recursion
+	// Even if the_content triggers other filters, ezTOC::the_content won't be called again
+	$this->post->post_content = apply_filters( 'the_content', strip_shortcodes( $this->post->post_content ) ); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using WP code hook
 
-		add_filter( 'the_content', array( 'ezTOC', 'the_content' ), 100 );  // increased  priority to fix other plugin filter overwriting our changes
+	add_filter( 'the_content', array( 'ezTOC', 'the_content' ), 100 );  // increased  priority to fix other plugin filter overwriting our changes
 
 		remove_filter( 'strip_shortcodes_tagnames', array( __CLASS__, 'stripShortcodes' ) );
+
+		if ( null !== $saved_post ) {
+			global $post;
+			$post = $saved_post;
+		}
 
 		return $this;
 	}
@@ -1878,9 +1910,9 @@ class ezTOC_Post {
 					for ( $current_depth; $current_depth < (int) $matches[ $i ][2]; $current_depth++ ) {
 
 						$numbered_items[ $current_depth + 1 ] = 0;
-						//Hide Level 4 Headings
+						// Collapsible sub-headings (h3 under h2, h4+, etc.)
 						$sub_active = '';
-						if($level > 3){
+						if($level > 2){
 							//This is legacy hook,it will be removed in future versions.
 							$sub_active = apply_filters('ez_toc_hierarchy_js_add_attr', $sub_active, $collapse_status); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
 							//This is the new hook , it should be used instead of the legacy one.
@@ -2127,7 +2159,7 @@ class ezTOC_Post {
 			//This is legacy action hook,it will be removed in future versions.
 			$toc_title = apply_filters('ez_toc_sticky_title', ezTOC_Option::get( 'heading_text' )); //phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name.
 			//This is the new action hook , it should be used instead of the legacy one.
-			$toc_title = apply_filters('eztoc_sticky_title', ezTOC_Option::get( 'heading_text' ));
+			$toc_title = apply_filters('eztoc_sticky_title', $toc_title);
 		}else{
 			$toc_title = ezTOC_Option::get( 'heading_text' );
 		}

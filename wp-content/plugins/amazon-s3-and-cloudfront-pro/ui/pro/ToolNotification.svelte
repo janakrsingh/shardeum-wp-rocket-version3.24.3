@@ -3,9 +3,9 @@
 	import {api, strings} from "../js/stores";
 	import Notification from "../components/Notification.svelte";
 
-	export let notification;
+	let { notification, children } = $props();
 
-	let expanded = true;
+	let expanded = $state( true );
 
 	/**
 	 * Handles Dismiss All Errors for item click.
@@ -46,7 +46,7 @@
 
 {#if notification.hasOwnProperty( "class" ) && notification.class === "tool-error" && notification.hasOwnProperty( "errors" )}
 	<Notification notification={notification} expandable bind:expanded>
-		<svelte:fragment slot="details">
+		{#snippet details()}
 			{#if expanded}
 				<div class="details" transition:slide>
 					{#each notification.errors.details as item, index}
@@ -56,7 +56,7 @@
 									{(index + 1) + ". " + item.source_type_name}
 									<a href={item.edit_url.url}>#{item.source_id}</a>
 								</div>
-								<button class="dismiss" on:click|preventDefault={() => dismissAll(notification.errors.tool_key, item)}>{$strings.dismiss}</button>
+								<button class="dismiss" onclick={(event) => {event.preventDefault(); dismissAll(notification.errors.tool_key, item);}}>{$strings.dismiss}</button>
 							</div>
 							<ul class="detail">
 								{#each item.messages as message, index}
@@ -67,10 +67,10 @@
 					{/each}
 				</div>
 			{/if}
-		</svelte:fragment>
+		{/snippet}
 	</Notification>
 {:else}
 	<Notification notification={notification}>
-		<slot/>
+		{@render children?.()}
 	</Notification>
 {/if}

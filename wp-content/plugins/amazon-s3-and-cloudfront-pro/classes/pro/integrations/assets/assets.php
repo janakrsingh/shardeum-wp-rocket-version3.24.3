@@ -525,7 +525,7 @@ class Assets extends Integration implements Settings_Interface, Validator_Interf
 	 *
 	 * @return bool
 	 */
-	public static function should_rewrite_src( $src, string $handle = null ): bool {
+	public static function should_rewrite_src( mixed $src, ?string $handle = null ): bool {
 		// If there is no string to rewrite, the answer is definitely no.
 		if ( empty( $src ) || ! is_string( $src ) ) {
 			return false;
@@ -555,7 +555,7 @@ class Assets extends Integration implements Settings_Interface, Validator_Interf
 	 *
 	 * @return mixed
 	 */
-	public function rewrite_src( $src, string $handle = null ) {
+	public function rewrite_src( mixed $src, ?string $handle = null ): mixed {
 		if ( empty( $src ) || ! is_string( $src ) ) {
 			return $src;
 		}
@@ -579,7 +579,7 @@ class Assets extends Integration implements Settings_Interface, Validator_Interf
 	 *
 	 * @return string
 	 */
-	protected function rewrite_url( string $url, string $handle = null ): string {
+	protected function rewrite_url( string $url, ?string $handle = null ): string {
 		$rewritten = 'http://' . $this->get_setting( 'domain' );
 		$rewritten .= AS3CF_Utils::parse_url( $url, PHP_URL_PATH );
 		$query     = AS3CF_Utils::parse_url( $url, PHP_URL_QUERY );

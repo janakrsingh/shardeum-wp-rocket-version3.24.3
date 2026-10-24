@@ -5,15 +5,26 @@ namespace WP_Rocket\Engine\Optimization\RUCSS\Controller;
 
 use WP_Rocket\Admin\Options_Data;
 use WP_Rocket\Engine\Common\Context\ContextInterface;
+use WP_Rocket\Engine\Common\Head\ElementTrait;
 use WP_Rocket\Engine\Optimization\CSSTrait;
 use WP_Rocket\Engine\Optimization\DynamicLists\DefaultLists\DataManager;
 use WP_Rocket\Engine\Optimization\RegexTrait;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Queries\UsedCSS as UsedCSS_Query;
-use WP_Rocket\Engine\Common\JobManager\Managers\ManagerInterface;
+use WP_Rocket\Engine\Optimization\RUCSS\Jobs\Manager;
+use WP_Rocket\Engine\Support\CommentTrait;
 
 class UsedCSS {
 	use RegexTrait;
 	use CSSTrait;
+	use CommentTrait;
+	use ElementTrait;
+
+	/**
+	 * Used for debugging head elements.
+	 *
+	 * @var string
+	 */
+	private $feature = 'rucss';
 
 	/**
 	 * UsedCss Query instance.
@@ -74,9 +85,23 @@ class UsedCSS {
 	/**
 	 * Above the fold Job Manager.
 	 *
-	 * @var ManagerInterface
+	 * @var Manager
 	 */
 	private $manager;
+
+	/**
+	 * Used CSS contents.
+	 *
+	 * @var string
+	 */
+	private $used_css_content = '';
+
+	/**
+	 * Preloaded font urls.
+	 *
+	 * @var array
+	 */
+	private $preloaded_fonts = [];
 
 	/**
 	 * Instantiate the class.
@@ -86,7 +111,7 @@ class UsedCSS {
 	 * @param DataManager      $data_manager DataManager instance.
 	 * @param Filesystem       $filesystem Filesystem instance.
 	 * @param ContextInterface $context RUCSS context.
-	 * @param ManagerInterface $manager RUCSS manager.
+	 * @param Manager          $manager RUCSS manager.
 	 */
 	public function __construct(
 		Options_Data $options,
@@ -94,7 +119,7 @@ class UsedCSS {
 		DataManager $data_manager,
 		Filesystem $filesystem,
 		ContextInterface $context,
-		ManagerInterface $manager
+		Manager $manager
 	) {
 		$this->options        = $options;
 		$this->used_css_query = $used_css_query;
@@ -140,7 +165,7 @@ class UsedCSS {
 		$is_mobile = $this->is_mobile();
 		$used_css  = $this->used_css_query->get_row( $url, $is_mobile );
 
-		if ( empty( $used_css ) ) {
+		if ( ! is_object( $used_css ) ) {
 			$this->manager->add_url_to_the_queue( $url, $is_mobile );
 			return $html;
 		}
@@ -156,13 +181,17 @@ class UsedCSS {
 			return $html;
 		}
 
-		$html = $this->remove_used_css_from_html( $clean_html, $html );
-		$html = $this->add_used_css_to_html( $html, $used_css_content );
-		$html = $this->add_used_fonts_preload( $html, $used_css_content );
-		$html = $this->remove_google_font_preconnect( $html );
-		$this->used_css_query->update_last_accessed( (int) $used_css->id );
+		$this->used_css_content = $used_css_content;
 
-		return $html;
+		$html = $this->remove_used_css_from_html( $clean_html, $html );
+		$this->add_used_fonts_preload( $used_css_content );
+		$html = $this->remove_google_font_preconnect( $html );
+
+		if ( ! empty( $used_css->id ) ) {
+			$this->used_css_query->update_last_accessed( (int) $used_css->id );
+		}
+
+		return $this->add_meta_comment( 'remove_unused_css', $html );
 	}
 
 	/**
@@ -182,16 +211,18 @@ class UsedCSS {
 		$deleted = true;
 
 		foreach ( $used_css_arr as $used_css ) {
-			if ( empty( $used_css->id ) ) {
+			if ( ! is_object( $used_css ) || empty( $used_css->id ) ) {
 				continue;
 			}
 
 			$deleted = $deleted && $this->used_css_query->delete_item( $used_css->id );
 
-			$count = $this->used_css_query->count_rows_by_hash( $used_css->hash );
+			if ( ! empty( $used_css->hash ) ) {
+				$count = $this->used_css_query->count_rows_by_hash( $used_css->hash );
 
-			if ( 0 === $count ) {
-				$this->filesystem->delete_used_css( $used_css->hash );
+				if ( 0 === $count ) {
+					$this->filesystem->delete_used_css( $used_css->hash );
+				}
 			}
 		}
 
@@ -347,26 +378,57 @@ class UsedCSS {
 	}
 
 	/**
-	 * Alter HTML string and add the used CSS style in <head> tag,
+	 * Add the used CSS style in <head> tag,
 	 *
-	 * @param string $html     HTML content.
-	 * @param string $used_css Used CSS content.
+	 * @param array $items Head items.
 	 *
-	 * @return string HTML content.
+	 * @return array Filtered head items.
 	 */
-	private function add_used_css_to_html( string $html, string $used_css ): string {
-		$replace = preg_replace(
-			'#</title>#iU',
-			'</title>' . $this->get_used_css_markup( $used_css ),
-			$html,
-			1
-		);
-
-		if ( null === $replace ) {
-			return $html;
+	public function add_used_css_to_html( array $items ): array {
+		$used_css = $this->get_used_css_content();
+		if ( empty( $used_css ) ) {
+			return $items;
 		}
 
-		return $replace;
+		// Remove locally hosted google fonts.
+		$items = array_filter(
+			$items,
+			function ( $item ) {
+				return ! isset( $item['data-wpr-hosted-gf-parameters'] );
+			}
+			);
+
+		$items[] = $this->style_tag(
+			$this->get_used_css_markup( $used_css ),
+			[
+				'id' => 'wpr-usedcss',
+			]
+		);
+		return $items;
+	}
+
+	/**
+	 * Insert preload fonts into page head.
+	 *
+	 * @param array $items Head elements.
+	 * @return mixed
+	 */
+	public function insert_preload_fonts( $items ) {
+		if ( ! $this->context->is_allowed() ) {
+			return $items;
+		}
+
+		foreach ( $this->preloaded_fonts as $font ) {
+			$items[] = $this->preload_link(
+				[
+					'href' => esc_url( $font ),
+					'as'   => 'font',
+					1      => 'crossorigin',
+				]
+			);
+		}
+
+		return $items;
 	}
 
 	/**
@@ -387,12 +449,7 @@ class UsedCSS {
 		$used_css = apply_filters( 'rocket_usedcss_content', $used_css );
 
 		$used_css = str_replace( '\\', '\\\\', $used_css );// Guard the backslashes before passing the content to preg_replace.
-		$used_css = $this->handle_charsets( $used_css, false );
-
-		return sprintf(
-			'<style id="wpr-usedcss">%s</style>',
-			$used_css
-		);
+		return $this->handle_charsets( $used_css, false );
 	}
 
 	/**
@@ -438,12 +495,11 @@ class UsedCSS {
 	/**
 	 * Add preload links for the fonts in the used CSS
 	 *
-	 * @param string $html HTML content.
 	 * @param string $used_css Used CSS content.
 	 *
-	 * @return string
+	 * @return void
 	 */
-	private function add_used_fonts_preload( string $html, string $used_css ): string {
+	private function add_used_fonts_preload( string $used_css ): void {
 		/**
 		 * Filters the fonts preload from the used CSS
 		 *
@@ -451,16 +507,16 @@ class UsedCSS {
 		 *
 		 * @param bool $enable True to enable, false to disable.
 		 */
-		if ( ! apply_filters( 'rocket_enable_rucss_fonts_preload', true ) ) {
-			return $html;
+		if ( ! apply_filters( 'rocket_enable_rucss_fonts_preload', false ) ) {
+			return;
 		}
 
 		if ( ! preg_match_all( '/@font-face\s*{\s*(?<content>[^}]+)}/is', $used_css, $font_faces, PREG_SET_ORDER ) ) {
-			return $html;
+			return;
 		}
 
 		if ( empty( $font_faces ) ) {
-			return $html;
+			return;
 		}
 
 		/**
@@ -470,10 +526,7 @@ class UsedCSS {
 		 *
 		 * @param array $excluded_fonts_preload List of fonts to exclude from preload
 		 */
-		$exclude_fonts_preload = apply_filters( 'rocket_exclude_rucss_fonts_preload', [] );
-		if ( ! is_array( $exclude_fonts_preload ) ) {
-			$exclude_fonts_preload = [];
-		}
+		$exclude_fonts_preload = wpm_apply_filters_typed( 'array', 'rocket_exclude_rucss_fonts_preload', [] );
 
 		$urls = [];
 
@@ -489,7 +542,7 @@ class UsedCSS {
 			 *
 			 * @since 3.11.4
 			 *
-			 * @param type  $url url to be rewritten.
+			 * @param string $url url to be rewritten.
 			 */
 			$font_url = apply_filters( 'rocket_font_url', $font_url );
 
@@ -499,6 +552,8 @@ class UsedCSS {
 
 			// Making sure the excluded fonts array isn't empty to avoid excluding all fonts.
 			if ( ! empty( $exclude_fonts_preload ) ) {
+				$exclude_fonts_preload = array_filter( $exclude_fonts_preload );
+
 				// Combine the array elements into a single string with | as a separator and returning a pattern.
 				$exclude_fonts_preload_pattern = implode(
 					'|',
@@ -520,23 +575,10 @@ class UsedCSS {
 		}
 
 		if ( empty( $urls ) ) {
-			return $html;
+			return;
 		}
 
-		$urls = array_unique( $urls );
-
-		$replace = preg_replace(
-			'#</title>#iU',
-			'</title>' . $this->preload_links( $urls ),
-			$html,
-			1
-		);
-
-		if ( null === $replace ) {
-			return $html;
-		}
-
-		return $replace;
+		$this->preloaded_fonts = array_unique( $urls );
 	}
 
 	/**
@@ -602,23 +644,6 @@ class UsedCSS {
 		}
 
 		return '';
-	}
-
-	/**
-	 * Converts an array of URLs to preload link tags
-	 *
-	 * @param array $urls An array of URLs.
-	 *
-	 * @return string
-	 */
-	private function preload_links( array $urls ): string {
-		$links = '';
-
-		foreach ( $urls as $url ) {
-			$links .= '<link rel="preload" as="font" href="' . esc_url( $url ) . '" crossorigin>';
-		}
-
-		return $links;
 	}
 
 	/**
@@ -688,5 +713,17 @@ class UsedCSS {
 	 */
 	public function has_one_completed_row_at_least() {
 		return $this->used_css_query->get_completed_count() > 0;
+	}
+
+	/**
+	 * Get generated used CSS, getter method for used_css_content property.
+	 *
+	 * @return string
+	 */
+	public function get_used_css_content() {
+		if ( ! $this->context->is_allowed() ) {
+			return '';
+		}
+		return $this->used_css_content;
 	}
 }

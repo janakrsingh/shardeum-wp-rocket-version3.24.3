@@ -13,6 +13,11 @@ use WSAL\Helpers\Settings_Helper;
 use WSAL\Helpers\Settings\Settings_Builder;
 use WSAL\Extensions\Helpers\Notification_Helper;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $built_in_notifications = (array) Settings_Helper::get_option_value( Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME, array() );
 
 $defaults = '';
@@ -51,6 +56,26 @@ Settings_Builder::build_option(
 		'id'            => 'built-in-notification-settings-tab',
 		'type'          => 'tab-title',
 		'settings_name' => Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME,
+	)
+);
+
+
+$settings_url = \add_query_arg(
+	array(
+		'page' => Notifications::get_safe_view_name(),
+	),
+	\network_admin_url( 'admin.php' )
+) . '#wsal-options-tab-notification-settings';
+
+
+$general_settings_content = '<p>' . \esc_html__( 'Use this section to configure a daily or weekly activity log summary, or both. This gives you a regular overview of key events.', 'wp-security-audit-log' ) . '</p>';
+
+
+Settings_Builder::build_option(
+	array(
+		'id'      => 'general-settings-tab',
+		'type'    => 'html',
+		'content' => $general_settings_content,
 	)
 );
 
@@ -166,10 +191,36 @@ if ( isset( $notifications['notification_weekly_email_address'] ) && ! empty( $n
 	);
 }
 
+// @free:start
+if ( \wsal_freemius()->is_free_plan() ) {
+	$custom_notifications_lock = '<span class="wsal-custom-notifications-lock" aria-hidden="true"></span>';
+
+	$custom_notifications_unlock_url = \esc_url( 'https://melapress.com/wordpress-activity-log/pricing/?utm_source=plugin&utm_medium=wsal&utm_campaign=notifications-custom-activity-log-notifications' );
+
+	Settings_Builder::build_option(
+		array(
+			'title'         => \esc_html__( 'Custom activity log notifications', 'wp-security-audit-log' ) . ' ' . $custom_notifications_lock,
+			'id'            => 'custom-notifications-unlock-settings',
+			'type'          => 'header',
+			'settings_name' => Notifications::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME,
+		)
+	);
+
+	Settings_Builder::build_option(
+		array(
+			'id'      => 'custom-notifications-unlock',
+			'type'    => 'html',
+			'content' => '<div id="custom-notifications-unlock-item" class="option-item wsal-custom-notifications-unlock">' .
+				'<p>' . \esc_html__( 'Create custom report schedules, get instant alerts via email, SMS, and Slack, create advanced notification rules, and more.', 'wp-security-audit-log' ) . '</p>' .
+				'<p><a class="wsal-primary-button button" href="' . $custom_notifications_unlock_url . '" target="_blank" rel="noopener noreferrer">' . \esc_html__( 'Unlock Advanced Notifications', 'wp-security-audit-log' ) . '</a></p>' .
+			'</div>',
+		)
+	);
+}
+// @free:end
+
 // Sections include.
 
-// phpcs:disable
-// phpcs:enable
 ?>
 
 <input type="hidden" name="<?php echo Notifications::NOTIFICATIONS_SETTINGS_NAME;  // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>[]" value="0" />

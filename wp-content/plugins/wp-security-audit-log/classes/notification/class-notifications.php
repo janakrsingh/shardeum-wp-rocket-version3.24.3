@@ -21,9 +21,9 @@ use WSAL\Controllers\Slack\Slack;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Controllers\Alert_Manager;
 use WSAL\Controllers\Twilio\Twilio;
-use WSAL\Controllers\Slack\Slack_API;
-use WSAL\Controllers\Twilio\Twilio_API;
+use WSAL\Helpers\Encryption_Helper;
 use WSAL\Helpers\Settings\Settings_Builder;
+use WSAL\Helpers\Credential_Settings_Helper;
 use WSAL\Entities\Custom_Notifications_Entity;
 use WSAL\WP_Sensors\Helpers\Woocommerce_Helper;
 use WSAL\Extensions\Helpers\Notification_Helper;
@@ -289,8 +289,6 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				// AJAX test email part.
 				\add_action( 'wp_ajax_wsal_send_notifications_test_email', array( Notification_Helper::class, 'send_test_email' ) );
 
-				// phpcs:disable
-				// phpcs:enable
 			}
 
 			$current_settings = Settings_Helper::get_option_value( self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME, array() );
@@ -300,8 +298,6 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				self::build_in_check_and_save( array( 'notification_weekly_summary_notification' => true ), true );
 			}
 
-			// phpcs:disable
-			// phpcs:enable
 		}
 
 		/**
@@ -448,10 +444,9 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				'jquery-ui-draggable',
 				'wp-color-picker',
 				'jquery-ui-autocomplete',
+				'wp-i18n',
 			);
 
-			// phpcs:disable
-			// phpcs:enable
 
 			\wp_enqueue_script(
 				'wsal-notifications-admin-scripts',
@@ -460,6 +455,8 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				WSAL_VERSION,
 				false
 			);
+
+			\wp_set_script_translations( 'wsal-notifications-admin-scripts', 'wp-security-audit-log', WSAL_BASE_DIR . 'languages' );
 
 			\wp_enqueue_style(
 				'wsal-notifications-admin-style',
@@ -654,11 +651,69 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 		}
 
 		/**
+		 * Checks if required email addresses are set for enabled notifications.
+		 *
+		 * @param array $data Array of notification settings from the form.
+		 * @param bool  $has_default_email Whether a default email address is configured.
+		 *
+		 * @return bool True if all required emails are set, false if any are missing.
+		 *
+		 * @since 5.6.0
+		 */
+		private static function check_if_required_data_is_set( array $data, bool $has_default_email ): bool {
+
+			foreach ( self::$events_to_collect as $event_id ) {
+
+				/**
+				 * The main checkbox that enables/disables the entire notification for this event.
+				 *
+				 * E.g. notification_event_4003_notification
+				 */
+				$checkbox_key = 'notification_event_' . $event_id . '_notification';
+
+				/**
+				 * Checkbox to enable a custom email different than the default one set in Notification settings.
+				 * "Use different email address / SMS number / Slack channel"
+				 *
+				 * E.g. notification_event_1003_notification_custom_message
+				 */
+				$check_box_custom_email_key = 'notification_event_' . $event_id . '_notification_custom_message';
+
+				/**
+				 * The email input field that should contain the custom email address(es) for this event.
+				 */
+				$email_key = 'notification_event_' . $event_id . '_notification_email_address';
+
+				// Skip if notification is not enabled upon form submission.
+				if ( ! isset( $data[ $checkbox_key ] ) || false === $data[ $checkbox_key ] ) {
+					continue;
+				}
+
+				if ( isset( $data[ $check_box_custom_email_key ] ) && $data[ $check_box_custom_email_key ] ) {
+
+					// Even if just 1 email is missing AND we don't have the default email, it's enough to throw the error, return false.
+					if ( ! $has_default_email ) {
+						if ( ! isset( $data[ $email_key ] ) || empty( $data[ $email_key ] ) ) {
+							return false;
+						}
+					}
+				} elseif ( ! $has_default_email ) {
+					// If we don't have a custom email, and default email is also falsy, we can't proceed.
+						return false;
+				}
+			}
+
+			return true;
+		}
+
+		/**
 		 * Collects all the submitted reports data and saves them or generates a new report.
 		 *
 		 * @return void
 		 *
 		 * @since 5.1.1
+		 *
+		 * @since 5.6.0 Added check for required email addresses when enabling notifications.
 		 */
 		public static function save_settings_ajax() {
 			if ( \check_ajax_referer( 'notifications-data', 'wsal-security' ) ) {
@@ -669,14 +724,30 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 
 				if ( isset( $_POST[ self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME ] ) && ! empty( $_POST[ self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME ] ) && \is_array( $_POST[ self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME ] ) ) {
 
-					$data = \stripslashes_deep( $_POST[ self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-					self::build_in_check_and_save( $data );
+					$data_data_built_in = array_map( 'sanitize_text_field', \stripslashes_deep( $_POST[ self::BUILT_IN_NOTIFICATIONS_SETTINGS_NAME ] ) );
+					self::build_in_check_and_save( $data_data_built_in );
 				}
 
 				if ( isset( $_POST[ self::NOTIFICATIONS_SETTINGS_NAME ] ) && ! empty( $_POST[ self::NOTIFICATIONS_SETTINGS_NAME ] ) && \is_array( $_POST[ self::NOTIFICATIONS_SETTINGS_NAME ] ) ) {
 
 					$data = \stripslashes_deep( $_POST[ self::NOTIFICATIONS_SETTINGS_NAME ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 					self::settings_check_and_save( $data );
+				}
+
+				$default_email_address_is_set = false;
+
+				if ( isset( $data['notification_default_email_address'] ) ) {
+					$default_email_address_is_set = $data['notification_default_email_address'] ? true : false;
+				}
+
+				$if_required_data_is_set = self::check_if_required_data_is_set( $data_data_built_in, $default_email_address_is_set );
+
+				// Check if built-in notifications were disabled due to missing recipients.
+				if ( ! $if_required_data_is_set ) {
+					\wp_send_json_error(
+						\esc_html__( 'One or more notification settings could not be enabled because no email was set for them. Please specify custom recipients for all notification settings enabled, or, configure at least one default recipient in the Notification Settings tab.', 'wp-security-audit-log' ),
+						400
+					);
 				}
 
 				if ( isset( $_POST[ self::CUSTOM_NOTIFICATIONS_SETTINGS_NAME ] ) && ! empty( $_POST[ self::CUSTOM_NOTIFICATIONS_SETTINGS_NAME ] ) && \is_array( $_POST[ self::CUSTOM_NOTIFICATIONS_SETTINGS_NAME ] ) ) {
@@ -966,6 +1037,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 		 * @return array
 		 *
 		 * @since 5.2.0
+		 * @since 5.6.2 - Decrypt encrypted credentials on read, trigger lazy migration for plaintext values.
 		 */
 		public static function get_global_notifications_setting(): array {
 			if ( null === self::$global_notifications_setting ) {
@@ -983,6 +1055,17 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				if ( isset( self::$global_notifications_setting['slack_notifications_body'] ) ) {
 					self::$global_notifications_setting['slack_notifications_body'] = json_decode( self::$global_notifications_setting['slack_notifications_body'] );
 				}
+
+				$decryption_result = Credential_Settings_Helper::decrypt_credentials( self::$global_notifications_setting );
+
+				self::$global_notifications_setting = $decryption_result['settings'];
+
+				$needs_migration = $decryption_result['needs_migration'];
+
+				if ( $needs_migration ) {
+					$migrated_settings = Credential_Settings_Helper::migrate_plaintext_credentials( self::$global_notifications_setting );
+					Settings_Helper::set_option_value( self::NOTIFICATIONS_SETTINGS_NAME, $migrated_settings );
+				}
 			}
 
 			return self::$global_notifications_setting;
@@ -996,6 +1079,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 		 * @return void
 		 *
 		 * @since 5.2.0
+		 * @since 5.6.2 - Encrypt credential values before writing to DB, reset static cache.
 		 */
 		public static function set_global_notifications_setting( array $settings ) {
 			if ( isset( $settings['email_notifications_body'] ) ) {
@@ -1008,15 +1092,24 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				$settings['slack_notifications_body'] = json_encode( $settings['slack_notifications_body'] );
 			}
 
+			/**
+			 * Ensure all credential values are encrypted before writing to the DB.
+			 * Callers may pass decrypted plaintext (e.g. from the static cache),
+			 * so any value that is not already encrypted is treated as plaintext.
+			 */
+			$settings = Credential_Settings_Helper::encrypt_credentials( $settings );
+
 			Settings_Helper::set_option_value(
 				self::NOTIFICATIONS_SETTINGS_NAME,
 				$settings
 			);
 
-			self::$global_notifications_setting = $settings;
+			self::$global_notifications_setting = null;
 		}
 
 		/**
+		 * Migrate legacy plaintext credentials to encrypted storage.
+		 *
 		 * Returns the notification titles used in the notifications UI
 		 *
 		 * @return array
@@ -1090,6 +1183,8 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 		 * @return void
 		 *
 		 * @since 5.1.1
+		 *
+		 * @since 5.6.0 - Added suppression of event triggers during first-time initialization.
 		 */
 		private static function build_in_check_and_save( array $post_array, bool $first_time = false ) {
 			if ( ! \current_user_can( 'manage_options' ) ) {
@@ -1099,9 +1194,19 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 				}
 			}
 
+			/**
+			 * Suppress events on first time activation and upon settings reset via the plugin's options.
+			 */
+			$suppress_events_on_first_time_activation = false;
+
+			if ( $first_time ) {
+				$suppress_events_on_first_time_activation = true;
+			}
+
 			$report_options = array();
 
 			$no_defaults = false;
+
 			if ( ! self::is_default_mail_set() && ! self::is_default_twilio_set() && ! self::is_default_slack_set() ) {
 				$no_defaults = true;
 			}
@@ -1111,7 +1216,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 			$report_options['daily_summary_notification'] = ( ( isset( $post_array['notification_daily_summary_notification'] ) ) ? filter_var( $post_array['notification_daily_summary_notification'], FILTER_VALIDATE_BOOLEAN ) : false );
 
 			$current_daily_summary_notification = isset( $current_settings['daily_summary_notification'] ) ? $current_settings['daily_summary_notification'] : '';
-			if ( $current_daily_summary_notification !== $report_options['daily_summary_notification'] ) {
+			if ( ! $suppress_events_on_first_time_activation && $current_daily_summary_notification !== $report_options['daily_summary_notification'] ) {
 				Alert_Manager::trigger_event(
 					6310,
 					array(
@@ -1123,7 +1228,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 			$report_options['daily_email_address'] = ( ( isset( $post_array['notification_daily_email_address'] ) ) ? \sanitize_text_field( \wp_unslash( $post_array['notification_daily_email_address'] ) ) : Email_Helper::get_default_email_to() );
 
 			$current_daily_mail_address = isset( $current_settings['daily_email_address'] ) ? $current_settings['daily_email_address'] : '';
-			if ( $report_options['daily_email_address'] !== $current_daily_mail_address ) {
+			if ( ! $suppress_events_on_first_time_activation && $report_options['daily_email_address'] !== $current_daily_mail_address ) {
 				Alert_Manager::trigger_event(
 					6311,
 					array(
@@ -1141,7 +1246,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 			$report_options['weekly_summary_notification'] = ( ( isset( $post_array['notification_weekly_summary_notification'] ) ) ? filter_var( $post_array['notification_weekly_summary_notification'], FILTER_VALIDATE_BOOLEAN ) : false );
 
 			$current_weekly_summary_notification = isset( $current_settings['weekly_summary_notification'] ) ? $current_settings['weekly_summary_notification'] : '';
-			if ( $current_weekly_summary_notification !== $report_options['weekly_summary_notification'] ) {
+			if ( ! $suppress_events_on_first_time_activation && $current_weekly_summary_notification !== $report_options['weekly_summary_notification'] ) {
 				Alert_Manager::trigger_event(
 					6319,
 					array(
@@ -1153,7 +1258,7 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 			$report_options['weekly_email_address'] = ( ( isset( $post_array['notification_weekly_email_address'] ) ) ? \sanitize_text_field( \wp_unslash( $post_array['notification_weekly_email_address'] ) ) : Email_Helper::get_default_email_to() );
 
 			$current_weekly_mail_address = isset( $current_settings['weekly_email_address'] ) ? $current_settings['weekly_email_address'] : '';
-			if ( $report_options['weekly_email_address'] !== $current_weekly_mail_address ) {
+			if ( ! $suppress_events_on_first_time_activation && $report_options['weekly_email_address'] !== $current_weekly_mail_address ) {
 				Alert_Manager::trigger_event(
 					6328,
 					array(
@@ -1172,7 +1277,13 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 
 				if ( isset( $post_array[ 'notification_event_' . $event_id . '_failed_more_than' ] ) ) {
 					$int = filter_var( $post_array[ 'notification_event_' . $event_id . '_failed_more_than' ], \FILTER_VALIDATE_INT );
-					$report_options[ 'event_' . $event_id . '_failed_more_than' ] = ( $int && $int > 0 ) ? $int : 10;
+					if ( 2 > $int ) {
+						$int = 2;
+					}
+					if ( 30 < $int ) {
+						$int = 30;
+					}
+					$report_options[ 'event_' . $event_id . '_failed_more_than' ] = ( $int && $int > 0 ) ? $int : 2;
 				}
 
 				$report_options[ 'event_' . $event_id . '_notification_custom_message' ] = ( ( isset( $post_array[ 'notification_event_' . $event_id . '_notification_custom_message' ] ) ) ? filter_var( $post_array[ 'notification_event_' . $event_id . '_notification_custom_message' ], FILTER_VALIDATE_BOOLEAN ) : false );
@@ -1315,13 +1426,14 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 		}
 
 		/**
-		 * Checks and validates the data for the settings.
+		 * Checks and validates the data for the notification settings.
 		 *
 		 * @param array $post_array - The array with all the data provided.
 		 *
 		 * @return void
 		 *
 		 * @since 5.1.1
+		 * @since 5.6.2 - Added masked value guard and credential encryption on save.
 		 */
 		private static function settings_check_and_save( array $post_array ) {
 			if ( ! \current_user_can( 'manage_options' ) ) {
@@ -1330,32 +1442,47 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 
 			$current_settings = Settings_Helper::get_option_value( self::NOTIFICATIONS_SETTINGS_NAME, array() );
 
-			$options = array();
+			/**
+			 * When a credential field is submitted unchanged, the form sends back a masked value (e.g. "xoxb****Fh3p") instead of the real token.
+			 * So we avoid this in two steps:
+			 *
+			 * 1. Preserve the real encrypted values from the DB for unchanged fields.
+			 * 2. Clear the masked values from the POST data so downstream validation doesn't treat them
+			 * as new credentials to validate against the API, and skips them.
+			 */
 
-			if ( isset( $post_array['twilio_notification_account_sid'] ) && ! empty( $post_array['twilio_notification_account_sid'] ) &&
-			isset( $post_array['twilio_notification_auth_token'] ) && ! empty( $post_array['twilio_notification_auth_token'] ) &&
-			isset( $post_array['twilio_notification_phone_number'] ) && ! empty( $post_array['twilio_notification_phone_number'] ) ) {
-				$twilio_valid =
-				Twilio_API::check_credentials(
-					(string) \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_account_sid'] ) ),
-					(string) \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_auth_token'] ) ),
-					(string) \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_phone_number'] ) )
-				);
-				if ( $twilio_valid ) {
-					$options['twilio_notification_account_sid']  = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_account_sid'] ) );
-					$options['twilio_notification_auth_token']   = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_auth_token'] ) );
-					$options['twilio_notification_phone_number'] = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_phone_number'] ) );
+			/**
+			 * Options is necessary to preserve encrypted values when encrypted settings aren't edited. E.g. when user only changes "default Email address(es)".
+			 * This method just merges the current encrypted setting values with the new POST data.
+			 */
+			$options = Credential_Settings_Helper::get_encrypted_unchanged_credentials( $post_array, $current_settings );
+
+			// Updating $post_array is necessary to skip validation for masked values when they are not edited, which would fail API validation.
+			$post_array = Credential_Settings_Helper::empty_masked_values_from_post_data( $post_array, $current_settings );
+
+			/**
+			 * Validate and encrypt Twilio credentials. If validation fails the values are silently discarded.
+			 * Masked (unchanged) fields were already preserved by get_unchanged_credentials().
+			 */
+			$twilio_sid   = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_account_sid'] ?? '' ) );
+			$twilio_auth  = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_auth_token'] ?? '' ) );
+			$twilio_phone = \sanitize_text_field( \wp_unslash( $post_array['twilio_notification_phone_number'] ?? '' ) );
+
+			if ( '' !== $twilio_sid && '' !== $twilio_auth && '' !== $twilio_phone ) {
+				$twilio_result = Credential_Settings_Helper::validate_and_save_twilio( $twilio_sid, $twilio_auth, $twilio_phone, $options );
+
+				if ( false !== $twilio_result ) {
+					$options = $twilio_result;
 				}
 			}
 
-			if (
-			isset( $post_array['slack_notification_auth_token'] ) && ! empty( $post_array['slack_notification_auth_token'] ) ) {
-				$slack_valid =
-				Slack_API::verify_slack_token(
-					(string) \sanitize_text_field( \wp_unslash( $post_array['slack_notification_auth_token'] ) ),
-				);
-				if ( $slack_valid ) {
-					$options['slack_notification_auth_token'] = \sanitize_text_field( \wp_unslash( $post_array['slack_notification_auth_token'] ) );
+			$slack_token = \sanitize_text_field( \wp_unslash( $post_array['slack_notification_auth_token'] ?? '' ) );
+
+			if ( '' !== $slack_token ) {
+				$slack_result = Credential_Settings_Helper::validate_and_save_slack( $slack_token, $options );
+
+				if ( false !== $slack_result ) {
+					$options = $slack_result;
 				}
 			}
 
@@ -1436,7 +1563,13 @@ if ( ! class_exists( '\WSAL\Views\Notifications' ) ) {
 			$options['shorten_notification_urls'] = ( ( isset( $post_array['shorten_notification_urls'] ) ) ? filter_var( $post_array['shorten_notification_urls'], FILTER_VALIDATE_BOOLEAN ) : false );
 
 			if ( isset( $post_array['notification_bitly_shorten_key'] ) ) {
-				$options['notification_bitly_shorten_key'] = ( ( isset( $post_array['notification_bitly_shorten_key'] ) ) ? \sanitize_text_field( \wp_unslash( $post_array['notification_bitly_shorten_key'] ) ) : '' );
+				$bitly_value = \sanitize_text_field( \wp_unslash( $post_array['notification_bitly_shorten_key'] ) );
+
+				if ( '' !== $bitly_value && ! Encryption_Helper::is_masked( $bitly_value ) ) {
+					$options['notification_bitly_shorten_key'] = Encryption_Helper::encrypt( $bitly_value );
+				} elseif ( '' === $bitly_value ) {
+					$options['notification_bitly_shorten_key'] = '';
+				}
 			}
 
 			$default = ( 'free' === \WpSecurityAuditLog::get_plugin_version() ) ? true : false;

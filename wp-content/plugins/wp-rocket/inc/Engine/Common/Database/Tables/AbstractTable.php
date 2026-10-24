@@ -2,7 +2,7 @@
 
 namespace WP_Rocket\Engine\Common\Database\Tables;
 
-use WP_Rocket\Dependencies\Database\Table;
+use WP_Rocket\Dependencies\BerlinDB\Database\Table;
 use WP_Rocket\Engine\Common\Database\TableInterface;
 
 class AbstractTable extends Table implements TableInterface {
@@ -49,7 +49,7 @@ class AbstractTable extends Table implements TableInterface {
 		$db = $this->get_db();
 
 		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
+		if ( ! $db ) {
 			return false;
 		}
 
@@ -69,7 +69,7 @@ class AbstractTable extends Table implements TableInterface {
 			return false;
 		}
 
-		$prefixed_table_name = $this->apply_prefix( $this->table_name );
+		$prefixed_table_name = $this->get_name();
 		$query               = "DELETE FROM `$prefixed_table_name` WHERE `last_accessed` <= date_sub(now(), interval $delete_interval month)";
 		$rows_affected       = $db->query( $query );
 
@@ -83,17 +83,17 @@ class AbstractTable extends Table implements TableInterface {
 	 */
 	public function get_old_rows(): array {
 		if ( ! $this->exists() ) {
-			return false;
+			return [];
 		}
 		// Get the database interface.
 		$db = $this->get_db();
 
 		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
-			return false;
+		if ( ! $db ) {
+			return [];
 		}
 
-		$prefixed_table_name = $this->apply_prefix( $this->table_name );
+		$prefixed_table_name = $this->get_name();
 		$query               = "SELECT * FROM `$prefixed_table_name` WHERE `last_accessed` <= date_sub(now(), interval 1 month)";
 		$rows_affected       = $db->get_results( $query );
 
@@ -113,11 +113,11 @@ class AbstractTable extends Table implements TableInterface {
 		$db = $this->get_db();
 
 		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
+		if ( ! $db ) {
 			return false;
 		}
 
-		$prefixed_table_name = $this->apply_prefix( $this->table_name );
+		$prefixed_table_name = $this->get_name();
 		return $db->query( "DELETE FROM `$prefixed_table_name` WHERE status IN ( 'failed', 'completed' )" );
 	}
 
@@ -141,5 +141,45 @@ class AbstractTable extends Table implements TableInterface {
 		}
 
 		delete_option( $this->db_version_key );
+	}
+
+	/**
+	 * Check if table already exists.
+	 * Here we extend the parent exists method to add a layer of caching
+	 * by creating a transient based on the table exists or not.
+	 *
+	 * @return bool
+	 */
+	public function exists() {
+		$cached_value = get_transient( $this->get_exists_transient_name() );
+		if ( false !== $cached_value ) {
+			return true;
+		}
+
+		$exists = parent::exists();
+		// Cache only when the table exists.
+		if ( $exists ) {
+			set_transient( $this->get_exists_transient_name(), $exists, HOUR_IN_SECONDS );
+		}
+		return $exists;
+	}
+
+	/**
+	 * Uninstall a database table
+	 * Here we extend the parent method to clear the transient with table uninstall
+	 * without touching berlinDB code.
+	 */
+	public function uninstall() {
+		parent::uninstall();
+		delete_transient( $this->get_exists_transient_name() );
+	}
+
+	/**
+	 * Get exists transient name.
+	 *
+	 * @return string
+	 */
+	public function get_exists_transient_name(): string {
+		return $this->name . '_exists';
 	}
 }

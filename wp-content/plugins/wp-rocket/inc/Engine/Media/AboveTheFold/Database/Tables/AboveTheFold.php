@@ -57,19 +57,6 @@ class AboveTheFold extends AbstractTable {
 			INDEX `status_index` (`status`(191))";
 
 	/**
-	 * Truncate DB table.
-	 *
-	 * @return bool
-	 */
-	public function truncate_atf_table(): bool {
-		if ( ! $this->exists() ) {
-			return false;
-		}
-
-		return $this->truncate();
-	}
-
-	/**
 	 * This function is responsible for deleting old columns from the 'wpr_above_the_fold' table.
 	 * The columns to be deleted are: 'error_code', 'retries', 'job_id', 'queue_name', 'submitted_at', 'next_retry_time'.
 	 *

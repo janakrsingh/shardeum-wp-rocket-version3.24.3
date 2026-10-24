@@ -34,66 +34,19 @@ window['WsalAuditLogRefreshed'] = function () {
 	// 	viewer.submit();
 	// });
 
-	var modification_alerts = ['1002', '1003', '6007', '6023'];
-
 	jQuery('.log-disable').each(function () {
-		if (-1 == modification_alerts.indexOf(this.innerText)) {
-			// Tooltip Confirm disable alert.
-			if (jQuery(this).attr('data-disabled')) {
-				jQuery(this).darkTooltip({
-					animation: 'fadeIn',
-					size: 'small',
-					gravity: 'west',
-				});
-			} else
-			jQuery(this).darkTooltip({
-				animation: 'fadeIn',
-				size: 'small',
-				gravity: 'west',
-				confirm: true,
-				yes: 'Disable',
-				no: '',
-				onYes: function (elem, tooltip) {
-					WsalDisableByCode(elem.attr('data-alert-id'), elem.data('disable-alert-nonce'));
-					elem.attr('data-disabled', 'disabled');
-
-					jQuery('#darktooltip-'+elem.attr('id')+' .confirm').remove();
-					var { __ } = wp.i18n;
-					jQuery('#darktooltip-'+elem.attr('id')+' strong').text(__( 'This event is disabled.', 'wp-security-audit-log' ),);
-
-					// delete jQuery(elem)['tooltip'];
-
-					//console.log(jQuery(elem).darkTooltip());
-
-					//elem.removeAttribute('data-disabled', 'disabled');
-
-					// delete elem['darkTooltip'];
-
-					// jQuery(elem).darkTooltip({
-					// 	animation: 'fadeIn',
-					// 	size: 'small',
-					// 	gravity: 'west',
-					// 	confirm: false,
-					// });
-				}
-			});
-		} else {
-			// Tooltip Confirm disable alert.
-			jQuery(this).darkTooltip({
-				animation: 'fadeIn',
-				size: 'small',
-				gravity: 'west',
-				confirm: true,
-				yes: 'Disable',
-				no: '<span>Modify</span>',
-				onYes: function (elem) {
-					WsalDisableByCode(elem.attr('data-alert-id'), elem.data('disable-alert-nonce'));
-				},
-				onNo: function (elem) {
-					window.location.href = elem.attr('data-link');
-				}
-			});
-		}
+		// Tooltip Confirm disable alert.
+		jQuery(this).darkTooltip({
+			animation: 'fadeIn',
+			size: 'small',
+			gravity: 'west',
+			confirm: true,
+			yes: 'Disable',
+			no: '',
+			onYes: function (elem) {
+				WsalDisableByCode(elem.attr('data-alert-id'), elem.data('disable-alert-nonce'));
+			},
+		});
 	});
 
 	// tooltip severity type
@@ -114,6 +67,34 @@ window['WsalAuditLogRefreshed'] = function () {
 		size: 'medium'
 	});
 };
+
+jQuery(() => {
+  /**
+   * Display helper text when free search input is focused and hide it after a delay when it loses focus.
+   * 
+   * @since 5.6.4
+   */
+	const searchInput = jQuery('.wsal-search-controls .wsal_search_input');
+	const searchHelperText = jQuery('.wsal-search-helper-text');
+	const searchHelperTextHideDelay = 2000;
+	let searchHelperTextHideTimer;
+
+	if (!searchInput.length || !searchHelperText.length) {
+		return;
+	}
+
+	searchInput.on('focus', () => {
+		clearTimeout(searchHelperTextHideTimer);
+		searchHelperText.addClass('wsal-search-helper-text-visible');
+	});
+	searchInput.on('blur', () => {
+		clearTimeout(searchHelperTextHideTimer);
+
+		searchHelperTextHideTimer = setTimeout(() => {
+			searchHelperText.removeClass('wsal-search-helper-text-visible');
+		}, searchHelperTextHideDelay);
+	});
+});
 
 function WsalAuditLogInit(_WsalData) {
 	// WsalData = _WsalData;
@@ -222,22 +203,61 @@ function WsalSsasChange(value) {
 }
 
 function WsalDisableCustom(link, meta_key) {
-	var linkElm = jQuery(link);
+	const linkElm = jQuery(link);
+
 	linkElm.hide();
+
 	jQuery.ajax({
 		type: 'POST',
 		url: ajaxurl,
-		async: false,
+		dataType: 'json',
 		data: {
 			action: 'AjaxDisableCustomField',
 			notice: meta_key,
 			disable_nonce: linkElm.data('disable-custom-nonce'),
-			object_type: linkElm.data('object-type')
+			object_type: linkElm.data('object-type'),
 		},
-		success: function (data) {
-			var notice = jQuery('<div class="updated" data-notice-name="notifications-extension"></div>').html(data);
-			jQuery("h2:first").after(notice);
-		}
+
+    success: function (response) {
+        const data = response?.data;
+        if (!data) {
+            linkElm.show();
+            return;
+        }
+
+        // Create the notice structure
+        const notice = jQuery('<div class="updated" data-notice-name="notifications-extension"></div>');
+        
+        // Build message 1
+        const message1 = jQuery('<p></p>');
+        message1.append(document.createTextNode(data.p1_parts?.[0] || ''));
+        message1.append(jQuery('<strong></strong>').text(data.notice || ''));
+        message1.append(document.createTextNode(data.p1_parts?.[1] || ''));
+        
+        // Build message 2
+        const message2 = jQuery('<p></p>');
+        message2.append(document.createTextNode(data.p2_parts?.[0] || ''));
+        const settingsLink = jQuery('<a></a>')
+            .attr('href', data.settings_url || '#')
+            .text(data.tab_label || '');
+        message2.append(settingsLink);
+        message2.append(document.createTextNode(data.p2_parts?.[1] || ''));
+        
+        // Append both messages to notice
+        notice.append(message1);
+        notice.append(message2);
+
+        jQuery('h2:first').after(notice);
+    },
+
+		error: function (xhr) {
+			linkElm.show();
+
+      const message = xhr?.responseJSON?.data?.message || 'Failed to exclude custom field. Please try again.';
+      const errorNotice = jQuery('<div class="notice notice-error"><p></p></div>');
+      errorNotice.find('p').text(message);
+			jQuery('h2:first').after(errorNotice);
+		},
 	});
 }
 
@@ -317,73 +337,6 @@ function download_failed_login_log(element) {
 			download('failed_logins.log', data);
 		}
 	});
-}
-
-/**
- * Onclick event handler to implement user's choice to either
- * opt in or out of freemius.
- *
- * @param {string} element - Current element.
- */
-function wsal_freemius_opt_in( element ) {
-	var nonce  = jQuery( '#wsal-freemius-opt-nonce' ).val(); // Nonce.
-	var choice = jQuery( element ).data( 'opt' ); // Choice.
-
-	jQuery.ajax( {
-		type: 'POST',
-		url: ajaxurl,
-		async: true,
-		data: {
-			action: 'wsal_freemius_opt_in',
-			opt_nonce: nonce,
-			choice: choice
-		},
-		success: function( data ) {
-			location.reload();
-		},
-		error: function( xhr, textStatus, error ) {
-			console.log( xhr.statusText );
-			console.log( textStatus );
-			console.log( error );
-		}
-	} );
-}
-
-/**
- * Onclick event handler to dismiss advert.
- *
- * @since 3.2.4
- *
- * @param {string} element - Current element.
- */
-function wsal_dismiss_advert(element) {
-	var advertNonce   = jQuery( '#wsal-dismiss-advert' ).val(); // Nonce.
-	var dismissAdvert = jQuery( element ).data( 'advert' ); // Advert to be dismissed.
-
-	jQuery.ajax( {
-		type: 'POST',
-		url: ajaxurl,
-		async: true,
-		dataType: 'json',
-		data: {
-			action: 'wsal_dismiss_advert',
-			nonce: advertNonce,
-			advert: dismissAdvert
-		},
-		success: function( data ) {
-			if ( data.success ) {
-				var advertNotice = jQuery( element ).parents( 'div.wsal_notice' );
-				advertNotice.fadeOut();
-			} else {
-				console.log( data.message );
-			}
-		},
-		error: function( xhr, textStatus, error ) {
-			console.log( xhr.statusText );
-			console.log( textStatus );
-			console.log( error );
-		}
-	} );
 }
 
 /**
@@ -509,7 +462,8 @@ jQuery( document ).ready( function() {
 		var origText = jQuery( this ).text();
 		jQuery( this ).attr( 'data-orig-text', origText );
 		jQuery( this ).attr( 'data-panel-number', count );
-		jQuery( this ).closest( 'tr' ).after( '<div class="event-data-panel panel-'+ count +'"></div><div class="panel-'+ count +'-fill"></div>' );
+		let colspan = (jQuery( this ).closest( 'tr' ).children('td').length)+1;
+		jQuery( this ).closest( 'tr' ).after( '<tr class="event-data-panel row-detail-'+ count +'"><td colspan="'+colspan+'" class="panel-'+ count +'"><div class="panel-'+ count +'-fill"></div></td></tr>' );
 
 		jQuery( jQuery( '.panel-'+ count ) ).load( jQuery( this ).attr( 'href' ), function() {
 			jQuery( '.panel-'+ count + ' .event-content-wrapper' ).slideDown( 300 );
@@ -522,11 +476,13 @@ jQuery( document ).ready( function() {
 
 	jQuery( document ).on( 'click', '.data-event-inspector-link.inspector-active', function(event) {
         event.preventDefault();
+		var targetRow = '.row-detail-' + jQuery( this ).attr( 'data-panel-number');
 		var targetPanel = '.panel-' + jQuery( this ).attr( 'data-panel-number');
 		var origText =  jQuery( this ).attr( 'data-orig-text' );		
 		jQuery( '.panel-'+ jQuery( this ).attr( 'data-panel-number') + ' .event-content-wrapper' ).slideUp( 200 );
 
 		setTimeout(function() { 
+			jQuery( targetRow ).remove();
 			jQuery( targetPanel ).remove();
 			jQuery( targetPanel + '-fill').remove();
 		}, 300);

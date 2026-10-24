@@ -8,6 +8,12 @@ _ckyStore._backupNodes = [];
 _ckyStore._resetConsentID = false;
 _ckyStore._bannerState = false;
 _ckyStore._preferenceOriginTag = false;
+_ckyStore._optoutSuccessCountdownInterval = null;
+_ckyStore._optoutSuccessAutoCloseTimer = null;
+_ckyStore._optoutSuccessSubtextTemplate = "";
+
+const CKY_OPTOUT_SUCCESS_DISMISS_MS = 15000;
+const CKY_OPTOUT_SUCCESS_SECONDS = 15;
 
 window.cookieyes = window.cookieyes || {};
 const ref = window.cookieyes;
@@ -20,6 +26,7 @@ ref._ckyGetCookieMap = function () {
             const [key, value] = cookie.split("=");
             if (!key) return;
             cookieMap[key.trim()] = value;
+            return value;
         });
     } catch (error) { }
     return cookieMap;
@@ -101,7 +108,7 @@ function _ckySetConsentID() {
     _ckyStore._resetConsentID = true;
 }
 
-_revisitCkyConsent = function () {
+const _revisitCkyConsent = function () {
     const type = _ckyGetType();
     if (type === 'classic') {
         _ckyShowBanner();
@@ -157,6 +164,7 @@ function _ckyFindElement(selector, forParent) {
     switch (true) {
         case selector.startsWith("="):
             createdSelector = `[data-cky-tag="${selector.substring(1)}"]`;
+            break;
         default:
             break;
     }
@@ -176,7 +184,7 @@ function _ckyRemoveElement(tag) {
 
 function _ckyFireEvent(responseCategories) {
     const consentUpdate = new CustomEvent("cookieyes_consent_update", {
-      detail: responseCategories
+        detail: responseCategories
     });
     document.dispatchEvent(consentUpdate);
 }
@@ -239,11 +247,29 @@ function _ckyPreviewEnabled() {
 }
 function _ckyToggleAriaExpandStatus(selector, forceDefault = null) {
     const element = _ckyFindElement(selector);
-  
+
     if (!element) return;
-    if (forceDefault) return element.setAttribute("aria-expanded", forceDefault);
-    const toggleFinalValue = element.getAttribute("aria-expanded") === "true" ? "false" : "true";
-    element.setAttribute("aria-expanded", toggleFinalValue);
+
+    if (element.classList.contains('cky-accordion-btn')) {
+        const accordionItem = element.closest('.cky-accordion');
+        if (accordionItem) {
+            const accordionBody = accordionItem.querySelector('.cky-accordion-body');
+            if (accordionBody) {
+                // Generate unique ID for the accordion body if it doesn't have one
+                let bodyId = accordionBody.id;
+                if (!bodyId) {
+                    bodyId = `ckyDetailCategory${accordionItem.id.replace('ckyDetailCategory', '')}Body`;
+                    accordionBody.id = bodyId;
+                }
+                // Always set aria-controls - the relationship is permanent
+                element.setAttribute("aria-controls", bodyId);
+            }
+        }
+    }
+
+    const currentExpanded = element.getAttribute("aria-expanded");
+    const newExpandedValue = forceDefault || (currentExpanded === "true" ? "false" : "true");
+    element.setAttribute("aria-expanded", newExpandedValue);
 }
 /**
  * Sets the initial state of the plugin.
@@ -283,6 +309,10 @@ function _ckyAddPositionClass() {
     if (!notice) return false;
     const container = notice.closest('.cky-consent-container');
     if (!container) return false;
+    
+    container.setAttribute("aria-label", "We value your privacy");
+    container.setAttribute("role", "region");
+    
     const type = _ckyStore._bannerConfig.settings.type;
     let position = _ckyStore._bannerConfig.settings.position;
     let bannerType = type;
@@ -303,15 +333,26 @@ function _ckyAddPositionClass() {
  * 
  * @returns {boolean}
  */
-function _ckyAddPreferenceCenterClass(){
+function _ckyAddPreferenceCenterClass() {
     const detail = _ckyGetLaw() === 'ccpa' ? _ckyGetElementByTag("optout-popup") : _ckyGetElementByTag("detail");
     if (!detail) return false;
     const modal = detail.closest('.cky-modal');
     if (!modal) return false;
-    if (_ckyGetPtype() !== "pushdown" && _ckyGetPtype() !== "popup"){
+    if (_ckyGetPtype() !== "pushdown" && _ckyGetPtype() !== "popup") {
         const pType = _ckyStore._bannerConfig.settings.preferenceCenterType;
         const modalClass = `cky-${pType}`;
         modal.classList.add(modalClass);
+    }
+
+    // Ensure ARIA attributes are always present on the preference center div
+    const preferenceCenter = modal.querySelector('.cky-preference-center');
+    if (preferenceCenter) {
+        const preferenceCenterId = _ckyGetLaw() === 'ccpa' ? 'ckyOptoutPreferenceCenter' : 'ckyPreferenceCenter';
+        preferenceCenter.setAttribute('id', preferenceCenterId);
+        preferenceCenter.setAttribute('role', 'dialog');
+        preferenceCenter.setAttribute('aria-modal', 'true');
+        const ariaLabel = _ckyGetLaw() === 'ccpa' ? 'Opt-out Preferences' : 'Customise Consent Preferences';
+        preferenceCenter.setAttribute('aria-label', ariaLabel);
     }
 }
 
@@ -378,10 +419,10 @@ function _ckyRegisterListeners() {
     _ckyAttachListener("=detail-accept-button", _ckyAcceptReject("all"));
     _ckyAttachListener("=detail-save-button", _ckyAcceptReject());
     _ckyAttachListener("=detail-category-preview-save-button", _ckyAcceptReject());
-    _ckyAttachListener("=optout-confirm-button", _ckyAcceptReject());
+    _ckyAttachListener("=optout-confirm-button", _ckyHandleOptoutConfirm());
     _ckyAttachListener("=detail-reject-button", _ckyAcceptReject("reject"));
     _ckyAttachListener("=revisit-consent", () => _revisitCkyConsent());
-    _ckyAttachListener("=optout-close", () => _ckyHidePreferenceCenter());
+    _ckyAttachListener("=optout-close", () => _ckyHandleOptoutPopupClose());
 }
 
 function _ckyAttachCategoryListeners() {
@@ -390,6 +431,26 @@ function _ckyAttachCategoryListeners() {
     categoryNames.map((category) => {
         const selector = `#ckyDetailCategory${category}`;
         const accordionButtonSelector = `${selector}  .cky-accordion-btn`;
+
+        // Set initial aria-controls and aria-expanded for accordion buttons
+        const accordionButton = document.querySelector(accordionButtonSelector);
+        if (accordionButton) {
+            const accordionItem = accordionButton.closest('.cky-accordion');
+            if (accordionItem) {
+                const accordionBody = accordionItem.querySelector('.cky-accordion-body');
+                if (accordionBody) {
+                    // Generate unique ID for the accordion body if it doesn't have one
+                    let bodyId = accordionBody.id;
+                    if (!bodyId) {
+                        bodyId = `ckyDetailCategory${accordionItem.id.replace('ckyDetailCategory', '')}Body`;
+                        accordionBody.id = bodyId;
+                    }
+                    // Always set aria-controls - the relationship is permanent
+                    accordionButton.setAttribute("aria-controls", bodyId);
+                }
+            }
+        }
+
         _ckyToggleAriaExpandStatus(accordionButtonSelector, "false");
         _ckyAttachListener(selector, ({ target: { id } }) => {
             if (
@@ -412,8 +473,10 @@ function _ckyAttachCategoryListeners() {
                         `#ckyDetailCategory${filteredName} .cky-accordion-btn`,
                         "false"
                     );
+                    return filteredName;
                 });
         });
+        return category;
     });
 }
 /**
@@ -449,7 +512,7 @@ function _ckyGetLaw() {
 function _ckyGetType() {
     return _ckyStore._bannerConfig.settings.type;
 }
-function _ckyGetPtype(){
+function _ckyGetPtype() {
     if (_ckyGetType() === 'classic') {
         return 'pushdown';
     }
@@ -488,8 +551,13 @@ function _ckyGetPreferenceCenter() {
     return element && element.closest('.cky-modal') || false;
 }
 function _ckyHidePreferenceCenter() {
+    _ckyResetOptoutSuccessMessage();
     const element = _ckyGetPreferenceCenter();
     element && element.classList.remove(_ckyGetPreferenceClass());
+
+    // ARIA attributes remain always present - only aria-expanded on settings button changes
+    // The modal relationship is permanent, only visibility changes
+
     if (_ckyGetType() !== 'classic') {
         _ckyHideOverLay();
         if (!ref._ckyGetFromStore("action")) _ckyShowBanner();
@@ -504,6 +572,20 @@ function _ckyHidePreferenceCenter() {
 function _ckyShowPreferenceCenter() {
     const element = _ckyGetPreferenceCenter();
     element && element.classList.add(_ckyGetPreferenceClass());
+
+    // Ensure ARIA attributes are always present on the preference center div
+    if (element) {
+        const preferenceCenter = element.querySelector('.cky-preference-center');
+        if (preferenceCenter) {
+            const preferenceCenterId = _ckyGetLaw() === 'ccpa' ? 'ckyOptoutPreferenceCenter' : 'ckyPreferenceCenter';
+            preferenceCenter.setAttribute('id', preferenceCenterId);
+            preferenceCenter.setAttribute('role', 'dialog');
+            preferenceCenter.setAttribute('aria-modal', 'true');
+            const ariaLabel = _ckyGetLaw() === 'ccpa' ? 'Opt-out Preferences' : 'Customise Consent Preferences';
+            preferenceCenter.setAttribute('aria-label', ariaLabel);
+        }
+    }
+
     if (_ckyGetType() !== 'classic') {
         _ckyShowOverLay();
         _ckyHideBanner();
@@ -514,8 +596,36 @@ function _ckyShowPreferenceCenter() {
 }
 function _ckyTogglePreferenceCenter() {
     const element = _ckyGetPreferenceCenter();
-    element && element.classList.toggle(_ckyGetPreferenceClass());
+    if (!element) return;
+    element.classList.toggle(_ckyGetPreferenceClass());
     if (_ckyGetPtype() !== 'pushdown') _ckyToggleOverLay();
+
+    const isOpen = element.classList.contains(_ckyGetPreferenceClass());
+    element.classList.toggle(_ckyGetPreferenceClass());
+    if (_ckyGetType() === 'classic') {
+        const preferenceCenter = element.querySelector('.cky-preference-center');
+        if (preferenceCenter) {
+            const preferenceCenterId = _ckyGetLaw() === 'ccpa' ? 'ckyOptoutPreferenceCenter' : 'ckyPreferenceCenter';
+            preferenceCenter.setAttribute('id', preferenceCenterId);
+            preferenceCenter.setAttribute('role', 'dialog');
+            preferenceCenter.setAttribute('aria-modal', 'true');
+            const ariaLabel = _ckyGetLaw() === 'ccpa' ? 'Opt-out Preferences' : 'Customise Consent Preferences';
+            preferenceCenter.setAttribute('aria-label', ariaLabel);
+        }
+        _ckyToggleAriaExpandStatus("=settings-button");
+        _ckyClassToggle("=notice", "cky-consent-bar-expand");
+    } else {
+        if (!isOpen) {
+            _ckyShowOverLay();
+            _ckyHideBanner();
+        } else {
+            _ckyHideOverLay();
+            if (!ref._ckyGetFromStore("action")) _ckyShowBanner();
+        }
+    }
+    if (ref._ckyGetFromStore("action")) _ckyShowRevisit();
+    const origin = _ckyStore._preferenceOriginTag;
+    origin && _ckySetFocus(origin)
 }
 function _ckyGetPreferenceClass() {
     return _ckyGetPtype() === 'pushdown' ? 'cky-consent-bar-expand' : 'cky-modal-open';
@@ -537,7 +647,7 @@ function _ckySetPreferenceAction(tagName = false) {
     _ckyStore._preferenceOriginTag = tagName;
     if (_ckyGetType() === 'classic') {
         _ckyTogglePreferenceCenter();
-        _ckyToggleAriaExpandStatus("=settings-button");    
+        _ckyToggleAriaExpandStatus("=settings-button");
     } else {
         _ckyShowPreferenceCenter();
     }
@@ -562,7 +672,7 @@ function _ckyLoopFocus() {
     if (bannerType === "classic") return;
     if (bannerType === "popup") {
         const [firstElementBanner, lastElementBanner] =
-        _ckyGetFocusableElements("notice");
+            _ckyGetFocusableElements("notice");
         _ckyAttachFocusLoop(firstElementBanner, lastElementBanner, true);
         _ckyAttachFocusLoop(lastElementBanner, firstElementBanner);
     }
@@ -580,7 +690,7 @@ function _ckyAttachFocusLoop(element, targetElement, isReverse = false) {
             (isReverse && !event.shiftKey) ||
             (!isReverse && event.shiftKey)
         )
-        return;
+            return;
         event.preventDefault();
         targetElement.focus();
     });
@@ -669,6 +779,7 @@ function _ckySetCheckboxes(
             elem.style.backgroundColor = isChecked ? activeColor : inactiveColor;
             _ckySetCheckBoxAriaLabel(boxElem, isChecked, formattedLabel);
         });
+        return boxElem;
     });
 }
 function _ckySetCategoryToggle(element, category = {}, revisit = false) {
@@ -678,10 +789,10 @@ function _ckySetCategoryToggle(element, category = {}, revisit = false) {
     } else if (element.parentElement.getAttribute('data-cky-tag') === 'detail-category-preview-toggle') {
         _ckySetCategoryPreview(element, category);
     }
-    if(!category.isNecessary){
+    if (!category.isNecessary) {
         const categoryName = category.name;
         const categoryTitle = document.querySelector(`[data-cky-tag="detail-category-title"][aria-label="${categoryName}"]`);
-        if(categoryTitle){
+        if (categoryTitle) {
             const toggleContainer = categoryTitle.closest('.cky-accordion-item');
             const necessaryText = toggleContainer.querySelector('.cky-always-active');
             necessaryText && necessaryText.remove();
@@ -732,6 +843,156 @@ function _ckySetCheckBoxAriaLabel(boxElem, isChecked, formattedLabel, isCCPA = f
     boxElem.setAttribute("aria-label", labelText);
 }
 /**
+ * Clear opt-out success countdown timers (interval + timeout).
+ *
+ * @returns {void}
+ */
+function _ckyClearOptoutSuccessTimers() {
+    if (_ckyStore._optoutSuccessCountdownInterval) {
+        clearInterval(_ckyStore._optoutSuccessCountdownInterval);
+        _ckyStore._optoutSuccessCountdownInterval = null;
+    }
+    if (_ckyStore._optoutSuccessAutoCloseTimer) {
+        clearTimeout(_ckyStore._optoutSuccessAutoCloseTimer);
+        _ckyStore._optoutSuccessAutoCloseTimer = null;
+    }
+}
+
+function _ckyIsOptoutSuccessVisible() {
+    const el = _ckyGetElementByTag("optout-success");
+    return !!(el && !el.classList.contains("cky-hide"));
+}
+
+function _ckyDismissOptoutSuccessCountdown() {
+    _ckyRemoveBanner();
+    _ckyHidePreferenceCenter();
+    _ckyAfterConsent();
+}
+
+/**
+ * Show opt-out success UI after save, run countdown, then dismiss banner.
+ *
+ * @returns {void}
+ */
+function _ckyShowOptoutSuccessMessage() {
+    _ckyClearOptoutSuccessTimers();
+
+    const buttonWrapper = _ckyGetElementByTag("optout-buttons");
+    const successMessage = _ckyGetElementByTag("optout-success");
+    const countdownElement = _ckyGetElementByTag("optout-success-subtext");
+    const ccpaCheckbox = document.getElementById("ckyCCPAOptOut");
+
+    if (!buttonWrapper || !successMessage) {
+        _ckyDismissOptoutSuccessCountdown();
+        return;
+    }
+
+    buttonWrapper.style.display = "none";
+    successMessage.classList.remove("cky-hide");
+    successMessage.setAttribute("aria-live", "polite");
+    successMessage.focus();
+    if (ccpaCheckbox) ccpaCheckbox.disabled = true;
+    _ckyClassAdd("=optout-option", "cky-disabled", false);
+
+    const countdownTimerEl =
+        (countdownElement &&
+            countdownElement.querySelector("#ckyCountdownTimer")) ||
+        document.getElementById("ckyCountdownTimer");
+
+    let timeRemaining = CKY_OPTOUT_SUCCESS_SECONDS;
+    if (
+        countdownElement &&
+        !countdownTimerEl &&
+        !_ckyStore._optoutSuccessSubtextTemplate
+    ) {
+        _ckyStore._optoutSuccessSubtextTemplate =
+            countdownElement.textContent ||
+            `Banner closes automatically in ${CKY_OPTOUT_SUCCESS_SECONDS} s...`;
+    }
+    const template = _ckyStore._optoutSuccessSubtextTemplate;
+    const hasDigit = template && /\d+/.test(template);
+    const updateSubtext = () => {
+        if (!countdownElement) return;
+        if (countdownTimerEl) {
+            countdownTimerEl.textContent = String(timeRemaining);
+            return;
+        }
+        countdownElement.textContent = hasDigit
+            ? template.replace(/\d+/, String(timeRemaining))
+            : `Banner closes automatically in ${timeRemaining} s...`;
+    };
+    updateSubtext();
+
+    _ckyStore._optoutSuccessCountdownInterval = setInterval(() => {
+        timeRemaining -= 1;
+        if (timeRemaining >= 0) updateSubtext();
+    }, 1000);
+
+    _ckyStore._optoutSuccessAutoCloseTimer = setTimeout(
+        _ckyDismissOptoutSuccessCountdown,
+        CKY_OPTOUT_SUCCESS_DISMISS_MS
+    );
+}
+
+/**
+ * Reset opt-out success UI (timers, visibility, checkbox, subtext).
+ *
+ * @returns {void}
+ */
+function _ckyResetOptoutSuccessMessage() {
+    _ckyClearOptoutSuccessTimers();
+
+    const buttonWrapper = _ckyGetElementByTag("optout-buttons");
+    const successMessage = _ckyGetElementByTag("optout-success");
+    const countdownElement = _ckyGetElementByTag("optout-success-subtext");
+    const ccpaCheckbox = document.getElementById("ckyCCPAOptOut");
+
+    if (buttonWrapper) buttonWrapper.style.display = "";
+    if (successMessage) successMessage.classList.add("cky-hide");
+    if (ccpaCheckbox) ccpaCheckbox.disabled = false;
+    _ckyClassRemove("=optout-option", "cky-disabled", false);
+    const resetTimerEl =
+        (countdownElement &&
+            countdownElement.querySelector("#ckyCountdownTimer")) ||
+        document.getElementById("ckyCountdownTimer");
+    if (resetTimerEl) {
+        resetTimerEl.textContent = "";
+    } else if (countdownElement && _ckyStore._optoutSuccessSubtextTemplate) {
+        countdownElement.textContent = _ckyStore._optoutSuccessSubtextTemplate;
+    }
+}
+
+/**
+ * Opt-out confirm: if CCPA + opted out, save consent then show success + countdown; else normal save/close.
+ *
+ * @returns {Function} Click handler
+ */
+function _ckyHandleOptoutConfirm() {
+    return () => {
+        if (_ckyGetLaw() !== "ccpa" || !_ckyFindCheckBoxValue()) {
+            _ckyAcceptReject()();
+            return;
+        }
+        _ckyAcceptCookies();
+        _ckyShowOptoutSuccessMessage();
+    };
+}
+
+/**
+ * Opt-out popup close: dismiss countdown if success is visible, else normal close.
+ *
+ * @returns {void}
+ */
+function _ckyHandleOptoutPopupClose() {
+    if (_ckyIsOptoutSuccessVisible()) {
+        ref._ckySetInStore("action", "yes");
+        _ckyDismissOptoutSuccessCountdown();
+        return;
+    }
+    _ckyHidePreferenceCenter();
+}
+
+/**
  * Render banner after processing.
  */
 function _ckyRenderBanner() {
@@ -750,6 +1011,9 @@ function _ckyRenderBanner() {
     _ckySetCCPAOptions();
     _ckySetPlaceHolder();
     _ckyAttachReadMore();
+    _ckyAttachShowMoreLessStyles();
+    _ckyAttachAlwaysActiveStyles();
+    _ckyAttachManualLinksStyles();
     _ckyRemoveStyles();
     _ckyAddPositionClass();
     _ckyAddRtlClass();
@@ -775,6 +1039,10 @@ function _ckyAcceptReject(option = "custom") {
 
 function _ckyActionClose() {
     ref._ckySetInStore("action", "yes");
+    if (_ckyIsOptoutSuccessVisible()) {
+        _ckyDismissOptoutSuccessCountdown();
+        return;
+    }
     _ckyRemoveBanner();
 }
 /**
@@ -831,6 +1099,7 @@ function _ckySetShowMoreLess() {
     const element = document.querySelector(
         `[data-cky-tag="${activeLaw === "gdpr" ? "detail" : "optout"}-description"]`
     );
+    if (!element) return;
     const content = element.textContent;
     if (content.length < contentLimit) return;
     const contentHTML = element.innerHTML;
@@ -839,20 +1108,23 @@ function _ckySetShowMoreLess() {
     if (innerElements.length <= 1) return;
     let strippedContent = ``;
     for (let index = 0; index < innerElements.length; index++) {
-        if (index === innerElements.length - 1) return;
-        const element = innerElements[index];
-        if (`${strippedContent}${element.outerHTML}`.length > contentLimit)
-            element.insertAdjacentHTML("beforeend", `...&nbsp;${showButtonContent}`);
-        strippedContent = `${strippedContent}${element.outerHTML}`;
+        if (index === innerElements.length - 1) continue;
+        const el = innerElements[index];
+        if (`${strippedContent}${el.outerHTML}`.length > contentLimit)
+            el.insertAdjacentHTML("beforeend", `...&nbsp;${showButtonContent}`);
+        strippedContent = `${strippedContent}${el.outerHTML}`;
         if (strippedContent.length > contentLimit) break;
     }
+
     function showMoreHandler() {
         element.innerHTML = `${contentHTML}${hideButtonContent}`;
         _ckyAttachListener("=hide-desc-button", showLessHandler);
+        _ckyAttachShowMoreLessStyles();
     }
     function showLessHandler() {
         element.innerHTML = strippedContent;
         _ckyAttachListener("=show-desc-button", showMoreHandler);
+        _ckyAttachShowMoreLessStyles();
     }
     showLessHandler();
 }
@@ -1132,6 +1404,88 @@ function _ckyAttachReadMore() {
     });
 }
 
+/**
+ * Apply styles to show more/show less buttons.
+ * 
+ * @returns void
+ */
+function _ckyAttachShowMoreLessStyles() {
+    if (!_ckyStore._bannerConfig.config.showMore || !_ckyStore._bannerConfig.config.showLess) return;
+    
+    const showMoreStyles = _ckyStore._bannerConfig.config.showMore.styles;
+    const showLessStyles = _ckyStore._bannerConfig.config.showLess.styles;
+    
+    if (showMoreStyles) {
+        const showMoreButtons = document.querySelectorAll('[data-cky-tag="show-desc-button"]');
+        if (showMoreButtons.length > 0) {
+            Array.from(showMoreButtons).forEach((button) => {
+                for (const style in showMoreStyles) {
+                    if (!showMoreStyles[style]) continue;
+                    button.style[style] = showMoreStyles[style];
+                }
+            });
+        }
+    }
+    
+    if (showLessStyles) {
+        const showLessButtons = document.querySelectorAll('[data-cky-tag="hide-desc-button"]');
+        if (showLessButtons.length > 0) {
+            Array.from(showLessButtons).forEach((button) => {
+                for (const style in showLessStyles) {
+                    if (!showLessStyles[style]) continue;
+                    button.style[style] = showLessStyles[style];
+                }
+            });
+        }
+    }
+}
+
+/**
+ * Apply styles to Always Active text.
+ * 
+ * @returns void
+ */
+function _ckyAttachAlwaysActiveStyles() {
+    if (!_ckyStore._bannerConfig.config.alwaysActive) return;
+    
+    const alwaysActiveStyles = _ckyStore._bannerConfig.config.alwaysActive.styles;
+    if (!alwaysActiveStyles) return;
+    
+    const alwaysActiveElements = document.querySelectorAll('.cky-always-active');
+    if (alwaysActiveElements.length < 1) return;
+    Array.from(alwaysActiveElements).forEach((element) => {
+        for (const style in alwaysActiveStyles) {
+            if (!alwaysActiveStyles[style]) continue;
+            element.style[style] = alwaysActiveStyles[style];
+        }
+    });
+}
+
+/**
+ * Apply styles to manually added links.
+ * 
+ * @returns void
+ */
+function _ckyAttachManualLinksStyles() {
+    if (!_ckyStore._bannerConfig.config.manualLinks) return;
+    
+    const manualLinksStyles = _ckyStore._bannerConfig.config.manualLinks.styles;
+    if (!manualLinksStyles) return;
+    
+    const manualLinks = document.querySelectorAll('.cky-link, a.cky-link, [data-cky-tag="detail"] a, [data-cky-tag="optout-popup"] a, [data-cky-tag="notice"] a');
+    if (manualLinks.length < 1) return;
+    Array.from(manualLinks).forEach((link) => {
+        if (link.getAttribute('data-cky-tag') === 'readmore-button') return;
+        for (const style in manualLinksStyles) {
+            if (!manualLinksStyles[style]) continue;
+            link.style[style] = manualLinksStyles[style];
+        }
+        if (manualLinksStyles.color) {
+            link.style.textDecorationColor = manualLinksStyles.color;
+        }
+    });
+}
+
 function _ckyAfterConsent() {
     if (_ckyGetLaw() === 'gdpr') _ckySetPreferenceCheckBoxStates(true);
 
@@ -1241,6 +1595,7 @@ function _ckySetPoweredBy() {
         element.style.display = "flex";
         element.style.justifyContent = position;
         element.style.alignItems = "center";
+        return element;
     });
 
 }
@@ -1317,24 +1672,24 @@ window.revisitCkyConsent = () => _revisitCkyConsent();
 
 window.getCkyConsent = function () {
     const cookieConsent = {
-      activeLaw: "",
-      categories: {},
-      isUserActionCompleted: false,
-      consentID: "",
-      languageCode: ""
+        activeLaw: "",
+        categories: {},
+        isUserActionCompleted: false,
+        consentID: "",
+        languageCode: ""
     };
-  
+
     try {
         cookieConsent.activeLaw = _ckyGetLaw();
-  
+
         _ckyStore._categories.forEach(category => {
             cookieConsent.categories[category.slug] = ref._ckyGetFromStore(category.slug) === "yes";
-         });
-  
+        });
+
         cookieConsent.isUserActionCompleted = ref._ckyGetFromStore("action") === "yes";
         cookieConsent.consentID = ref._ckyGetFromStore("consentid") || "";
         cookieConsent.languageCode = _ckyStore._language || "";
-    } catch (e) {}
-  
+    } catch (e) { }
+
     return cookieConsent;
 };

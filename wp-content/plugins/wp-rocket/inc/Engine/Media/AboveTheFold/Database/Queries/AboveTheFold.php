@@ -67,6 +67,15 @@ class AboveTheFold extends AbstractQuery {
 	 */
 	protected $item_shape = AboveTheFoldRow::class;
 
+	/** Cache *****************************************************************/
+
+	/**
+	 * Group to cache queries and queried items in.
+	 *
+	 * @var   string
+	 */
+	protected $cache_group = 'wpr_above_the_fold';
+
 	/**
 	 * Complete a job.
 	 *
@@ -76,34 +85,6 @@ class AboveTheFold extends AbstractQuery {
 	 *
 	 * @return boolean|int
 	 */
-	public function make_job_completed( string $url, bool $is_mobile, array $data ) {
-		if ( ! self::$table_exists && ! $this->table_exists() ) {
-			return false;
-		}
-
-		// Get the database interface.
-		$db = $this->get_db();
-
-		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
-			return false;
-		}
-
-		$prefixed_table_name = $db->prefix . $this->table_name;
-
-		$data = [
-			'status'   => 'completed',
-			'lcp'      => $data['lcp'],
-			'viewport' => $data['viewport'],
-		];
-
-		$where = [
-			'url'       => untrailingslashit( $url ),
-			'is_mobile' => $is_mobile,
-		];
-
-		return $db->update( $prefixed_table_name, $data, $where );
-	}
 
 	/**
 	 * Delete all rows which were not accessed in the last month.
@@ -115,21 +96,11 @@ class AboveTheFold extends AbstractQuery {
 		$db = $this->get_db();
 
 		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
+		if ( ! $db ) {
 			return false;
 		}
 
-		/**
-		 * Filters the interval (in months) to determine when an Above The Fold (ATF) entry is considered 'old'.
-		 * Old ATF entries are eligible for deletion. By default, an ATF entry is considered old if it hasn't been accessed in the last month.
-		 *
-		 * @param int $delete_interval The interval in months after which an ATF entry is considered old. Default is 1 month.
-		 */
-		$delete_interval = (int) apply_filters( 'rocket_atf_cleanup_interval', 1 );
-
-		if ( $delete_interval <= 0 ) {
-			return false;
-		}
+		$delete_interval = $this->cleanup_interval;
 
 		$prefixed_table_name = $db->prefix . $this->table_name;
 		$query               = "DELETE FROM `$prefixed_table_name` WHERE status = 'failed' OR `last_accessed` <= date_sub(now(), interval $delete_interval month)";

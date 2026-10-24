@@ -4,9 +4,9 @@
  *
  * @package    wsal
  * @subpackage utils
- * @copyright  2025 Melapress
- * @license    https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
- * @link       https://wordpress.org/plugins/wp-2fa/
+ * @copyright  2026 Melapress
+ * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
+ * @link       https://wordpress.org/plugins/wp-security-audit-log/
  */
 
 namespace WSAL\Utils;
@@ -208,6 +208,13 @@ if ( ! class_exists( '\WSAL\Utils\Migrate_53' ) ) {
 					$options['event_1002_notification_phone']         = $not_info->phone;
 					$options['event_1002_failed_more_than']           = $not_info->failUser;
 
+					if ( 2 > $options['event_1002_failed_more_than'] ) {
+						$options['event_1002_failed_more_than'] = 2;
+					}
+					if ( 30 < $options['event_1002_failed_more_than'] ) {
+						$options['event_1002_failed_more_than'] = 30;
+					}
+
 					$options['notification_ids'][] = 1002;
 				}
 			}
@@ -222,6 +229,13 @@ if ( ! class_exists( '\WSAL\Utils\Migrate_53' ) ) {
 					$options['event_1003_notification_email_address'] = self::generate_email_string( $not_info->email );
 					$options['event_1003_notification_phone']         = $not_info->phone;
 					$options['event_1003_failed_more_than']           = $not_info->failNotUser;
+
+					if ( 2 > $options['event_1003_failed_more_than'] ) {
+						$options['event_1003_failed_more_than'] = 2;
+					}
+					if ( 30 < $options['event_1003_failed_more_than'] ) {
+						$options['event_1003_failed_more_than'] = 30;
+					}
 
 					$options['notification_ids'][] = 1003;
 				}
@@ -346,7 +360,12 @@ if ( ! class_exists( '\WSAL\Utils\Migrate_53' ) ) {
 
 				$report_options = array();
 
-				$not_info = maybe_unserialize( $notification->option_value );
+				$not_info = \maybe_unserialize( $notification->option_value );
+
+				// Skip if the unserialized value is not a valid notification object.
+				if ( ! is_object( $not_info ) || ! isset( $not_info->triggers ) || ! is_array( $not_info->triggers ) || empty( $not_info->triggers ) ) {
+					continue;
+				}
 
 				$conditions = $not_info->triggers;
 				$num        = count( $conditions );

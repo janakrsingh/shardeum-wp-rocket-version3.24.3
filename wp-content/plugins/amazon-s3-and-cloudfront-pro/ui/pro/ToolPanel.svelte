@@ -8,20 +8,20 @@
 	import ToolRunningButtons from "./ToolRunningButtons.svelte";
 	import {numToString} from "../js/numToString";
 
-	export let tool = {};
+	let { tool = {}, status_right } = $props();
 
 	// Total processed related variables.
-	$: showTotal = !!tool.hasOwnProperty( "total_progress" );
-	$: initial = !!(showTotal && tool.total_progress < 1);
-	$: partialComplete = !!(showTotal && tool.total_progress > 0 && tool.total_progress < 100);
-	$: complete = !!(showTotal && !initial && !partialComplete);
+	let showTotal = $derived( !!tool.hasOwnProperty( "total_progress" ) );
+	let initial = $derived( !!(showTotal && tool.total_progress < 1) );
+	let partialComplete = $derived( !!(showTotal && tool.total_progress > 0 && tool.total_progress < 100) );
+	let complete = $derived( !!(showTotal && !initial && !partialComplete) );
 
 	// In progress related variables.
-	$: isRunning = !!($running && $running === tool.id);
-	$: starting = !!(isRunning && tool.progress < 1 && !tool.is_paused);
+	let isRunning = $derived( !!($running && $running === tool.id) );
+	let starting = $derived( !!(isRunning && tool.progress < 1 && !tool.is_paused) );
 	// Buttons should be disabled if another tool is running, current tool is in process of pausing or cancelling, or all tools locked.
-	$: disabled = ($running && $running !== tool.id) || (tool.is_processing && tool.is_paused) || tool.is_cancelled || $toolsLocked;
-	$: disabled_bucket_access = tool.requires_bucket_access && !$bucket_writable;
+	let disabled = $derived( ($running && $running !== tool.id) || (tool.is_processing && tool.is_paused) || tool.is_cancelled || $toolsLocked );
+	let disabled_bucket_access = $derived( tool.requires_bucket_access && !$bucket_writable );
 
 	/**
 	 * Returns the numeric percentage progress for the running job.
@@ -42,7 +42,7 @@
 		return 0;
 	}
 
-	$: percentComplete = getPercentComplete( tool, isRunning, showTotal );
+	let percentComplete = $derived( getPercentComplete( tool, isRunning, showTotal ) );
 
 	/**
 	 * Returns state dependent icon for tool.
@@ -57,7 +57,7 @@
 		return $urls.assets + "img/icon/" + icon;
 	}
 
-	$: icon = getIcon( tool, isRunning );
+	let icon = $derived( getIcon( tool, isRunning ) );
 
 	/**
 	 * Potentially returns a map of tools that are related to the current tool.
@@ -76,13 +76,13 @@
 				if ( $tools.hasOwnProperty( key ) ) {
 					related.set( key, $tools[ key ] );
 				}
-			} )
+			} );
 		}
 
 		return related;
 	}
 
-	$: relatedTools = getRelatedTools( tool );
+	let relatedTools = $derived( getRelatedTools( tool ) );
 
 	/**
 	 * Starts a tool's job.
@@ -124,11 +124,11 @@
 				{:else if disabled_bucket_access}
 					<Button primary disabled={true} title={$strings.disabled_tool_bucket_access}>{@html partialComplete ? tool.button_partial_complete : tool.button}</Button>
 				{:else if initial}
-					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} on:click={handleStart}>{@html tool.button}</Button>
+					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} onclick={handleStart}>{@html tool.button}</Button>
 				{:else if partialComplete}
-					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} on:click={handleStart}>{@html tool.button_partial_complete}</Button>
+					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} onclick={handleStart}>{@html tool.button_partial_complete}</Button>
 				{:else}
-					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} on:click={handleStart}>{@html tool.button}</Button>
+					<Button primary {disabled} title={disabled ? $strings.disabled_tool_button : ""} onclick={handleStart}>{@html tool.button}</Button>
 				{/if}
 			{/if}
 		</div>
@@ -144,7 +144,7 @@
 				{:else }
 					<h4>{@html tool.progress_description}</h4>
 				{/if}
-				<slot name="status-right" {isRunning}/>
+				{@render status_right?.( { isRunning, } )}
 			</div>
 			<ProgressBar
 				{percentComplete}
@@ -159,13 +159,13 @@
 		<PanelRow class="body flex-row">
 			<p class="desc">{@html tool.more_info}</p>
 		</PanelRow>
-		{#if !disabled && relatedTools.size > 0 }
+		{#if !disabled && relatedTools.size > 0}
 			<PanelRow class="body flex-column" footer>
 				{#each [...relatedTools] as [key, relatedTool] }
 					<p>
 						<a
 							href={$urls.settings}
-							on:click|preventDefault={() => handleStartTool(relatedTool)}
+							onclick={(event) => {event.preventDefault(); handleStartTool(relatedTool);}}
 							title={relatedTool.more_info}
 						>
 							{relatedTool.title}

@@ -37,8 +37,8 @@ var as3cfDeactivatePluginModal = (function( $, as3cfModal ) {
 
 	modal.startTool = function() {
 		$.ajax( {
-			url: wpApiSettings.root + 'wp-offload-media/v1/tool/',
-			method: 'POST',
+			url: wpApiSettings.root + 'wp-offload-media/v1/tools/',
+			method: 'PUT',
 			beforeSend: function( xhr ) {
 				xhr.setRequestHeader( 'Accept', 'application/json' );
 				xhr.setRequestHeader( 'Content-Type', 'application/json' );

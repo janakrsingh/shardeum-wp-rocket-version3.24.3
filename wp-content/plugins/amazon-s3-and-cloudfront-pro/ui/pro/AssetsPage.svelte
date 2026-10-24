@@ -13,13 +13,20 @@
 	import Footer from "../components/Footer.svelte";
 	import {setContext} from "svelte";
 
-	export let name = "assets";
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { name = "assets", onRouteEvent } = $props();
 
 	// Let all child components know if settings are currently locked.
 	setContext( "settingsLocked", assetsSettingsLocked );
 </script>
 
-<Page {name} on:routeEvent initialSettings={currentAssetsSettings}>
+<Page {name} {onRouteEvent} initialSettings={currentAssetsSettings}>
 	<Notifications tab={name}/>
 	<div class="assets-page wrapper">
 		{#if $enableAssets}
@@ -30,4 +37,4 @@
 	</div>
 </Page>
 
-<Footer settingsStore={assetsSettings} settingsChangedStore={assetsSettingsChanged} on:routeEvent/>
+<Footer settingsStore={assetsSettings} settingsChangedStore={assetsSettingsChanged} {onRouteEvent}/>

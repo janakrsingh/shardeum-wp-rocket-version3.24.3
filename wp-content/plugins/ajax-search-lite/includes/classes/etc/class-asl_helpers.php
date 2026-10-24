@@ -1,4 +1,7 @@
 <?php
+
+use WPDRMS\ASL\Compatibility\ORM\CompatibilityOptions;
+
 if ( !defined('ABSPATH') ) {
 	die('-1');
 }
@@ -381,10 +384,7 @@ if ( !class_exists('ASL_Helpers') ) {
 		 * @param array $args
 		 * @return mixed
 		 */
-		public static function toQueryArgs( $search_id, $o, $args = array() ) {
-			global $wpdb;
-			// When $o is (bool)false, then this is called individually, not as ajax request
-
+		public static function toQueryArgs( int $search_id, array $o = array(), array $args = array() ): array {
 			// Always return an emtpy array if something goes wrong
 			if ( !wd_asl()->instances->exists($search_id) ) {
 				return array();
@@ -393,9 +393,8 @@ if ( !class_exists('ASL_Helpers') ) {
 			$search = wd_asl()->instances->get(0);
 			$sd     = $search['data'];
 
-			$args         = empty($args) ? ASL_Query::$defaults : array_merge(ASL_Query::$defaults, $args);
-			$comp_options = wd_asl()->o['asl_compatibility'];
-			
+			$orm = CompatibilityOptions::instance();
+
 			$exclude_post_ids = array_unique(explode(',', str_replace(' ', '', $sd['excludeposts'])));
 			foreach ( $exclude_post_ids as $k =>$v ) {
 				if ( $v === '' ) {
@@ -412,16 +411,15 @@ if ( !class_exists('ASL_Helpers') ) {
 				$args,
 				array(
 					'_sd'                  => $sd, // Search Data
-					'_sid'                 => 0,
 					'keyword_logic'        => $sd['keyword_logic'],
 					'secondary_logic'      => 'none',
 					'post_not_in'          => $exclude_post_ids,
 					'post_in'              => array(),
 					'post_primary_order'   => $sd['orderby_primary'],
 					'post_secondary_order' => $sd['orderby_secondary'],
-					'_db_force_case'       => $comp_options['db_force_case'],
-					'_db_force_utf8_like'  => $comp_options['db_force_utf8_like'],
-					'_db_force_unicode'    => $comp_options['db_force_unicode'],
+					'_db_force_case'       => $orm->db_force_case->value,
+					'_db_force_utf8_like'  => $orm->db_force_utf8_like->value,
+					'_db_force_unicode'    => $orm->db_force_unicode->value,
 					// LIMITS
 					'posts_limit'          => intval($sd['maxresults']),
 				)
@@ -431,7 +429,7 @@ if ( !class_exists('ASL_Helpers') ) {
 			if ( $sd['polylang_compatibility'] ) {
 				$args['_polylang_lang'] = $o['polylang_lang'] ?? ( function_exists('pll_current_language') ? pll_current_language() : '' );
 			}
-			$args['_exact_matches']        = isset($o['asl_gen']) && is_array($o['asl_gen']) && in_array('exact', $o['asl_gen'], true) ? 1 : 0;
+			$args['_exact_matches']        = isset($o['asl_gen']) && is_array($o['asl_gen']) && in_array('exact', $o['asl_gen'], true);
 			$args['_exact_match_location'] = $sd['exact_match_location'];
 
 			/*----------------------- Meta key order ------------------------*/
@@ -468,22 +466,20 @@ if ( !class_exists('ASL_Helpers') ) {
 			$args['post_status'] = explode(',', str_replace(' ', '', $sd['post_status']));
 
 			/*--------------------- Password protected ----------------------*/
-			$args['has_password'] = $sd['show_password_protected_posts'];
+			$args['has_password'] = (bool) $sd['show_password_protected_posts'];
 
 			/*----------------------- Gather Types --------------------------*/
 			$args['post_type'] = array();
-			if ( $o === false ) {
-				if ( isset( $sd['customtypes'] ) && is_array($sd['customtypes']) && count( $sd['customtypes'] ) > 0 ) {
-					$args['post_type'] = array_merge( $args['post_type'], $sd['customtypes'] );
-				}
-			} elseif ( isset( $o['customset'] ) && is_array($o['customset']) && count( $o['customset'] ) > 0 ) {
-					$o['customset']    = self::escape( $o['customset'], true, ' ;:.,(){}@[]!?&|#^=' );
-					$args['post_type'] = array_merge($args['post_type'], $o['customset']);
+			if ( isset( $o['customset'] ) && is_array($o['customset']) && count( $o['customset'] ) > 0 ) {
+				$o['customset']    = self::escape( $o['customset'], true, ' ;:.,(){}@[]!?&|#^=' );
+				$args['post_type'] = array_merge($args['post_type'], $o['customset']);
+			} elseif ( isset( $sd['customtypes'] ) && is_array($sd['customtypes']) && count( $sd['customtypes'] ) > 0 ) {
+				$args['post_type'] = array_merge( $args['post_type'], $sd['customtypes'] );
 			}
 
 			/*--------------------- OTHER FILTER RELATED --------------------*/
-			$args['filters_changed'] = $o['filters_changed'] ?? $args['filters_changed'];
-			$args['filters_initial'] = $o['filters_initial'] ?? $args['filters_initial'];
+			$args['filters_changed'] = $o['filters_changed'] ?? $args['filters_changed'] ?? false;
+			$args['filters_initial'] = $o['filters_initial'] ?? $args['filters_initial'] ?? true;
 
 			/*--------------------- GENERAL FIELDS --------------------------*/
 			$args['search_type'] = array();
@@ -491,17 +487,7 @@ if ( !class_exists('ASL_Helpers') ) {
 			if ( $sd['searchinterms'] ) {
 				$args['post_fields'][] = 'terms';
 			}
-			if ( $o === false ) {
-				if ( $sd['searchintitle'] ) {
-					$args['post_fields'][] = 'title';
-				}
-				if ( $sd['searchincontent'] ) {
-					$args['post_fields'][] = 'content';
-				}
-				if ( $sd['searchinexcerpt'] ) {
-					$args['post_fields'][] = 'excerpt';
-				}
-			} elseif ( isset($o['asl_gen']) && is_array($o['asl_gen']) ) {
+			if ( isset($o['asl_gen']) && is_array($o['asl_gen']) ) {
 				if ( in_array('title', $o['asl_gen'], true) ) {
 					$args['post_fields'][] = 'title';
 				}
@@ -509,6 +495,16 @@ if ( !class_exists('ASL_Helpers') ) {
 					$args['post_fields'][] = 'content';
 				}
 				if ( in_array('excerpt', $o['asl_gen'], true) ) {
+					$args['post_fields'][] = 'excerpt';
+				}
+			} else {
+				if ( $sd['searchintitle'] ) {
+					$args['post_fields'][] = 'title';
+				}
+				if ( $sd['searchincontent'] ) {
+					$args['post_fields'][] = 'content';
+				}
+				if ( $sd['searchinexcerpt'] ) {
 					$args['post_fields'][] = 'excerpt';
 				}
 			}
@@ -556,7 +552,7 @@ if ( !class_exists('ASL_Helpers') ) {
 			}
 
 			/*-------------------- Content, Excerpt -------------------------*/
-			$args['_post_get_content'] = $sd['showdescription'];
+			$args['_post_get_content'] = (bool) $sd['showdescription'];
 			$args['_post_get_excerpt'] = (
 				$sd['primary_titlefield'] ||
 				$sd['secondary_titlefield'] ||
@@ -577,42 +573,11 @@ if ( !class_exists('ASL_Helpers') ) {
 			/*---------------------- Taxonomy Terms -------------------------*/
 			$args['post_tax_filter'] = self::toQueryArgs_Taxonomies($sd, $o);
 
-			// Woocommerce - Excluded catalogue or search products, when variations are selected
-			if (
-				in_array('product_variation', $args['post_type'], true) &&
-				wd_in_array_r('product_visibility', $args['post_tax_filter'])
-			) {
-				foreach ( $args['post_tax_filter'] as $filter => $items ) {
-					if ( $items['taxonomy'] === 'product_visibility' && count($items['exclude']) > 0 ) {
-						$product_ids = get_posts(
-							array(
-								'post_type'   => 'product',
-								'numberposts' => 250, // phpcs:ignore
-							// phpcs:ignore
-							'tax_query'     => array(
-								array(
-									'taxonomy' => 'product_visibility',
-									'field'    => 'id',
-									'terms'    => $items['exclude'],
-									'operator' => 'IN',
-								),
-							),
-								'fields'      => 'ids',  // Only get post IDs
-							)
-						);
-						if ( !is_wp_error($product_ids) && !empty($product_ids) ) {
-							$args['post_parent_exclude'] = array_unique( array_merge($args['post_parent_exclude'], $product_ids) );
-						}
-						break;
-					}
-				}
-			}
-
 			// ----------------------------------------------------------------
 			// X. MISC FIXES
 			// ----------------------------------------------------------------
 			$args['woo_currency'] = $o['woo_currency'] ?? ( function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : '' );
-			$args['_page_id']     = isset($o['current_page_id']) ? intval($o['current_page_id']) : $args['_page_id'];
+			$args['_page_id']     = intval($o['current_page_id'] ?? ( $args['_page_id'] ?? 0 ));
 			// Reset search type and post types for WooCommerce search results page
 			if ( isset($_GET['post_type']) && $_GET['post_type'] === 'product' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$old_ptype         = $args['post_type'];
@@ -641,7 +606,7 @@ if ( !class_exists('ASL_Helpers') ) {
 		 * @param mixed $o
 		 * @return array
 		 */
-		private static function toQueryArgs_Taxonomies( $sd, $o ) {
+		private static function toQueryArgs_Taxonomies( $sd, array $o = array() ) {
 			$ret = array();
 
 			$term_logic = 'and';
@@ -665,8 +630,11 @@ if ( !class_exists('ASL_Helpers') ) {
 					array(
 						'taxonomy' => 'category',
 						'fields'   => 'ids',
-					) 
+					)
 				);
+				if ( is_wp_error($_all_cat) ) {
+					$_all_cat = array();
+				}
 				$_needed_cat = array_diff( $_all_cat, $sd['selected-exsearchincategories'] );
 				$_needed_cat = ! is_array( $_needed_cat ) ? array() : $_needed_cat;
 
@@ -688,6 +656,7 @@ if ( !class_exists('ASL_Helpers') ) {
 					'logic'        => $term_logic,
 					'_termset'     => isset($o['categoryset']) ? $o['categoryset'] : array(),
 					'_is_checkbox' => true,
+					'allow_empty'  => true,
 				);
 			}
 

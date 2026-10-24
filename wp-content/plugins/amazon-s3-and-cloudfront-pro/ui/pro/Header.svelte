@@ -21,6 +21,8 @@
 			</div>
 		{/if}
 	{:else}
-		<Button large primary on:click={() => push("/license")}>{$strings.activate_licence}</Button>
+		<Button large primary onclick={() => push("/license")}>
+			{$strings.activate_licence}
+		</Button>
 	{/if}
 </Header>

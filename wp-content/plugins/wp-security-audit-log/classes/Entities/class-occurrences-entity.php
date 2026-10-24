@@ -407,7 +407,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 
 			foreach ( $meta_array as $name => $value ) {
 				if ( \is_array( $value ) || is_object( $value ) ) {
-					$value = \print_r( (array) $value, \true );
+					$value = \print_r( (array) $value, \true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 				}
 				$cached_message .= $name . ' : ' . $value . '<br>';
 			}
@@ -468,7 +468,8 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 			}
 
 			// Check if the meta is part of the occurrences table.
-			if ( in_array( $name, array_keys( self::$migrated_meta ), true ) ) {
+			$is_migrated_meta = in_array( $name, array_keys( self::$migrated_meta ), true );
+			if ( $is_migrated_meta ) {
 				$property_name = self::$migrated_meta[ $name ];
 				if ( isset( $data_collected[ $property_name ] ) ) {
 					$result = $data_collected[ $property_name ];
@@ -483,7 +484,10 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 				$result = $meta['value'];
 			}
 
-			$result = maybe_unserialize( $result );
+			if ( ! $is_migrated_meta ) {
+				$result = \maybe_unserialize( $result );
+			}
+
 			if ( 'CurrentUserRoles' === $name && is_string( $result ) ) {
 				$result = preg_replace( '/[\[\]"]/', '', $result );
 				$result = explode( ',', $result );
@@ -500,12 +504,21 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 		 * It checks the given data array against the table fields and determines the types based on that, it stores the values in the table then.
 		 *
 		 * @param array $data - The data to be saved (check above about the format).
+		 * @param \wpdb $connection - \wpdb connection to be used for name extraction.
 		 *
 		 * @return int
 		 *
 		 * @since 4.6.0
+		 * @since 5.5.0 - Added connection parameter.
 		 */
-		public static function save( $data ) {
+		public static function save( $data, $connection = null ) {
+			if ( null !== $connection ) {
+				if ( $connection instanceof \wpdb ) {
+					$_wpdb = $connection;
+				}
+			} else {
+				$_wpdb = static::get_connection();
+			}
 
 			// Use today's date if not set up.
 			if ( ! isset( $data['created_on'] ) ) {
@@ -513,7 +526,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 
 			}
 
-			return parent::save( $data );
+			return parent::save( $data, $_wpdb );
 		}
 
 		/**
@@ -650,10 +663,13 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 
 			$sql = 'SELECT DISTINCT client_ip FROM ' . self::get_table_name();
 			if ( ! empty( $search ) ) {
-				$sql .= ' WHERE 1 AND client_ip LIKE "%' . $_wpdb->esc_like( $search ) . '%"';
+				$sql .= $_wpdb->prepare( ' WHERE client_ip LIKE %s', '%' . $_wpdb->esc_like( $search ) . '%' );
 			}
 			if ( ! is_null( $limit ) ) {
-				$sql .= ' LIMIT ' . $limit;
+				$limit = \absint( $limit );
+				if ( 0 < $limit ) {
+					$sql .= ' LIMIT ' . $limit;
+				}
 			}
 			$ips    = $_wpdb->get_col( $sql );
 			$result = array();
@@ -692,7 +708,7 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 						}
 
 						foreach ( self::$migrated_meta as $name => $new_name ) {
-							$prepared_array[ $result_row[ $table_name . 'id' ] ]['meta_values'][ $name ] = \maybe_unserialize( $result_row[ $table_name . $new_name ] );
+							$prepared_array[ $result_row[ $table_name . 'id' ] ]['meta_values'][ $name ] = $result_row[ $table_name . $new_name ];
 						}
 					}
 
@@ -757,8 +773,6 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 			$max_sdate = Plugin_Settings_Helper::get_pruning_date(); // Pruning date.
 			$archiving = Settings_Helper::is_archiving_set_and_enabled();
 
-		// phpcs:disable
-		// phpcs:enable
 
 			// Calculate limit timestamp.
 			$max_stamp = $now - ( strtotime( $max_sdate ) - $now );
@@ -775,5 +789,56 @@ if ( ! class_exists( '\WSAL\Entities\Occurrences_Entity' ) ) {
 
 			$main_items = Delete_Records::delete( array(), 0, array( 'created_on <= %s' => intval( $max_stamp ) ) );
 		}
+
+		/**
+		 * Returns array with all found records for the past 24 hours based on type parameter
+		 *
+		 * @param string $type - The type of records to extract data for. Possible types are 'total', 'logins', 'changes'. Total returns all events, logins returns all of the logins and changes returns all the changes for plugins and / or themes.
+		 *
+		 * @return int|void
+		 *
+		 * @since 5.4.2
+		 */
+		public static function get_last24_records( string $type = 'total' ) {
+			$date_obj = new \DateTime();
+			$date_obj->setTime( 0, 0 ); // Set time of the object to 00:00:00.
+			$date_string = $date_obj->format( 'U' ); // Get the date in UNIX timestamp.
+
+			$start_date = strtotime( '-1 day +1 second', (int) $date_string ); // Get yesterday's starting timestamp.
+			$end_date   = strtotime( '-1 second', (int) $date_string ); // Get yesterday's ending timestamp.
+			$sql        = self::get_connection()->prepare(
+				'SELECT * FROM ' . self::get_table_name() .
+				' WHERE created_on >= %d AND created_on <= %d',
+				array( $start_date, $end_date )
+			);
+			if ( \in_array( $type, array( 'total', 'logins', 'changes' ), true ) ) {
+
+				if ( 'logins' === $type ) {
+					$login_ids = '1000,1005';
+
+					$sql = self::get_connection()->prepare(
+						'SELECT * FROM ' . self::get_table_name() .
+						' WHERE created_on >= %d AND created_on <= %d 
+             AND FIND_IN_SET(alert_id, %s) > 0',
+						array( $start_date, $end_date, $login_ids )
+					);
+				}
+				if ( 'changes' === $type ) {
+					$plugin_ids = '5000,5001,5002,5003,5004,5005,5006,5007,5030,5031';
+
+					$sql = self::get_connection()->prepare(
+						'SELECT * FROM ' . self::get_table_name() .
+						' WHERE created_on >= %d AND created_on <= %d 
+             AND FIND_IN_SET(alert_id, %s) > 0',
+						array( $start_date, $end_date, $plugin_ids )
+					);
+				}
+			} else {
+				return;
+			}
+
+			return count( self::load_query( $sql ) );
+		}
+
 	}
 }

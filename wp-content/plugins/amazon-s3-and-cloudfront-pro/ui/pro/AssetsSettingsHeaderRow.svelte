@@ -3,7 +3,6 @@
 	import PanelRow from "../components/PanelRow.svelte";
 </script>
 
-
 <PanelRow header class="assets">
 	<img src="{$urls.assets + 'img/icon/assets.svg'}" alt="foo"/>
 	<div class="assets-details">

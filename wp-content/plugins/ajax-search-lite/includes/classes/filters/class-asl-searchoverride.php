@@ -1,4 +1,8 @@
 <?php
+
+use WPDRMS\ASL\Compatibility\ORM\CompatibilityOptions;
+use WPDRMS\ASL\Search\SearchQuery;
+
 if ( !defined('ABSPATH') ) {
 	die('-1');
 }
@@ -50,12 +54,12 @@ if ( !class_exists('WD_ASL_SearchOverride_Filter') ) {
 			if ( $posts_per_page === 'auto' ) {
 				$posts_per_page = get_option( 'posts_per_page' );
 			}
-			$posts_per_page = intval($posts_per_page) === 0 ? 1 : $posts_per_page;
+			$posts_per_page = intval($posts_per_page) === 0 ? 1 : intval($posts_per_page);
 
 			if ( isset($_GET['paged']) ) { // phpcs:ignore: WordPress.Security.NonceVerification.Recommended
 				$paged = intval($_GET['paged']); // phpcs:ignore
 			} elseif ( isset($wp_query->query_vars['paged']) ) {
-				$paged = $wp_query->query_vars['paged'];
+				$paged = (int) $wp_query->query_vars['paged'];
 			} else {
 				$paged = 1;
 			}
@@ -72,9 +76,9 @@ if ( !class_exists('WD_ASL_SearchOverride_Filter') ) {
 			add_filter('asl_query_args', array( $this, 'getAdditionalArgs' ), 10, 1);
 
 			if ( count($s_data) === 0 ) {
-				$asl_query = new ASL_Query($args, 0);
+				$asl_query = new SearchQuery($args, 0);
 			} else {
-				$asl_query = new ASL_Query($args, 0, $s_data);
+				$asl_query = new SearchQuery($args, 0, $s_data);
 			}
 			$res = $asl_query->posts;
 
@@ -230,7 +234,7 @@ if ( !class_exists('WD_ASL_SearchOverride_Filter') ) {
 			$soft_check =
 				defined('ELEMENTOR_VERSION') || // Elementor
 				defined('ET_CORE') || // Divi
-				wd_asl()->o['asl_compatibility']['query_soft_check'];
+				CompatibilityOptions::instance()->query_soft_check->value;
 
 			// This can't be a search query if none of this is set
 			if ( !isset($wp_query, $wp_query->query_vars, $_GET['s']) ) { // phpcs:ignore

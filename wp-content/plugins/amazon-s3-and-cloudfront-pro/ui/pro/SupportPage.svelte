@@ -7,7 +7,14 @@
 	import SupportForm from "./SupportForm.svelte";
 	import Notification from "../components/Notification.svelte";
 
-	export let name = "support";
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { name = "support", onRouteEvent } = $props();
 
 	/**
 	 * Potentially returns an error message detailing a problem with the currently set license key.
@@ -25,39 +32,42 @@
 		return "";
 	}
 
-	$: licenceError = getLicenceError( $licence );
+	let licenceError = $derived( getLicenceError( $licence ) );
 </script>
 
 {#if $licence.is_set}
 	{#if $licence.is_valid && licenceError.length === 0}
-		<SupportPage {name} title={$strings.email_support_title} on:routeEvent>
-			<p class="licence-type" slot="header">{@html $licence.your_active_licence}</p>
-			<svelte:fragment slot="content">
-				<SupportForm/>
-			</svelte:fragment>
+		<SupportPage {name} title={$strings.email_support_title} {onRouteEvent}>
+			{#snippet header()}
+				<p class="licence-type">{@html $licence.your_active_licence}</p>
+			{/snippet}
 
-			<svelte:fragment slot="footer">
+			{#snippet content()}
+				<SupportForm/>
+			{/snippet}
+
+			{#snippet footer()}
 				<DocumentationSidebar/>
-			</svelte:fragment>
+			{/snippet}
 		</SupportPage>
 	{:else}
-		<SupportPage {name} title={$strings.email_support_title} on:routeEvent>
-			<svelte:fragment slot="content">
+		<SupportPage {name} title={$strings.email_support_title} {onRouteEvent}>
+			{#snippet content()}
 				<Notification warning inline>
 					<p>
 						{@html licenceError}
 					</p>
 				</Notification>
-			</svelte:fragment>
+			{/snippet}
 
-			<svelte:fragment slot="footer">
+			{#snippet footer()}
 				<DocumentationSidebar/>
-			</svelte:fragment>
+			{/snippet}
 		</SupportPage>
 	{/if}
 {:else}
-	<SupportPage {name} title={$strings.email_support_title} on:routeEvent>
-		<svelte:fragment slot="content">
+	<SupportPage {name} title={$strings.email_support_title} {onRouteEvent}>
+		{#snippet content()}
 			<Notification warning inline>
 				<p>
 					{$strings.licence_not_entered}
@@ -67,10 +77,10 @@
 				</p>
 				<p>{$strings.once_licence_entered}</p>
 			</Notification>
-		</svelte:fragment>
+		{/snippet}
 
-		<svelte:fragment slot="footer">
+		{#snippet footer()}
 			<DocumentationSidebar/>
-		</svelte:fragment>
+		{/snippet}
 	</SupportPage>
 {/if}

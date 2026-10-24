@@ -16,6 +16,7 @@ use WSAL\Controllers\Constants;
 use WSAL\Controllers\Connection;
 use WSAL\Helpers\Settings_Helper;
 use WSAL\Controllers\Alert_Manager;
+use WSAL\Entities\Occurrences_Entity;
 use WSAL\Controllers\Database_Manager;
 use WSAL\Helpers\Plugin_Settings_Helper;
 use WSAL\Entities\Archive\Delete_Records;
@@ -399,7 +400,6 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 			<input type="hidden" id="ajaxurl" value="<?php echo esc_attr( admin_url( 'admin-ajax.php' ) ); ?>" />
 			<?php wp_nonce_field( 'wsal-settings' ); ?>
 
-			<div id="audit-log-adverts"></div>
 			<div class="nav-tabs">
 				<?php
 				if ( ! empty( $this->current_tab ) && ! empty( $this->wsal_setting_tabs[ $this->current_tab ]['render'] ) ) {
@@ -481,7 +481,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 		<h3><?php esc_html_e( 'Display latest events widget in Dashboard & Admin bar', 'wp-security-audit-log' ); ?></h3>
 		<p class="description">
 			<?php
-			echo sprintf(
+			printf(
 				/* translators: Max number of dashboard widget alerts. */
 				esc_html__( 'The events widget displays the latest %d security events in the dashboard and the admin bar notification displays the latest event.', 'wp-security-audit-log' ),
 				esc_html( Settings_Helper::DASHBOARD_WIDGET_MAX_ALERTS )
@@ -513,38 +513,35 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 				<?php
 				$disabled = '';
 				$label    = esc_html__( 'Admin bar notification', 'wp-security-audit-log' );
-				if ( wsal_freemius()->is_free_plan() ) {
-					$disabled = 'disabled';
-					$label    = esc_html__( 'Admin bar notification', 'wp-security-audit-log' );
+				if ( ! wsal_freemius()->is_free_plan() ) {
+					?>
+					<th><label for="admin_bar_notif_on"><?php echo esc_html( $label ); ?></label></th>
+					<td>
+						<fieldset <?php echo esc_attr( $disabled ); ?>>
+							<?php $abn = ! Settings_Helper::get_boolean_option_value( 'disable-admin-bar-notif', true ); ?>
+							<label for="admin_bar_notif_on">
+								<input type="radio" name="admin_bar_notif" id="admin_bar_notif_on" style="margin-top: -2px;" <?php checked( $abn ); ?> value="1">
+								<span><?php esc_html_e( 'Yes', 'wp-security-audit-log' ); ?></span>
+							</label>
+							<br/>
+							<label for="admin_bar_notif_off">
+								<input type="radio" name="admin_bar_notif" id="admin_bar_notif_off" style="margin-top: -2px;" <?php checked( $abn, false ); ?>  value="0">
+								<span><?php esc_html_e( 'No', 'wp-security-audit-log' ); ?></span>
+							</label>
+						</fieldset>
+					</td>
+					<?php
 				}
 				?>
-				<th><label for="admin_bar_notif_on"><?php echo esc_html( $label ); ?></label></th>
-				<td>
-					<fieldset <?php echo esc_attr( $disabled ); ?>>
-						<?php $abn = ! Settings_Helper::get_boolean_option_value( 'disable-admin-bar-notif', true ); ?>
-						<label for="admin_bar_notif_on">
-							<input type="radio" name="admin_bar_notif" id="admin_bar_notif_on" style="margin-top: -2px;" <?php checked( $abn ); ?> value="1">
-							<span><?php esc_html_e( 'Yes', 'wp-security-audit-log' ); ?></span>
-						</label>
-						<br/>
-						<label for="admin_bar_notif_off">
-							<input type="radio" name="admin_bar_notif" id="admin_bar_notif_off" style="margin-top: -2px;" <?php checked( $abn, false ); ?>  value="0">
-							<span><?php esc_html_e( 'No', 'wp-security-audit-log' ); ?></span>
-						</label>
-					</fieldset>
-				</td>
 			</tr>
-			<!-- / Admin Bar Notification -->
+			<!-- // Admin Bar Notification -->
 
 			<tr>
 				<?php
 				$disabled = '';
 				$label    = esc_html__( 'Admin bar notification updates', 'wp-security-audit-log' );
-				if ( wsal_freemius()->is_free_plan() ) {
-					$disabled = 'disabled';
-					$label    = esc_html__( 'Admin bar notification updates', 'wp-security-audit-log' );
-				}
-				?>
+				if ( ! wsal_freemius()->is_free_plan() ) {
+					?>
 				<th><label for="admin_bar_notif_refresh"><?php echo esc_html( $label ); ?></label></th>
 				<td>
 					<fieldset <?php echo esc_attr( $disabled ); ?>>
@@ -560,6 +557,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 						</label>
 					</fieldset>
 				</td>
+				<?php } ?>
 			</tr>
 			<!-- / Admin Bar Notification Updates -->
 			</tbody>
@@ -635,7 +633,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 		<h3><?php esc_html_e( 'Is your website running behind a firewall or reverse proxy?', 'wp-security-audit-log' ); ?></h3>
 		<p class="description">
 			<?php
-			echo sprintf(
+			printf(
 				/* translators: Learn more link. */
 				esc_html__( 'If your website is running behind a web application firewall or reverse proxy, use the setting below to select the HTTP header the plugin should retrieve the end user IP from - %s.', 'wp-security-audit-log' ),
 				'<a href="https://melapress.com/support/kb/wp-activity-log-support-reverse-proxies-web-application-firewalls/?utm_source=plugin&utm_medium=wsal&utm_campaign=settings-page-link-1" target="_blank">' . esc_html__( 'learn more', 'wp-security-audit-log' ) . '</a>'
@@ -743,7 +741,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 						</label>
 						<div id="proxy_header_input" style="margin-left: 30px;<?php echo \esc_attr( $style ); ?>">
 							<label for="custom_proxy_header">
-								<input id="custom_proxy_header" type="text" name="CustomProxyIpHeader" id="CustomProxyIpHeader" value="<?php echo Settings_Helper::get_option_value( 'proxy-custom-header' ); ?>"/>
+								<input id="custom_proxy_header" type="text" name="CustomProxyIpHeader" value="<?php echo \esc_attr( Settings_Helper::get_option_value( 'proxy-custom-header' ) ); ?>"/>
 							</label>
 						</div>
 						<br/>
@@ -895,7 +893,16 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 		<!-- Can View Events -->
 
 		<h3><?php esc_html_e( 'Which email address should the plugin use as a from address?', 'wp-security-audit-log' ); ?></h3>
-		<p class="description"><?php esc_html_e( 'By default when the plugin sends an email notification it uses the email address specified in this website’s general settings. Though you can change the email address and display name from this section.', 'wp-security-audit-log' ); ?></p>
+		<p class="description">
+				<?php
+				printf(
+					// translators: 1 - domain name derived from site URL.
+					\esc_html__( 'By default, the plugin sends emails from wp-activity-log@%1$s. You can customize both the “From” email address and display name using the settings below.', 'wp-security-audit-log' ),
+					\wp_parse_url( \network_home_url(), PHP_URL_HOST ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				);
+				?>
+		</p>
+		<p class="description"><?php esc_html_e( 'If you are using an SMTP plugin or an external email service, ensure the email address you configure here is allowed by your provider. Some providers may reject or block emails if the “From” address does not match the authenticated sending account.', 'wp-security-audit-log' ); ?></p>
 		<table class="form-table wsal-tab">
 			<tbody>
 				<tr>
@@ -905,8 +912,8 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 							<?php $use_email = Settings_Helper::get_option_value( 'use-email', 'default_email' ); ?>
 							<label for="default_email">
 								<input type="radio" name="use-email" id="default_email" value="default_email" <?php checked( $use_email, 'default_email' ); ?> />
-								<?php esc_html_e( 'Use the email address ', 'wp-security-audit-log' ); ?>
-								<?php echo ( Email_Helper::get_default_email_address() ); ?>
+								<?php \esc_html_e( 'Use the email address ', 'wp-security-audit-log' ); ?>
+								<?php echo \esc_html( Email_Helper::get_default_email_address( true ) ); ?>
 							</label>
 							<br>
 							<label for="custom_email">
@@ -916,12 +923,12 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 							<br>
 							<label for="FromEmail">
 								<?php esc_html_e( 'Email Address', 'wp-security-audit-log' ); ?>
-								<input type="email" id="FromEmail" name="FromEmail" value="<?php echo esc_attr( WSAL\Helpers\Settings_Helper::get_option_value( 'from-email' ) ); ?>" />
+								<input type="email" id="FromEmail" name="FromEmail" value="<?php echo esc_attr( Settings_Helper::get_option_value( 'from-email' ) ); ?>" />
 							</label>
 							<br>
 							<label for="DisplayName">
 								<?php esc_html_e( 'Display Name', 'wp-security-audit-log' ); ?>&nbsp;
-								<input type="text" id="DisplayName" name="DisplayName" value="<?php echo esc_attr( WSAL\Helpers\Settings_Helper::get_option_value( 'display-name' ) ); ?>" />
+								<input type="text" id="DisplayName" name="DisplayName" value="<?php echo esc_attr( Settings_Helper::get_option_value( 'display-name' ) ); ?>" />
 							</label>
 						</fieldset>
 					</td>
@@ -1692,7 +1699,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 		// Get roles.
 		$roles = array();
 		foreach ( get_editable_roles() as $role_name => $role_info ) {
-			if ( strpos( $role_name, \sanitize_text_field( \wp_unslash( $get_array['term'] ) )) !== false ) {
+			if ( strpos( $role_name, \sanitize_text_field( \wp_unslash( $get_array['term'] ) ) ) !== false ) {
 				array_push( $roles, $role_name );
 			}
 		}
@@ -1737,7 +1744,7 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 
 		$result = array_filter(
 			$items_to_filter,
-			function( $value ) use ( $term ) {
+			function ( $value ) use ( $term ) {
 				return strpos( strtolower( $value ), strtolower( $term ) ) !== false;
 			}
 		);
@@ -1908,11 +1915,18 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 			wp_send_json_error( esc_html__( 'Nonce Verification Failed.', 'wp-security-audit-log' ) );
 		}
 
+		$total = Occurrences_Entity::count_records();
+
 		$result = Database_Manager::purge_activity();
 
 		if ( $result ) {
 			// Log purge activity event.
-			Alert_Manager::trigger_event( 6034 );
+			Alert_Manager::trigger_event(
+				6034,
+				array(
+					'PurgedCount' => $total,
+				)
+			);
 			wp_send_json_success( esc_html__( 'Tables has been reset.', 'wp-security-audit-log' ) );
 		} else {
 			wp_send_json_error( esc_html__( 'Reset query failed.', 'wp-security-audit-log' ) );
@@ -1991,11 +2005,12 @@ class WSAL_Views_Settings extends WSAL_AbstractView {
 						<p class="description">
 							<?php
 							$next = (int) wp_next_scheduled( 'wsal_cleanup_hook' );
-							echo esc_html__( 'The next scheduled purging of activity log data that is older than ', 'wp-security-audit-log' );
-							echo esc_html( $pruning_date . ' ' . $pruning_unit );
-							echo sprintf(
-								' is in %s.',
-								esc_html( human_time_diff( time(), $next ) )
+
+							printf(
+								/* translators: 1: retention period, 2: time until next scheduled cleanup. */
+								\esc_html__( 'The next scheduled purging of activity log data that is older than %1$s is in %2$s.', 'wp-security-audit-log' ),
+								\esc_html( $pruning_date . ' ' . $pruning_unit ),
+								\esc_html( human_time_diff( time(), $next ) )
 							);
 							echo '<!-- ' . esc_html( gmdate( 'dMy H:i:s', $next ) ) . ' --> ';
 							echo esc_html__( 'You can run the purging process now by clicking the button below.', 'wp-security-audit-log' );

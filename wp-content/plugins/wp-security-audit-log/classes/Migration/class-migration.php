@@ -4,9 +4,9 @@
  *
  * @package    wsal
  * @subpackage utils
- * @copyright  2025 Melapress
- * @license    https://www.apache.org/licenses/LICENSE-2.0 Apache License 2.0
- * @link       https://wordpress.org/plugins/wp-2fa/
+ * @copyright  2026 Melapress
+ * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
+ * @link       https://wordpress.org/plugins/wp-security-audit-log/
  */
 
 namespace WSAL\Utils;
@@ -448,8 +448,14 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 
 						if ( ! empty( $notifications ) ) {
 							foreach ( $notifications as $notification ) {
-								$item = maybe_unserialize( $notification->option_value );
-								if ( strlen( $item->phone ) > 0 ) {
+								$item = \maybe_unserialize( $notification->option_value );
+
+								// Skip if the unserialized value is not a valid notification object.
+								if ( ! is_object( $item ) || ! isset( $item->phone ) ) {
+									continue;
+								}
+
+								if ( is_string( $item->phone ) && strlen( $item->phone ) > 0 ) {
 									$notifications_in_use = true;
 									break;
 								}
@@ -718,13 +724,6 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 			WP_Helper::delete_global_option( 'disable-refresh' );
 			Plugin_Extensions::deactivate_plugins();
 			WP_Helper::set_global_option( 'extensions-merged-notice', true );
-			// phpcs:disable
-			/* @free:start */
-			// phpcs:enable
-			WP_Helper::set_global_option( 'free-search-try', true );
-			// phpcs:disable
-			/* @free:end */
-			// phpcs:enable
 		}
 
 		/**
@@ -1209,6 +1208,131 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 		}
 
 		/**
+		 * Migration for version upto 5.4.2
+		 *
+		 * Migrates notification settings
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.4.2
+		 */
+		public static function migrate_up_to_5420() {
+			Settings_Helper::set_boolean_option_value( 'notification-modal-dismissed', true, false );
+		}
+
+		/**
+		 * Migration for version upto 5.5.0
+		 *
+		 * Migrates mysql connections from the old format hostname:port to hostname and port separate fields.
+		 *
+		 * Note: The migration methods need to be in line with the @see WSAL\Utils\Abstract_Migration::$pad_length
+		 *
+		 * @return void
+		 *
+		 * @since 5.5.0
+		 */
+		public static function migrate_up_to_5500() {
+
+			$all_connections = Connection::get_all_connections();
+
+			// Loop all connections.
+			foreach ( $all_connections as $connection ) {
+				if ( 'mysql' === $connection['type'] ) {
+					if ( isset( $connection['port'] ) && ! empty( $connection['port'] ) ) {
+						// Skip this connection if its port port is already set.
+						continue;
+					}
+
+					$parts          = explode( ':', $connection['hostname'] );
+					$clean_hostname = $parts[0];
+					$get_port       = isset( $parts[1] ) ? $parts[1] : '';
+
+					$new_connection = $connection;
+
+					// Add new port value.
+					$new_connection['port']     = ( ! empty( $get_port ) ) ? (int) $get_port : 3306;
+					$new_connection['hostname'] = $clean_hostname;
+
+					Connection::save_connection( $new_connection );
+				}
+			}
+		}
+
+		/**
+		 * Migration for version 5.6.0
+		 *
+		 * Migrates WSAL options from wp_options (of main site) to wp_sitemeta for multisite installs only.
+		 * Fixes the incorrect use of switch_to_blog(get_main_network_id()).
+		 *
+		 * @return void
+		 *
+		 * @since 5.6.0
+		 */
+		protected static function migrate_up_to_5600() {
+			// Only run on multisite.
+			if ( ! WP_Helper::is_multisite() ) {
+				return;
+			}
+
+			global $wpdb;
+
+			// ! Get the get_main_network_id() function: the returning ID was used in WSAL <= 5.5.4 to store options in multisite installs instead of get_main_site_id() or similar.
+			$main_network_id = \get_main_network_id();
+
+			// Build the options table name for the main site.
+			if ( 1 === $main_network_id ) {
+				$options_table_name = $wpdb->prefix . 'options';
+			} else {
+				$options_table_name = $wpdb->prefix . $main_network_id . '_options';
+			}
+
+			/**
+			 * Get all WSAL options from the old location using direct SQL and avoid helper methods during migration.
+			 */
+			$old_options = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT option_name, option_value FROM $options_table_name WHERE option_name LIKE %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					'wsal_%'
+				),
+				ARRAY_A
+			);
+
+			// Migrate each option.
+			foreach ( $old_options as $option ) {
+				$option_name  = $option['option_name'];
+				$option_value = \maybe_unserialize( $option['option_value'] );
+
+				// Skip the networkwide_tracker_cpts setting, it's already stored in the correct table.
+				if ( 'wsal_networkwide_tracker_cpts' === $option_name ) {
+					continue;
+				}
+
+				// Write to the new location: sitemeta.
+				\update_network_option( null, $option_name, $option_value );
+			}
+
+			// Mark migration as complete!
+			\update_network_option( null, 'wsal_multisite_options_migrated', true );
+			\update_network_option( null, 'wsal_multisite_options_migrated_date', \current_time( 'mysql' ) );
+		}
+
+		/**
+		 * Migration for version 5.6.1
+		 *
+		 * Cleans up old survey banner option.
+		 *
+		 * @return void
+		 *
+		 * @since 5.6.1
+		 */
+		protected static function migrate_up_to_5610() {
+			// Remove old survey option so the banner shows again under the new scheme, issue 5546.
+			Settings_Helper::delete_option_value( 'melapress-survey-2025' );
+		}
+
+		/**
 		 * Remove some very old data from the database.
 		 *
 		 * @return void
@@ -1243,7 +1367,7 @@ if ( ! class_exists( '\WSAL\Utils\Migration' ) ) {
 		 *
 		 * @since 5.0.0
 		 */
-		private static function migrate_users() {
+		public static function migrate_users() {
 			$updated_records = self::update_user_name_and_user_id( Occurrences_Entity::get_connection() );
 
 			$hooks_array = array(

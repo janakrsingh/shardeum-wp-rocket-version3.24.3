@@ -454,15 +454,16 @@ WPFormsChallenge.core = window.WPFormsChallenge.core || ( function( document, wi
 		 *
 		 * @param {number|string} step   Last saved step.
 		 * @param {string}        anchor Element selector to bind tooltip to.
-		 * @param {Object}        args   Tooltipster arguments.
+		 * @param {object}        args   Tooltipster arguments.
 		 */
-		initTooltips( step, anchor, args ) {
+		initTooltips: function( step, anchor, args ) {
+
 			if ( typeof $.fn.tooltipster === 'undefined' ) {
 				return;
 			}
 
-			const $dot = $( '<span class="wpforms-challenge-dot wpforms-challenge-dot-step' + step + '" data-wpforms-challenge-step="' + step + '">&nbsp;</span>' );
-			const tooltipsterArgs = {
+			var $dot = $( '<span class="wpforms-challenge-dot wpforms-challenge-dot-step' + step + '" data-wpforms-challenge-step="' + step + '">&nbsp;</span>' );
+			var tooltipsterArgs = {
 				content          : $( '#tooltip-content' + step ),
 				trigger          : null,
 				interactive      : true,
@@ -471,16 +472,15 @@ WPFormsChallenge.core = window.WPFormsChallenge.core || ( function( document, wi
 				theme            : [ 'tooltipster-default', 'wpforms-challenge-tooltip' ],
 				side             : [ 'top' ],
 				distance         : 3,
-				functionReady( instance, helper ) {
-					$( helper.tooltip ).addClass( 'wpforms-challenge-tooltip-step' + step );
+				functionReady    : function( instance, helper ) {
 
-					const isRTL = $( 'body' ).hasClass( 'rtl' );
+					$( helper.tooltip ).addClass( 'wpforms-challenge-tooltip-step' + step );
 
 					// Custom positioning.
 					if ( step === 4 || step === 3 ) {
-						instance.option( 'side', isRTL ? 'left' : 'right' );
+						instance.option( 'side', 'right' );
 					} else if ( step === 1 ) {
-						instance.option( 'side', isRTL ? 'right' : 'left' );
+						instance.option( 'side', 'left' );
 					}
 
 					// Reposition is needed to render max-width CSS correctly.

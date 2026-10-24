@@ -5,7 +5,7 @@ License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl.html
 Tags: 2FA, two-factor authentication, 2-factor authentication, WordPress authentication, Google Authenticator
 Requires at least: 5.5
-Tested up to: 6.9.4
+Tested up to: 7.0
 Stable tag: 3.1.1.2
 Requires PHP: 7.4.0
 

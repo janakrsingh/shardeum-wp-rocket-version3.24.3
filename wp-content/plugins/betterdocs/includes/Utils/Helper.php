@@ -7,6 +7,21 @@ use function WPML\PHP\Logger\error;
 
 class Helper extends Base {
 
+	/**
+	 * Mask an API key for safe display: first 3 chars + 8 asterisks + last 4 chars.
+	 * Fixed asterisk count avoids leaking the real key length.
+	 */
+	public static function mask_api_key( $key ) {
+		if ( ! is_string( $key ) || $key === '' ) {
+			return '';
+		}
+		$key = trim( $key );
+		if ( strlen( $key ) < 8 ) {
+			return str_repeat( '*', strlen( $key ) );
+		}
+		return substr( $key, 0, 3 ) . str_repeat( '*', 8 ) . substr( $key, -4 );
+	}
+
 	public static function get_plugins( $plugin_basename = null ) {
 		if ( ! function_exists( 'get_plugins' ) ) {
 			include_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -271,6 +286,21 @@ class Helper extends Base {
 	public static function get_current_admin_language() {
 		$current_language = null;
 
+		// Explicit language passed by the admin client takes priority.
+		// Covers AJAX (POST) and REST/admin requests (GET) where WPML may
+		// otherwise resolve to the site's default language instead of the
+		// admin UI language.
+		if ( isset( $_POST['lang'] ) && ! empty( $_POST['lang'] ) ) {
+			return sanitize_text_field( wp_unslash( $_POST['lang'] ) );
+		}
+
+		// Limit GET handling to admin/REST contexts so a frontend ?lang= switch
+		// doesn't hijack admin meta-key resolution.
+		if ( isset( $_GET['lang'] ) && ! empty( $_GET['lang'] )
+			&& ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) ) {
+			return sanitize_text_field( wp_unslash( $_GET['lang'] ) );
+		}
+
 		// WPML Support - Admin language detection
 		if ( is_plugin_active( 'sitepress-multilingual-cms/sitepress.php' ) ) {
 			global $sitepress;
@@ -287,6 +317,11 @@ class Helper extends Base {
 				// Check for language parameter in URL
 				if ( ! $current_language && isset( $_GET['lang'] ) ) {
 					$current_language = sanitize_text_field( $_GET['lang'] );
+				}
+
+				// Check WPML admin language cookie (persists during AJAX)
+				if ( ! $current_language && isset( $_COOKIE['_icl_current_admin_language'] ) ) {
+					$current_language = sanitize_text_field( wp_unslash( $_COOKIE['_icl_current_admin_language'] ) );
 				}
 
 				// Fallback to admin language or current language
@@ -356,6 +391,35 @@ class Helper extends Base {
 		// Always return base key for now - we'll handle fallback in the query functions
 		// This ensures compatibility without requiring migration
 		return $base_key;
+	}
+
+	/**
+	 * Get the meta key to write to.
+	 *
+	 * Unlike `get_meta_key_with_fallback`, this never falls back to the base
+	 * key when the language-specific key is empty — that fallback is what
+	 * caused secondary-language drag-and-drop saves to clobber the base meta
+	 * (and on WPML setups that copy term meta from the original language,
+	 * the next read would re-overwrite it from the primary language).
+	 *
+	 * @param string      $base_key The base meta key.
+	 * @param string|null $language Language code, auto-detected when null.
+	 * @return string Language-specific key when multilingual + language known, else base.
+	 */
+	public static function get_meta_key_for_save( $base_key, $language = null ) {
+		if ( ! self::is_multilingual_active() ) {
+			return $base_key;
+		}
+
+		if ( $language === null ) {
+			$language = self::get_current_admin_language();
+		}
+
+		if ( ! $language ) {
+			return $base_key;
+		}
+
+		return $base_key . '_' . $language;
 	}
 
 	/**
@@ -560,8 +624,11 @@ class Helper extends Base {
 		return $languages;
 	}
 
-	public static function get_current_letter_docs( $current_letter, $limit = '' ) {
+	public static function get_current_letter_docs( $current_letter, $limit = 0 ) {
 		global $wpdb;
+
+		$limit     = absint( $limit );
+		$limit_sql = $limit > 0 ? $wpdb->prepare( 'LIMIT %d', $limit ) : '';
 
 		// Check if the encyclopedia_prefix parameter is set
 
@@ -617,7 +684,7 @@ class Helper extends Base {
                     t.term_id
                 ORDER BY
                     t.name ASC
-                $limit
+                $limit_sql
             ";
 		} else {
 			$lang_join = '';
@@ -647,7 +714,7 @@ class Helper extends Base {
                 AND SUBSTRING(post_title, 1, 1) = %s
                 $lang_where
                 ORDER BY post_date DESC
-                $limit
+                $limit_sql
             ";
 		}
 
@@ -667,7 +734,7 @@ class Helper extends Base {
         $enable_glossaries  = betterdocs()->settings->get( 'enable_glossaries', false );
 
         foreach ( $letters as $letter ) {
-            $posts = self::get_current_letter_docs( $letter, "LIMIT $limit" );
+            $posts = self::get_current_letter_docs( $letter, $limit );
 
             if ( is_array( $posts ) && ! empty( $posts ) ) {
                 foreach ( $posts as $post ) {
@@ -681,6 +748,16 @@ class Helper extends Base {
                     // Prepare post data
                     if ( $enable_glossaries && $encyclopeia_suorce === 'glossaries' ) {
                         // For glossaries
+                        $permalink = '';
+
+                        if ( isset( $post['slug'] ) ) {
+                            $term_link = get_term_link( $post['slug'], 'glossaries' );
+
+                            if ( ! is_wp_error( $term_link ) ) {
+                                $permalink = $term_link;
+                            }
+                        }
+
                         $post_data = [
                             'id'           => $post['term_id'] ?? '',
                             'post_title'   => $post['post_title'] ?? '',
@@ -689,7 +766,7 @@ class Helper extends Base {
                             : ( ! empty( $glossary_term_description )
                                 ? self::get_custom_excerpt( $glossary_term_description, 15 )
                                 : self::get_custom_excerpt( strip_tags( $post['post_content'] ?? '' ), 15 ) ),
-                            'permalink'    => isset( $post['slug'] ) ? get_term_link( $post['slug'], 'glossaries' ) : ''
+                            'permalink'    => $permalink,
                         ];
                     } else {
                         // For docs

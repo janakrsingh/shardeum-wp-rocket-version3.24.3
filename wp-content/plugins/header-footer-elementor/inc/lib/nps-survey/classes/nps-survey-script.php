@@ -1,10 +1,20 @@
 <?php
 /**
  * NPS Survey Script
- * File to handle behaviour and content of NPS popup
+ * File to handle behaviour and content of NPS popup`
  *
  * @package {{package}}
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// Prevent multiple inclusions of this file.
+if ( defined( 'NPS_SURVEY_SCRIPT_LOADED' ) ) {
+	return;
+}
+define( 'NPS_SURVEY_SCRIPT_LOADED', true );
 
 /**
  * Nps_Survey
@@ -58,18 +68,32 @@ class Nps_Survey {
 		$plugin_slug   = $vars['plugin_slug'];
 		$display_after = is_int( $vars['display_after'] ) ? $vars['display_after'] : 0;
 
-		if ( ! self::is_show_nps_survey_form( $plugin_slug, $display_after ) ) {
+		/**
+		 * Filter to check if the NPS survey should be shown.
+		 *
+		 * @param bool   $status Whether to show the notice.
+		 * @param string $plugin_slug Plugin slug.
+		 * @since 1.0.13
+		 */
+		$show_notice = apply_filters(
+			'nps_survey_show_notice',
+			self::is_show_nps_survey_form( $plugin_slug, $display_after ),
+			$plugin_slug
+		);
+
+		if ( ! $show_notice ) {
 			return;
 		}
 
 		$show_on_screen = ! empty( $vars['show_on_screens'] ) && is_array( $vars['show_on_screens'] ) ? $vars['show_on_screens'] : [ 'dashboard' ];
 
 		if ( ! function_exists( 'get_current_screen' ) ) {
-			require_once ABSPATH . '/wp-admin/includes/screen.php';
+			return;
 		}
 		$current_screen = get_current_screen();
 
-		if ( $current_screen instanceof WP_Screen && ! in_array( $current_screen->id, $show_on_screen, true ) ) {
+		$admin_only = self::is_nps_survey_enabled_for_admin_only();
+		if ( $admin_only && $current_screen instanceof WP_Screen && ! in_array( $current_screen->id, $show_on_screen, true ) ) {
 			return;
 		}
 		// Loading script here to confirm if the screen is allowed or not.
@@ -108,14 +132,15 @@ class Nps_Survey {
 	 */
 	public static function editor_load_scripts( $show_on_screens ): void {
 
-		if ( ! is_admin() ) {
+		$admin_only = self::is_nps_survey_enabled_for_admin_only();
+		if ( $admin_only && ! is_admin() ) {
 			return;
 		}
 
 		$screen    = get_current_screen();
 		$screen_id = $screen ? $screen->id : '';
 
-		if ( ! in_array( $screen_id, $show_on_screens, true ) ) {
+		if ( $admin_only && ! in_array( $screen_id, $show_on_screens, true ) ) {
 			return;
 		}
 
@@ -156,7 +181,7 @@ class Nps_Survey {
 		// Add localize JS.
 		wp_localize_script(
 			'nps-survey-script',
-			'npsSurvey',
+			'nps_survey_data',
 			$data
 		);
 
@@ -181,7 +206,32 @@ class Nps_Survey {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( self::class, 'submit_rating' ),
 					'permission_callback' => array( self::class, 'get_item_permissions_check' ),
-					'args'                => array(),
+					'args'                => array(
+						'nps_id'      => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'rating'      => array(
+							'type'              => 'integer',
+							'required'          => true,
+							'validate_callback' => static function ( $value ) {
+								return is_numeric( $value ) && (int) $value >= 0 && (int) $value <= 10;
+							},
+							'sanitize_callback' => 'absint',
+						),
+						'comment'     => array(
+							'type'              => 'string',
+							'required'          => false,
+							'default'           => '',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'plugin_slug' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				),
 			)
 		);
@@ -194,7 +244,28 @@ class Nps_Survey {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( self::class, 'dismiss_nps_survey_panel' ),
 					'permission_callback' => array( self::class, 'get_item_permissions_check' ),
-					'args'                => array(),
+					'args'                => array(
+						'nps_id'           => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'plugin_slug'      => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'dismiss_timespan' => array(
+							'type'              => 'integer',
+							'required'          => true,
+							'sanitize_callback' => 'absint',
+						),
+						'current_step'     => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				),
 			)
 		);
@@ -208,7 +279,7 @@ class Nps_Survey {
 	 * @return string
 	 */
 	public static function get_api_domain() {
-		return trailingslashit( defined( 'NPS_SURVEY_REMOTE_URL' ) ? NPS_SURVEY_REMOTE_URL : apply_filters( 'nps_survey_api_domain', 'https://websitedemos.net/' ) );
+		return trailingslashit( defined( 'NPS_SURVEY_REMOTE_URL' ) ? NPS_SURVEY_REMOTE_URL : apply_filters( 'nps_survey_api_domain', 'https://metrics.brainstormforce.com/' ) );
 	}
 
 	/**
@@ -241,15 +312,61 @@ class Nps_Survey {
 	 * @return object|bool
 	 */
 	public static function get_item_permissions_check( $request ) {
+		/**
+		 * Filter to disable the REST API permission check for NPS Survey endpoints.
+		 *
+		 * @security WARNING: Setting this filter to `true` removes all authentication
+		 *   and capability checks from the NPS Survey REST API endpoints, making them
+		 *   publicly accessible to any unauthenticated request. Only use this in
+		 *   controlled environments where you explicitly intend to open these endpoints.
+		 *
+		 * @param bool $disable Whether to bypass the permission check. Default false.
+		 * @since 1.0.13
+		 */
+		if ( apply_filters( 'nps_survey_api_disable_permission_check', false ) ) {
+			return true;
+		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new \WP_Error(
-				'gt_rest_cannot_access',
+				'nps_survey_rest_cannot_access',
 				__( 'Sorry, you are not allowed to do that.', 'nps-survey' ),
 				array( 'status' => rest_authorization_required_code() )
 			);
 		}
 		return true;
+	}
+
+	/**
+	 * Method to determine if the NPS survey status update should be skipped for database option.
+	 *
+	 * @param string $nps_id NPS ID.
+	 * @param string $type Type of action (e.g., 'submit', 'dismiss').
+	 * @param array  $data Additional data related to the NPS survey.
+	 *
+	 * @since 1.0.13
+	 * @return bool
+	 * @phpstan-ignore-next-line
+	 */
+	public static function should_skip_status_update( $nps_id, $type, $data = array() ): bool {
+		/**
+		 * Filter to determine if the NPS survey status should be updated.
+		 *
+		 * @param bool  $update Default is true, can be modified by the filter.
+		 * @param array $post_data Post data being sent.
+		 * @since 1.0.13
+		 */
+		return apply_filters(
+			'nps_survey_should_skip_status_update',
+			false, // Default to false, can be modified by the filter.
+			array_merge(
+				$data,
+				array(
+					'nps_id'      => $nps_id,
+					'action_type' => $type,
+				)
+			)
+		);
 	}
 
 	/**
@@ -275,12 +392,14 @@ class Nps_Survey {
 		}
 
 		$current_user = wp_get_current_user();
+		$nps_id       = $request->get_param( 'nps_id' ) ?? '';
 
 		/**
 		 * Filter the post data.
 		 * This can be used to modify the post data before sending it to the API.
 		 *
 		 * @param array<mixed> $post_data Post data.
+		 * @param string       $nps_id    NPS ID.
 		 * @return array<mixed>
 		 */
 		$post_data = apply_filters(
@@ -289,11 +408,12 @@ class Nps_Survey {
 				'rating'      => ! empty( $request['rating'] ) ? sanitize_text_field( strval( $request['rating'] ) ) : '',
 				'comment'     => ! empty( $request['comment'] ) ? sanitize_text_field( strval( $request['comment'] ) ) : '',
 				'email'       => $current_user->user_email,
-				'first_name'  => $current_user->first_name ?? $current_user->display_name,
-				'last_name'   => $current_user->last_name ?? '',
+				'first_name'  => ! empty( $current_user->first_name ) ? $current_user->first_name : $current_user->display_name,
+				'last_name'   => ! empty( $current_user->last_name ) ? $current_user->last_name : '',
 				'source'      => ! empty( $request['plugin_slug'] ) ? sanitize_text_field( strval( $request['plugin_slug'] ) ) : '',
 				'plugin_slug' => ! empty( $request['plugin_slug'] ) ? sanitize_text_field( strval( $request['plugin_slug'] ) ) : '',
-			)
+			),
+			$nps_id
 		);
 
 		/**
@@ -301,13 +421,15 @@ class Nps_Survey {
 		 *
 		 * @param string       $api_endpoint API endpoint.
 		 * @param array<mixed> $post_data    Post data.
+		 * @param string       $nps_id       NPS ID.
 		 *
 		 * @return string
 		 */
 		$api_endpoint = apply_filters(
 			'nps_survey_api_endpoint',
-			self::get_api_domain() . 'wp-json/starter-templates/v1/nps-survey/',
-			$post_data // Pass the post data to the filter, so that the endpoint can be modified based on the data.
+			self::get_api_domain() . 'wp-json/bsf-metrics-server/v1/nps-survey/',
+			$post_data, // Pass the post data to the filter, so that the endpoint can be modified based on the data.
+			$nps_id
 		);
 
 		$post_data_in_json = wp_json_encode( $post_data );
@@ -325,14 +447,22 @@ class Nps_Survey {
 				array(
 					'data'   => 'Failed ' . $response->get_error_message(),
 					'status' => false,
-
 				)
 			);
 		}
 
 		$response_code = wp_remote_retrieve_response_code( $response );
 
-		if ( 200 === $response_code ) {
+		if ( 200 === $response_code || 201 === $response_code ) {
+
+			// If the status update should be skipped, return success.
+			if ( self::should_skip_status_update( $nps_id, 'submit', $post_data ) ) {
+				wp_send_json_success(
+					array(
+						'status' => true,
+					)
+				);
+			}
 
 			$nps_form_status = array(
 				'dismiss_count'       => 0,
@@ -352,7 +482,6 @@ class Nps_Survey {
 			wp_send_json_error(
 				array(
 					'status' => false,
-
 				)
 			);
 		}
@@ -380,17 +509,27 @@ class Nps_Survey {
 			);
 		}
 
+		// If the status update should be skipped, return success.
+		$nps_id = $request->get_param( 'nps_id' ) ?? '';
+		if ( self::should_skip_status_update( $nps_id, 'dismiss' ) ) {
+			wp_send_json_success(
+				array(
+					'status' => true,
+				)
+			);
+		}
+
 		$nps_form_status = self::get_nps_survey_dismiss_status( strval( $request['plugin_slug'] ) );
 
 		// Add dismiss timespan.
-		$nps_form_status['dismiss_timespan'] = $request['dismiss_timespan'];
+		$nps_form_status['dismiss_timespan'] = absint( $request['dismiss_timespan'] );
 
 		// Add dismiss date.
 		$nps_form_status['dismiss_time'] = time();
 
 		// Update dismiss count.
 		$nps_form_status['dismiss_count'] += 1;
-		$nps_form_status['dismiss_step']   = $request['current_step'];
+		$nps_form_status['dismiss_step']   = sanitize_text_field( strval( $request['current_step'] ) );
 
 		// Dismiss Permanantly.
 		if ( $nps_form_status['dismiss_count'] >= 2 ) {
@@ -488,6 +627,21 @@ class Nps_Survey {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Check if NPS Survey is enabled for admin only. Default is true.
+	 *
+	 * @since 1.0.13
+	 * @return bool
+	 */
+	public static function is_nps_survey_enabled_for_admin_only() {
+		/**
+		 * Filter to check if NPS Survey is enabled for admin only.
+		 *
+		 * @since 1.0.13
+		 */
+		return apply_filters( 'nps_survey_enabled_for_admin_only', true );
 	}
 
 	/**

@@ -29,22 +29,6 @@ class AS3CF_Pro_Plugin_Compatibility extends AS3CF_Plugin_Compatibility {
 	protected $plugin_functions_abort_upload;
 
 	/**
-	 * @var AS3CF_Pro_Plugin_Installer
-	 */
-	protected $plugin_installer;
-
-	/**
-	 * @param Amazon_S3_And_CloudFront_Pro $as3cf
-	 */
-	function __construct( $as3cf ) {
-		parent::__construct( $as3cf );
-
-		if ( is_admin() ) {
-			$this->plugin_installer = new AS3CF_Pro_Plugin_Installer( 'addons', $this->as3cf->get_plugin_slug( true ), $this->as3cf->get_plugin_file_path() );
-		}
-	}
-
-	/**
 	 * Register the compatibility hooks
 	 */
 	function compatibility_init() {
@@ -92,7 +76,7 @@ class AS3CF_Pro_Plugin_Compatibility extends AS3CF_Plugin_Compatibility {
 
 	/**
 	 * Abort our upload to S3 on wp_attachment_metadata_update from different plugins
-	 * as as we have used the stream wrapper to do any uploading to S3.
+	 * as we have used the stream wrapper to do any uploading to S3.
 	 *
 	 * @param bool  $pre
 	 * @param array $data
@@ -100,15 +84,21 @@ class AS3CF_Pro_Plugin_Compatibility extends AS3CF_Plugin_Compatibility {
 	 *
 	 * @return bool
 	 */
-	function abort_update_attachment_metadata( $pre, $data, $post_id ) {
+	public function abort_update_attachment_metadata( $pre, $data, $post_id ) {
 		if ( empty( $this->plugin_functions_abort_upload ) ) {
 			return $pre;
 		}
 
 		$callers = debug_backtrace(); // phpcs:ignore
 		foreach ( $callers as $caller ) {
-			if ( isset( $caller['function'] ) && in_array( $caller['function'], $this->plugin_functions_abort_upload ) ) {
-				if ( $this->as3cf->get_setting( 'remove-local-file' ) || ! file_exists( get_attached_file( $post_id, true ) ) ) {
+			if (
+				isset( $caller['function'] ) &&
+				in_array( $caller['function'], $this->plugin_functions_abort_upload )
+			) {
+				if (
+					$this->as3cf->get_setting( 'remove-local-file' ) ||
+					! file_exists( get_attached_file( $post_id, true ) )
+				) {
 					// abort the rest of the update_attachment_metadata hook
 					// if the file doesn't exist on the server, as the stream wrapper
 					// has taken care of the rest.

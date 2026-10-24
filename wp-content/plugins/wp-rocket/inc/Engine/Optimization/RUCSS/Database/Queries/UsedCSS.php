@@ -69,6 +69,15 @@ class UsedCSS extends AbstractQuery {
 	 */
 	protected $item_shape = UsedCSSRow::class;
 
+	/** Cache *****************************************************************/
+
+	/**
+	 * Group to cache queries and queried items in.
+	 *
+	 * @var   string
+	 */
+	protected $cache_group = 'wpr_used_css';
+
 	/**
 	 * Complete a job.
 	 *
@@ -79,31 +88,26 @@ class UsedCSS extends AbstractQuery {
 	 * @return bool
 	 */
 	public function make_status_completed( string $url, bool $is_mobile, string $hash = '' ) {
-		if ( ! self::$table_exists && ! $this->table_exists() ) {
-			return false;
-		}
-
 		// Get the database interface.
 		$db = $this->get_db();
 
 		// Bail if no database interface is available.
-		if ( empty( $db ) ) {
+		if ( ! $db ) {
 			return false;
 		}
 
-		$prefixed_table_name = $db->prefix . $this->table_name;
+		$old = $this->get_row( $url, $is_mobile );
+
+		if ( ! $old ) {
+			return false;
+		}
 
 		$data = [
 			'hash'   => $hash,
 			'status' => 'completed',
 		];
 
-		$where = [
-			'url'       => untrailingslashit( $url ),
-			'is_mobile' => $is_mobile,
-		];
-
-		return $db->update( $prefixed_table_name, $data, $where );
+		return $this->update_item( $old->id, $data );
 	}
 
 	/**
@@ -114,10 +118,6 @@ class UsedCSS extends AbstractQuery {
 	 * @return int
 	 */
 	public function count_rows_by_hash( string $hash ): int {
-		if ( ! self::$table_exists && ! $this->table_exists() ) {
-			return 0;
-		}
-
 		return $this->query(
 			[
 				'hash'  => $hash,

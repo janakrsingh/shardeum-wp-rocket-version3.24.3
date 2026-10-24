@@ -9,9 +9,9 @@
 	import PanelRow from "../components/PanelRow.svelte";
 	import Button from "../components/Button.svelte";
 
-	let flyoutButton;
-	let expanded = false;
-	let hasFocus = false;
+	let flyoutButton = $state( {} );
+	let expanded = $state( false );
+	let hasFocus = $state( false );
 
 	/**
 	 * Get a message describing why the offload remaining button is disabled, if it is.
@@ -47,14 +47,14 @@
 			return $strings.licence_limit_reached;
 		}
 
-		if ( ! $bucket_writable ) {
+		if ( !$bucket_writable ) {
 			return $strings.disabled_tool_bucket_access;
 		}
 
 		return "";
 	}
 
-	$: offloadRemainingDisabledMessage = getOffloadRemainingDisabledMessage( $licence, $counts );
+	let offloadRemainingDisabledMessage = $derived( getOffloadRemainingDisabledMessage( $licence, $counts ) );
 
 	/**
 	 * Close the flyout panel and kick off the offloader.
@@ -72,15 +72,15 @@
 		<ToolRunningStatus/>
 	{:else}
 		<OffloadStatus bind:flyoutButton bind:expanded bind:hasFocus>
-			<svelte:fragment slot="flyout">
+			{#snippet flyout()}
 				<OffloadStatusFlyout bind:expanded bind:hasFocus bind:buttonRef={flyoutButton}>
-					<svelte:fragment slot="footer">
+					{#snippet footer()}
 						<PanelRow footer class="offload-remaining">
 							<Button
 								primary
 								disabled={offloadRemainingDisabledMessage}
 								title={offloadRemainingDisabledMessage}
-								on:click={startOffload}
+								onclick={startOffload}
 							>
 								{$offloadRemainingWithCount}
 							</Button>
@@ -101,9 +101,9 @@
 								</a>
 							{/if}
 						</PanelRow>
-					</svelte:fragment>
+					{/snippet}
 				</OffloadStatusFlyout>
-			</svelte:fragment>
+			{/snippet}
 		</OffloadStatus>
 	{/if}
 </Nav>

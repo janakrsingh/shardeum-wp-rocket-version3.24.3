@@ -104,9 +104,9 @@ function rocket_first_install() {
 				'lazyload'                    => 0,
 				'lazyload_iframes'            => 0,
 				'lazyload_youtube'            => 0,
-				'minify_css'                  => 0,
+				'minify_css'                  => 1,
 				'minify_css_key'              => $minify_css_key,
-				'minify_js'                   => 0,
+				'minify_js'                   => 1,
 				'minify_js_key'               => $minify_js_key,
 				'minify_concatenate_js'       => 0,
 				'minify_google_fonts'         => 1,
@@ -122,7 +122,7 @@ function rocket_first_install() {
 				'database_optimize_tables'    => 0,
 				'schedule_automatic_cleanup'  => 0,
 				'automatic_cleanup_frequency' => 'daily',
-				'cdn'                         => 0,
+				'cdn'                         => 1,
 				'cdn_cnames'                  => [],
 				'cdn_zone'                    => [],
 				'cdn_reject_files'            => [],
@@ -142,6 +142,7 @@ function rocket_first_install() {
 				'analytics_enabled'           => 0,
 				'sucury_waf_cache_sync'       => 0,
 				'sucury_waf_api_key'          => '',
+				'wpr-js-tips'                 => 1,
 			]
 		)
 	);
@@ -312,6 +313,10 @@ function rocket_new_upgrade( $wp_rocket_version, $actual_version ) {
 
 	if ( version_compare( $actual_version, '3.12.4', '<' ) ) {
 		delete_transient( 'wp_rocket_pricing' );
+	}
+
+	if ( version_compare( $actual_version, '3.23', '<' ) ) {
+		flush_rewrite_rules();
 	}
 }
 add_action( 'wp_rocket_upgrade', 'rocket_new_upgrade', 10, 2 );

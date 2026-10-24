@@ -5,13 +5,13 @@
  * @noinspection PhpUndefinedVariableInspection
  */
 
-$ana_options   = get_option('asl_analytics');
 $search_config = array(
 	'homeurl'             => is_admin() ? home_url('/') : ( function_exists('PLL') ? PLL()->links->get_home_url('', true) : home_url('/') ),
 	'resultstype'         => 'vertical',
 	'resultsposition'     => $style['resultsposition'] === 'hover' ? 'hover' : 'block',
 	'itemscount'          => max(1, intval($style['itemscount'])),
 	'charcount'           => max(0, intval($style['charcount'])),
+	'minWordLength'       => max(1, intval($style['min_word_length'])),
 	'highlight'           => boolval($style['kw_highlight']),
 	'highlightWholewords' => boolval($style['kw_highlight_whole_words']),
 	'singleHighlight'     => boolval($style['single_highlight']),

@@ -1,5 +1,5 @@
 <script>
-	import {createEventDispatcher, setContext} from "svelte";
+	import {setContext} from "svelte";
 	import {settingsLocked} from "../js/stores";
 	import {tools} from "./stores";
 	import Page from "../components/Page.svelte";
@@ -9,12 +9,17 @@
 	import Panel from "../components/Panel.svelte";
 	import PanelRow from "../components/PanelRow.svelte";
 
-	export let name = "uploader";
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
+
+	/** @type {Props} */
+	let { name = "uploader", onRouteEvent } = $props();
 
 	// Let all child components know if settings are currently locked.
 	setContext( "settingsLocked", settingsLocked );
-
-	const dispatch = createEventDispatcher();
 
 	const tool = $tools.uploader;
 
@@ -24,7 +29,7 @@
 	 * @return {Promise<void>}
 	 */
 	async function handleSkip() {
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 
 	/**
@@ -34,11 +39,11 @@
 	 */
 	async function handleNext() {
 		await tools.start( tool );
-		dispatch( "routeEvent", { event: "next", default: "/" } );
+		onRouteEvent( { event: "next", default: "/" } );
 	}
 </script>
 
-<Page {name} subpage on:routeEvent>
+<Page {name} subpage {onRouteEvent}>
 	<Notifications tab="media" component={ToolNotification}/>
 
 	<Panel
@@ -53,8 +58,8 @@
 	</Panel>
 
 	<BackNextButtonsRow
-		on:skip={handleSkip}
-		on:next={handleNext}
+		onSkip={handleSkip}
+		onNext={handleNext}
 		nextText={tool.button}
 		skipVisible={true}
 		nextDisabled={$settingsLocked}

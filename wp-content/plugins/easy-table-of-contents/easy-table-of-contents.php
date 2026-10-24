@@ -3,7 +3,7 @@
  * Plugin Name: Easy Table of Contents
  * Plugin URI: https://tocwp.com/
  * Description: Adds a user friendly and fully automatic way to create and display a table of contents generated from the page content.
- * Version: 2.0.82.2
+ * Version: 2.0.85
  * Author: Magazine3
  * Author URI: https://tocwp.com/
  * Text Domain: easy-table-of-contents
@@ -28,7 +28,7 @@
  * @package  Easy Table of Contents
  * @category Plugin
  * @author   Magazine3
- * @version  2.0.82.2
+ * @version  2.0.85
  */
 
 use Eztoc\Table_Of_Contents\Debug;
@@ -52,7 +52,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since 1.0
 		 * @var string
 		 */
-		const VERSION = '2.0.82.2';
+		const VERSION = '2.0.85';
 
 		/**
 		 * Stores the instance of this class.
@@ -70,6 +70,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @var array
 		 */
 		private static $store = array();
+
+		/**
+		 * Cached flag: main request is archive/search/blog listing (set at template_redirect).
+		 *
+		 * @since 2.0.83
+		 *
+		 * @var bool|null
+		 */
+		private static $eztoc_is_listing_request = null;
 
 		/**
 		 * A dummy constructor to prevent the class from being loaded more than once.
@@ -164,7 +173,8 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'ez_toc_inline_sticky_styles' ) );
 			add_action( 'wp_head', array( __CLASS__, 'ez_toc_schema_sitenav_creator' ) );												
 			add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_scripts_for_exclude_css' ) );
-			
+			add_action( 'template_redirect', array( __CLASS__, 'capture_listing_context' ), 0 );
+
 			if ( !self::check_beaver_builder_plugin_active() ) {
 
 				add_filter( 'the_content', array( __CLASS__, 'the_content' ), 100 );
@@ -611,7 +621,12 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 				if ( ezTOC_Option::get( 'show_heading_text' ) && ezTOC_Option::get( 'visibility' ) ) {
 
-					$width = ezTOC_Option::get( 'width' ) !== 'custom' ? ezTOC_Option::get( 'width' ) : (wp_is_mobile() ? 'auto' : ezTOC_Option::get( 'width_custom' ) . ezTOC_Option::get( 'width_custom_units' ));
+					$width = ezTOC_Option::get( 'width' ) !== 'custom'
+						? ezTOC_Option::get( 'width' )
+						: ( ( ezTOC_Option::get( 'width_custom' ) !== '' )
+							? ezTOC_Option::get( 'width_custom' ) . ezTOC_Option::get( 'width_custom_units' )
+							: 'auto'
+						);
 					$js_vars['visibility_hide_by_default'] = ezTOC_Option::get( 'visibility_hide_by_default' ) ? true : false;
                                 
 					if( true == get_post_meta( $eztoc_post_id, '_ez-toc-visibility_hide_by_default', true ) ){
@@ -879,10 +894,16 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 						} else {
 
-							$css .= wp_is_mobile() ? 'auto' : ezTOC_Option::get( 'width_custom' ) . ezTOC_Option::get( 'width_custom_units' );
+							$css .= ( ezTOC_Option::get( 'width_custom' ) !== '' )
+								? ezTOC_Option::get( 'width_custom' ) . ezTOC_Option::get( 'width_custom_units' )
+								: 'auto';
 						}
 
 						$css .= ';';
+					}
+
+					if ( 'custom' === ezTOC_Option::get( 'width' ) && '%' !== ezTOC_Option::get( 'width_custom_units' ) ) {
+						$css .= 'max-width: 100%;';
 					}
 
 					$css .= '}';
@@ -1681,6 +1702,28 @@ if ( ! class_exists( 'ezTOC' ) ) {
 				if( ( ezTOC_Option::get( 'toc-run-on-amp-pages', 1 ) !== false && 0 == ezTOC_Option::get( 'toc-run-on-amp-pages', 1 ) || '0' == ezTOC_Option::get( 'toc-run-on-amp-pages', 1 ) || false == ezTOC_Option::get( 'toc-run-on-amp-pages', 1 ) ) && !eztoc_non_amp() ){
 					return $html;
 				}
+				// Do not render on category/archive/search when content runs in the loop; use eztoc_shortcode_allow_non_singular to override.
+				$explicit_post_id = isset( $atts['post_id'] ) ? absint( $atts['post_id'] ) : 0;
+				/*
+				 * Builders can render full post content inside a "listing" element on a singular page (e.g. a Page
+				 * containing a posts loop). In that case `is_singular()` is true (for the Page), but the shortcode is
+				 * executed while rendering each loop post.
+				 *
+				 * When the current loop post is not the main queried object, do not render the TOC unless the
+				 * shortcode explicitly targets a post via `post_id`.
+				 */
+				if ( ! $explicit_post_id && in_the_loop() && function_exists( 'get_queried_object_id' ) ) {
+					$queried_id = (int) get_queried_object_id();
+					if ( $queried_id && isset( $GLOBALS['post'] ) && $GLOBALS['post'] instanceof WP_Post ) {
+						$current_id = (int) $GLOBALS['post']->ID;
+						if ( $current_id && $current_id !== $queried_id ) {
+							return $html;
+						}
+					}
+				}
+				if ( ! apply_filters( 'eztoc_shortcode_allow_non_singular', false, $atts, $tag ) && ! $explicit_post_id && ! is_singular() ) {
+					return $html;
+				}
 				//Enqueue css and styles if that has not been added by wp_enqueue_scripts			
 				self::enqueue_registered_script();	
 				self::enqueue_registered_style();	
@@ -1777,6 +1820,58 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		}
 
 		/**
+		 * Cache listing context before themes alter query flags in the loop.
+		 *
+		 * @since 2.0.83
+		 */
+		public static function capture_listing_context() {
+
+			if ( null !== self::$eztoc_is_listing_request ) {
+				return;
+			}
+
+			global $wp_the_query;
+
+			self::$eztoc_is_listing_request = false;
+
+			if ( is_feed() ) {
+				return;
+			}
+
+			if ( ! empty( $wp_the_query ) ) {
+				self::$eztoc_is_listing_request = (
+					$wp_the_query->is_archive()
+					|| $wp_the_query->is_search()
+					|| ( $wp_the_query->is_home() && ! $wp_the_query->is_front_page() )
+				);
+			}
+
+			if ( ! self::$eztoc_is_listing_request ) {
+				self::$eztoc_is_listing_request = (
+					is_archive()
+					|| is_search()
+					|| ( is_home() && ! is_front_page() )
+				);
+			}
+		}
+
+		/**
+		 * Whether the main request is an archive/search/blog listing page.
+		 *
+		 * @since 2.0.83
+		 *
+		 * @return bool
+		 */
+		private static function is_listing_request() {
+
+			if ( null === self::$eztoc_is_listing_request ) {
+				self::capture_listing_context();
+			}
+
+			return (bool) self::$eztoc_is_listing_request;
+		}
+
+		/**
 		 * Whether or not apply `the_content` filter.
 		 *
 		 * @since 2.0
@@ -1805,7 +1900,29 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					$apply = false;
 				}
 			}
-			                        
+
+			/*
+			 * `[ez-toc]`  Skip any non-singular main-loop post content; term/woo description filters call
+			 * `the_content` directly and are not in the main post loop.
+			 *
+			 * Exception: `include_homepage` (see is_eligible()) must still allow TOC for qualifying posts on the
+			 * front page.
+			 */
+			if ( $apply && ! is_singular() && ( is_home() || ( in_the_loop() && is_main_query() ) ) ) {
+				if ( ! ( true == ezTOC_Option::get( 'include_homepage', false ) && is_front_page() ) ) {
+					$apply = false;
+				}
+			}
+
+			/*
+			 * Some themes replace or mutate $wp_query in the loop so is_archive() becomes false per post.
+			 * Block auto-insert using listing context cached at template_redirect. Term description uses
+			 * the_content with in_the_loop() false.
+			 */
+			if ( $apply && in_the_loop() && self::is_listing_request() ) {
+				$apply = false;
+			}
+
 			if( function_exists('get_current_screen') ) {
 				$my_current_screen = get_current_screen();
 				if ( isset( $my_current_screen->id )  ) {
@@ -1856,25 +1973,77 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 *
 		 * @return string
 		 */
-		public static function the_content( $content ) {
-				                    
-			if ( function_exists( 'post_password_required' ) ) {
-				if ( post_password_required() ) return Debug::log()->appendTo( $content );
-			}
-			if( ezTOC_Option::get( 'disable_toc_links' ,false ) ){
-				return Debug::log()->appendTo( $content );
-			}
-			$maybeApplyFilter = self::maybe_apply_the_content_filter();													
+public static function the_content( $content ) {
+
+	if ( self::eztoc_is_the_content_filter_context() && eztoc_ultimate_faqs_should_skip_the_content() ) {
+		return $content;
+	}
+		
+	// Prevent infinite recursion - track per post ID
+	// This is a safety net for edge cases where the_content might be called recursively
+	global $eztoc_processing_posts;
+	if ( ! isset( $eztoc_processing_posts ) ) {
+		$eztoc_processing_posts = array();
+	}
+	
+	$current_post_id = function_exists('get_queried_object_id') ? get_queried_object_id() : get_the_ID();
+	
+	// Only guard re-entry on `the_content` (Divi uses `et_builder_render_layout` during nested rendering).
+	if ( self::eztoc_is_the_content_filter_context() ) {
+		if ( in_array( $current_post_id, $eztoc_processing_posts, true ) ) {
+			return $content;
+		}
+		$eztoc_processing_posts[] = $current_post_id;
+	}
+
+	/*
+	 * Avada/Fusion and other builders can apply `the_content` filters to widget output (e.g. Fusion "Text"
+	 * widgets in footers). We must not auto-insert a TOC into widget content.
+	 *
+	 * Allow intentional TOC shortcodes in widgets by bailing only when no TOC shortcode/container is present.
+	 */
+	global $wp_current_filter;
+	$widget_context_filters = array(
+		'widget_text',
+		'widget_text_content',
+		'widget_block_content',
+		'widget_custom_html_content',
+		'dynamic_sidebar',
+		'the_widget',
+	);
+	if ( ! empty( $wp_current_filter ) && ! empty( array_intersect( (array) $wp_current_filter, $widget_context_filters ) ) ) {
+		$eztoc_shortcode_tag = apply_filters( 'eztoc_shortcode', 'toc' );
+		$has_toc_shortcode_or_container = ( false !== strpos( $content, 'ez-toc-container' ) )
+			|| has_shortcode( $content, 'ez-toc' )
+			|| has_shortcode( $content, $eztoc_shortcode_tag );
+		if ( ! $has_toc_shortcode_or_container ) {
+			self::cleanup_processing_post( $current_post_id );
+			return Debug::log()->appendTo( $content );
+		}
+	}
+			                    
+	if ( function_exists( 'post_password_required' ) ) {
+		if ( post_password_required() ) {
+			self::cleanup_processing_post( $current_post_id );
+			return Debug::log()->appendTo( $content );
+		}
+	}
+	if( ezTOC_Option::get( 'disable_toc_links' ,false ) ){
+		self::cleanup_processing_post( $current_post_id );
+		return Debug::log()->appendTo( $content );
+	}
+		$maybeApplyFilter = self::maybe_apply_the_content_filter();
 			$content = apply_filters( 'eztoc_modify_the_content', $content );
 								
-			Debug::log( 'the_content_filter', 'The `the_content` filter applied.', $maybeApplyFilter );
+		Debug::log( 'the_content_filter', 'The `the_content` filter applied.', $maybeApplyFilter );
 
-			if ( ! $maybeApplyFilter ) {
-
-				return Debug::log()->appendTo( $content );
-			}
-			// Fix for getting current page id when sub-queries are used on the page
+	if ( ! $maybeApplyFilter ) {
+		self::cleanup_processing_post( $current_post_id );
+		return Debug::log()->appendTo( $content );
+	}
+		// Fix for getting current page id when sub-queries are used on the page
 			$ez_toc_current_post_id = function_exists('get_queried_object_id')?get_queried_object_id():get_the_ID();
+			self::eztoc_restore_post_for_ultimate_faq( $ez_toc_current_post_id );
 			$eztoc_current_theme = wp_get_theme();
 			// Bail if post not eligible and widget is not active.
 			if('MicrojobEngine Child' == $eztoc_current_theme->get( 'Name' ) || class_exists( 'Timber' ) ){
@@ -1914,30 +2083,31 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			}
 			
 			if ( ! $isEligible ) {
+				self::cleanup_processing_post( $current_post_id );
 				return Debug::log()->appendTo( $content );
 			}
 			$eztoc_current_theme = wp_get_theme();
 			if($eztoc_current_theme->get('Name') == 'MicrojobEngine Child'  || class_exists( 'Timber' ) ){
 				$post = self::get( $ez_toc_current_post_id );
-			}else{
-				$post = self::get( get_the_ID());
-			}
-			
-			
-			if ( ! $post instanceof ezTOC_Post ) {
+		}else{
+			$post = self::get( get_the_ID());
+		}
+		
+		
+	if ( ! $post instanceof ezTOC_Post ) {
 
-				Debug::log( 'not_instance_of_post', 'Not an instance if `WP_Post`.', get_the_ID() );
-
-				return Debug::log()->appendTo( $content );
-			}
-			 //Bail if no headings found.
-			 if ( ! $post->hasTOCItems() && ezTOC_Option::get( 'no_heading_text' ) != 1) {
-
-			 	return Debug::log()->appendTo( $content );
-			 }
-			         
-			$find    = $post->getHeadings();
-			$replace = $post->getHeadingsWithAnchors();
+		Debug::log( 'not_instance_of_post', 'Not an instance if `WP_Post`.', get_the_ID() );
+		self::cleanup_processing_post( $current_post_id );
+		return Debug::log()->appendTo( $content );
+	}
+	 //Bail if no headings found.
+	 if ( ! $post->hasTOCItems() && ezTOC_Option::get( 'no_heading_text' ) != 1) {
+		self::cleanup_processing_post( $current_post_id );
+	 	return Debug::log()->appendTo( $content );
+	 }
+		         
+		$find    = $post->getHeadings();
+		$replace = $post->getHeadingsWithAnchors();
 			$toc 	 = count($options) > 0 ? $post->getTOC($options) : $post->getTOC();
 			$headings = implode( PHP_EOL, $find );
 			$anchors  = implode( PHP_EOL, $replace );
@@ -1960,17 +2130,18 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			);
 			
 
-			if ( $return_only_an ) {
-				Debug::log( 'side_bar_has shortcode', 'Shortcode found, add links to content.', true );
-				return mb_find_replace( $find, $replace, $content );
-			}
-			// If shortcode used or post not eligible, return content with anchored headings.
-			if ( strpos( $content, 'ez-toc-container' ) || ! $isEligible ) {
+	if ( $return_only_an ) {
+		Debug::log( 'side_bar_has shortcode', 'Shortcode found, add links to content.', true );
+		self::cleanup_processing_post( $current_post_id );
+		return mb_find_replace( $find, $replace, $content );
+	}
+	// If shortcode used or post not eligible, return content with anchored headings.
+	if ( strpos( $content, 'ez-toc-container' ) || ! $isEligible ) {
 
-				Debug::log( 'shortcode_found', 'Shortcode found, add links to content.', true );
-
-				return mb_find_replace( $find, $replace, $content );
-			}
+		Debug::log( 'shortcode_found', 'Shortcode found, add links to content.', true );
+		self::cleanup_processing_post( $current_post_id );
+		return mb_find_replace( $find, $replace, $content );
+	}
 			
 			$position  = get_post_meta( get_the_ID(), '_ez-toc-position-specific', true );
 			if (empty($position)) {
@@ -2060,33 +2231,10 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					break;	
 				case 'aftercustomimg':
 					$img_index  = get_post_meta( get_the_ID(), '_ez-toc-s_custom_img_number', true );
-					if (empty($img_index)) {
+					if ( empty( $img_index ) ) {
 						$img_index = ezTOC_Option::get( 'custom_img_number' );
 					}
-					if($img_index == 1){
-						$content = insertElementByImgTag( mb_find_replace( $find, $replace, $content ), $toc );
-					}else if($img_index > 1){
-						$closing_img = '</figure>';
-						$imgs = explode( $closing_img, $content );
-						if(!empty($imgs) && is_array($imgs) && $img_index <= count($imgs)){
-							$img_id = $img_index;
-							foreach ($imgs as $index => $img) {
-								if ( trim( $img ) ) {
-									$imgs[$index] .= $closing_img;
-								}
-								$pos = strpos($img, '<figure');
-								if ( $img_id == $index + 1 && $pos !== false ) {
-									$imgs[$index] .= $toc;
-								}
-							}
-							$content = implode( '', $imgs );
-							$content = mb_find_replace( $find, $replace, $content );
-						}else{
-							$content = insertElementByImgTag( mb_find_replace( $find, $replace, $content ), $toc );	
-						}
-					}else{
-						$content = insertElementByImgTag( mb_find_replace( $find, $replace, $content ), $toc );	
-					}
+					$content = insertElementByImgTag( mb_find_replace( $find, $replace, $content ), $toc, max( 1, (int) $img_index ) );
 					break;	
 				case 'before':
 				default:
@@ -2117,19 +2265,71 @@ if ( ! class_exists( 'ezTOC' ) ) {
 
 						Debug::log( 'toc_insert_position_not_found', 'Insert TOC before first eligible heading not found.', $result );
 
-					}
 			}
+	}
             
-			return Debug::log()->appendTo( $content );
+	if ( self::eztoc_is_the_content_filter_context() ) {
+		self::cleanup_processing_post( $current_post_id );
+	}
+	return Debug::log()->appendTo( $content );
+}
+
+	/**
+	 * Recursion guard applies only when hooked on `the_content`, not Divi `et_builder_render_layout`.
+	 *
+	 * @since 2.0.84
+	 * @return bool
+	 */
+	private static function eztoc_is_the_content_filter_context() {
+		return 'the_content' === current_filter();
+	}
+
+	/**
+	 * Restore global $post when Ultimate FAQ polluted it during shortcode/block rendering.
+	 *
+	 * @since 2.0.85
+	 * @param int $post_id Queried post ID for the current request.
+	 */
+	private static function eztoc_restore_post_for_ultimate_faq( $post_id ) {
+		if ( ! $post_id || ! eztoc_is_plugin_active( 'ultimate-faqs/ultimate-faqs.php' ) ) {
+			return;
 		}
 
-		/**
-		 * sticky_toggle_content Method
-		 * Call back for the `wp_footer` action.
-		 *
-		 * @since  2.0.32
-		 * @static
-		 */
+		global $post;
+		$queried_post = get_post( $post_id );
+
+		if ( $queried_post instanceof WP_Post ) {
+			$post = $queried_post;
+		}
+	}
+
+	/**
+	 * Remove a post ID from the processing array to allow future processing
+	 * 
+	 * @since 2.0.84
+	 * @static
+	 * @param int $post_id The post ID to remove from processing
+	 */
+	private static function cleanup_processing_post( $post_id ) {
+		global $eztoc_processing_posts;
+		
+		if ( ! isset( $eztoc_processing_posts ) || ! is_array( $eztoc_processing_posts ) ) {
+			return;
+		}
+		
+		$key = array_search( $post_id, $eztoc_processing_posts, true );
+		if ( $key !== false ) {
+			unset( $eztoc_processing_posts[ $key ] );
+		}
+	}
+
+	/**
+	 * sticky_toggle_content Method
+	 * Call back for the `wp_footer` action.
+	 *
+	 * @since  2.0.32
+	 * @static
+	 */
 		public static function sticky_toggle_content() {
 					  
 			  if( self::is_enqueue_scripts_sticky_eligible() ){
@@ -2162,7 +2362,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 							}
 						}
 						if( !empty( ezTOC_Option::get( 'sticky-design' )) ) {
-							$toggleClass="show";
+							$toggleClass = apply_filters( 'eztoc_sticky_floating_toggle_class', 'show', $toggleClass );
 						}
 
 					$designClass = apply_filters( 'eztoc_sticky_design_class', "" );
@@ -2308,21 +2508,46 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @param string $content
 		 * @return string
 		 */
-		public static function the_content_storehub ( $content ) {
-				                    
-			if( function_exists( 'post_password_required' ) ) {
-				if( post_password_required() ) return Debug::log()->appendTo( $content );
-			}
-		
-			$maybeApplyFilter = self::maybe_apply_the_content_filter();													
+public static function the_content_storehub ( $content ) {
+
+	if ( self::eztoc_is_the_content_filter_context() && eztoc_ultimate_faqs_should_skip_the_content() ) {
+		return $content;
+	}
+	
+	// Prevent infinite recursion - track per post ID
+	global $eztoc_processing_posts;
+	if ( ! isset( $eztoc_processing_posts ) ) {
+		$eztoc_processing_posts = array();
+	}
+	
+	$current_post_id = get_the_ID();
+	
+	if ( self::eztoc_is_the_content_filter_context() ) {
+		if ( in_array( $current_post_id, $eztoc_processing_posts, true ) ) {
+			return $content;
+		}
+		$eztoc_processing_posts[] = $current_post_id;
+	}
+		                    
+	if( function_exists( 'post_password_required' ) ) {
+		if( post_password_required() ) {
+			self::cleanup_processing_post( $current_post_id );
+			return Debug::log()->appendTo( $content );
+		}
+	}
+
+	$maybeApplyFilter = self::maybe_apply_the_content_filter();
 			$content = apply_filters('eztoc_modify_the_content',$content);
 			
 		Debug::log( 'the_content_filter', 'The `the_content` filter applied.', $maybeApplyFilter );
 		
 		if ( ! $maybeApplyFilter ) {
-		
+			self::cleanup_processing_post( $current_post_id );
 			return Debug::log()->appendTo( $content );
 		}
+
+		$ez_toc_current_post_id = function_exists( 'get_queried_object_id' ) ? get_queried_object_id() : get_the_ID();
+		self::eztoc_restore_post_for_ultimate_faq( $ez_toc_current_post_id );
 		
 		$isEligible = self::is_eligible( get_post() );
 	
@@ -2339,30 +2564,33 @@ if ( ! class_exists( 'ezTOC' ) ) {
 			$isEligible = true;
 		}
 		
-		if ( ! $isEligible ) {
-			return Debug::log()->appendTo( $content );
-		}
-		
-		$post = self::get( get_the_ID());
+	if ( ! $isEligible ) {
+		self::cleanup_processing_post( $current_post_id );
+		return Debug::log()->appendTo( $content );
+	}
+	
+	$post = self::get( get_the_ID());
 		
 		if ( ! $post instanceof ezTOC_Post ) {
-		
 			Debug::log( 'not_instance_of_post', 'Not an instance if `WP_Post`.', get_the_ID() );
-		
+			self::cleanup_processing_post( $current_post_id );
 			return Debug::log()->appendTo( $content );
-		}
-		 //Bail if no headings found.
-		 if ( ! $post->hasTOCItems() && ezTOC_Option::get( 'no_heading_text' ) != 1) {
-		
-			 return Debug::log()->appendTo( $content );
-		 }
-				 
-		$find    = $post->getHeadings();
-		$replace = $post->getHeadingsWithAnchors();
+	}
+	 //Bail if no headings found.
+	 if ( ! $post->hasTOCItems() && ezTOC_Option::get( 'no_heading_text' ) != 1) {
+		self::cleanup_processing_post( $current_post_id );
+		 return Debug::log()->appendTo( $content );
+	 }
+			 
+	$find    = $post->getHeadings();
+	$replace = $post->getHeadingsWithAnchors();
 
-		return mb_find_replace( $find, $replace, $content );
-		
-		}
+	if ( self::eztoc_is_the_content_filter_context() ) {
+		self::cleanup_processing_post( $current_post_id );
+	}
+	return mb_find_replace( $find, $replace, $content );
+	
+	}
 
 
 		/**

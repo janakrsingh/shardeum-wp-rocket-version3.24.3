@@ -38,16 +38,16 @@
 		return tool.busy_description;
 	}
 
-	$: isRunning = !!$running;
-	$: tool = runningTool( $tools, $running );
-	$: icon = tools.icon( tool, isRunning, true );
+	let isRunning = $derived( !!$running );
+	let tool = $derived( runningTool( $tools, $running ) );
+	let icon = $derived( tools.icon( tool, isRunning, true ) );
 
 	// Buttons should be disabled if another tool is running, current tool is in process of pausing or cancelling, or all tools locked.
-	$: disabled = isRunning && (($running && $running !== tool.id) || (tool.is_processing && tool.is_paused) || tool.is_cancelled || $toolsLocked);
+	let disabled = $derived( isRunning && (($running && $running !== tool.id) || (tool.is_processing && tool.is_paused) || tool.is_cancelled || $toolsLocked) );
 
-	$: starting = !!(isRunning && tool.progress < 1 && !tool.is_paused);
-	$: status = isRunning ? "(" + numToShortString( tool.queue.processed ) + "/" + numToShortString( tool.queue.total ) + ") " + toolStatus( tool, isRunning ) : "";
-	$: title = isRunning ? tool.name + ": " + tool.progress + "% (" + numToString( tool.queue.processed ) + "/" + numToString( tool.queue.total ) + ")" : "";
+	let starting = $derived( !!(isRunning && tool.progress < 1 && !tool.is_paused) );
+	let status = $derived( isRunning ? "(" + numToShortString( tool.queue.processed ) + "/" + numToShortString( tool.queue.total ) + ") " + toolStatus( tool, isRunning ) : "" );
+	let title = $derived( isRunning ? tool.name + ": " + tool.progress + "% (" + numToString( tool.queue.processed ) + "/" + numToString( tool.queue.total ) + ")" : "" );
 
 	/**
 	 * Returns the numeric percentage progress for the running job.
@@ -65,15 +65,15 @@
 		return 0;
 	}
 
-	$: percentComplete = getPercentComplete( tool, isRunning );
+	let percentComplete = $derived( getPercentComplete( tool, isRunning ) );
 </script>
 
 {#if tool}
 	<div class="nav-status-wrapper tool-running">
 		<!-- TODO: Fix a11y. -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<div class="nav-status" {title} on:click={() => push("/tools")}>
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<div class="nav-status" {title} onclick={() => push("/tools")}>
 			<p class="status-text" {title}>
 				<strong>{tool.progress}%</strong>
 				<span> {@html status}</span>

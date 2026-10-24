@@ -1,5 +1,4 @@
 <script>
-	import {createEventDispatcher} from "svelte";
 	import {api, config, settings, strings} from "../js/stores";
 	import {autofocus} from "../js/autofocus";
 	import {licence} from "./stores";
@@ -8,11 +7,16 @@
 	import Button from "../components/Button.svelte";
 	import DefinedInWPConfig from "../components/DefinedInWPConfig.svelte";
 
-	const dispatch = createEventDispatcher();
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [name]
+	 * @property {function} [onRouteEvent]
+	 */
 
-	export let name = "licence";
+	/** @type {Props} */
+	let { name = "licence", onRouteEvent } = $props();
 
-	let value = "";
+	let value = $state( "" );
 
 	/**
 	 * Handles an "Activate License" button click.
@@ -24,7 +28,7 @@
 	async function handleActivateLicence( event ) {
 		const result = await api.post( "licences", { licence: value } );
 
-		await updateLicenceInfo( result )
+		await updateLicenceInfo( result );
 	}
 
 	/**
@@ -38,7 +42,7 @@
 		value = "";
 		const result = await api.delete( "licences" );
 
-		await updateLicenceInfo( result )
+		await updateLicenceInfo( result );
 	}
 
 	/**
@@ -63,7 +67,7 @@
 	}
 </script>
 
-<Page {name} on:routeEvent>
+<Page {name} {onRouteEvent}>
 	<Notifications tab={name}/>
 	<h2 class="page-title">{$strings.licence_title}</h2>
 
@@ -81,7 +85,7 @@
 			{#if $licence.is_defined}
 				<DefinedInWPConfig defined/>
 			{:else}
-				<Button large outline on:click={handleRemoveLicence}>{$strings.remove_licence}</Button>
+				<Button large outline onclick={handleRemoveLicence}>{$strings.remove_licence}</Button>
 			{/if}
 		{:else}
 			<label for="enter-licence-key" class="screen-reader-text">{$strings.enter_licence_key}</label>
@@ -95,7 +99,7 @@
 				bind:value
 				use:autofocus
 			>
-			<Button large primary on:click={handleActivateLicence} disabled={value.length === 0}>
+			<Button large primary onclick={handleActivateLicence} disabled={value.length === 0}>
 				{$strings.activate_licence}
 			</Button>
 		{/if}

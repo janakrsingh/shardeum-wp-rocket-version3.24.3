@@ -463,6 +463,10 @@
     margin-top: 0px;
     margin-bottom: 0px;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .my-0\.5{
+    margin-top: 0.125rem;
+    margin-bottom: 0.125rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .my-12{
     margin-top: 3rem;
     margin-bottom: 3rem;
@@ -474,6 +478,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .my-5{
     margin-top: 1.25rem;
     margin-bottom: 1.25rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .-mt-2{
+    margin-top: -0.5rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .mb-0{
     margin-bottom: 0px;
@@ -504,6 +511,12 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .ml-4{
     margin-left: 1rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .ml-7{
+    margin-left: 1.75rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .ml-8{
+    margin-left: 2rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .ml-auto{
     margin-left: auto;
@@ -553,6 +566,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .mt-4{
     margin-top: 1rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .mt-\[1px\]{
+    margin-top: 1px;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .mt-\[2px\]{
     margin-top: 2px;
 }
@@ -591,6 +607,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hidden{
     display: none;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .aspect-video{
+    aspect-ratio: 16 / 9;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .size-1\.5{
     width: 0.375rem;
@@ -652,6 +671,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-12{
     height: 3rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .h-14{
+    height: 3.5rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-2{
     height: 0.5rem;
 }
@@ -670,17 +692,20 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-6{
     height: 1.5rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .h-64{
+    height: 16rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-7{
     height: 1.75rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-8{
     height: 2rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .h-\[0\.5px\]{
+    height: 0.5px;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-\[40px\]{
     height: 40px;
-}
-:is(#hfe-settings-app, [data-floating-ui-portal]) .h-\[9\.5rem\]{
-    height: 9.5rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .h-auto{
     height: auto;
@@ -703,6 +728,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-h-\[13\.5rem\]{
     max-height: 13.5rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .max-h-\[85vh\]{
+    max-height: 85vh;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .min-h-16{
     min-height: 4rem;
@@ -780,6 +808,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-120{
     width: 30rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .w-14{
+    width: 3.5rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-16{
     width: 4rem;
 }
@@ -789,17 +820,20 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-2\.5{
     width: 0.625rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .w-2\/3{
+    width: 66.666667%;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-3{
     width: 0.75rem;
-}
-:is(#hfe-settings-app, [data-floating-ui-portal]) .w-32{
-    width: 8rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-4{
     width: 1rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-5{
     width: 1.25rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .w-6{
+    width: 1.5rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-60{
     width: 15rem;
@@ -816,6 +850,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-96{
     width: 24rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .w-\[104px\]{
+    width: 104px;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-\[18\.5rem\]{
     width: 18.5rem;
 }
@@ -827,6 +864,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-\[696px\]{
     width: 696px;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .w-\[90vw\]{
+    width: 90vw;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .w-\[calc\(100\%\+0\.75rem\)\]{
     width: calc(100% + 0.75rem);
@@ -853,6 +893,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .min-w-12{
     min-width: 3rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .min-w-40{
+    min-width: 10rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .min-w-6{
     min-width: 1.5rem;
 }
@@ -874,20 +917,20 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-32{
     max-width: 8rem;
 }
-:is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-72{
-    max-width: 18rem;
+:is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-5xl{
+    max-width: 64rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-80{
     max-width: 20rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-96{
+    max-width: 24rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-full{
     max-width: 100%;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-lg{
     max-width: 32rem;
-}
-:is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-md{
-    max-width: 28rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .max-w-xs{
     max-width: 20rem;
@@ -987,6 +1030,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .resize{
     resize: both;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .list-disc{
+    list-style-type: disc;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .list-none{
     list-style-type: none;
@@ -1284,6 +1330,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .overflow-hidden{
     overflow: hidden;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .overflow-clip{
+    overflow: clip;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .overflow-visible{
     overflow: visible;
 }
@@ -1335,6 +1384,10 @@
     border-bottom-right-radius: 0px;
     border-bottom-left-radius: 0px;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .rounded-t-lg{
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .rounded-bl{
     border-bottom-left-radius: 0.25rem;
 }
@@ -1376,6 +1429,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-\[0\.5px\]{
     border-width: 0.5px;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .border-\[1\.25px\]{
+    border-width: 1.25px;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-x-0{
     border-left-width: 0px;
@@ -1496,7 +1552,7 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-brand-primary-600{
     --tw-border-opacity: 1;
-    border-color: rgb(147 51 234 / var(--tw-border-opacity, 1));
+    border-color: rgb(92 46 222 / var(--tw-border-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-button-primary{
     --tw-border-opacity: 1;
@@ -1518,6 +1574,10 @@
     --tw-border-opacity: 1;
     border-color: rgb(226 232 240 / var(--tw-border-opacity, 1));
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .border-support-success-inverse{
+    --tw-border-opacity: 1;
+    border-color: rgb(74 222 128 / var(--tw-border-opacity, 1));
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-tab-border{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
@@ -1533,17 +1593,23 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .border-transparent{
     border-color: transparent;
 }
-:is(#hfe-settings-app, [data-floating-ui-portal]) .border-t-border-subtle{
-    --tw-border-opacity: 1;
-    border-top-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
+:is(#hfe-settings-app, [data-floating-ui-portal]) .\!bg-transparent{
+    background-color: transparent !important;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-\[\#6005FF\]{
     --tw-bg-opacity: 1;
     background-color: rgb(96 5 255 / var(--tw-bg-opacity, 1));
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .bg-\[\#BAE6FD\]\/40{
+    background-color: rgb(186 230 253 / 0.4);
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-\[\#F9FAFB\]{
     --tw-bg-opacity: 1;
     background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .bg-\[\#FCFCFD\]{
+    --tw-bg-opacity: 1;
+    background-color: rgb(252 252 253 / var(--tw-bg-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-alert-background-danger{
     --tw-bg-opacity: 1;
@@ -1636,13 +1702,17 @@
     --tw-bg-opacity: 1;
     background-color: rgb(37 99 235 / var(--tw-bg-opacity, 1));
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .bg-border-subtle{
+    --tw-bg-opacity: 1;
+    background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1));
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-brand-background-50{
     --tw-bg-opacity: 1;
     background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-brand-primary-600{
     --tw-bg-opacity: 1;
-    background-color: rgb(147 51 234 / var(--tw-bg-opacity, 1));
+    background-color: rgb(92 46 222 / var(--tw-bg-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-button-danger{
     --tw-bg-opacity: 1;
@@ -1706,6 +1776,10 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-misc-progress-background{
     --tw-bg-opacity: 1;
     background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1));
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .bg-support-success{
+    --tw-bg-opacity: 1;
+    background-color: rgb(22 163 74 / var(--tw-bg-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .bg-tab-background{
     --tw-bg-opacity: 1;
@@ -1802,6 +1876,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .p-8{
     padding: 2rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .p-\[3px\]{
+    padding: 3px;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .px-0\.5{
     padding-left: 0.125rem;
     padding-right: 0.125rem;
@@ -1874,11 +1951,15 @@
     padding-top: 1rem;
     padding-bottom: 1rem;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .py-5{
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .pb-0{
+    padding-bottom: 0px;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .pb-1{
     padding-bottom: 0.25rem;
-}
-:is(#hfe-settings-app, [data-floating-ui-portal]) .pb-10{
-    padding-bottom: 2.5rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .pb-3{
     padding-bottom: 0.75rem;
@@ -1939,9 +2020,6 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .pt-3{
     padding-top: 0.75rem;
-}
-:is(#hfe-settings-app, [data-floating-ui-portal]) .pt-4{
-    padding-top: 1rem;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .pt-5{
     padding-top: 1.25rem;
@@ -2011,6 +2089,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .font-semibold{
     font-weight: 600;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .uppercase{
+    text-transform: uppercase;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .capitalize{
     text-transform: capitalize;
 }
@@ -2044,8 +2125,15 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .leading-none{
     line-height: 1;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .leading-relaxed{
+    line-height: 1.625;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .tracking-2{
     letter-spacing: 0.125em;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .text-\[\#111827\]{
+    --tw-text-opacity: 1;
+    color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-\[\#4F4E7C\]{
     --tw-text-opacity: 1;
@@ -2054,6 +2142,10 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-\[\#6005FF\]{
     --tw-text-opacity: 1;
     color: rgb(96 5 255 / var(--tw-text-opacity, 1));
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .text-\[\#C026D3\]{
+    --tw-text-opacity: 1;
+    color: rgb(192 38 211 / var(--tw-text-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-background-primary{
     --tw-text-opacity: 1;
@@ -2097,7 +2189,7 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-brand-primary-600{
     --tw-text-opacity: 1;
-    color: rgb(147 51 234 / var(--tw-text-opacity, 1));
+    color: rgb(92 46 222 / var(--tw-text-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-button-danger{
     --tw-text-opacity: 1;
@@ -2144,6 +2236,10 @@
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .text-icon-inverse{
+    --tw-text-opacity: 1;
+    color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .text-icon-on-color{
     --tw-text-opacity: 1;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
@@ -2236,6 +2332,9 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .no-underline{
     text-decoration-line: none;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .underline-offset-2{
+    text-underline-offset: 2px;
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .placeholder-text-tertiary::-moz-placeholder{
     --tw-placeholder-opacity: 1;
@@ -2352,6 +2451,9 @@
 :is(#hfe-settings-app, [data-floating-ui-portal]) .outline-focus-error-border{
     outline-color: #FECACA;
 }
+:is(#hfe-settings-app, [data-floating-ui-portal]) .outline-link-primary{
+    outline-color: #2563EB;
+}
 :is(#hfe-settings-app, [data-floating-ui-portal]) .outline-transparent{
     outline-color: transparent;
 }
@@ -2403,7 +2505,7 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .ring-brand-primary-600{
     --tw-ring-opacity: 1;
-    --tw-ring-color: rgb(147 51 234 / var(--tw-ring-opacity, 1));
+    --tw-ring-color: rgb(92 46 222 / var(--tw-ring-opacity, 1));
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .ring-focus{
     --tw-ring-opacity: 1;
@@ -2420,9 +2522,7 @@
     filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .transition{
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
 }
@@ -2443,6 +2543,11 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .transition-\[outline\2c background-color\2c color\2c box-shadow\]{
     transition-property: outline,background-color,color,box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .transition-\[width\]{
+    transition-property: width;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
 }
@@ -2492,6 +2597,26 @@
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .\[word-break\:break-word\]{
     word-break: break-word;
+}
+
+/* Custom Force UI Color Overrides */
+:is(#hfe-settings-app, [data-floating-ui-portal]) .text-link-primary {
+    --tw-text-opacity: 1;
+    color: rgb(96 5 255 / var(--tw-text-opacity, 1)) !important; /* UAE Purple */
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .text-button-primary{
+    --tw-text-opacity: 1;
+    color: rgb(96 5 255 / var(--tw-text-opacity, 1)) !important; /* UAE Purple */
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .bg-button-secondary{
+    --tw-bg-opacity: 1;
+    background-color: #DDD6FE !important;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-secondary:hover{
+    outline-color: #DDD6FE !important;
+}
+:is(#hfe-settings-app, [data-floating-ui-portal]) .outline-button-secondary{
+   outline-color: #DDD6FE !important;
 }
 
 /* Add to your main CSS file (e.g., index.css) */
@@ -2602,7 +2727,7 @@ button.hfe-plugin-activated {
 	color: #16a34a;
 }
 button.hfe-bulk-action-button {
-	width: 150px;
+	width: 160px;
 }
 .hfe-subtitle h2 {
 	font-size: 0.9rem;
@@ -2619,6 +2744,14 @@ button.hfe-bulk-action-button {
 .hfe-88-width {
 	width: 88%;
 }
+
+/* Sticky Right Sidebar */
+.hfe-sticky-right-sidebar {
+	position: sticky !important;
+	top: 30px !important;
+	align-self: flex-start !important;
+}
+
 #hfe-settings-app .subject-cell {
 	max-width: 200px; /* Adjust this width based on your layout */
 	white-space: nowrap;
@@ -2704,6 +2837,13 @@ input[type="radio"].hfe-radio-field:focus {
 		height: 100% !important;
 		border-radius: 0 !important;
 	}
+	
+	/* Disable sticky on mobile */
+	.hfe-sticky-right-sidebar {
+		position: static !important;
+		max-height: none !important;
+		overflow-y: visible !important;
+	}
 }
 :is(#hfe-settings-app, [data-floating-ui-portal]) .uae-steps .text-xs {
 	font-size: 0.77rem;
@@ -2776,652 +2916,913 @@ div#hfe-settings-app {
 		max-width: -moz-fit-content;
 		max-width: fit-content;
 	}
-	.hfe-onboarding-bottom {
-		display: grid !important;
-		max-width: -moz-fit-content;
-		max-width: fit-content;
-	}
+        .hfe-onboarding-bottom {
+                display: grid !important;
+                max-width: -moz-fit-content;
+                max-width: fit-content;
+        }
 }
+
+body.hfe-onboarding-fullscreen #wpadminbar,
+body.hfe-onboarding-fullscreen #adminmenuback,
+body.hfe-onboarding-fullscreen #adminmenuwrap,
+body.hfe-onboarding-fullscreen #adminmenu,
+body.hfe-onboarding-fullscreen #wpfooter {
+       display: none;
+}
+body.hfe-onboarding-fullscreen #wpcontent {
+       margin-left: 0;
+       padding-left: 0;
+}
+body.hfe-onboarding-fullscreen.admin-bar {
+       margin-top: 0 !important;
+}
+
+
+input[type="checkbox"].uae-role-checkbox:focus{
+	border-color:rgb(92, 46, 222);
+	box-shadow:0 0 0 1px rgb(92, 46, 222);
+}
+
+#wpfooter{
+    background-color: white;
+}
+.uae-rating{
+    color: #6005FF;
+}
+
+.uae-rating:hover{
+	color: #4B00CC;
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .file\:border-0::file-selector-button{
     border-width: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .file\:bg-transparent::file-selector-button{
     background-color: transparent;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .file\:text-text-tertiary::file-selector-button{
     --tw-text-opacity: 1;
     color: rgb(107 114 128 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .placeholder\:text-field-placeholder::-moz-placeholder{
     --tw-text-opacity: 1;
     color: rgb(107 114 128 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .placeholder\:text-field-placeholder::placeholder{
     --tw-text-opacity: 1;
     color: rgb(107 114 128 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .placeholder\:text-text-disabled::-moz-placeholder{
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .placeholder\:text-text-disabled::placeholder{
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:absolute::before{
     content: var(--tw-content);
     position: absolute;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:top-2\/4::before{
     content: var(--tw-content);
     top: 50%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:hidden::before{
     content: var(--tw-content);
     display: none;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:h-10::before{
     content: var(--tw-content);
     height: 2.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:w-10::before{
     content: var(--tw-content);
     width: 2.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:-translate-x-2\/4::before{
     content: var(--tw-content);
     --tw-translate-x: -50%;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:-translate-y-2\/4::before{
     content: var(--tw-content);
     --tw-translate-y: -50%;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:rounded-full::before{
     content: var(--tw-content);
     border-radius: 9999px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:opacity-0::before{
     content: var(--tw-content);
     opacity: 0;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:transition-opacity::before{
     content: var(--tw-content);
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .before\:content-\[\'\'\]::before{
     --tw-content: '';
     content: var(--tw-content);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .after\:ml-0::after{
     content: var(--tw-content);
     margin-left: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .after\:ml-0\.5::after{
     content: var(--tw-content);
     margin-left: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .after\:text-field-required::after{
     content: var(--tw-content);
     --tw-text-opacity: 1;
     color: rgb(220 38 38 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .after\:content-\[\'\*\'\]::after{
     --tw-content: '*';
     content: var(--tw-content);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .first\:rounded-bl:first-child{
     border-bottom-left-radius: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .first\:rounded-tl:first-child{
     border-top-left-radius: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .first\:border-0:first-child{
     border-width: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .first\:border-r:first-child{
     border-right-width: 1px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .first\:border-border-subtle:first-child{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .last\:rounded-br:last-child{
     border-bottom-right-radius: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .last\:rounded-tr:last-child{
     border-top-right-radius: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .last\:border-0:last-child{
     border-width: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:border-border-interactive:checked{
     --tw-border-opacity: 1;
     border-color: rgb(37 99 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:border-toggle-on-border:checked{
     --tw-border-opacity: 1;
     border-color: rgb(192 132 252 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:bg-toggle-on:checked{
     --tw-bg-opacity: 1;
-    background-color: rgb(107 33 168 / var(--tw-bg-opacity, 1));
+    background-color: rgb(121 59 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:\[background-image\:none\]:checked{
     background-image: none;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:before\:hidden:checked::before{
     content: var(--tw-content);
     display: none;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:before\:content-\[\'\'\]:checked::before{
     --tw-content: '';
     content: var(--tw-content);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:z-10:focus-within{
     z-index: 10;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:border-focus-border:focus-within{
     --tw-border-opacity: 1;
     border-color: rgb(216 180 254 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:text-field-input:focus-within{
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:outline-none:focus-within{
     outline: 2px solid transparent;
     outline-offset: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:outline-focus-border:focus-within{
     outline-color: #D8B4FE;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:ring-2:focus-within{
     --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:ring-focus:focus-within{
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(147 51 234 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:ring-offset-2:focus-within{
     --tw-ring-offset-width: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-border-disabled:hover{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-border-interactive:hover{
     --tw-border-opacity: 1;
     border-color: rgb(37 99 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-border-strong:hover{
     --tw-border-opacity: 1;
     border-color: rgb(107 114 128 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-button-primary:hover{
     --tw-border-opacity: 1;
     border-color: rgb(37 99 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-field-border:hover{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-field-dropzone-color:hover{
     --tw-border-opacity: 1;
     border-color: rgb(37 99 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:border-text-inverse:hover{
     --tw-border-opacity: 1;
     border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-background-brand:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(37 99 235 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-background-secondary:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-disabled:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-gray:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-green:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(220 252 231 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-red:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(254 226 226 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-sky:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(224 242 254 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-badge-hover-yellow:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(254 249 195 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-button-danger-hover:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-button-primary-hover:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(29 78 216 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-button-secondary-hover:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(55 65 81 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-button-tertiary-hover:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-field-background-error:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(254 242 242 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-field-dropzone-background-hover:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-transparent:hover{
     background-color: transparent;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:bg-white:hover{
     --tw-bg-opacity: 1;
     background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-black:hover{
     --tw-text-opacity: 1;
     color: rgb(0 0 0 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-button-danger-secondary:hover{
     --tw-text-opacity: 1;
     color: rgb(220 38 38 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-button-primary-hover:hover{
     --tw-text-opacity: 1;
     color: rgb(29 78 216 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-link-primary-hover:hover{
     --tw-text-opacity: 1;
     color: rgb(29 78 216 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-text-disabled:hover{
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-text-inverse:hover{
     --tw-text-opacity: 1;
     color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:text-text-primary:hover{
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:underline:hover{
     text-decoration-line: underline;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:no-underline:hover{
     text-decoration-line: none;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:shadow-sm:hover{
     --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-border-disabled:hover{
     outline-color: #E5E7EB;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-border-interactive:hover{
     outline-color: #2563EB;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-border-strong:hover{
     outline-color: #6B7280;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-border-subtle:hover{
     outline-color: #E5E7EB;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-danger:hover{
     outline-color: #DC2626;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-danger-hover:hover{
     outline-color: #B91C1C;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-primary-hover:hover{
     outline-color: #1D4ED8;
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-secondary:hover{
+    outline-color: #1F2937;
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-button-secondary-hover:hover{
     outline-color: #374151;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:outline-field-border-disabled:hover{
     outline-color: #F3F4F6;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:before\:opacity-10:hover::before{
     content: var(--tw-content);
     opacity: 0.1;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:hover\:border-toggle-on-hover:hover:checked{
     --tw-border-opacity: 1;
-    border-color: rgb(168 85 247 / var(--tw-border-opacity, 1));
+    border-color: rgb(121 59 255 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:hover\:bg-toggle-on-hover:hover:checked{
     --tw-bg-opacity: 1;
-    background-color: rgb(168 85 247 / var(--tw-bg-opacity, 1));
+    background-color: rgb(121 59 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:hover\:border-focus-border:hover:focus-within{
     --tw-border-opacity: 1;
     border-color: rgb(216 180 254 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-within\:hover\:outline-focus-border:hover:focus-within{
     outline-color: #D8B4FE;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .hover\:focus-within\:outline-focus-border:focus-within:hover{
     outline-color: #D8B4FE;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:rounded-sm:focus{
     border-radius: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:border-border-interactive:focus{
     --tw-border-opacity: 1;
     border-color: rgb(37 99 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:border-focus-border:focus{
     --tw-border-opacity: 1;
     border-color: rgb(216 180 254 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:border-focus-error-border:focus{
     --tw-border-opacity: 1;
     border-color: rgb(254 202 202 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:border-toggle-off-border:focus{
     --tw-border-opacity: 1;
     border-color: rgb(189 193 199 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:bg-background-secondary:focus{
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:bg-button-tertiary-hover:focus{
     --tw-bg-opacity: 1;
     background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:shadow-none:focus{
     --tw-shadow: 0 0 #0000;
     --tw-shadow-colored: 0 0 #0000;
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline-none:focus{
     outline: 2px solid transparent;
     outline-offset: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline:focus{
     outline-style: solid;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline-1:focus{
     outline-width: 1px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline-border-subtle:focus{
     outline-color: #E5E7EB;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline-focus-border:focus{
     outline-color: #D8B4FE;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:outline-focus-error-border:focus{
     outline-color: #FECACA;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring:focus{
     --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-0:focus{
     --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-1:focus{
     --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-2:focus{
     --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
     --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
     box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-border-interactive:focus{
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(37 99 235 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-field-color-error:focus{
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(220 38 38 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-focus:focus{
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(147 51 234 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-focus-error:focus{
     --tw-ring-opacity: 1;
     --tw-ring-color: rgb(220 38 38 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-toggle-on:focus{
     --tw-ring-opacity: 1;
-    --tw-ring-color: rgb(107 33 168 / var(--tw-ring-opacity, 1));
+    --tw-ring-color: rgb(121 59 255 / var(--tw-ring-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-transparent:focus{
     --tw-ring-color: transparent;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-offset-0:focus{
     --tw-ring-offset-width: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:ring-offset-2:focus{
     --tw-ring-offset-width: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus\:\[box-shadow\:none\]:focus{
     box-shadow: none;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:focus\:border-toggle-on-border:focus:checked{
     --tw-border-opacity: 1;
     border-color: rgb(192 132 252 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .focus-visible\:outline-none:focus-visible{
     outline: 2px solid transparent;
     outline-offset: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .active\:text-button-primary:active{
     --tw-text-opacity: 1;
     color: rgb(37 99 235 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .active\:outline-none:active{
     outline: 2px solid transparent;
     outline-offset: 2px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:cursor-default:disabled{
     cursor: default;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:cursor-not-allowed:disabled{
     cursor: not-allowed;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:border-border-disabled:disabled{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:border-field-border-disabled:disabled{
     --tw-border-opacity: 1;
     border-color: rgb(243 244 246 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:border-transparent:disabled{
     border-color: transparent;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:bg-button-disabled:disabled{
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:bg-button-tertiary:disabled{
     --tw-bg-opacity: 1;
     background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:bg-white:disabled{
     --tw-bg-opacity: 1;
     background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:text-text-disabled:disabled{
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:shadow-none:disabled{
     --tw-shadow: 0 0 #0000;
     --tw-shadow-colored: 0 0 #0000;
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:shadow-toggle-disabled:disabled{
     --tw-shadow: 1px 1px 2px 0px rgba(0, 0, 0, 0.1) inset;
     --tw-shadow-colored: inset 1px 1px 2px 0px var(--tw-shadow-color);
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:outline-border-disabled:disabled{
     outline-color: #E5E7EB;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:outline-button-disabled:disabled{
     outline-color: #F3F4F6;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .disabled\:outline-field-border-disabled:disabled{
     outline-color: #F3F4F6;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:disabled\:border-border-disabled:disabled:checked{
     --tw-border-opacity: 1;
     border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:disabled\:bg-toggle-on-disabled:disabled:checked{
     --tw-bg-opacity: 1;
     background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .checked\:disabled\:bg-white:disabled:checked{
     --tw-bg-opacity: 1;
     background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:focus-within .group-focus-within\/switch\:size-3\.25){
     width: 0.8125rem;
     height: 0.8125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:focus-within .group-focus-within\/switch\:size-4){
     width: 1rem;
     height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:focus-within .group-focus-within\/switch\:size-5){
     width: 1.25rem;
     height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group:focus-within .group-focus-within\:text-icon-primary){
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:right-0\.5){
     right: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:size-3\.25){
     width: 0.8125rem;
     height: 0.8125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:size-4){
     width: 1rem;
     height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:size-5){
     width: 1.25rem;
     height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:border-toggle-on-border){
     --tw-border-opacity: 1;
     border-color: rgb(192 132 252 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .group-hover\/switch\:bg-toggle-off-hover){
     --tw-bg-opacity: 1;
     background-color: rgb(189 193 199 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group:hover .group-hover\:text-field-input){
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group:hover .group-hover\:text-icon-primary){
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .checked\:group-hover\/switch\:border-toggle-on-border:checked){
     --tw-border-opacity: 1;
     border-color: rgb(192 132 252 / var(--tw-border-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .checked\:group-hover\/switch\:bg-toggle-on-hover:checked){
     --tw-bg-opacity: 1;
-    background-color: rgb(168 85 247 / var(--tw-bg-opacity, 1));
+    background-color: rgb(121 59 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group:disabled .group-disabled\:text-field-color-disabled){
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group:disabled .group-disabled\:text-icon-disabled){
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:checked ~ .peer-checked\:translate-x-3){
     --tw-translate-x: 0.75rem;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:checked ~ .peer-checked\:translate-x-3\.75){
     --tw-translate-x: 0.9375rem;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:checked ~ .peer-checked\:translate-x-5){
     --tw-translate-x: 1.25rem;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:checked ~ .peer-checked\:opacity-100){
     opacity: 1;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:disabled ~ .peer-disabled\:cursor-not-allowed){
     cursor: not-allowed;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.peer:disabled ~ .peer-disabled\:text-border-disabled){
     --tw-text-opacity: 1;
     color: rgb(229 231 235 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .not-rtl\:left-1:not([dir="rtl"], [dir="rtl"] *){
     left: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .not-rtl\:left-2\/4:not([dir="rtl"], [dir="rtl"] *){
     left: 50%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .not-rtl\:before\:left-2\/4:not([dir="rtl"], [dir="rtl"] *)::before{
     content: var(--tw-content);
     left: 50%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:focus-within .not-rtl\:group-focus-within\/switch\:left-0\.5:not([dir="rtl"], [dir="rtl"] *)){
     left: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .not-rtl\:group-hover\/switch\:left-0\.5:not([dir="rtl"], [dir="rtl"] *)){
     left: 0.125rem;
 }
+
 @media (min-width: 640px){
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:mx-8{
+        margin-left: 2rem;
+        margin-right: 2rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:block{
+        display: block;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:inline{
+        display: inline;
+    }
     :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:h-10{
         height: 2.5rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:h-3\.5{
+        height: 0.875rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:max-h-\[80vh\]{
+        max-height: 80vh;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:w-3\.5{
+        width: 0.875rem;
     }
     :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:w-8{
         width: 2rem;
     }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:w-\[62px\]{
+        width: 62px;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:max-w-\[72\%\]{
+        max-width: 72%;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:gap-2\.5{
+        gap: 0.625rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:gap-3{
+        gap: 0.75rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:p-4{
+        padding: 1rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:p-\[4px\]{
+        padding: 4px;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:px-4{
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:px-5{
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:py-5{
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:pb-5{
+        padding-bottom: 1.25rem;
+    }
+    :is(#hfe-settings-app, [data-floating-ui-portal]) .sm\:text-base{
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
 }
+
 @media (min-width: 768px){
     :is(#hfe-settings-app, [data-floating-ui-portal]) .md\:order-1{
         order: 1;
@@ -3785,6 +4186,7 @@ div#hfe-settings-app {
         justify-self: stretch;
     }
 }
+
 @media (min-width: 1024px){
     :is(#hfe-settings-app, [data-floating-ui-portal]) .lg\:order-1{
         order: 1;
@@ -4143,247 +4545,351 @@ div#hfe-settings-app {
         justify-self: stretch;
     }
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .rtl\:right-1:where([dir="rtl"], [dir="rtl"] *){
     right: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .rtl\:right-2\/4:where([dir="rtl"], [dir="rtl"] *){
     right: 50%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .rtl\:before\:right-2\/4:where([dir="rtl"], [dir="rtl"] *)::before{
     content: var(--tw-content);
     right: 50%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:focus-within .rtl\:group-focus-within\/switch\:right-0\.5:where([dir="rtl"], [dir="rtl"] *)){
     right: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .rtl\:group-hover\/switch\:right-0:where([dir="rtl"], [dir="rtl"] *)){
     right: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.group\/switch:hover .rtl\:group-hover\/switch\:right-0\.5:where([dir="rtl"], [dir="rtl"] *)){
     right: 0.125rem;
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) .\[\&\:has\(\[aria-expanded\=\'true\'\]\)\]\:shadow-xs:has([aria-expanded='true']){
+    --tw-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+    --tw-shadow-colored: 0px 1px 2px 0px var(--tw-shadow-color);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .\[\&\:hover\:has\(\:disabled\)\]\:outline-field-border-disabled:hover:has(:disabled){
     outline-color: #F3F4F6;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .\[\&\:hover\:not\(\:focus\)\:not\(\:disabled\)\]\:outline-border-strong:hover:not(:focus):not(:disabled){
     outline-color: #6B7280;
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\:hover\>h3\]\:bg-transparent:hover>h3){
+    background-color: transparent;
+}
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\:hover\>svg\]\:text-border-strong:hover>svg){
+    --tw-text-opacity: 1;
+    color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .\[\&\:is\(\[data-hover\=true\]\)\]\:rounded-none:is([data-hover=true]){
     border-radius: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) .\[\&\:is\(\[data-hover\=true\]\)\]\:bg-brand-background-50:is([data-hover=true]){
     --tw-bg-opacity: 1;
     background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\:not\(svg\)\]\:m-1>*:not(svg)){
     margin: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\:not\(svg\)\]\:mx-1>*:not(svg)){
     margin-left: 0.25rem;
     margin-right: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\:not\(svg\)\]\:my-0\.5>*:not(svg)){
     margin-top: 0.125rem;
     margin-bottom: 0.125rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:box-border>*){
     box-sizing: border-box;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-2xl>*){
     font-size: 1.5rem;
     line-height: 2rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-base>*){
     font-size: 1rem;
     line-height: 1.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-lg>*){
     font-size: 1.125rem;
     line-height: 1.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-sm>*){
     font-size: 0.875rem;
     line-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-xl>*){
     font-size: 1.25rem;
     line-height: 1.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-xs>*){
     font-size: 0.75rem;
     line-height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-field-color-disabled>*){
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-field-helper>*){
     --tw-text-opacity: 1;
     color: rgb(107 114 128 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-field-label>*){
     --tw-text-opacity: 1;
     color: rgb(17 24 39 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>\*\]\:text-support-error>*){
     --tw-text-opacity: 1;
     color: rgb(220 38 38 / var(--tw-text-opacity, 1));
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>div\]\:flex-grow>div){
+    flex-grow: 1;
+}
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>div\]\:p-0>div){
+    padding: 0px;
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>li\]\:pointer-events-auto>li){
     pointer-events: auto;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>p\]\:m-0>p){
     margin: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>p\]\:w-full>p){
     width: 100%;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>span\:first-child\]\:shrink-0>span:first-child){
     flex-shrink: 0;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>span\]\:flex>span){
     display: flex;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>span\]\:items-center>span){
     align-items: center;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:m-1>svg){
     margin: 0.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:m-1\.5>svg){
     margin: 0.375rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:block>svg){
     display: block;
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:hidden>svg){
+    display: none;
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-12>svg){
     width: 3rem;
     height: 3rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-3>svg){
     width: 0.75rem;
     height: 0.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-3\.5>svg){
     width: 0.875rem;
     height: 0.875rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-4>svg){
     width: 1rem;
     height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-5>svg){
     width: 1.25rem;
     height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-6>svg){
     width: 1.5rem;
     height: 1.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:size-8>svg){
     width: 2rem;
     height: 2rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:h-3>svg){
     height: 0.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:h-4>svg){
     height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:h-5>svg){
     height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:w-3>svg){
     width: 0.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:w-4>svg){
     width: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:w-5>svg){
     width: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:shrink-0>svg){
     flex-shrink: 0;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\>svg\]\:text-icon-interactive>svg){
     --tw-text-opacity: 1;
     color: rgb(37 99 235 / var(--tw-text-opacity, 1));
 }
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\[aria-expanded\=\'true\'\]_\.learn-chevron-right\]\:rotate-90[aria-expanded='true'] .learn-chevron-right){
+    --tw-rotate: 90deg;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+:is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&\[aria-expanded\=\'true\'\]_\.learn-more-btn\]\:flex[aria-expanded='true'] .learn-more-btn){
+    display: flex;
+}
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\*\]\:box-border *){
     box-sizing: border-box;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\*\]\:text-sm *){
     font-size: 0.875rem;
     line-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\*\]\:leading-5 *){
     line-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:min-h-5 .editor-content>p){
     min-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:min-h-6 .editor-content>p){
     min-height: 1.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:min-h-7 .editor-content>p){
     min-height: 1.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:content-center .editor-content>p){
     align-content: center;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:text-base .editor-content>p){
     font-size: 1rem;
     line-height: 1.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:text-sm .editor-content>p){
     font-size: 0.875rem;
     line-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:text-xs .editor-content>p){
     font-size: 0.75rem;
     line-height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.editor-content\>p\]\:font-normal .editor-content>p){
     font-weight: 400;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.pointer-events-none\]\:text-base .pointer-events-none){
     font-size: 1rem;
     line-height: 1.5rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.pointer-events-none\]\:text-sm .pointer-events-none){
     font-size: 0.875rem;
     line-height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.pointer-events-none\]\:text-xs .pointer-events-none){
     font-size: 0.75rem;
     line-height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_\.pointer-events-none\]\:font-normal .pointer-events-none){
     font-weight: 400;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_p\]\:m-0 p){
     margin: 0px;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_p\]\:text-badge-color-disabled p){
     --tw-text-opacity: 1;
     color: rgb(189 193 199 / var(--tw-text-opacity, 1));
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_svg\]\:size-3 svg){
     width: 0.75rem;
     height: 0.75rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_svg\]\:size-4 svg){
     width: 1rem;
     height: 1rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_svg\]\:size-5 svg){
     width: 1.25rem;
     height: 1.25rem;
 }
+
 :is(#hfe-settings-app, [data-floating-ui-portal]) :is(.\[\&_svg\]\:size-6 svg){
     width: 1.5rem;
     height: 1.5rem;
 }
-
 
 /*# sourceMappingURL=main.css.map*/

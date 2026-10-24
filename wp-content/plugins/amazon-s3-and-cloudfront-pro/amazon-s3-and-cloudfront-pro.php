@@ -5,7 +5,8 @@ Plugin URI: https://deliciousbrains.com/wp-offload-media/
 Update URI: https://deliciousbrains.com/wp-offload-media/
 Description: Speed up your WordPress site by offloading your media and assets to Amazon S3, DigitalOcean Spaces or Google Cloud Storage and a CDN.
 Author: Delicious Brains
-Version: 3.2.12
+License: GPLv2
+Version: 3.3.1
 Author URI: https://deliciousbrains.com/
 Update URI: false
 Network: True
@@ -36,13 +37,15 @@ if ( ! function_exists( 'as3cf_pro_init' ) ) {
 
 	require_once AS3CFPRO_PATH . 'version.php';
 	require_once AS3CFPRO_PATH . 'classes/as3cf-compatibility-check.php';
-	require_once AS3CFPRO_PATH . 'classes/pro/as3cf-pro-installer.php';
-	require_once AS3CFPRO_PATH . 'classes/pro/as3cf-pro-plugin-installer.php';
 
 	add_action( 'activated_plugin', array( 'AS3CF_Compatibility_Check', 'deactivate_other_instances' ) );
 
 	global $as3cfpro_compat_check;
-	$as3cfpro_compat_check = new AS3CF_Pro_Installer( AS3CFPRO_FILE );
+	$as3cfpro_compat_check = new AS3CF_Compatibility_Check(
+		'WP Offload Media',
+		'amazon-s3-and-cloudfront-pro',
+		AS3CFPRO_FILE
+	);
 
 	/**
 	 * @throws Exception

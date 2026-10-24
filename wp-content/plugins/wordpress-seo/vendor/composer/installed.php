@@ -3,7 +3,7 @@
         'name' => 'yoast/wordpress-seo',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '62046129e6dcbb8df6bd6bfe032637b1a2bc864a',
+        'reference' => '5837b53213d01fd34b4954c7259526457ea80879',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'yoast/wordpress-seo' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '62046129e6dcbb8df6bd6bfe032637b1a2bc864a',
+            'reference' => '5837b53213d01fd34b4954c7259526457ea80879',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

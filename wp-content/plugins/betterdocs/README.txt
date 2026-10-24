@@ -1,16 +1,15 @@
-=== BetterDocs –  Knowledge Base Docs & FAQ Solution for Elementor & Block Editor ===
-Contributors: wpdevteam, re_enter_rupok, asif2bd, emsohel, priyomukul, fencermonir, sapanmozammel, seakashdiu, bashar94
+=== BetterDocs –  AI Documentation, Knowledge Base, Docs, FAQ with Chatbot ===
+Contributors: wpdevteam, re_enter_rupok, asif2bd, emsohel, priyomukul, seakashdiu, bashar94, jamilbd07
 Donate link: https://wpdeveloper.com
 Tags:  docs, documentation, knowledge base, faq, chatgpt ai writer
 Requires at least: 5.0
-Tested up to: 6.9
-Requires PHP: 7.0
-Stable tag: 4.3.10
+Tested up to: 7.0
+Requires PHP: 7.4
+Stable tag: 4.5.3
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-A full-featured documentation plugin including AI writing assistance to create knowledge bases, docs, FAQs, wikis, and more with easy drag & drop UI.
-
+Documentation & Knowledge Base plugin to create docs, FAQs, product FAQ, wikis & help center with AI writing, instant answers & AI Chatbot.
 == Description ==
 
 Do you want to reduce support tickets immediately? How about you creating a resourceful knowledge base for your customers with AI-powered documentation and FAQs? 🤔
@@ -132,6 +131,9 @@ Include attachments within each document to offer supplementary content and extr
 ## 📚 EMBED RELATED DOCS IN SINGLE DOCUMENTATION ##
 Incorporate relevant documentation into each document to promote supporting content and additional information.
 
+## ⚡ AI-POWERED REAL-TIME RELATED DOCS (PRO) ##
+Automatically suggest the most relevant documentation to your readers using AI-powered, real-time related docs, helping users discover answers faster and stay engaged.
+
 ## 📙 GLOSSARY (PRO) ##
 Create glossaries for frequently used terms or technical jargon and showcase them as tooltips so readers can easily understand them.
 
@@ -141,6 +143,10 @@ Build an Encyclopedia page to display your glossary or documentation in alphabet
 ## 🤖 AI CHATBOT ADDON (PRO) ##
 
 BetterDocs AI Chatbot Addon allows instant, AI-powered support for your documentation, helping users quickly find answers and improve customer service more efficiently. It integrates seamlessly and enhances user satisfaction.
+
+## 🔗 GIT INTEGRATION TO SYNC DOCS WITH GIT ACCOUNT (PRO) ##
+
+Instantly sync your documentation directly with your Git account and keep everything updated in one place. Manage changes, streamline workflows, and maintain accurate docs effortlessly with Git Integration.
 
 
 You don’t have to just take our word for it. See what one of the WordPress experts are saying:
@@ -214,6 +220,65 @@ Yes, it will work with any standard WordPress theme.
 
 
 == Changelog ==
+
+= 4.5.3 - 10/06/2026 =
+
+- Fixed: AI Chatbot tab — Save failing with 'Could not get a valid response from the server' error
+
+= 4.5.2 - 08/06/2026 =
+
+- Added: Tag archive template for the Elementor theme builder
+- Added: GPT-5 and GPT-5.5 support for the BetterDocs AI Content Suite
+- Improved: Tag and category based search support across Customizer, blocks, widgets, and WordPress search
+- Fixed: Search modal results jumping while typing and returning no results for known keywords
+- Fixed: Non-heading options (H6, Div, Nav, P) for the sidebar block Category Title Tag
+- Few minor bug fixes and improvements
+
+
+= 4.5.1 - 25/05/2026 =
+
+- Fixed: Fatal error in category counter templates on PHP 8.x triggered by a translation issue in some locales
+
+= 4.5.0 - 20/05/2026 =
+
+- Added: Bulk Define with AI for Glossary terms
+- Added: Edit with AI for any existing section or content
+- Improved: Write with AI now supports core Paragraph, Heading, and more
+- Improved: Settings tabs now support direct deep links
+- Fixed: Translation issues in the Elementor Sidebar widget
+- Fixed: WPML-related issues with doc ordering, archive slugs, translated permalinks, and secondary languages
+- Fixed: FAQ CSV import not creating FAQs
+- Fixed: FSE block inspector color settings leaking across templates
+- Fixed: Multi-category feed URLs returning 404
+- Few minor bug fixes and improvements
+
+
+= 4.4.1 - 13/05/2026 =
+
+- Fixed: 404 triggered on query-string archives with plain permalinks
+- Fixed: Disable reaction option not working in Essence single doc layout
+- Fixed: Archive page pagination not working
+- Fixed: Category Box and Slate Layout blocks ignoring MKB filter when no KB selected
+- Fixed: Category Grid block rendered empty on frontend with Multiple Knowledge Base enabled
+- Fixed: Elementor Category Grid widget showing categories from only one KB when "All knowledgebase" was selected
+- Improved: Block API version updated for apiVersion 3 iframe compatibility
+- Improved: Security Enhancement
+- Few minor bug fixes and improvements
+
+
+= 4.4.0 - 11/05/2026 =
+
+- Few minor bug fixes and improvements
+
+= 4.3.12 - 22/04/2026 =
+
+- Improved: Security Enhancement
+- Few minor bug fixes and improvements
+
+= 4.3.11 - 15/04/2026 =
+
+- Improved: Security Enhancement
+- Few minor bug fixes and improvements
 
 = 4.3.10 - 18/03/2026 =
 
@@ -296,7 +361,7 @@ Yes, it will work with any standard WordPress theme.
 
 = 4.2.4 - 25/11/2025 =
 
-- Fixed: Customizer controls were not working across multiple layouts. 
+- Fixed: Customizer controls were not working across multiple layouts.
 - Fixed: BetterDocs Order not working for Archive Doc List block.
 - Fixed: Fatal error triggered by the latest WPML version.
 - Few minor bug fixes and improvements
@@ -369,7 +434,7 @@ Yes, it will work with any standard WordPress theme.
 = 4.0.0 - 18/06/2025 =
 
 - Added: New Feature | AI-powered Doc Summarizer
-- Fixed: Elementor Search Modal Layout widget | Search wasn’t working in certain cases 
+- Fixed: Elementor Search Modal Layout widget | Search wasn’t working in certain cases
 - Fixed: TOC scroll behavior causing errors when headings contained special characters
 - Few minor bug fixes and improvements
 
@@ -383,7 +448,7 @@ Yes, it will work with any standard WordPress theme.
 
 = 3.9.1 - 19/05/2025 =
 
-- Added: Setting option to search either Docs or FAQs separately from the Search Modal layout. 
+- Added: Setting option to search either Docs or FAQs separately from the Search Modal layout.
 - Added: Pagination support in the Glossaries Builder.
 - Fixed: Glossary drag-and-drop was not functioning and caused an uncaught error in the browser console.
 - Few minor bug fixes and improvements

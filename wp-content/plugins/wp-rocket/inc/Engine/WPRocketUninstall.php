@@ -1,8 +1,12 @@
 <?php
 
+use WP_Rocket\Dependencies\BerlinDB\Database\Table;
 use WP_Rocket\Engine\Optimization\RUCSS\Database\Tables\UsedCSS;
 use WP_Rocket\Engine\Preload\Database\Tables\Cache;
 use WP_Rocket\Engine\Media\AboveTheFold\Database\Tables\AboveTheFold;
+use WP_Rocket\Engine\Optimization\LazyRenderContent\Database\Table\LazyRenderContent;
+use WP_Rocket\Engine\Media\PreloadFonts\Database\Table\PreloadFonts;
+use WP_Rocket\Engine\Media\PreconnectExternalDomains\Database\Table\PreconnectExternalDomains;
 
 /**
  * Manages the deletion of WP Rocket data and files on uninstall.
@@ -33,11 +37,15 @@ class WPRocketUninstall {
 		'rocket_analytics_notice_displayed',
 		'rocketcdn_user_token',
 		'rocketcdn_process',
+		'rocket_rocketcdn_forced_pause_state',
 		'wp_rocket_hide_deactivation_form',
 		'wp_rocket_last_base_url',
 		'wp_rocket_no_licence',
 		'wp_rocket_last_option_hash',
 		'wp_rocket_debug',
+		'wp_rocket_rocketcdn_old_url',
+		'plugin_family_dismiss_promote_imagify',
+		'rocket_mixpanel_optin',
 	];
 
 	/**
@@ -80,6 +88,25 @@ class WPRocketUninstall {
 		'wp_rocket_pricing_timeout',
 		'wp_rocket_pricing_timeout_active',
 		'rocket_get_refreshed_fragments_cache',
+		'rocket_preload_previous_requests_durations',
+		'rocket_preload_check_duration',
+		'wpr_user_information_timeout_active',
+		'wpr_user_information_timeout',
+		'rocket_fonts_data_collection',
+		'wpr_global_score_data',
+		'wp_rocket_log_file_size_check',
+		'wpr_ri_recommendations',
+		'rocket_cdn_website_search',
+		'rocket_mixpanel_reseller_synced',
+	];
+
+	/**
+	 * Prefixes of WP Rocket transients with dynamic suffixes.
+	 *
+	 * @var array
+	 */
+	private $transient_prefixes = [
+		'rocket_cname_valid_',
 	];
 
 	/**
@@ -93,6 +120,16 @@ class WPRocketUninstall {
 		'rocket_cache_dir_size_check',
 		'rocketcdn_check_subscription_status_event',
 		'rocket_cron_deactivate_cloudflare_devmode',
+		'rocket_saas_clean_rows_time_event',
+		'rocket_saas_on_submit_jobs',
+		'rocket_saas_pending_jobs',
+		'rocket_remove_saas_failed_jobs',
+		'rocket_performance_hints_cleanup',
+		'action_scheduler_run_queue_rucss',
+		'rocket_update_dynamic_lists',
+		'rocket_preload_clean_rows_time_event',
+		'rocket_preload_process_pending',
+		'rocket_preload_revert_old_failed_rows',
 	];
 
 	/**
@@ -106,6 +143,8 @@ class WPRocketUninstall {
 		'busting',
 		'critical-css',
 		'used-css',
+		'fonts',
+		'background-css',
 	];
 
 	/**
@@ -136,20 +175,18 @@ class WPRocketUninstall {
 	/**
 	 * Constructor.
 	 *
-	 * @param string       $cache_path            Path to the cache folder.
-	 * @param string       $config_path           Path to the config folder.
-	 * @param UsedCSS      $rucss_usedcss_table   RUCSS used_css table.
-	 * @param Cache        $rocket_cache          Preload rocket_cache table.
-	 * @param AboveTheFold $atf_table             Above the fold table.
+	 * @param string $cache_path            Path to the cache folder.
+	 * @param string $config_path           Path to the config folder.
+	 * @param array  $tables Array of tables to be dropped.
 	 */
-	public function __construct( $cache_path, $config_path, $rucss_usedcss_table, $rocket_cache, $atf_table ) {
+	public function __construct(
+		$cache_path,
+		$config_path,
+		$tables
+	) {
 		$this->cache_path  = trailingslashit( $cache_path );
 		$this->config_path = $config_path;
-		$this->tables      = [
-			$rucss_usedcss_table,
-			$rocket_cache,
-			$atf_table,
-		];
+		$this->tables      = $tables;
 	}
 
 	/**
@@ -215,11 +252,36 @@ class WPRocketUninstall {
 		}
 
 		array_walk( $this->transients, 'delete_transient' );
+		array_walk( $this->transient_prefixes, [ $this, 'delete_transients_by_prefix' ] );
 		array_walk( $this->options, 'delete_option' );
 
 		foreach ( $this->events as $event ) {
+			if ( ! wp_next_scheduled( $event ) ) {
+				continue;
+			}
 			wp_clear_scheduled_hook( $event );
 		}
+	}
+
+	/**
+	 * Deletes all transients whose names start with the given prefix.
+	 *
+	 * Used for transients with a dynamic suffix (e.g. rocket_cname_valid_<md5>).
+	 *
+	 * @param string $prefix Transient name prefix (without the _transient_ storage prefix).
+	 * @return void
+	 */
+	private function delete_transients_by_prefix( string $prefix ): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . $prefix ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%'
+			)
+		);
 	}
 
 	/**

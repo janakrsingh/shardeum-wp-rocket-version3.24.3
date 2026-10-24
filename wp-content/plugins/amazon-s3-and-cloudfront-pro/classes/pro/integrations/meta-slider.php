@@ -122,7 +122,7 @@ class Meta_Slider extends Integration {
 	 *
 	 * @return bool
 	 */
-	public function layer_slide_abort_upload( $pre, $data, $post_id, Media_Library_Item $as3cf_item = null ) {
+	public function layer_slide_abort_upload( bool $pre, mixed $data, int $post_id, ?Media_Library_Item $as3cf_item = null ): bool {
 		if ( $this->is_layer_slide() && empty( $as3cf_item ) ) {
 			$original_id = filter_input( INPUT_POST, 'slide_id' );
 			if ( empty( $original_id ) ) {

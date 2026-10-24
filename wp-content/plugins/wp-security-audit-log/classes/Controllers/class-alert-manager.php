@@ -42,18 +42,26 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * Holds list of the ignored \WP_Post types.
 		 */
 		public const IGNORED_POST_TYPES = array(
-			'attachment',          // Attachment CPT.
-			'revision',            // Revision CPT.
-			'nav_menu_item',       // Nav menu item CPT.
-			'customize_changeset', // Customize changeset CPT.
-			'custom_css',          // Custom CSS CPT.
-			'wp_template',         // Gutenberg templates.
+			// Attachment CPT.
+			'attachment',
+			// Revision CPT.
+			'revision',
+			// Nav menu item CPT.
+			'nav_menu_item',
+			// Customize changeset CPT.
+			'customize_changeset',
+			// Custom CSS CPT.
+			'custom_css',
+			// Gutenberg templates.
+			'wp_template',
+			// WP Core collaborative editing sync storage. Stops 2055 event spam triggered by new WP collaborative feature.
+			'wp_sync_storage',
 		);
 
 		/**
 		 * Array of loggers (WSAL_AbstractLogger).
 		 *
-		 * @var WSAL_AbstractLogger[]
+		 * @var \WSAL_AbstractLogger[]
 		 *
 		 * @since 4.5.0
 		 */
@@ -197,8 +205,6 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 * @since 4.5.0
 		 */
 		public static function init() {
-			// phpcs:disable
-			// phpcs:enable
 			\add_action( 'shutdown', array( __CLASS__, 'commit_pipeline' ), 8 );
 		}
 
@@ -813,9 +819,11 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 						}
 					}
 					if ( 0 === $event_data['CurrentUserID'] ) {
-						if ( 'system' === \strtolower( $alert_obj['object'] ) ) {
+						$alert_object = \strtolower( (string) ( $alert_obj['object'] ?? '' ) );
+
+						if ( 'system' === $alert_object ) {
 							$event_data['Username'] = 'System';
-						} elseif ( str_starts_with( \strtolower( $alert_obj['object'] ), 'woocommerce' ) && 9130 !== (int) $event_id ) {
+						} elseif ( str_starts_with( $alert_object, 'woocommerce' ) && 9130 !== (int) $event_id ) {
 							$event_data['Username'] = 'WooCommerce System';
 						} else {
 							$event_data['Username'] = 'Unknown User';
@@ -825,9 +833,11 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			}
 			if ( isset( $event_data['CurrentUserID'] ) && ! isset( $event_data['Username'] ) ) {
 				if ( 0 === $event_data['CurrentUserID'] ) {
-					if ( 'system' === \strtolower( $alert_obj['object'] ) ) {
+					$alert_object = \strtolower( (string) ( $alert_obj['object'] ?? '' ) );
+
+					if ( 'system' === $alert_object ) {
 						$event_data['Username'] = 'System';
-					} elseif ( str_starts_with( \strtolower( $alert_obj['object'] ), 'woocommerce' ) ) {
+					} elseif ( str_starts_with( $alert_object, 'woocommerce' ) ) {
 						$event_data['Username'] = 'WooCommerce System';
 					} else {
 						$event_data['Username'] = 'Unknown User';
@@ -917,18 +927,14 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 			 */
 			$event_data = \apply_filters( 'wsal_event_data_before_log', $event_data, $event_id );
 
-			// phpcs:ignore
 
 			foreach ( self::get_loggers() as $logger ) {
-				// phpcs:disable
-				// phpcs:enable
 				if ( $logger instanceof \WSAL\Loggers\WSAL_Ext_MirrorLogger ) {
 					$logger->log( $event_id, $event_data );
 				} else {
 					$logger::log( $event_id, $event_data );
 				}
 			}
-			// phpcs:disable
 		}
 
 		/**
@@ -1005,7 +1011,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 		 */
 		public static function get_deprecated_events() {
 			if ( empty( self::$deprecated_events ) ) {
-				self::$deprecated_events = apply_filters( 'wsal_deprecated_event_ids', array( 2004, 2005, 2006, 2007, 2009, 2013, 2015, 2018, 2020, 2022, 2026, 2028, 2059, 2060, 2061, 2064, 2066, 2069, 2075, 2087, 2102, 2103, 2113, 2114, 2115, 2116, 2117, 2118, 5020, 5026, 2107, 2003, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2056, 2057, 2058, 2063, 2067, 2068, 2070, 2072, 2076, 2088, 2104, 2105, 5021, 5027, 2108 ) );
+				self::$deprecated_events = apply_filters( 'wsal_deprecated_event_ids', array( 0000, 0001, 0002, 0003, 0004, 0005, 2004, 2005, 2006, 2007, 2009, 2013, 2015, 2018, 2020, 2022, 2026, 2028, 2059, 2060, 2061, 2064, 2066, 2069, 2075, 2087, 2102, 2103, 2113, 2114, 2115, 2116, 2117, 2118, 5020, 5026, 2107, 2003, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2056, 2057, 2058, 2063, 2067, 2068, 2070, 2072, 2076, 2088, 2104, 2105, 5021, 5027, 2108, 7014, 7015, 7016, 7017 ) );
 			}
 
 			return self::$deprecated_events;
@@ -1265,7 +1271,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 				array(
 					'Message' => $message,
 					'Context' => $args,
-					'Trace'   => debug_backtrace(),
+					'Trace'   => debug_backtrace(), //phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace
 				)
 			);
 		}
@@ -1329,6 +1335,7 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					'created'      => esc_html__( 'Created', 'wp-security-audit-log' ),
 					'modified'     => esc_html__( 'Modified', 'wp-security-audit-log' ),
 					'deleted'      => esc_html__( 'Deleted', 'wp-security-audit-log' ),
+					'assigned'     => esc_html__( 'Assigned', 'wp-security-audit-log' ),
 					'published'    => esc_html__( 'Published', 'wp-security-audit-log' ),
 					'approved'     => esc_html__( 'Approved', 'wp-security-audit-log' ),
 					'unapproved'   => esc_html__( 'Unapproved', 'wp-security-audit-log' ),
@@ -1352,6 +1359,11 @@ if ( ! class_exists( '\WSAL\Controllers\Alert_Manager' ) ) {
 					'sent'         => esc_html__( 'Sent', 'wp-security-audit-log' ),
 					'executed'     => esc_html__( 'Executed', 'wp-security-audit-log' ),
 					'failed'       => esc_html__( 'Failed', 'wp-security-audit-log' ),
+					'denied'       => esc_html__( 'Denied', 'wp-security-audit-log' ),
+					'available'    => esc_html__( 'Available', 'wp-security-audit-log' ),
+					'completed'    => esc_html__( 'Completed', 'wp-security-audit-log' ),
+					'connected'    => esc_html__( 'Connected', 'wp-security-audit-log' ),
+					'disconnected' => esc_html__( 'Disconnected', 'wp-security-audit-log' ),
 				);
 				// sort the types alphabetically.
 				asort( self::$event_types );
