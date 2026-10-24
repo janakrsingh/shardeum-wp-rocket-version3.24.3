@@ -1885,7 +1885,7 @@ function custom_wp_version_footer() {
 add_filter('update_footer', 'custom_wp_version_footer', 9999);
 
 // Optional: Disable automatic updates (for safety)
-add_filter('automatic_updater_disabled', '__return_true');
-add_filter('auto_update_core', '__return_false');
-add_filter('auto_update_plugin', '__return_false');
-add_filter('auto_update_theme', '__return_false');
+// add_filter('automatic_updater_disabled', '__return_true');
+// add_filter('auto_update_core', '__return_false');
+// add_filter('auto_update_plugin', '__return_false');
+// add_filter('auto_update_theme', '__return_false');
