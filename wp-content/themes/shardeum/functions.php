@@ -1860,32 +1860,32 @@ add_action('rest_api_init', function() {
  */
 
 // Disable core update notifications
-// add_filter('pre_site_transient_update_core', '__return_null');
+ add_filter('pre_site_transient_update_core', '__return_null');
 
 // Disable plugin update notifications
-// add_filter('pre_site_transient_update_plugins', '__return_null');
+ add_filter('pre_site_transient_update_plugins', '__return_null');
 
 // Disable theme update notifications
-// add_filter('pre_site_transient_update_themes', '__return_null');
+ add_filter('pre_site_transient_update_themes', '__return_null');
 
 // Remove update count bubble from admin menu
-// add_action('admin_menu', function() {
-//     remove_submenu_page('index.php', 'update-core.php');
-// }, 999);
+ add_action('admin_menu', function() {
+     remove_submenu_page('index.php', 'update-core.php');
+ }, 999);
 
 // Hide update nags from admin bar
-// add_action('admin_bar_menu', function($wp_admin_bar) {
-//     $wp_admin_bar->remove_node('updates');
-// }, 999);
+ add_action('admin_bar_menu', function($wp_admin_bar) {
+     $wp_admin_bar->remove_node('updates');
+ }, 999);
 
 
-// function custom_wp_version_footer() {
-//     echo 'Version 6.9.4';
-// }
-//add_filter('update_footer', 'custom_wp_version_footer', 9999);
+ function custom_wp_version_footer() {
+     echo 'Version 6.9.4';
+ }
+add_filter('update_footer', 'custom_wp_version_footer', 9999);
 
-// Optional: Disable automatic updates (for safety)
-// add_filter('automatic_updater_disabled', '__return_true');
-// add_filter('auto_update_core', '__return_false');
-// add_filter('auto_update_plugin', '__return_false');
-// add_filter('auto_update_theme', '__return_false');
+ Optional: Disable automatic updates (for safety)
+ add_filter('automatic_updater_disabled', '__return_true');
+ add_filter('auto_update_core', '__return_false');
+ add_filter('auto_update_plugin', '__return_false');
+ add_filter('auto_update_theme', '__return_false');
