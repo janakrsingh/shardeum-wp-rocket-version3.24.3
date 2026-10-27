@@ -319,8 +319,7 @@ add_filter('acf/load_field/name=event_type', 'acf_load_eventtypes_field_choices'
 // pull data for ajax use
 function get_eco()
 {
-	print json_encode(fetch_projects_from_airtable());
-	die();
+		wp_send_json(fetch_projects_from_airtable());
 }
 add_action('wp_ajax_get_eco', 'get_eco');
 add_action('wp_ajax_nopriv_get_eco', 'get_eco');
@@ -386,49 +385,62 @@ function download_and_save_image($image_url, $project_id, $type)
 }
 function fetch_projects_from_airtable($for_ajax = false)
 {
-	// Check if the data is in the cache
-	$cached_projects = get_transient('cached_projects_data_v4');
-	// $cached_projects = '';
-	if (!empty($cached_projects)) {
-		// If data is found in the cache, return it
+	$cache_key = 'cached_projects_data_v5';
+	$cached_projects = get_transient($cache_key);
+	if (is_array($cached_projects) && isset($cached_projects['projects'], $cached_projects['categories'])) {
 		return $cached_projects;
-	} else {
-		$api_key = getenv('AIRTABLE_API_KEY');
-		$base_id = 'appYSqEEnRwWor3V9'; // Replace with your actual Base ID
-		$table_name = 'projects'; // Replace with your actual Table Name
-		$encoded_table_name = rawurlencode($table_name);
-		$url = "https://api.airtable.com/v0/{$base_id}/{$encoded_table_name}";
+	}
+	$stale_projects = get_transient('cached_projects_data_v4');
+	if (!is_array($stale_projects) || !isset($stale_projects['projects'], $stale_projects['categories'])) {
+		$stale_projects = null;
+	}
 
-		$headers = array(
-			'Authorization' => 'Bearer ' . $api_key
-		);
+	// Do not make visitors wait on Airtable when the cache is cold. Only a
+	// background refresh should perform network requests.
+	if (!wp_doing_cron()) {
+		return $stale_projects ?: ['projects' => [], 'categories' => ['All' => 0]];
+	}
 
-		$all_records = [];
-		$offset = null;
-		do {
-			$api_url = $url;
-			if ($offset) {
-				$api_url .= '?offset=' . $offset;
-			}
+	$api_key = getenv('AIRTABLE_API_KEY');
+	if (!$api_key) {
+		return $stale_projects ?: ['projects' => [], 'categories' => ['All' => 0]];
+	}
 
-			$response = wp_remote_get($api_url, array('headers' => $headers));
+	$base_id = 'appYSqEEnRwWor3V9';
+	$url = "https://api.airtable.com/v0/{$base_id}/projects";
+	$headers = ['Authorization' => 'Bearer ' . $api_key];
+	$all_records = [];
+	$offset = null;
+	$page_count = 0;
+	do {
+		$api_url = $url;
+		if ($offset) {
+			$api_url = add_query_arg('offset', $offset, $api_url);
+		}
 
-			if (is_wp_error($response)) {
-				return false; // Handle the error accordingly
-			}
+		$response = wp_remote_get($api_url, [
+			'headers' => $headers,
+			'timeout' => 8,
+			'redirection' => 2,
+		]);
 
-			$body = wp_remote_retrieve_body($response);
-			$data = json_decode($body, true);
-			$records = $data['records'];
+		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+			return $stale_projects ?: ['projects' => [], 'categories' => ['All' => 0]];
+		}
 
-			$all_records = array_merge($all_records, $records);
-			$offset = isset($data['offset']) ? $data['offset'] : null;
-		} while ($offset);
-		// Define the API request
+		$data = json_decode(wp_remote_retrieve_body($response), true);
+		if (!is_array($data) || !isset($data['records']) || !is_array($data['records'])) {
+			return $stale_projects ?: ['projects' => [], 'categories' => ['All' => 0]];
+		}
 
-		// Decode the response body
-		$body = wp_remote_retrieve_body($response);
-		$data = json_decode($body, true);
+		$all_records = array_merge($all_records, $data['records']);
+		$offset = $data['offset'] ?? null;
+		$page_count++;
+	} while ($offset && $page_count < 20);
+
+	if ($offset) {
+		return $stale_projects ?: ['projects' => [], 'categories' => ['All' => 0]];
+	}
 		$formatted_projects = [];
 		$categoryCount = ['All' => 0]; // Initialize the counter
 		foreach ($all_records as $record) {
@@ -471,12 +483,8 @@ function fetch_projects_from_airtable($for_ajax = false)
 			}
 		}
 		$cache_data = ['projects' => $formatted_projects, 'categories' => $categoryCount];
-		if (function_exists('rocket_clean_domain')) {
-			rocket_clean_domain();
-		}
-		set_transient('cached_projects_data_v4', $cache_data);
-		return $cache_data;
-	}
+	set_transient($cache_key, $cache_data, 2 * HOUR_IN_SECONDS);
+	return $cache_data;
 }
 
 // custom query var
@@ -961,9 +969,7 @@ function shahdev_wp_schedule_api_data_cron_job()
 add_action('shahdev_wp_cron_event', 'shahdev_wp_cron_function');
 function shahdev_wp_cron_function()
 {
-	if (get_transient('cached_projects_data_v4')) {
-		delete_transient('cached_projects_data_v4');
-	}
+	fetch_projects_from_airtable();
 }
 
 
@@ -1258,7 +1264,7 @@ function shahdev_auto_fill_ajax_call()
 			$obj = fetch_projects_from_airtable();
 
 			$search_results = array();
-			foreach ($obj['projects'] as  $key => $project) {
+			foreach ($obj['projects'] as $key => $project) {
 				if (stripos($project['name'], $serach) !== false) {
 					if ($project['status'] !== 'pending') {
 						$search_results[] = array(
