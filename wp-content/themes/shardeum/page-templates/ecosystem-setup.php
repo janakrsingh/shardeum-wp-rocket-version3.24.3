@@ -1,6 +1,6 @@
 <?php
 
-$obj = fetch_projects_from_airtable();
+$obj = ['projects' => [], 'categories' => ['All' => 0]];
 
 $shahdev_search_value = '';
 $shahdev_search_result_empty = false;
