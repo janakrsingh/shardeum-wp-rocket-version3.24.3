@@ -1,6 +1,6 @@
 {
     "require": {
-        "php": ">=8.3.37 <8.4",
+        "php": ">=8.5.12",
         "ext-bcmath": "*",
         "ext-mbstring": "*",
         "ext-exif": "*",
