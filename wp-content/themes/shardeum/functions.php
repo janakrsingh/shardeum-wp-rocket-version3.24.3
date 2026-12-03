@@ -1895,3 +1895,66 @@ add_action('rest_api_init', function() {
  add_filter('auto_update_core', '__return_false');
  add_filter('auto_update_plugin', '__return_false');
  add_filter('auto_update_theme', '__return_false');
+
+/**
+ * Fetch related posts for a single post directly through YARPP's PHP API,
+ * avoiding internal HTTP requests to the YARPP REST endpoint that caused
+ * 404/504 errors and PHP-FPM worker congestion.
+ *
+ * @param int $post_id The ID of the current post.
+ * @return array List of related post IDs (empty array on failure/none).
+ */
+function shardeum_get_related_posts($post_id)
+{
+	if (empty($post_id)) {
+		return array();
+	}
+
+	$cache_key = 'shardeum_related_posts_' . intval($post_id);
+	$cached = get_transient($cache_key);
+	if ($cached !== false) {
+		return $cached;
+	}
+
+	$related_ids = array();
+
+	// Direct YARPP PHP API: yarpp_related() returns related post objects/IDs.
+	if (function_exists('yarpp_related')) {
+		$related = yarpp_related(array(
+			'post_type' => 'post',
+			'limit'     => 8,
+			'weight'    => array('body' => 1, 'title' => 2, 'tax' => 1),
+			'template'  => 'list',
+		), false); // false = return data, do not echo
+
+		if (!empty($related) && is_array($related)) {
+			foreach ($related as $item) {
+				$id = is_object($item) ? ($item->ID ?? 0) : (is_array($item) ? ($item['ID'] ?? 0) : 0);
+				if ($id && $id != $post_id) {
+					$related_ids[] = intval($id);
+				}
+			}
+		}
+	}
+
+	// Fallback: same-category posts if YARPP is unavailable or returns nothing.
+	if (empty($related_ids)) {
+		$category = get_the_category($post_id);
+		if (!empty($category)) {
+			$cat_id = intval($category[0]->term_id);
+			$args = array(
+				'posts_per_page' => 8,
+				'category__in'   => array($cat_id),
+				'post__not_in'   => array($post_id),
+				'orderby'        => 'date',
+			);
+			$fallback = get_posts($args);
+			foreach ($fallback as $p) {
+				$related_ids[] = intval($p->ID);
+			}
+		}
+	}
+
+	set_transient($cache_key, $related_ids, HOUR_IN_SECONDS);
+	return $related_ids;
+}

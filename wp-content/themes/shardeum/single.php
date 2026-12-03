@@ -87,14 +87,7 @@ include('page-templates/post-sharing.php');
 <!-- SECTION: RELATED POSTS -->
 
 <?php
-
-// get related posts through API
-$response = file_get_contents($GLOBALS['url'] . 'wp-json/yarpp/v1/related/' . $post->ID);
-$response = json_decode($response);
-
-foreach ($response as $key => $row) {
-	$rel_posts[] = $row->id;
-}
+$related_posts = shardeum_get_related_posts($post->ID);
 ?>
 <section id="blog-related" class="gradbg3 rounded pt-65 pb-120">
 <div class="of-wrap">
@@ -102,7 +95,7 @@ foreach ($response as $key => $row) {
 		$args = array(
 			'posts_per_page'    => 3,
 			'orderby'           => 'date',
-			'post__in'          => $rel_posts
+			'post__in'          => $related_posts
 		);
 		$posts = get_posts($args);
 
