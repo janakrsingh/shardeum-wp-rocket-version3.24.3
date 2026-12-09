@@ -1632,21 +1632,6 @@ add_filter('rest_endpoints', function ($endpoints) {
 });
 
 
-/***********csp header  ********************/
-function add_csp_header() {
-    header("Content-Security-Policy: 
-        default-src 'self'; 
-        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.bandit.network https://www.google.com; 
-        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
-        img-src 'self' data: https://shardeum.nyc3.cdn.digitaloceanspaces.com; 
-        connect-src 'self' https://api.airtable.com; 
-        font-src 'self' https://fonts.gstatic.com; 
-        frame-ancestors 'none'; 
-        base-uri 'self';");
-}
-add_action('send_headers', 'add_csp_header');
-
-
 function get_cpu_load() {
     if (stristr(PHP_OS, 'WIN')) {
         $cpu_load = null;
