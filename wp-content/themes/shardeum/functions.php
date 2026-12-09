@@ -8,6 +8,16 @@ define("RECAPTCHA_SITE_KEY", "6LdX33QpAAAAAHmVS7_t1KhSX3YPGdPSs0aw5pJ-");
 define("RECAPTCHA_SECRET_KEY", "6LdX33QpAAAAAKHogQHZ3e9J31zefPaUM_m6fKw5");
 
 /**
+ * Audit the proposed Content Security Policy without blocking site resources.
+ * Switch to Content-Security-Policy after reviewing browser console reports.
+ */
+function shardeum_add_csp_header()
+{
+	header("Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://ajax.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;");
+}
+add_action('send_headers', 'shardeum_add_csp_header');
+
+/**
  * Sets up theme defaults and registers support for various WordPress features.
  *
  * Note that this function is hooked into the after_setup_theme hook, which
