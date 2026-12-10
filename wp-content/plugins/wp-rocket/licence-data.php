@@ -9,10 +9,10 @@ defined( 'ABSPATH' ) || exit;
 
 // Your license KEY.
 if ( ! defined( 'WP_ROCKET_KEY' ) ) {
-	define( 'WP_ROCKET_KEY', '6a402ccc');
+	define( 'WP_ROCKET_KEY', 'a906a167');
 }
 
 // Your email, the one you used for the purchase.
 if ( ! defined( 'WP_ROCKET_EMAIL' ) ) {
-	define( 'WP_ROCKET_EMAIL', 'martech@shardeum.org' );
+	define( 'WP_ROCKET_EMAIL', 'vikas.goyalinfotech@gmail.com' );
 }
